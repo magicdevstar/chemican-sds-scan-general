@@ -1,7 +1,7 @@
 <template>
   <v-dialog
     :value="isOpen"
-    class="dialog-container"
+    ::class="$style.dialogContainer"
     width="500"
     scrollable
     @click:outside="handleCloseDialog"
@@ -15,8 +15,8 @@
           indeterminate
         ></v-progress-linear>
       </template>
-      <v-card-title class="header">
-        <span class="header-title">
+      <v-card-title :class="$style.header">
+        <span :class="$style.headerTitle">
           {{
             props.exportSettingDetail
               ? $t(sharedMessages.editPeriodicExportSetting)
@@ -25,11 +25,10 @@
         </span>
       </v-card-title>
 
-      <v-card-text class="contents py-5">
+      <v-card-text :class="$style.contents">
         <v-form
           ref="formRef"
-          class="mt-2 export-form"
-          style="scroll-margin-top: 30px"
+          :class="$style.exportForm"
         >
           <div class="mb-n6">
             <v-text-field
@@ -49,8 +48,8 @@
               outlined
             />
           </div>
-          <div class="export-settings">
-            <div class="selectable-card">
+          <div :class="$style.exportSettings">
+            <div :class="$style.selectableCard">
               <p class="mb-2">{{ $t(sharedMessages.exportType) }}</p>
               <v-radio-group
                 :value="exportType"
@@ -58,14 +57,14 @@
                 @change="handleChangeExportType"
               >
                 <v-radio
-                  active-class="selected"
+                  :active-class="$style.selected"
                   value="normal"
                   :label="$t(sharedMessages.default)"
                 ></v-radio>
-                <div class="export-custom">
+                <div :class="$style.exportCustom">
                   <v-radio
                     :disabled="!operations.custom"
-                    active-class="selected"
+                    :active-class="$style.selected"
                     value="custom"
                     :label="$t(sharedMessages.custom)"
                   ></v-radio>
@@ -73,7 +72,7 @@
                     <template #activator="{ on, attrs }">
                       <img
                         v-bind="attrs"
-                        class="help-icon"
+                        :class="$style.helpIcon"
                         src="/img/icons/icon_help.svg"
                         :alt="$t(sharedMessages.whatIsCustom)"
                         width="30"
@@ -81,7 +80,7 @@
                         v-on="on"
                       />
                     </template>
-                    <span class="tooltip-message">
+                    <span :class="$style.tooltipMessage">
                       {{
                         generateInactiveMessage(
                           $tc(sharedMessages.dataFormatCustomization)
@@ -93,7 +92,7 @@
               </v-radio-group>
             </div>
             <template v-if="exportType === 'normal'">
-              <div class="selectable-card">
+              <div :class="$style.selectableCard">
                 <p class="mb-2">{{ $t(sharedMessages.fileFormat) }}</p>
                 <v-radio-group
                   :value="exportFileFormat"
@@ -103,7 +102,7 @@
                   <v-radio
                     v-for="(operation, i) in operations.normal"
                     :key="i"
-                    active-class="selected"
+                    :active-class="$style.selected"
                     :value="operation.name"
                     :label="operation.name"
                   >
@@ -116,7 +115,7 @@
                     (value) => value.name === exportFileFormat && value.formats
                   )
                 "
-                class="selectable-card"
+                :class="$style.selectableCard"
               >
                 <p class="mb-2">{{ $t(sharedMessages.exportFormat) }}</p>
                 <v-radio-group
@@ -129,7 +128,7 @@
                       (value) => value.name === exportFileFormat
                     )?.formats"
                     :key="i"
-                    active-class="selected"
+                    :active-class="$style.selected"
                     :value="format"
                     :label="format"
                   ></v-radio>
@@ -137,7 +136,7 @@
               </div>
             </template>
             <template v-if="exportType === 'custom' && operations.custom">
-              <div class="selectable-card">
+              <div :class="$style.selectableCard">
                 <p class="mb-2">{{ $t(sharedMessages.fileFormat) }}</p>
                 <v-radio-group
                   :value="exportFileFormat"
@@ -147,7 +146,7 @@
                   <v-radio
                     v-for="(operation, i) in operations.custom"
                     :key="i"
-                    active-class="selected"
+                    :active-class="$style.selected"
                     :value="operation.name"
                     :label="operation.name"
                   ></v-radio>
@@ -159,7 +158,7 @@
                     (value) => value.name === exportFileFormat && value.formats
                   )
                 "
-                class="selectable-card"
+                :class="$style.selectableCard"
               >
                 <p class="mb-2">{{ $t(sharedMessages.exportFormat) }}</p>
                 <v-radio-group
@@ -172,7 +171,7 @@
                       (value) => value.name === exportFileFormat
                     )?.formats"
                     :key="i"
-                    active-class="selected"
+                    :active-class="$style.selected"
                     :value="format"
                     :label="format"
                   ></v-radio>
@@ -181,7 +180,7 @@
             </template>
             <div
               v-if="exportFileFormat && selectableCharacterCode"
-              class="selectable-card"
+              :class="$style.selectableCard"
             >
               <p class="mb-2">{{ $t(sharedMessages.exportCharacterCode) }}</p>
               <v-radio-group
@@ -190,12 +189,12 @@
                 @change="handleChangeExportCharacterCode"
               >
                 <v-radio
-                  active-class="selected"
+                  :active-class="$style.selected"
                   value="shift-jis"
                   :label="$t(sharedMessages.formatShiftJis)"
                 ></v-radio>
                 <v-radio
-                  active-class="selected"
+                  :active-class="$style.selected"
                   value="utf-8"
                   label="UTF-8"
                 ></v-radio>
@@ -203,7 +202,7 @@
             </div>
           </div>
           <div>
-            <p class="item-label mb-2">
+            <p :class="$style.itemLabel">
               {{ $t(sharedMessages.scheduledExportDate) }}
             </p>
             <SingleSelect
@@ -231,26 +230,26 @@
             />
             <v-autocomplete
               v-model="exportTime"
-              class="mt-7 export-time"
+              :class="$style.exportTime"
               :items="SELECTABLE_TIME"
               deletable-chips
               outlined
               :label="$t(sharedMessages.time)"
               clearable
             />
-            <p class="caution mt-0">
+            <p :class="$style.caution">
               {{ $t(sharedMessages.cautionExportDate) }}
               <br />
               {{ $t(sharedMessages.cautionExportTiming) }}
             </p>
           </div>
           <div>
-            <p class="item-label mb-2">{{ $t(sharedMessages.recipient) }}</p>
+            <p :class="$style.itemLabel">{{ $t(sharedMessages.recipient) }}</p>
             {{ getFullName(userProfile) }}
           </div>
           <div>
-            <p class="item-label mb-2">{{ $t(sharedMessages.recipientCc) }}</p>
-            <p class="caution mt-n2">
+            <p :class="$style.itemLabel">{{ $t(sharedMessages.recipientCc) }}</p>
+            <p :class="$style.cautionCc">
               {{ $t(sharedMessages.cautionMacCc) }}
             </p>
             <v-autocomplete
@@ -286,7 +285,7 @@
             <v-autocomplete
               v-model="recipientCc"
               :items="sendableUsersList"
-              class="mb-4 sendable-users-list"
+              :class="$style.sendableUsersList"
               item-text="user_name"
               item-value="user_id"
               append-icon=""
@@ -305,10 +304,10 @@
 
       <v-divider></v-divider>
 
-      <v-card-actions class="">
+      <v-card-actions>
         <v-btn
           color="cancel"
-          class="cancel-button"
+          :class="$style.cancelButton"
           text
           @click="handleCloseDialog"
           >{{ $t(sharedMessages.cancel) }}</v-btn
@@ -316,7 +315,7 @@
         <v-spacer></v-spacer>
         <v-btn
           color="primary"
-          class="execute-button"
+          :class="$style.executeButton"
           text
           :loading="isSubmitting"
           @click="handleSubmit"
@@ -684,6 +683,6 @@ watch(
 );
 </script>
 
-<style lang="scss">
+<style module lang="scss">
 @import './PeriodicExportFormDialog.scss';
 </style>
