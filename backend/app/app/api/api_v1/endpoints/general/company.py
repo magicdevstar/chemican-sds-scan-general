@@ -33,6 +33,7 @@ from app.plugin.aws import send_email
 from app.schemas import DepartmentCreate
 from app.schemas.company import CompanyUpdate
 from app.schemas.sds import SdsCreate, SdsUpdateName, SdsUpdateAssessedDate, SdsUpdateSupplierConfirmedDate
+from app.schemas.sds_assignee import SdsAssigneeCreate
 from app.schemas.sds_department import SdsDepartmentCreate
 from app.schemas.sds_section8 import SdsSection8Create
 from app.schemas.sds_section14 import SdsSection14Create
@@ -650,7 +651,8 @@ async def post_sdses(
                 detail=Translator.t('messages.unauthorized_role'),
             )
 
-        obj_in_list: list[SdsCreate] = []
+        obj_in_sds_list: list[SdsCreate] = []
+        obj_in_sds_assignee_list: list[SdsAssigneeCreate] = []
         obj_in_tag_list: list[SdsTagCreate] = []
         for sdsItem in body.sds_list:
             # アップロードするデータを初期化
@@ -693,7 +695,11 @@ async def post_sdses(
                     deleted_at=None,
                 ),
             )
-            obj_in_list.append(sds)
+            obj_in_sds_list.append(sds)
+            obj_in_sds_assignee_list.append(SdsAssigneeCreate(
+                sds_id=sds_uuid,
+                user_id=current_user.uuid,
+            ))
             if sdsItem.tags is not None:
                 for item in sdsItem.tags:
                     if crud.tag.is_company_tag(db=db, tag_id=item.id, company_id=company_id):
@@ -704,7 +710,8 @@ async def post_sdses(
                         )
                         obj_in_tag_list.append(sdsTag)
 
-        sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
+        sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_sds_list)
+        crud.sds_assignee.create_bulk(db=db, list_obj_in=obj_in_sds_assignee_list)
         sdsTag = crud.sdsTag.create_bulk(db=db, list_obj_in=obj_in_tag_list)
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
@@ -1235,6 +1242,7 @@ class UpdateSdsBody(BaseModel):
     name: str = Field(default="")
     department_id_list: List[str] = Field(default=[])
     tag_id_list: List[str] = Field(default=[])
+    assignee_user_id_list: List[str] = Field(default=[])
     note: str = Field(default="")
     attachments: List[schemas.sds_attachment.SdsAttachment] = Field(default=[])
     product_codes: List[schemas.sds_product_code.SdsProductCode] = Field(default=[])
@@ -1328,6 +1336,13 @@ async def update_sds(
             tag_id=t,
         ) for t in body.tag_id_list]
         crud.sdsTag.update_tags(db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in)
+
+        # 紐づく担当ユーザーを更新
+        sds_assignee_in_list = [SdsAssigneeCreate(
+            sds_id=sds_id,
+            user_id=u,
+        ) for u in body.assignee_user_id_list]
+        crud.sds_assignee.update(db, sds_id=sds_id, list_obj_in=sds_assignee_in_list)
 
         existing_attachments = crud.sds_attachment.get_by_sds_id(db, sds_id=sds_id)
         existing_attachments_uuids = { attachment.uuid for attachment in existing_attachments }
@@ -1868,6 +1883,7 @@ class UpdateReconfirmationSdsBody(BaseModel):
     assessed_at: Optional[datetime.date] = Field(default=None)
     department_id_list: List[str] = Field(default=[])
     tag_id_list: List[int] = Field(default=[])
+    assignee_user_id_list: List[str] = Field(default=[])
     note: str = Field(default="")
 
     @field_validator("note")
@@ -1947,6 +1963,12 @@ def update_reconfirmation_sds(
         crud.sdsTag.update_tags(
             db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in
         )
+
+        sds_assignee_in_list = [SdsAssigneeCreate(
+            sds_id=sds_id,
+            user_id=u,
+        ) for u in body.assignee_user_id_list]
+        crud.sds_assignee.update(db, sds_id=sds_id, list_obj_in=sds_assignee_in_list)
 
         crud.sds_section.update_user_managed(
             db=db,

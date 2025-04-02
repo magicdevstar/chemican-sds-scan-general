@@ -44,7 +44,7 @@
 
         <SdsCurrentFilter
           v-if="hasFilterParams"
-          :upload-users="uploadUsers"
+          :company-users="users"
           :status="statusOptions"
           :tags="tags"
           :departments="companyDepartments"
@@ -154,7 +154,8 @@
       :revised-at.sync="activeSds.revised_at"
       :created-at="activeSds.created_at"
       :updated-at="activeSds.updated_at"
-      :upload-user="activeSds.created_user"
+      :assignee-users.sync="activeSds.assignee_users"
+      :company-users="users"
       :name.sync="activeSds.name"
       :products.sync="activeSds.sds_products"
       :product-codes.sync="activeSds.product_codes"
@@ -223,7 +224,6 @@ import {
   dispatchPostDynamicListResult,
   dispatchPutDynamicListResult,
   dispatchUpdateCompanySdses,
-  dispatchGetCompanyUploadUsers,
 } from '@/store/main/actionsMain';
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
 import CsvValidationDialog from '@/views/dashboard/bottomSheet/CsvValidationDialog.vue';
@@ -243,6 +243,7 @@ import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
+import { useUserComposable } from '@/composables/useUser';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { useTagComposable } from '@/composables/useTag';
@@ -365,7 +366,7 @@ export default defineComponent({
     const isChange = ref<number>(0);
     const isSdsFilterOpen = ref(false);
     const dynamicLists = ref<Array<DynamicList>>([]);
-    const uploadUsers = ref<User[]>([]);
+    const assigneeUsers = ref<User[]>([]);
     const activeSds = ref<Sds>(NewSds);
     const currentIndex = ref(0);
 
@@ -398,7 +399,6 @@ export default defineComponent({
       total,
       pdfBlob,
       wholeSds,
-      companyUploadUsers,
       fetchCompanySds,
       fetchCompanySdses,
       fetchSdsPdf,
@@ -409,6 +409,7 @@ export default defineComponent({
       downloadSelectedSdsesCSV,
       uploadSelectedSdsesCSV,
     } = useSdsComposable();
+    const { users, getCompanyUsers } = useUserComposable();
     const { getCompanyDepartments, companyDepartments } =
       useDepartmentComposable();
     const { tags, getCompanyTag } = useTagComposable();
@@ -437,7 +438,7 @@ export default defineComponent({
       dynamicListOptions,
       tagOptions,
       hasFilterParams,
-    } = useSdsFilter(uploadUsers, tags, companyDepartments, dynamicLists);
+    } = useSdsFilter(users, tags, companyDepartments, dynamicLists);
 
     const { downloadExportSdses } = useDownloadExportSdses();
     const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
@@ -679,14 +680,6 @@ export default defineComponent({
       if (res && res.data) {
         dynamicLists.value = [...res.data.items];
       }
-    };
-
-    const fetchUploadUsers = async () => {
-      const res = await dispatchGetCompanyUploadUsers(store, {
-        companyId: readCompanyId(store),
-      });
-
-      uploadUsers.value = [...res.data];
     };
 
     const cancelEdit = async (sdsId: string): Promise<void> => {
@@ -1486,7 +1479,7 @@ export default defineComponent({
     const resetFilters = (): void => {
       updateFormFilterParam('tagIds', []);
       updateFormFilterParam('statusGroupId', []);
-      updateFormFilterParam('uploadUsers', []);
+      updateFormFilterParam('assigneeUsers', []);
       updateFormFilterParam('departmentUuids', []);
       updateFormFilterParam('dynamicListIds', []);
       updateFormFilterParam('sdsName', '');
@@ -1526,13 +1519,11 @@ export default defineComponent({
       isLoading.value = true;
 
       try {
-        await Promise.all([
-          getCompanyDepartments(),
-          fetchDynamicLists(),
-          fetchUploadUsers(),
-          getCompanyTag(),
-          fetchCompanyExportOperations(readCompanyId(store)),
-        ]);
+        await getCompanyDepartments();
+        await fetchDynamicLists();
+        await getCompanyUsers();
+        await getCompanyTag();
+        await fetchCompanyExportOperations(readCompanyId(store));
 
         const uuid = router.currentRoute.query.uuid;
         if (uuid && typeof uuid === 'string') {
@@ -1549,7 +1540,6 @@ export default defineComponent({
       resetFilters,
       sortState,
       toggleSort,
-      companyUploadUsers,
       keywordList,
       pdfBlob,
       pdfName,
@@ -1620,7 +1610,7 @@ export default defineComponent({
       canExportCreateSimpleCount,
       canExportCreateSimpleCountV3,
       dynamicLists,
-      uploadUsers,
+      assigneeUsers,
       tags,
       companyDepartments,
       fetchDynamicLists,
@@ -1647,6 +1637,7 @@ export default defineComponent({
       exportOperations,
       sharedMessages,
       m,
+      users,
     };
   },
 });

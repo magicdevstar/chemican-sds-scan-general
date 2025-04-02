@@ -2,7 +2,7 @@ import { Department } from '@/interfaces/model/general/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
 
 export interface DynamicListResultFilterCriteria {
-  uploadUsers: string[];
+  assigneeUsers: string[];
   tags: TagResponse[];
   departments: Department[];
   pdfName?: string;
