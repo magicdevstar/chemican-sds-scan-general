@@ -116,7 +116,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     companyId: string;
     data: GetCompanySdsesRequestQuery;
   }): Promise<void> => {
-    if (data.data.limit > 4999) {
+    if (data.data.limit > 500) {
       const limit = 500;
       let offset = 0;
       let hasMoreData = true;
@@ -141,7 +141,7 @@ export const useSdsComposable = (): UseSdsComposable => {
           hasMoreData = false;
         }
 
-        if (limit * offset > 4999) {
+        if (limit * offset > 9999) {
           hasMoreData = false;
         }
       }

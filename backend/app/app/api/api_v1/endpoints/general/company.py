@@ -2932,13 +2932,13 @@ async def batch_patch_sdses_csv(
 
 # Update SDS Datas With Uploaded CSV data
 def process_sds_updates(db: Session, update_data: dict, company_id: str):
-    uuid = update_data['ファイルの固有ID']
-    pdf_name = update_data['PDFのファイル名']
-    risk_assess_date = update_data['リスクアセスメント実施日']
-    supplier_confirmation_date = update_data['サプライヤーへの確認日']
-    department_names = update_data['担当部署'].split(',')
-    tag_names = update_data['タグ'].split(',')
-    product_codes = update_data['製品コード'].split(',') or []
+    uuid = update_data['sdsID']
+    pdf_name = update_data['pdfName']
+    risk_assess_date = update_data['riskAssessDate']
+    supplier_confirmation_date = update_data['supplierConfirmationDate']
+    department_names = update_data['department'].split(',')
+    tag_names = update_data['tag'].split(',')
+    product_codes = update_data['productCode'].split(',') or []
 
     departments: List[Department] = []
     tags: List[Tag] = []
@@ -3006,24 +3006,24 @@ def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str,
     response = initialize_preview_response(len(parsed_data))
     
     for item in parsed_data:
-        if 'ファイルの固有ID' not in item:
+        if 'sdsID' not in item:
             response['status_code'] = 422
             response['error']['msg'] = Translator.t('messages.encode_type_invalid')
             return JSONResponse(status_code=422, content=response)
 
-        if 'ファイルの固有ID' in item and not item['ファイルの固有ID']:
+        if 'sdsID' in item and not item['sdsID']:
             response['status_code'] = 422
             response['error']['msg'] = Translator.t('messages.sds_id_is_not_null')
             return JSONResponse(status_code=422, content=response)
 
         stored_sds_ids = [sds.uuid for sds in sdses]
-        if item['ファイルの固有ID'] not in stored_sds_ids:
+        if item['sdsID'] not in stored_sds_ids:
             response['status_code'] = 422
             response['error']['msg'] = f"{Translator.t('messages.sds_id_is_not_exist')} {item['PDFのファイル名']}"
             return JSONResponse(status_code=422, content=response)
 
         try:
-            sds = crud.sds.get_sds(db=db, uuid=item['ファイルの固有ID'])
+            sds = crud.sds.get_sds(db=db, uuid=item['sdsID'])
             validate_update(db, sds, item, response, company_id, user_permissions, current_user)
         except (ValueError, PermissionError) as e:
             handle_validation_errors(response, e)
@@ -3044,12 +3044,12 @@ def initialize_preview_response(total: int) -> dict:
     }
 
 def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_id: str, user_permissions: list, current_user: User):
-    pdf_name = item['PDFのファイル名']
-    risk_assess_date = item['リスクアセスメント実施日']
-    supplier_confirmation_date = item['サプライヤーへの確認日']
-    product_codes = item['製品コード'].split(',')
-    tags = item['タグ'].split(',')
-    departments = item['担当部署'].split(',')
+    pdf_name = item['pdfName']
+    risk_assess_date = item['riskAssessDate']
+    supplier_confirmation_date = item['supplierConfirmationDate']
+    product_codes = item['department'].split(',')
+    tags = item['tag'].split(',')
+    departments = item['productCode'].split(',')
 
     stored_tags = [t.name for t in sds.tags] or ['']
     stored_departments = [d.name for d in sds.departments] or ['']
@@ -3136,9 +3136,9 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
     failed_num = 0
     try:
         for item in parsed_data:
-            sds = next((s for s in sdses if s.uuid == item['ファイルの固有ID']), None)
+            sds = next((s for s in sdses if s.uuid == item['sdsID']), None)
             if not sds:
-                # cloud_logger.warning(f"SDS not found for UUID: {item['ファイルの固有ID']}")
+                # cloud_logger.warning(f"SDS not found for UUID: {item['sdsID']}")
                 failed_num += 1
                 continue
 
