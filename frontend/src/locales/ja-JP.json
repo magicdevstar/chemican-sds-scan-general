@@ -764,7 +764,6 @@
   "views.pages.sdsIndex.SdsIndexPage.sdsFileIsNotPdf": "ファイルがpdfではありません。",
   "views.pages.sdsIndex.SdsIndexPage.sdsIdIsNotExist": "SDS IDに該当するSDSが存在しません。",
   "views.pages.sdsIndex.SdsIndexPage.sdsIdIsNotNull": "SDS IDは空にできません。",
-  "views.pages.sdsIndex.SdsIndexPage.sdsNameIncludeBrokenCharcter": "SDS 名に壊れた文字が含まれています。",
   "views.pages.sdsIndex.SdsIndexPage.sdsNameIsNotNull": "SDS名は空にできません。",
   "views.pages.sdsIndex.SdsIndexPage.sdsProductCodeDuplicated": "同一の製品コード名が複数入力されています。",
   "views.pages.sdsIndex.SdsIndexPage.sdsRiskAssessDateType": "リスクアセスメント実施日は YYYY-MM-DD 形式である必要があります。",

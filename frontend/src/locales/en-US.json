@@ -764,7 +764,6 @@
   "views.pages.sdsIndex.SdsIndexPage.sdsFileIsNotPdf": "The extension is not .pdf",
   "views.pages.sdsIndex.SdsIndexPage.sdsIdIsNotExist": "Can't be non-existing ID",
   "views.pages.sdsIndex.SdsIndexPage.sdsIdIsNotNull": "SDS Id can't be null",
-  "views.pages.sdsIndex.SdsIndexPage.sdsNameIncludeBrokenCharcter": "The SDS name contains corrupted characters.",
   "views.pages.sdsIndex.SdsIndexPage.sdsNameIsNotNull": "SDS Name can't be null",
   "views.pages.sdsIndex.SdsIndexPage.sdsProductCodeDuplicated": "There are multiple entries for the product code.",
   "views.pages.sdsIndex.SdsIndexPage.sdsRiskAssessDateType": "The Risk assess date needs to be in 'YYYY-MM-DD' format.",
