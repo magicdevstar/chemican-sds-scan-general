@@ -1,6 +1,6 @@
 import { Department } from '@/interfaces/model/general/department';
 import { Attachment } from '@/interfaces/model/general/attachment';
-import { User } from '@/interfaces/model/general/user';
+import { User } from '@/interfaces/vuex/user';
 import { TagResponse } from './tag';
 import { ProductCode } from './product_code';
 
@@ -16,6 +16,7 @@ export interface Sds {
   status_id: number;
   timestamp: number;
   departments: Department[];
+  assignee_users: User[];
   created_by: string;
   created_user: User | null;
   updated_by: string;

@@ -36,8 +36,8 @@ class User(BaseModel):
         order_by="Department.created_at.asc()",
         lazy="joined"
     )
-    created_sdses = relationship("Sds", back_populates="created_user", foreign_keys=[Sds.created_by])
-    updated_sdses = relationship("Sds", back_populates="updated_user", foreign_keys=[Sds.updated_by])
+    created_sdses = relationship("Sds", back_populates="created_user", foreign_keys=[Sds.created_by], lazy="noload")
+    updated_sdses = relationship("Sds", back_populates="updated_user", foreign_keys=[Sds.updated_by], lazy="noload")
     created_dynamic_lists = relationship("DynamicList", back_populates="created_user", lazy="noload")
     assistant_log_reconfirmation = relationship(
         "AssistantLogReconfirmation", back_populates="user", uselist=True, lazy="noload"
@@ -45,4 +45,4 @@ class User(BaseModel):
     blocked = relationship("BlockedUser", back_populates="users", uselist=False, lazy="noload")
     used_user_tokens = relationship("UsedUserToken", back_populates="user", uselist=True, lazy="noload")
     locale = Column(String, nullable=False, default="ja-JP")
-    
+    assigned_sdses = relationship("Sds", secondary="sds_assignee", back_populates="assignee_users", lazy="noload")

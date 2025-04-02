@@ -356,24 +356,9 @@
                   :label="$t(sharedMessages.status)"
                   :placeholder="$t(sharedMessages.selectPlease)"
                   :text-field-placeholder="$t(m.searchStatus)"
-                  :select-list="statusOptions"
-                  :select-value="filterCriteriaTemp.status"
-                  :current-filtered-items="
-                    filterCriteriaTemp.status.map((state) => ({
-                      value: state,
-                      title: $t(
-                        statusOptions.find((option) => option.value === state)
-                          .title
-                      ),
-                    }))
-                  "
-                  @handleInput="filterCriteriaTemp.status = $event"
-                  @handleRemove="
-                    filterCriteriaTemp.status =
-                      filterCriteriaTemp.status.filter(
-                        (state) => state !== $event
-                      )
-                  "
+                  :options="statusOptions"
+                  :selected-values="filterCriteriaTemp.status"
+                  @onChange="filterCriteriaTemp.status = $event"
                 />
               </v-col>
 
@@ -382,24 +367,9 @@
                   :label="$t(sharedMessages.creator)"
                   :placeholder="$t(sharedMessages.selectPlease)"
                   :text-field-placeholder="$t(m.searchCreator)"
-                  :select-list="filteredCreatorOptions"
-                  :select-value="filterCriteriaTemp.creator"
-                  :current-filtered-items="
-                    filterCriteriaTemp.creator.map((creator) => ({
-                      value: creator,
-                      title:
-                        creator === ''
-                          ? $t(sharedMessages.defaultUser)
-                          : creator,
-                    }))
-                  "
-                  @handleInput="filterCriteriaTemp.creator = $event"
-                  @handleRemove="
-                    filterCriteriaTemp.creator =
-                      filterCriteriaTemp.creator.filter(
-                        (creator) => creator !== $event
-                      )
-                  "
+                  :options="filteredCreatorOptions"
+                  :selected-values="filterCriteriaTemp.creator"
+                  @onChange="filterCriteriaTemp.creator = $event"
                 />
               </v-col>
             </v-row>

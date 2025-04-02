@@ -24,7 +24,7 @@ locale = {
   'sds_supplier_confirmation_date_type': "サプライヤーへの確認日は'YYYY-MM-DD'形式である必要があります。",  
   'sds_department_charator_issue': "部署名には日本語、アルファベット、数字などを使用してください（文頭には特殊文字は使用できません）。",  
   'sds_department_non_exist': "部署名が無効です。",
-  'sds_department_edit_permison': "SDS を編集する権限がありません。",
+  'sds_department_edit_permison': "管理者以外は、他部署のSDSを編集することはできません。",
   'send_csv_download_email_subject': "[ケミカン]CSVファイルでのSDS一括編集が完了いたしました。",
   'send_csv_download_email_body': """
 **{}様** <br/>

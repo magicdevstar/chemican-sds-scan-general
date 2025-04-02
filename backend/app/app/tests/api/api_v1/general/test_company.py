@@ -723,6 +723,7 @@ def test_post_sds(
         assert sds.replaced_name == filename
         assert sds.company_id == company.uuid
         assert sds.updated_by == user.uuid
+        assert sds.assignee_users[0].uuid == user.uuid
         assert sds.deleted_at is None
         assert sds.published_at is None
         assert sds.note == customer_company_sds_note
