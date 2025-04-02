@@ -260,7 +260,7 @@ import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { readUserLocale } from '@/store/main/getters';
-import Encoding from 'encoding-japanese';
+// import Encoding from 'encoding-japanese';
 import { ProductCode } from '@/interfaces/model/general/product_code';
 import VueI18n from 'vue-i18n';
 import {
