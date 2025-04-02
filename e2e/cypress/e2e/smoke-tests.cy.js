@@ -401,7 +401,7 @@ describe('Smoke Tests', () => {
           'SDS改訂日',
           'PDFアップロード日',
           '分析ステータス',
-          'アップロードユーザー',
+          '担当ユーザー',
           'タグ',
           '部署',
         ];
@@ -424,7 +424,7 @@ describe('Smoke Tests', () => {
         cy.findByRole('columnheader', { name: /製品名/ }).should('be.visible');
         cy.findByRole('columnheader', { name: /製造者/ }).should('be.visible');
         cy.findByRole('columnheader', { name: '分析ステータス' }).should(
-          'be.exist'
+          'be.visible'
         );
         cy.findByRole('columnheader', { name: /SDS改訂日/ }).should('exist');
         cy.findByRole('columnheader', {
@@ -434,6 +434,9 @@ describe('Smoke Tests', () => {
           'exist'
         );
         cy.findByRole('columnheader', { name: /PDFアップロード日/ }).should(
+          'exist'
+        );
+        cy.findByRole('columnheader', { name: /担当ユーザー/ }).should(
           'exist'
         );
         cy.findByRole('columnheader', { name: /担当部署/ }).should('exist');
@@ -456,7 +459,7 @@ describe('Smoke Tests', () => {
         cy.findByRole('cell', { name: /分析完了/ }).should('exist'); // Status
         cy.findByRole('cell', { name: /2024年10月22日/ }).should('exist'); // SDS revision date
         cy.findByRole('cell', { name: /2025年03月05日/ }).should('exist'); // PDF upload date
-        cy.findByTextContent(/ユーザー  クライアント/).should('exist'); // Uploader
+        cy.findByRole('cell', { name: /ユーザー クライアント/}).should('exist'); // Assignee
       });
 
     // There should be 50 rows in the table +1 header row

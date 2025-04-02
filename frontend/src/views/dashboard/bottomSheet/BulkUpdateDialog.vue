@@ -36,28 +36,17 @@
                         :text-field-placeholder="
                           $t(sharedMessages.searchDepartment)
                         "
-                        :select-list="
+                        :options="
                           convertAnyListToSelectList(
                             companyDepartments,
                             'uuid',
                             'name'
                           )
                         "
-                        :select-value="selectedDepartments.map((d) => d.uuid)"
-                        :current-filtered-items="
-                          convertAnyListToSelectList(
-                            selectedDepartments,
-                            'uuid',
-                            'name'
-                          )
+                        :selected-values="
+                          selectedDepartments.map((d) => d.uuid)
                         "
-                        @handleInput="updateSelectDepartments($event)"
-                        @handleRemove="
-                          removeDepartment(
-                            companyDepartments.find((d) => d.uuid === $event)
-                              ?.uuid
-                          )
-                        "
+                        @onChange="updateSelectDepartments($event)"
                       />
                     </v-col>
                   </v-row>

@@ -14,6 +14,7 @@ from .crud_dynamic_list import dynamic_list
 from .crud_dynamic_list_result import dynamic_list_result
 from .crud_dynamic_list_version import dynamic_list_version
 from .crud_sds import sds
+from .crud_sds_assignee import sds_assignee
 from .crud_sds_department import sds_department
 from .crud_sds_section_updated_by_ai import sds_section_update_by_ai
 from .crud_sds_section import sds_section
