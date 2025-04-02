@@ -260,7 +260,6 @@ import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { readUserLocale } from '@/store/main/getters';
-// import Encoding from 'encoding-japanese';
 import { ProductCode } from '@/interfaces/model/general/product_code';
 import VueI18n from 'vue-i18n';
 import {
@@ -953,12 +952,6 @@ export default defineComponent({
           type: 'text/csv;charset=shift-jis;',
         });
 
-        // const unicodeArray = Encoding.stringToCode(response);
-        // const sjisArray = Encoding.convert(unicodeArray, 'SJIS', 'UNICODE');
-        // const blob = new Blob([new Uint8Array(sjisArray)], {
-        //   type: 'text/csv;charset=shift-jis;',
-        // });
-
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
         link.download = 'sds-data.csv';
@@ -1191,7 +1184,6 @@ export default defineComponent({
         }
 
         if (storedSds[0] && fixStr(pdfName) !== fixStr(storedSds[0]['name'])) {
-          console.log(fixStr(pdfName), fixStr(storedSds[0]['name']));
           nameChangedNumber.value += 1;
           !isAdded && changedCsvData.value.push(csvData);
           isAdded = true;
