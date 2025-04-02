@@ -33,6 +33,7 @@ from app.plugin.aws import send_email
 from app.schemas import DepartmentCreate
 from app.schemas.company import CompanyUpdate
 from app.schemas.sds import SdsCreate, SdsUpdateName, SdsUpdateAssessedDate, SdsUpdateSupplierConfirmedDate
+from app.schemas.sds_assignee import SdsAssigneeCreate
 from app.schemas.sds_department import SdsDepartmentCreate
 from app.schemas.sds_section8 import SdsSection8Create
 from app.schemas.sds_section14 import SdsSection14Create
@@ -650,7 +651,8 @@ async def post_sdses(
                 detail=Translator.t('messages.unauthorized_role'),
             )
 
-        obj_in_list: list[SdsCreate] = []
+        obj_in_sds_list: list[SdsCreate] = []
+        obj_in_sds_assignee_list: list[SdsAssigneeCreate] = []
         obj_in_tag_list: list[SdsTagCreate] = []
         for sdsItem in body.sds_list:
             # アップロードするデータを初期化
@@ -693,7 +695,11 @@ async def post_sdses(
                     deleted_at=None,
                 ),
             )
-            obj_in_list.append(sds)
+            obj_in_sds_list.append(sds)
+            obj_in_sds_assignee_list.append(SdsAssigneeCreate(
+                sds_id=sds_uuid,
+                user_id=current_user.uuid,
+            ))
             if sdsItem.tags is not None:
                 for item in sdsItem.tags:
                     if crud.tag.is_company_tag(db=db, tag_id=item.id, company_id=company_id):
@@ -704,7 +710,8 @@ async def post_sdses(
                         )
                         obj_in_tag_list.append(sdsTag)
 
-        sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
+        sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_sds_list)
+        crud.sds_assignee.create_bulk(db=db, list_obj_in=obj_in_sds_assignee_list)
         sdsTag = crud.sdsTag.create_bulk(db=db, list_obj_in=obj_in_tag_list)
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
@@ -1235,6 +1242,7 @@ class UpdateSdsBody(BaseModel):
     name: str = Field(default="")
     department_id_list: List[str] = Field(default=[])
     tag_id_list: List[str] = Field(default=[])
+    assignee_user_id_list: List[str] = Field(default=[])
     note: str = Field(default="")
     attachments: List[schemas.sds_attachment.SdsAttachment] = Field(default=[])
     product_codes: List[schemas.sds_product_code.SdsProductCode] = Field(default=[])
@@ -1328,6 +1336,13 @@ async def update_sds(
             tag_id=t,
         ) for t in body.tag_id_list]
         crud.sdsTag.update_tags(db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in)
+
+        # 紐づく担当ユーザーを更新
+        sds_assignee_in_list = [SdsAssigneeCreate(
+            sds_id=sds_id,
+            user_id=u,
+        ) for u in body.assignee_user_id_list]
+        crud.sds_assignee.update(db, sds_id=sds_id, list_obj_in=sds_assignee_in_list)
 
         existing_attachments = crud.sds_attachment.get_by_sds_id(db, sds_id=sds_id)
         existing_attachments_uuids = { attachment.uuid for attachment in existing_attachments }
@@ -1868,6 +1883,7 @@ class UpdateReconfirmationSdsBody(BaseModel):
     assessed_at: Optional[datetime.date] = Field(default=None)
     department_id_list: List[str] = Field(default=[])
     tag_id_list: List[int] = Field(default=[])
+    assignee_user_id_list: List[str] = Field(default=[])
     note: str = Field(default="")
 
     @field_validator("note")
@@ -1947,6 +1963,12 @@ def update_reconfirmation_sds(
         crud.sdsTag.update_tags(
             db, company_id=company_id, sds_id=sds_id, obj_in=tag_obj_in
         )
+
+        sds_assignee_in_list = [SdsAssigneeCreate(
+            sds_id=sds_id,
+            user_id=u,
+        ) for u in body.assignee_user_id_list]
+        crud.sds_assignee.update(db, sds_id=sds_id, list_obj_in=sds_assignee_in_list)
 
         crud.sds_section.update_user_managed(
             db=db,
@@ -2910,13 +2932,13 @@ async def batch_patch_sdses_csv(
 
 # Update SDS Datas With Uploaded CSV data
 def process_sds_updates(db: Session, update_data: dict, company_id: str):
-    uuid = update_data['ファイルの固有ID']
-    pdf_name = update_data['PDFのファイル名']
-    risk_assess_date = update_data['リスクアセスメント実施日']
-    supplier_confirmation_date = update_data['サプライヤーへの確認日']
-    department_names = update_data['担当部署'].split(',')
-    tag_names = update_data['タグ'].split(',')
-    product_codes = update_data['製品コード'].split(',') or []
+    uuid = update_data['sdsID']
+    pdf_name = update_data['pdfName']
+    risk_assess_date = update_data['riskAssessDate']
+    supplier_confirmation_date = update_data['supplierConfirmationDate']
+    department_names = update_data['department'].split(',')
+    tag_names = update_data['tag'].split(',')
+    product_codes = update_data['productCode'].split(',') or []
 
     departments: List[Department] = []
     tags: List[Tag] = []
@@ -2984,24 +3006,24 @@ def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str,
     response = initialize_preview_response(len(parsed_data))
     
     for item in parsed_data:
-        if 'ファイルの固有ID' not in item:
+        if 'sdsID' not in item:
             response['status_code'] = 422
             response['error']['msg'] = Translator.t('messages.encode_type_invalid')
             return JSONResponse(status_code=422, content=response)
 
-        if 'ファイルの固有ID' in item and not item['ファイルの固有ID']:
+        if 'sdsID' in item and not item['sdsID']:
             response['status_code'] = 422
             response['error']['msg'] = Translator.t('messages.sds_id_is_not_null')
             return JSONResponse(status_code=422, content=response)
 
         stored_sds_ids = [sds.uuid for sds in sdses]
-        if item['ファイルの固有ID'] not in stored_sds_ids:
+        if item['sdsID'] not in stored_sds_ids:
             response['status_code'] = 422
             response['error']['msg'] = f"{Translator.t('messages.sds_id_is_not_exist')} {item['PDFのファイル名']}"
             return JSONResponse(status_code=422, content=response)
 
         try:
-            sds = crud.sds.get_sds(db=db, uuid=item['ファイルの固有ID'])
+            sds = crud.sds.get_sds(db=db, uuid=item['sdsID'])
             validate_update(db, sds, item, response, company_id, user_permissions, current_user)
         except (ValueError, PermissionError) as e:
             handle_validation_errors(response, e)
@@ -3022,12 +3044,12 @@ def initialize_preview_response(total: int) -> dict:
     }
 
 def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_id: str, user_permissions: list, current_user: User):
-    pdf_name = item['PDFのファイル名']
-    risk_assess_date = item['リスクアセスメント実施日']
-    supplier_confirmation_date = item['サプライヤーへの確認日']
-    product_codes = item['製品コード'].split(',')
-    tags = item['タグ'].split(',')
-    departments = item['担当部署'].split(',')
+    pdf_name = item['pdfName']
+    risk_assess_date = item['riskAssessDate']
+    supplier_confirmation_date = item['supplierConfirmationDate']
+    product_codes = item['department'].split(',')
+    tags = item['tag'].split(',')
+    departments = item['productCode'].split(',')
 
     stored_tags = [t.name for t in sds.tags] or ['']
     stored_departments = [d.name for d in sds.departments] or ['']
@@ -3114,9 +3136,9 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
     failed_num = 0
     try:
         for item in parsed_data:
-            sds = next((s for s in sdses if s.uuid == item['ファイルの固有ID']), None)
+            sds = next((s for s in sdses if s.uuid == item['sdsID']), None)
             if not sds:
-                # cloud_logger.warning(f"SDS not found for UUID: {item['ファイルの固有ID']}")
+                # cloud_logger.warning(f"SDS not found for UUID: {item['sdsID']}")
                 failed_num += 1
                 continue
 

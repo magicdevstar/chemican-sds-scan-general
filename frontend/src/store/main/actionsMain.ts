@@ -34,7 +34,7 @@ import {
 import {
   actionCreateCompanyUser,
   actionDeleteCompanyUser,
-  actionGetCompanyUser,
+  actionGetCompanyUsers,
   actionGetCompanyUserCsv,
   actionPostCompanyUserCsv,
   actionResetCompanyUserPassword,
@@ -372,7 +372,7 @@ export const actionsMain = {
   actionUpdateCompanyDepartment,
   actionDeleteCompanyDepartment,
 
-  actionGetCompanyUser,
+  actionGetCompanyUsers,
   actionCreateCompanyUser,
   actionUpdateCompanyUser,
   actionResetCompanyUserPassword,
@@ -551,6 +551,9 @@ export const actionsMain = {
     }
   ) {
     try {
+      if (!context.state.token) {
+        return;
+      }
       await generalApi.logout(context.state.token);
     } catch (e) {
       if (axios.isAxiosError(e)) {
@@ -925,29 +928,6 @@ export const actionsMain = {
       throw axiosError;
     }
   },
-
-  async actionGetCompanyUploadUsers(
-    context: MainContext,
-    payload: {
-      companyId: string;
-    }
-  ) {
-    try {
-      const response = await generalApi.getCompanyUploadUsers(
-        context.state.token,
-        payload.companyId
-      );
-      return response;
-    } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
-
   async actionGetCompanySdses(
     context: MainContext,
     payload: {
@@ -1670,8 +1650,8 @@ export const dispatchRemoveNotification = dispatch(
 export const dispatchPasswordRecovery = dispatch(actionsMain.passwordRecovery);
 export const dispatchResetPassword = dispatch(actionsMain.resetPassword);
 export const dispatchActivateUser = dispatch(actionsMain.actionActivateUser);
-export const dispatchGetCompanyUser = dispatch(
-  actionsMain.actionGetCompanyUser
+export const dispatchGetCompanyUsers = dispatch(
+  actionsMain.actionGetCompanyUsers
 );
 export const dispatchCreateCompanyUser = dispatch(
   actionsMain.actionCreateCompanyUser
@@ -1686,9 +1666,6 @@ export const dispatchPostCompanyUserCsv = dispatch(
   actionsMain.actionPostCompanyUserCsv
 );
 export const dispatchGetCompanySds = dispatch(actionsMain.actionGetCompanySds);
-export const dispatchGetCompanyUploadUsers = dispatch(
-  actionsMain.actionGetCompanyUploadUsers
-);
 export const dispatchGetCompanySdses = dispatch(
   actionsMain.actionGetCompanySdses
 );

@@ -246,12 +246,10 @@
             </v-col>
             <v-col cols="3">
               <SelectInTextField
-                :label="$t(sharedMessages.uploadUser)"
-                :select-list="userOptions"
-                :select-value="formFilterParams.uploadUsers"
-                :current-filtered-items="currentFilteredUsers"
-                @handleInput="handleChangeInput('uploadUsers', $event)"
-                @handleRemove="removeItem('uploadUsers', $event)"
+                :label="$t(sharedMessages.assignee)"
+                :options="userOptions"
+                :selected-values="formFilterParams.assigneeUsers"
+                @onChange="handleChangeInput('assigneeUsers', $event)"
               />
             </v-col>
             <v-col cols="3">
@@ -263,11 +261,9 @@
             <v-col cols="3">
               <SelectInTextField
                 :label="$t(sharedMessages.departments)"
-                :select-list="departmentOptions"
-                :select-value="formFilterParams.departmentUuids"
-                :current-filtered-items="currentFilteredDepartments"
-                @handleInput="handleChangeInput('departmentUuids', $event)"
-                @handleRemove="removeItem('departmentUuids', $event)"
+                :options="departmentOptions"
+                :selected-values="formFilterParams.departmentUuids"
+                @onChange="handleChangeInput('departmentUuids', $event)"
               />
             </v-col>
           </v-row>
@@ -275,11 +271,9 @@
             <v-col cols="6">
               <SelectInTextField
                 :label="$t(sharedMessages.checklist)"
-                :select-list="dynamicListOptions"
-                :select-value="formFilterParams.dynamicListIds"
-                :current-filtered-items="currentFilteredDynamicLists"
-                @handleInput="handleChangeInput('dynamicListIds', $event)"
-                @handleRemove="removeItem('dynamicListIds', $event)"
+                :options="dynamicListOptions"
+                :selected-values="formFilterParams.dynamicListIds"
+                @onChange="handleChangeInput('dynamicListIds', $event)"
               />
             </v-col>
           </v-row>
@@ -344,7 +338,7 @@ type Props = {
 
 type FilterKey = Extract<
   SdsesFilterParamsKeys,
-  'statusGroupId' | 'uploadUsers' | 'departmentUuids' | 'dynamicListIds'
+  'statusGroupId' | 'assigneeUsers' | 'departmentUuids' | 'dynamicListIds'
 >;
 
 const props = defineProps<Props>();
@@ -387,7 +381,7 @@ const currentFilterStatus = computed(() =>
 
 const currentFilteredUsers = computed(() =>
   props.userOptions.filter((u) =>
-    props.formFilterParams.uploadUsers.includes(u.value)
+    props.formFilterParams.assigneeUsers.includes(u.value)
   )
 );
 
@@ -407,7 +401,7 @@ const filterType = (key: FilterKey) => {
   switch (key) {
     case 'statusGroupId':
       return currentFilterStatus.value;
-    case 'uploadUsers':
+    case 'assigneeUsers':
       return currentFilteredUsers.value;
     case 'departmentUuids':
       return currentFilteredDepartments.value;

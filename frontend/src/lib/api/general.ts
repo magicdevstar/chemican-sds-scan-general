@@ -239,7 +239,7 @@ export const generalApi = {
   async activateUser(data: { token: string }) {
     return axios.put(`${apiUrl}/api/v1/signup/activation`, data);
   },
-  async getCompanyUser(token: string, companyId: string) {
+  async getCompanyUsers(token: string, companyId: string) {
     return axios.get<CompanyUsersShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/users`,
       authHeaders(token)
@@ -283,14 +283,6 @@ export const generalApi = {
       authHeaders(token)
     );
   },
-
-  async getCompanyUploadUsers(token: string, companyId: string) {
-    return axios.get<Array<UserShowResponse>>(
-      `${apiUrl}/api/v1/companies/${companyId}/users`,
-      authHeaders(token)
-    );
-  },
-
   async getCompanySdses(
     token: string,
     companyId: string,
