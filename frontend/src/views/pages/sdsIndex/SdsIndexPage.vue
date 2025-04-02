@@ -302,6 +302,7 @@ const m = defineMessages({
   sdsTagDuplicated: '同一のタグ名が複数入力されています。',
   sdsProductCodeDuplicated: '同一の製品コード名が複数入力されています。',
   sdsDateNonChanged: 'csvデータには変更はありません。',
+  sdsNameIncludeBrokenCharcter: 'SDS 名に壊れた文字が含まれています。',
 });
 
 interface ErrorMsg {
@@ -945,11 +946,18 @@ export default defineComponent({
             page: page,
           },
         });
-        const unicodeArray = Encoding.stringToCode(response);
-        const sjisArray = Encoding.convert(unicodeArray, 'SJIS', 'UNICODE');
-        const blob = new Blob([new Uint8Array(sjisArray)], {
+        const encoder = new TextEncoder();
+        const data = encoder.encode('\uFEFF' + response);
+
+        const blob = new Blob([data], {
           type: 'text/csv;charset=shift-jis;',
         });
+
+        // const unicodeArray = Encoding.stringToCode(response);
+        // const sjisArray = Encoding.convert(unicodeArray, 'SJIS', 'UNICODE');
+        // const blob = new Blob([new Uint8Array(sjisArray)], {
+        //   type: 'text/csv;charset=shift-jis;',
+        // });
 
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
@@ -1164,6 +1172,15 @@ export default defineComponent({
           validationMsgs.errorCount += 1;
           validationMsgs.pdfName.push(validationMsg);
         }
+        if (pdfName && /[\u003F\uFFFD]/.test(pdfName)) {
+          const validationMsg: ErrorMsg = {
+            rowIndex: rowIndex + 1,
+            message: `${$t(m.sdsNameIncludeBrokenCharcter)}`,
+          };
+          validationMsgs.errorCount += 1;
+          validationMsgs.pdfName.push(validationMsg);
+        }
+
         if (pdfName && pdfName.split('.').pop()?.toLowerCase() !== 'pdf') {
           const validationMsg: ErrorMsg = {
             rowIndex: rowIndex + 1,
