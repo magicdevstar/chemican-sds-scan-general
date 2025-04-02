@@ -491,6 +491,7 @@ const applyFilters = () => {
   filterCriteria.value = { ...filterCriteriaTemp.value };
   const value = filteredDynamicLists;
   emits('update:filteredDynamicLists', value);
+  cancelFilters();
 };
 
 const resetFilters = () => {
