@@ -301,6 +301,7 @@ const m = defineMessages({
   sdsDepartmentDuplicated: '同一の部署名が複数入力されています。',
   sdsTagDuplicated: '同一のタグ名が複数入力されています。',
   sdsProductCodeDuplicated: '同一の製品コード名が複数入力されています。',
+  sdsDateNonChanged: 'csvデータには変更はありません。',
 });
 
 interface ErrorMsg {
@@ -978,60 +979,67 @@ export default defineComponent({
     ): Promise<void> => {
       isDisableSdsBulkCsvDialog.value = hideParentModal;
       let response = null;
-      try {
-        isVisibleCsvBulkUpdateProcessingDialog.value = true;
-        const dateTypeChangedCsvData = updateCSVFileDateFormatType(
-          changedCsvData.value
-        );
-        if (dateTypeChangedCsvData.length > 500) {
-          const chunkedSdsList = chunkArray(dateTypeChangedCsvData, 500);
-          for (let chunk of chunkedSdsList) {
+      if (changedCsvData.value.length) {
+        try {
+          isVisibleCsvBulkUpdateProcessingDialog.value = true;
+          const dateTypeChangedCsvData = updateCSVFileDateFormatType(
+            changedCsvData.value
+          );
+          if (dateTypeChangedCsvData.length > 500) {
+            const chunkedSdsList = chunkArray(dateTypeChangedCsvData, 500);
+            for (let chunk of chunkedSdsList) {
+              response = await uploadSelectedSdsesCSV({
+                companyId: store.state.main.company.uuid,
+                data: {
+                  ...convertFilterParamsToRequest(currentFilterParams.value),
+                  sds_uuid_list: chunk.map((sds) => sds.sdsID),
+                  is_selected_whole_sdses: false,
+                  keyword_list: keywordList.value,
+                  sds_data: JSON.stringify(chunk),
+                  limit: chunk.length,
+                  page: page.value - 1,
+                  isApproved,
+                },
+              });
+            }
+          } else {
             response = await uploadSelectedSdsesCSV({
               companyId: store.state.main.company.uuid,
               data: {
                 ...convertFilterParamsToRequest(currentFilterParams.value),
-                sds_uuid_list: chunk.map((sds) => sds.sdsID),
+                sds_uuid_list: dateTypeChangedCsvData.map((sds) => sds.sdsID),
                 is_selected_whole_sdses: false,
                 keyword_list: keywordList.value,
-                sds_data: JSON.stringify(chunk),
-                limit: chunk.length,
+                sds_data: JSON.stringify(dateTypeChangedCsvData),
+                limit: isSelectedWholeSdses.value
+                  ? limit.value
+                  : selectedSdses.value.length,
                 page: page.value - 1,
                 isApproved,
               },
             });
           }
-        } else {
-          response = await uploadSelectedSdsesCSV({
-            companyId: store.state.main.company.uuid,
-            data: {
-              ...convertFilterParamsToRequest(currentFilterParams.value),
-              sds_uuid_list: dateTypeChangedCsvData.map((sds) => sds.sdsID),
-              is_selected_whole_sdses: false,
-              keyword_list: keywordList.value,
-              sds_data: JSON.stringify(dateTypeChangedCsvData),
-              limit: isSelectedWholeSdses.value
-                ? limit.value
-                : selectedSdses.value.length,
-              page: page.value - 1,
-              isApproved,
-            },
-          });
-        }
-        if (response) {
+          if (response) {
+            commitAddNotification(store, {
+              messageKey: '選択したSDSを更新しました。',
+              color: 'success',
+            });
+            selectedSdses.value = [];
+          }
+        } catch (error) {
+          isLoading.value = false;
           commitAddNotification(store, {
-            messageKey: '選択したSDSを更新しました。',
-            color: 'success',
+            messageKey: 'SDS の更新に失敗しました。',
+            color: 'error ',
           });
-          selectedSdses.value = [];
+        } finally {
+          isLoading.value = false;
         }
-      } catch (error) {
-        isLoading.value = false;
+      } else {
         commitAddNotification(store, {
-          messageKey: 'SDS の更新に失敗しました。',
-          color: 'error ',
+          messageKey: `${$t(m.sdsDateNonChanged)}`,
+          color: 'warning ',
         });
-      } finally {
-        isLoading.value = false;
       }
     };
 
@@ -1166,6 +1174,7 @@ export default defineComponent({
         }
 
         if (storedSds[0] && fixStr(pdfName) !== fixStr(storedSds[0]['name'])) {
+          console.log(fixStr(pdfName), fixStr(storedSds[0]['name']));
           nameChangedNumber.value += 1;
           !isAdded && changedCsvData.value.push(csvData);
           isAdded = true;
