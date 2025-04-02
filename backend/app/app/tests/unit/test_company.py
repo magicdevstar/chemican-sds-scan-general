@@ -197,12 +197,12 @@ def test_validate_update_success_pattern(
     sds.tags = [tags[0]]
     sds.product_codes = [SdsProductCode(product_code="0", uuid=product_code_uuid)]
     request_body = {
-        "PDFのファイル名": filename_column,
-        "リスクアセスメント実施日": assessed_at_column,
-        "サプライヤーへの確認日": supplier_confirmed_at_column,
-        "製品コード": product_code_column,
-        "タグ": tag_column,
-        "担当部署": department_column,
+        "pdfName": filename_column,
+        "riskAssessDate": assessed_at_column,
+        "supplierConfirmationDate": supplier_confirmed_at_column,
+        "productCode": product_code_column,
+        "tag": tag_column,
+        "department": department_column,
     }
 
     base_response = {
@@ -300,13 +300,13 @@ def test_process_sds_updates_pattern(
     sds.tags = [tags[0]]
     sds.product_codes = [SdsProductCode(product_code="0", uuid=product_code_uuid)]
     request_body = {
-        "ファイルの固有ID": sds_uuid,
-        "PDFのファイル名": filename_column,
-        "リスクアセスメント実施日": assessed_at_column,
-        "サプライヤーへの確認日": supplier_confirmed_at_column,
-        "製品コード": product_code_column,
-        "タグ": tag_column,
-        "担当部署": department_column,
+        "sdsID": sds_uuid,
+        "pdfName": filename_column,
+        "riskAssessDate": assessed_at_column,
+        "supplierConfirmationDate": supplier_confirmed_at_column,
+        "productCode": product_code_column,
+        "tag": tag_column,
+        "department": department_column,
     }
 
     process_sds_updates(db, request_body, company_id)
