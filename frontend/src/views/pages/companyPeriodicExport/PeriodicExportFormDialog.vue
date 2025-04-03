@@ -684,5 +684,5 @@ watch(
 </script>
 
 <style module lang="scss">
-@import './PeriodicExportFormDialog.scss';
+@import './PeriodicExportFormDialog.modules.scss';
 </style>

@@ -332,5 +332,5 @@ onMounted(async () => {
 </script>
 
 <style module lang="scss">
-@import './PeriodicExportTable.scss';
+@import './PeriodicExportTable.modules.scss';
 </style>
