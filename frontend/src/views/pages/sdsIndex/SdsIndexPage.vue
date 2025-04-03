@@ -272,6 +272,7 @@ import {
   updateCSVFileDateFormatType,
 } from '@/utils/csvValidation';
 import { isValidDateFormat } from '@/utils/datetime';
+import { departmentNamePattern } from '@/lib/regex';
 
 const locale = computed(() => readUserLocale(store));
 
@@ -1266,7 +1267,7 @@ export default defineComponent({
           }
           for (const department of seen) {
             if (department) {
-              if (/^[^a-zA-Z0-9\u3040-\u30FF\u4E00-\u9FFF]/.test(department)) {
+              if (!department.match(departmentNamePattern)) {
                 const validationMsg: ErrorMsg = {
                   rowIndex: rowIndex + 1,
                   message: `[${department}] ${$t(
