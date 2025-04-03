@@ -1,4 +1,7 @@
+import { addClerkCommands } from '@clerk/testing/cypress';
 import './commands';
+
+addClerkCommands({ Cypress, cy });
 
 beforeEach(() => {
   // Send a request to clear the mocks after each test

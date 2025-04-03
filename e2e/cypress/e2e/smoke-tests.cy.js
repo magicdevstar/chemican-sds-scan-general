@@ -1,8 +1,14 @@
+import { setupClerkTestingToken } from '@clerk/testing/cypress';
+
 // Basic smoke tests for critical application flows
 describe('Smoke Tests', () => {
   beforeEach(() => {
     // Drop and reseed the database before each test
     cy.dropAndSeedDb();
+
+    // Setup clerk testing tokens which bypasses bot protection
+    // required for automatic testing.
+    setupClerkTestingToken();
   });
 
   it('signs up a new user', () => {
@@ -13,8 +19,13 @@ describe('Smoke Tests', () => {
           score: 0.9,
         },
       },
+      // Instead of spamming new records in the Clerk test environment, we mock the
+      // response to simulate the creation of a new user. This mock can be removed
+      // to test the actual Clerk signup flow end-to-end.
+      'app.core.auth.create_clerk_user': {
+        status: 'success',
+      },
     });
-
     // Mock email sending to save them as artifact instead
     cy.request('POST', 'http://localhost:8000/api/v1/test/mock-email', {
       path: 'app.api.api_v1.endpoints.general.signup.send_email',
@@ -36,12 +47,6 @@ describe('Smoke Tests', () => {
       .prev()
       .click();
 
-    // Click on the recaptcha checkbox within its iframe
-    cy.frameLoaded('.recaptcha-wrapper iframe[src*="recaptcha"]');
-    cy.iframe('.recaptcha-wrapper iframe[src*="recaptcha"]')
-      .first()
-      .find('.recaptcha-checkbox-border')
-      .click();
     cy.findByRole('button', { name: /ケミカンを無料で使う/ })
       .should('be.visible')
       .and('not.be.disabled')
@@ -87,6 +92,12 @@ describe('Smoke Tests', () => {
   });
 
   it('handles password reset', () => {
+    const emailAddress = 'test+clerk_test@example.com';
+    cy.setBackendMocks({
+      'app.core.auth.update_clerk_user_password': {
+        success: true,
+      },
+    });
     // Mock the email sending to save them as artifact instead
     cy.request('POST', 'http://localhost:8000/api/v1/test/mock-email', {
       path: 'app.api.api_v1.endpoints.general.login.send_email',
@@ -95,9 +106,7 @@ describe('Smoke Tests', () => {
     // Initiate the password reset flow from the login screen
     cy.visit('/#/login');
     cy.findByRole('button', { name: /パスワードを忘れた方はこちら/ }).click();
-    cy.findByTextElementThatActsAsLabel('メールアドレス').type(
-      'test+client@example.com'
-    );
+    cy.findByTextElementThatActsAsLabel('メールアドレス').type(emailAddress);
 
     // Examine the email and extract the password reset URL
     cy.findByRole('button', { name: /パスワードを再発行/ }).click();
@@ -133,87 +142,37 @@ describe('Smoke Tests', () => {
     cy.findByTextElementThatActsAsLabel('メールアドレス').type(
       'test+client@example.com'
     );
+<<<<<<< HEAD
     cy.findByTextElementThatActsAsLabel('パスワード').type('Test2!Test2!');
+=======
+    cy.findByTextElementThatActsAsLabel('メールアドレス').type(emailAddress);
+
+    // WARNING: Since the Clerk password update was mocked, we need to use the old password.
+    // This last bit does hence not represent a true end-to-end test case. However, since there
+    // is no way to idempotently reset the Clerk password, we currently have no other choice.
+    cy.findByTextElementThatActsAsLabel('パスワード').type('Test1!Test1!');
+>>>>>>> 5208e2634 (♻️ Refactor E2Es to work with new Clerk authentication)
     cy.findByRole('button', { name: /ログイン/ }).click();
-    cy.wait('@loginRequest');
 
     // Verify navigation to SDS Index page or a known post-login element
     cy.findByTextContent(/SDS登録時の注意事項/).should('be.visible');
   });
 
   it('logs in and checks the dashboard', () => {
-    cy.intercept('POST', 'http://localhost:8000/api/v1/login/access-token').as(
-      'loginRequest'
-    );
     cy.visit('/#/login');
 
     // Enter login credentials
     cy.findByTextElementThatActsAsLabel('メールアドレス').type(
-      'test+client@example.com'
+      'test+clerk_test@example.com'
     );
     cy.findByTextElementThatActsAsLabel('パスワード').type('Test1!Test1!');
     cy.findByRole('button', { name: /ログイン/ }).click();
-    cy.wait('@loginRequest');
 
     // Verify navigation to SDS Index page or a known post-login element
     cy.findByTextContent(/SDS登録時の注意事項/).should('be.visible');
   });
 
   it('logs in with 2FA and checks the dashboard', () => {
-    // Set the user as 2FA enabled
-    cy.runSql(
-      `UPDATE "user" SET "tfa_phone_number" = '+811234567890' WHERE "email" = 'test+client@example.com';`
-    );
-
-    // Set backend mocks for firebase auth
-    cy.setBackendMocks(
-      {
-        'firebase_admin.auth.verify_id_token': {
-          phone_number: '+811234567890',
-          email: '',
-        },
-      },
-      { plain: true } // Set mock as dict, (not object)
-    );
-
-    // Intercept external requests to google for recaptcha
-    cy.intercept(
-      'GET',
-      'https://identitytoolkit.googleapis.com/v2/recaptchaConfig*',
-      { fixture: '2fa/recaptchaConfig.json' }
-    ).as('recaptchaRequest');
-
-    cy.intercept(
-      'GET',
-      'https://identitytoolkit.googleapis.com/v1/recaptchaParams*',
-      { fixture: '2fa/recaptchaParams.json' }
-    );
-
-    // Intercept the 2FA requests to google
-    cy.intercept(
-      'POST',
-      'https://identitytoolkit.googleapis.com/v1/accounts:sendVerificationCode*',
-      { fixture: '2fa/sendVerificationCode.json' }
-    ).as('sendVerificationCodeRequest');
-    cy.intercept(
-      'POST',
-      'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPhoneNumber*',
-      { fixture: '2fa/signInWithPhoneNumber.json' }
-    ).as('signInWithPhoneNumberRequest');
-    cy.intercept(
-      'POST',
-      'https://identitytoolkit.googleapis.com/v1/accounts:lookup*',
-      { fixture: '2fa/accountsLookup.json' }
-    ).as('lookupRequest');
-
-    // Mark internal login requests so we can wait for them
-    cy.intercept('POST', 'http://localhost:8000/api/v1/login/access-token').as(
-      'loginRequest'
-    );
-    cy.intercept('POST', 'http://localhost:8000/api/v1/login/2fa-verify').as(
-      '2faVerifyRequest'
-    );
-
     // Start test
     cy.visit('/#/login');
 
@@ -224,32 +183,28 @@ describe('Smoke Tests', () => {
     cy.findByTextElementThatActsAsLabel('パスワード').type('Test1!Test1!');
     cy.findByRole('button', { name: /ログイン/ }).click();
 
-    cy.wait('@loginRequest', { timeout: 10000 }); // Can occasionally take a while
-    cy.wait('@recaptchaRequest');
-    cy.wait('@sendVerificationCodeRequest');
-
     // Verify the 2FA page is displayed
     cy.findByTextContent(/二要素認証/).should('be.visible');
 
-    // Enter the 2FA code
-    cy.findByTextContent('認証コード')
-      .should('be.visible')
-      .next()
-      .find('input')
+    // Switch to phone code method
+    cy.findByRole('button', { name: /SMSコードを使う/ }).click();
+
+    // Find the otp input field and type the code
+    cy.get('input[data-cy="totp-input"]')
       .first()
-      .type('123456');
+      .should('be.visible')
+      .type('424242');
 
-    cy.wait('@signInWithPhoneNumberRequest');
-    cy.wait('@lookupRequest');
-    cy.wait('@2faVerifyRequest'); // Can occasionally take a while
+    // Check if we're logged in now (higher timeout since it's fetching quite some data initially)
+    cy.findByTextContent(/SDS登録時の注意事項/, { timeout: 20000 }).should(
+      'be.visible'
+    );
 
-    cy.findByTextContent(/SDS登録時の注意事項/).should('be.visible');
+    cy.clerkSignOut();
   });
 
   it('logs out correctly', () => {
     cy.login();
-
-    cy.visit('/#/dashboard/sds/upload');
 
     // Click the logout button
     cy.get('button[data-cy="user-menu-button"]').click();
@@ -269,7 +224,6 @@ describe('Smoke Tests', () => {
 
   it('allows navigating pages', () => {
     cy.login();
-    cy.visit('/#/dashboard/sds/upload');
 
     // Navigate to the SDS list page
     cy.findByRole('tab', { name: /SDS一覧/ }).click();
@@ -352,8 +306,6 @@ describe('Smoke Tests', () => {
       },
     }).as('uploadRequest');
 
-    cy.visit('/#/dashboard/sds/upload');
-
     // Basic verification for SDS upload UI
     cy.findByTextContent(/PDFをアップロード/).should('be.visible');
     cy.findByTextContent(/ファイルを選択してアップロード/).should('be.visible');
@@ -375,8 +327,7 @@ describe('Smoke Tests', () => {
   });
 
   it('handles basic checklist page functionality', () => {
-    cy.login();
-    cy.visit('/#/dashboard/dynamic/list');
+    cy.login('/#/dashboard/dynamic/list');
 
     // Verify key elements on Dynamic List page
     cy.findByTextContent(/リスト作成/).should('be.visible');
@@ -413,8 +364,7 @@ describe('Smoke Tests', () => {
       new RegExp('http://localhost:8000/api/v1/companies/.*/sdses')
     ).as('sdsListRequest');
 
-    cy.login();
-    cy.visit('/#/dashboard/sds/index');
+    cy.login('/#/dashboard/sds/index');
 
     // Verify key elements on SDS List page
     cy.findByTextContent(/SDS一覧/).should('be.visible');
@@ -502,8 +452,7 @@ describe('Smoke Tests', () => {
   });
 
   it('allows SDS list export', () => {
-    cy.login();
-    cy.visit('/#/dashboard/sds/index');
+    cy.login('/#/dashboard/sds/index');
 
     // Intercept the export request so we can wait for it
     cy.intercept(
@@ -559,8 +508,7 @@ describe('Smoke Tests', () => {
       ).as('pdfRequest');
     });
 
-    cy.login();
-    cy.visit('/#/dashboard/sds/index');
+    cy.login('/#/dashboard/sds/index');
 
     // Click the first item and verify the drawer content
     cy.findByTextContent(/07033250\.pdf/).click();
@@ -582,8 +530,7 @@ describe('Smoke Tests', () => {
   });
 
   it('handles basic checklist page functionality', () => {
-    cy.login();
-    cy.visit('/#/dashboard/dynamic/list');
+    cy.login('/#/dashboard/dynamic/list');
 
     cy.findByText(
       /安衛法 \| 労安法の規制対象物質を含む可能性のあるSDS/
@@ -595,8 +542,7 @@ describe('Smoke Tests', () => {
   });
 
   it('displays the company info correctly', () => {
-    cy.login();
-    cy.visit('/#/dashboard/company');
+    cy.login('/#/dashboard/company');
 
     cy.findByText('基本情報').click();
 
@@ -635,8 +581,7 @@ describe('Smoke Tests', () => {
   });
 
   it('handles basic IP whitelisting functionality', () => {
-    cy.login();
-    cy.visit('/#/security/ip_address_restriction');
+    cy.login('/#/security/ip_address_restriction');
 
     // Verify the whitelist IPs Page
     cy.findByText(/ホワイトIPリストの追加/).should('be.visible');
@@ -666,8 +611,7 @@ describe('Smoke Tests', () => {
   });
 
   it('handles basic department management functionality', () => {
-    cy.login();
-    cy.visit('/#/dashboard/company/departments');
+    cy.login('/#/dashboard/company/departments');
 
     // Verify the department management page
     cy.findByText(/第0営業部/).should('be.visible');
@@ -693,8 +637,7 @@ describe('Smoke Tests', () => {
   });
 
   it('handles basic own user settings', () => {
-    cy.login();
-    cy.visit('/#/dashboard/user');
+    cy.login('/#/dashboard/user');
 
     // Verify the user page
     cy.findByTextElementThatActsAsLabel('姓')
@@ -708,7 +651,7 @@ describe('Smoke Tests', () => {
 
     cy.findByTextElementThatActsAsLabel('メールアドレス')
       .should('be.visible')
-      .and('have.value', 'test+client@example.com');
+      .and('have.value', 'test+clerk_test@example.com');
 
     cy.findByText('部署')
       .next()
@@ -750,8 +693,7 @@ describe('Smoke Tests', () => {
   });
 
   it('handles basic tag management', () => {
-    cy.login();
-    cy.visit('/#/dashboard/company/tags');
+    cy.login('/#/dashboard/company/tags');
 
     // Verify the tag management page
     cy.findByText(/初期データ/).should('be.visible');

@@ -33,12 +33,6 @@ describe('Language Setting Tests', () => {
       .prev()
       .click();
 
-    // Click on the recaptcha checkbox within its iframe
-    cy.frameLoaded('.recaptcha-wrapper iframe[src*="recaptcha"]');
-    cy.iframe('.recaptcha-wrapper iframe[src*="recaptcha"]')
-      .first()
-      .find('.recaptcha-checkbox-border')
-      .click();
     cy.findByRole('button', { name: /ケミカンを無料で使う/ })
       .should('be.visible')
       .and('not.be.disabled')
@@ -66,12 +60,6 @@ describe('Language Setting Tests', () => {
     );
     cy.findByTextContent(/Agree/).prev().click();
 
-    // Click on the recaptcha checkbox within its iframe
-    cy.frameLoaded('.recaptcha-wrapper iframe[src*="recaptcha"]');
-    cy.iframe('.recaptcha-wrapper iframe[src*="recaptcha"]')
-      .first()
-      .find('.recaptcha-checkbox-border')
-      .click();
     cy.findByRole('button', { name: /Use Chemican for Free/ })
       .should('be.visible')
       .and('not.be.disabled')
@@ -97,8 +85,12 @@ describe('Language Setting Tests', () => {
           score: 0.9,
         },
       },
+      'app.core.auth.create_clerk_user': {
+        status: 'success',
+      },
     });
 
+    // Mock the email sending endpoint
     cy.request('POST', 'http://localhost:8000/api/v1/test/mock-email', {
       path: 'app.api.api_v1.endpoints.general.signup.send_email',
     });
@@ -110,6 +102,10 @@ describe('Language Setting Tests', () => {
     } else {
       signUpUserEn(email);
     }
+
+    // Since we're not really creating clerk users, we need to mock the
+    // authentication to force the new user to be logged in correctly.
+    cy.mockBackendAuthentication(email);
 
     // Activate the user directly in the database
     cy.runSql(
@@ -130,7 +126,7 @@ describe('Language Setting Tests', () => {
           /初期パスワード: (.*?)<br>/,
           /Initial password: (.*?)<br>/,
           /Your initial password is:\s*(.*?)(?:<br>|$)/,
-          /初期パスワード:\s*(.*?)(?:<br>|$)/
+          /初期パスワード:\s*(.*?)(?:<br>|$)/,
         ];
 
         let password = null;
@@ -138,7 +134,10 @@ describe('Language Setting Tests', () => {
           const match = unescaped.match(pattern);
           if (match) {
             password = match[1];
-            cy.log(`[DEBUG] Found password using pattern: ${pattern}:`, password);
+            cy.log(
+              `[DEBUG] Found password using pattern: ${pattern}:`,
+              password
+            );
             break;
           } else {
             cy.log(`[DEBUG] Pattern ${pattern} did not match`);
@@ -146,7 +145,10 @@ describe('Language Setting Tests', () => {
         }
 
         if (!password) {
-          cy.log('[ERROR] Failed to extract password. Email content:', unescaped);
+          cy.log(
+            '[ERROR] Failed to extract password. Email content:',
+            unescaped
+          );
           throw new Error('Could not find password in email text');
         }
 
@@ -357,7 +359,9 @@ describe('Language Setting Tests', () => {
       verifyLogout(defaultLanguage);
 
       // STEP 6: Login again to verify language preference persisted
-      cy.log(`[STEP 6] Logging in again to verify language preference persisted`);
+      cy.log(
+        `[STEP 6] Logging in again to verify language preference persisted`
+      );
       loginUser(email, defaultLanguage);
 
       // Verify login completed

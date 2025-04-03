@@ -4,6 +4,7 @@ import clerk, { isClerkReady } from '@/lib/clerk';
 
 const ClerkPlugin = {
   install(VueInstance: typeof Vue) {
+    window.Clerk = clerk;
     VueInstance.prototype.$clerk = clerk;
     VueInstance.prototype.$isClerkReady = isClerkReady;
   },

@@ -8,8 +8,8 @@
     "setup:init": "scripts/init-repos.sh",
     "setup:reset": "npm run db:init && npm run build",
     "setup": "npm run setup:init && npm run db:init",
-    "cy:open": "cypress open",
-    "cy:run": "cypress run",
+    "cy:open": "source .env && cypress open",
+    "cy:run": "source .env && cypress run",
     "db:init": "npm run docker down && docker compose -f ../docker-compose.yml -f ../docker-compose.e2e.yml up -d general_database && npm run docker up database_init && npm run db:dump",
     "db:dump": "PGPASSWORD=postgres pg_dump -h localhost -p 5432 -U postgres -d app_e2e_tests -f seed.sql",
     "db:restore": "scripts/drop_and_seed_db.sh",
@@ -19,6 +19,7 @@
     "static:frontend": "superstatic ../frontend/dist -p 8080 --host 127.0.0.1"
   },
   "devDependencies": {
+    "@clerk/testing": "^1.4.33",
     "@testing-library/cypress": "^10.0.2",
     "cypress": "^13.16.1",
     "cypress-iframe": "^1.0.1",
