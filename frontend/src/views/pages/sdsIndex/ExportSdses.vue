@@ -418,6 +418,6 @@ const countSelectedSds = computed((): number => {
 });
 </script>
 
-<style lang="scss">
+<style scoped lang="scss">
 @import './ExportSdses.scss';
 </style>
