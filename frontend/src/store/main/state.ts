@@ -1,3 +1,4 @@
+import { Locale } from '@/interfaces/api/general/language';
 import { Company } from '@/interfaces/vuex/company';
 import { DepartmentsState } from '@/interfaces/vuex/department';
 import { User } from '@/interfaces/vuex/user';
@@ -16,7 +17,7 @@ export interface MainState {
   dashboardMiniDrawer: boolean;
   dashboardShowDrawer: boolean;
   notifications: AppNotification[];
-  nonLoggedInUserLocale: string;
+  nonLoggedInUserLocale: Locale;
   initialized: boolean; // Do not persist this key.
 }
 

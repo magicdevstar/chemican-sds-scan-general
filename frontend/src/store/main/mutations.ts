@@ -4,6 +4,7 @@ import { User } from '@/interfaces/vuex/user';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { State } from '../state';
 import { AppNotification, MainState } from './state';
+import { Locale } from '@/interfaces/api/general/language';
 
 export const mutations = {
   setInitialized(state: MainState, payload: boolean) {
@@ -33,9 +34,9 @@ export const mutations = {
       (notification) => notification !== payload
     );
   },
-  setUserLocale(state: MainState, payload: string) {
+  setUserLocale(state: MainState, payload: Locale) {
     // Update the userProfile if it exists (for logged-in users)
-    if (state.isLoggedIn && state.userProfile) {
+    if (state.userProfile) {
       state.userProfile.locale = payload;
     } else {
       // update nonLoggedInUserLocale in the store to trigger the watcher in main.ts

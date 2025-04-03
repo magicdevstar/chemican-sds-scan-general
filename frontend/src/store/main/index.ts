@@ -1,4 +1,3 @@
-import { getPreferredLocale } from '@/lib/locales';
 import { actionsMain } from './actionsMain';
 import { getters } from './getters';
 import { mutations } from './mutations';

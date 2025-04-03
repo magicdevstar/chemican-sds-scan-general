@@ -3,12 +3,13 @@ import { Store } from 'vuex';
 import { State } from '../state';
 import { MainState } from './state';
 import { PlanId } from '@/lib/enum';
+import { Locale } from '@/interfaces/api/general/language';
 
 export const getters = {
   dashboardShowDrawer: (state: MainState) => state.dashboardShowDrawer,
   dashboardMiniDrawer: (state: MainState) => state.dashboardMiniDrawer,
   userProfile: (state: MainState) => state.userProfile,
-  isLoggedin: (state: MainState) => Boolean(state.userProfile),
+  isLoggedIn: (state: MainState) => Boolean(state.userProfile),
   company: (state: MainState) => state.company,
   companyId: (state: MainState) => {
     if (!state.company) {
@@ -25,7 +26,7 @@ export const getters = {
   departments: (state: MainState) => state.departments,
   firstNotification: (state: MainState) =>
     state.notifications.length > 0 && state.notifications[0],
-  userLocale: (state: MainState) =>
+  userLocale: (state: MainState): Locale =>
     state.userProfile
       ? state.userProfile?.locale || state.nonLoggedInUserLocale
       : state.nonLoggedInUserLocale,

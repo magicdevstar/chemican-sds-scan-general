@@ -1,5 +1,6 @@
 import { Department } from '@/interfaces/model/general/department';
 import { Permission } from '@/composables/usePermission';
+import { Locale } from './language';
 
 export type Role = {
   id: number;
@@ -32,7 +33,7 @@ export type UserResponse = {
   deleted_at: string | null;
   tfa_phone_number?: string | null;
   hashed_password: string;
-  locale: string;
+  locale: Locale;
 };
 
 export type UserShowResponse = Omit<UserResponse, 'hashed_password'>;
