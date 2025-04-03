@@ -29,3 +29,7 @@ echo -e "\033[0;32mSaved backend secret value to backend/app/.dev.shared.env\033
 cp e2e/frontend.env frontend/.dev.shared.env
 echo -e "\033[0;32mUpdated VUE_APP_ENV in frontend/.dev.shared.env to development\033[0m"
 
+# Overwrite e2e/.env with Clerk Dev secrets
+echo "$(gcloud secrets versions access latest --secret='DEV_CLERK_SECRET_KEY')" > e2e/.env
+echo "$(gcloud secrets versions access latest --secret='DEV_CLERK_PUBLISHABLE_KEY')" >> e2e/.env
+echo "$(gcloud secrets versions access latest --secret='DEV_CLERK_TESTING_TOKEN')" >> e2e/.env

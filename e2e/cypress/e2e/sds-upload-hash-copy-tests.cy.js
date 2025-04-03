@@ -65,7 +65,9 @@ function assertData() {
     cy.findByText(/都市ガス13A/).should('exist');
     cy.findByText(/TLV-STEL/).should('exist');
     cy.findByText(/500ppm/).should('exist');
-    cy.findByText(/空気より軽い気体で単純窒息性ガス（都市ガス 13A）/).should('exist');
+    cy.findByText(/空気より軽い気体で単純窒息性ガス（都市ガス 13A）/).should(
+      'exist'
+    );
     cy.findByText(/大気汚染防止法/).should('exist');
   });
 }
@@ -73,7 +75,9 @@ function assertData() {
 function resetTestDbSequencesAndSdsHash() {
   // Update the SDS hash value for 都市ガス 13A.pdf before running the test (assume this data is created via seeding)
   // The hash value inserted here is the hash that would be created when uploading hash_copy_test_confirm.pdf
-  cy.runSql(`UPDATE public.sds SET hash_value = '102eb39f367d4793a33bee57c25b60a6e10b3e16c1d6897941ab14b2b1413599' WHERE replaced_name = '都市ガス 13A.pdf';`);
+  cy.runSql(
+    `UPDATE public.sds SET hash_value = '102eb39f367d4793a33bee57c25b60a6e10b3e16c1d6897941ab14b2b1413599' WHERE replaced_name = '都市ガス 13A.pdf';`
+  );
   // This is needed, becuase there is a exsisting  backend bug
   // https://github.com/GoodMoneyger/sds_scan_general/pull/1022
   cy.runSql(
@@ -97,7 +101,6 @@ function handleResizeObserverErrors() {
   });
 }
 
-
 function setupSdsUploadMocks() {
   // Mock backend services for file upload
   cy.setBackendMocks({
@@ -106,6 +109,7 @@ function setupSdsUploadMocks() {
       'http://localhost:8000/mock-gcs-url',
     // Mock the slack notification request
     'requests.post': { status: 'success' },
+    'app.core.auth.get_clerk_users_by_uuid': [],
   });
 
   // Intercept the mocked gcs upload request
@@ -117,11 +121,8 @@ function setupSdsUploadMocks() {
   }).as('uploadRequest');
 
   // Intercept PDF retrieval for viewing
-  cy.intercept(
-    'GET',
-    'http://localhost:8000/api/v1/companies/*/sds/*/pdf',
-    {
-      fixture: 'files/hash_copy_test_confirm.pdf',
-    }
-  ).as('pdfRequest');
+  cy.intercept('GET', 'http://localhost:8000/api/v1/companies/*/sds/*/pdf', {
+    fixture: 'files/hash_copy_test_confirm.pdf',
+  }).as('pdfRequest');
 }
+

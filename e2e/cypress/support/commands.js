@@ -155,11 +155,8 @@ Cypress.Commands.add('runSql', (query) => {
 });
 
 // This command can be used to mock the Clerk authentication in the backend.
-// This is required when doing tests that require newly created users,
-// since we don't want to create arbitrary new Clerk users for each test.
-// For all other tests, we can use the `test+clerk_test@example.com` user,
-// which also exists in our Clerk test environment and can hence use the
-// real authentication flow end-to-end.
+// It will bypass any Clerk authentication and set the user as signed in,
+// without requiring the user to exist or log into Clerk.
 Cypress.Commands.add('mockBackendAuthentication', (email) => {
   // Find the uuid of the user with the given email
   if (email) {
@@ -266,20 +263,20 @@ Cypress.Commands.add('clearIndexedDB', async () => {
 Cypress.Commands.add('decodeEscapedCharacter', (text) => {
   return cy.then(() => {
     const escapeMap = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-      "|": "&#124;",
-      "~": "&#126;",
-      "\\": "&#92;",
-      ".": "&#46;",
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+      '|': '&#124;',
+      '~': '&#126;',
+      '\\': '&#92;',
+      '.': '&#46;',
     };
     const unescapeMap = Object.fromEntries(
       Object.entries(escapeMap).map(([char, esc]) => [esc, char])
     );
-    const pattern = new RegExp(Object.keys(unescapeMap).join("|"), "g");
+    const pattern = new RegExp(Object.keys(unescapeMap).join('|'), 'g');
     return text.replace(pattern, (match) => unescapeMap[match]);
   });
 });

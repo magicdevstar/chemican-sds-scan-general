@@ -5,7 +5,13 @@ module.exports = defineConfig({
   e2e: {
     baseUrl: 'http://localhost:8080',
     setupNodeEvents(on, config) {
-      return clerkSetup({ config });
+      return clerkSetup({
+        config,
+        options: {
+          secretKey: process.env.CLERK_SECRET_KEY_CYPRESS,
+          publishableKey: process.env.CLERK_PUBLISHABLE_KEY_CYPRESS,
+        },
+      });
     },
   },
   chromeWebSecurity: true, // Required to make cross origin requests to Clerk

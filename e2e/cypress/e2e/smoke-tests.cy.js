@@ -512,7 +512,7 @@ describe('Smoke Tests', () => {
 
     // Click the first item and verify the drawer content
     cy.findByTextContent(/07033250\.pdf/).click();
-    cy.frameLoaded('#webviewer-1');
+    // cy.frameLoaded('#webviewer-1'); Currently not possible due to `chromeWebSecurity` setting.
     cy.findByRole('button', { name: '編集' })
       .parents('aside')
       .should('be.visible')
