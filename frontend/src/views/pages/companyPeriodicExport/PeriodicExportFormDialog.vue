@@ -26,10 +26,7 @@
       </v-card-title>
 
       <v-card-text :class="$style.contents">
-        <v-form
-          ref="formRef"
-          :class="$style.exportForm"
-        >
+        <v-form ref="formRef" :class="$style.exportForm">
           <div class="mb-n6">
             <v-text-field
               v-model="name"
@@ -248,7 +245,9 @@
             {{ getFullName(userProfile) }}
           </div>
           <div>
-            <p :class="$style.itemLabel">{{ $t(sharedMessages.recipientCc) }}</p>
+            <p :class="$style.itemLabel">
+              {{ $t(sharedMessages.recipientCc) }}
+            </p>
             <p :class="$style.cautionCc">
               {{ $t(sharedMessages.cautionMacCc) }}
             </p>
@@ -353,7 +352,6 @@ import {
   GetSendableCompanyUser,
 } from '@/interfaces/api/general/company';
 import Vue from 'vue/types/umd';
-import { AxiosError } from 'axios';
 import { datePatterns, dayOfWeeks, frequencies } from './constants';
 
 export type ExportFrequency = (typeof frequencies)[number];
@@ -384,8 +382,8 @@ const props = defineProps<{
 }>();
 
 const emits = defineEmits<{
-  (e: 'create', form: ExportSettingForm): void;
-  (e: 'update', form: ExportSettingForm): void;
+  (e: 'create', form: ExportSettingForm): Promise<void>;
+  (e: 'update', form: ExportSettingForm): Promise<void>;
   (e: 'onClose'): void;
 }>();
 
@@ -616,51 +614,41 @@ const handleSubmit = async () => {
   }
 
   isSubmitting.value = true;
-  try {
-    if (props.exportSettingDetail) {
-      // 更新
-      const form: ExportSettingForm = {
-        id: props.exportSettingDetail.id,
-        name: name.value,
-        description: description.value,
-        exportType: exportType.value,
-        exportFileFormat: exportFileFormat.value,
-        exportFormat: exportFormat.value,
-        exportCharacterCode: exportCharacterCode.value,
-        exportTime: exportTime.value,
-        exportFrequency: exportFrequency.value,
-        exportDatePattern: exportDatePattern.value,
-        exportDayOfWeek: exportDayOfWeek.value,
-        recipientCc: recipientCc.value,
-      };
-      emits('update', form);
-    } else {
-      // 登録
-      const form: ExportSettingForm = {
-        name: name.value,
-        description: description.value,
-        exportType: exportType.value,
-        exportFileFormat: exportFileFormat.value,
-        exportFormat: exportFormat.value,
-        exportCharacterCode: exportCharacterCode.value,
-        exportTime: exportTime.value,
-        exportFrequency: exportFrequency.value,
-        exportDatePattern: exportDatePattern.value,
-        exportDayOfWeek: exportDayOfWeek.value,
-        recipientCc: recipientCc.value,
-      };
-      emits('create', form);
-    }
-  } catch (e) {
-    commitAddNotification(store, {
-      messageKey: (e as AxiosError).message,
-      color: 'error',
-    });
-    // サーバーエラー時にダイアログ閉じるのかどうか
-    return;
-  } finally {
-    isSubmitting.value = false;
+  if (props.exportSettingDetail) {
+    // 更新
+    const form: ExportSettingForm = {
+      id: props.exportSettingDetail.id,
+      name: name.value,
+      description: description.value,
+      exportType: exportType.value,
+      exportFileFormat: exportFileFormat.value,
+      exportFormat: exportFormat.value,
+      exportCharacterCode: exportCharacterCode.value,
+      exportTime: exportTime.value,
+      exportFrequency: exportFrequency.value,
+      exportDatePattern: exportDatePattern.value,
+      exportDayOfWeek: exportDayOfWeek.value,
+      recipientCc: recipientCc.value,
+    };
+    emits('update', form);
+  } else {
+    // 登録
+    const form: ExportSettingForm = {
+      name: name.value,
+      description: description.value,
+      exportType: exportType.value,
+      exportFileFormat: exportFileFormat.value,
+      exportFormat: exportFormat.value,
+      exportCharacterCode: exportCharacterCode.value,
+      exportTime: exportTime.value,
+      exportFrequency: exportFrequency.value,
+      exportDatePattern: exportDatePattern.value,
+      exportDayOfWeek: exportDayOfWeek.value,
+      recipientCc: recipientCc.value,
+    };
+    emits('create', form);
   }
+  isSubmitting.value = false;
   handleCloseDialog();
 };
 

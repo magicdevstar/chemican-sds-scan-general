@@ -3,7 +3,7 @@
     <div v-if="role !== RoleId.USER_ADMIN.value">
       {{ $t(m.pageViewPermission) }}
     </div>
-    <template v-else>
+    <template v-else-if="!hasInitializedError">
       <div class="d-flex flex-row align-center">
         <PeriodicExportFormDialog
           :is-open="isOpenCreateDialog"
@@ -54,7 +54,7 @@ import PeriodicExportFormDialog, {
 import PeriodicExportTable from '@/views/pages/companyPeriodicExport/PeriodicExportTable.vue';
 import { useSdsesExport } from '@/composables/useSdsesExport';
 import { readCompanyId } from '@/store/main/getters';
-import { AxiosResponse } from 'axios';
+import { AxiosError, AxiosResponse } from 'axios';
 import {
   dispatchCreateCompanyPeriodicExportSetting,
   dispatchDeleteCompanyPeriodicExportSetting,
@@ -63,6 +63,7 @@ import {
   dispatchUpdateCompanyPeriodicExportSetting,
 } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
+import sharedMessages from '@/lib/shared-messages';
 
 const MAX_SETTINGS = 10; // 有効な定期エクスポート設定の上限数
 
@@ -74,6 +75,7 @@ const m = defineMessages({
 
 const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
 const isOpenCreateDialog = ref(false);
+const hasInitializedError = ref(false);
 const exportSettings = ref<GetCompanyPeriodicExportSetting[]>([]);
 const sendableUsers = ref<GetSendableCompanyUser[]>([]);
 const role = readUserProfile(store).role.id;
@@ -111,17 +113,35 @@ const createExportSetting = async (form: ExportSettingForm) => {
     cc_user_ids: form.recipientCc,
   };
 
-  const response: AxiosResponse =
-    await dispatchCreateCompanyPeriodicExportSetting(store, {
-      companyId,
-      body,
-    });
-  if (response?.data) {
-    commitAddNotification(store, {
-      messageKey: m.createSuccess,
-      color: 'success',
-    });
-    await fetchCompanyPeriodicExportSettings(companyId);
+  try {
+    const response: AxiosResponse =
+      await dispatchCreateCompanyPeriodicExportSetting(store, {
+        companyId,
+        body,
+      });
+    if (response?.data) {
+      commitAddNotification(store, {
+        messageKey: m.createSuccess,
+        color: 'success',
+      });
+      await fetchCompanyPeriodicExportSettings(companyId);
+    }
+  } catch (e) {
+    if (e instanceof AxiosError) {
+      const detail = e.response?.data.detail;
+      commitAddNotification(store, {
+        messageKey: sharedMessages.responseError,
+        messageValues: {
+          detail: detail ? detail : e.response?.data ?? e.message,
+        },
+        color: 'error',
+      });
+    } else {
+      commitAddNotification(store, {
+        messageKey: sharedMessages.genericError,
+        color: 'error',
+      });
+    }
   }
 };
 
@@ -148,18 +168,37 @@ const updateExportSetting = async (form: ExportSettingForm) => {
     cc_user_ids: form.recipientCc,
   };
 
-  const response: AxiosResponse =
-    await dispatchUpdateCompanyPeriodicExportSetting(store, {
-      companyId,
-      settingId: form.id,
-      body,
-    });
-  if (response?.data) {
-    commitAddNotification(store, {
-      messageKey: m.createSuccess,
-      color: 'success',
-    });
-    await fetchCompanyPeriodicExportSettings(companyId);
+  try {
+    const response: AxiosResponse =
+      await dispatchUpdateCompanyPeriodicExportSetting(store, {
+        companyId,
+        settingId: form.id,
+        body,
+      });
+    if (response?.data) {
+      commitAddNotification(store, {
+        messageKey: m.createSuccess,
+        color: 'success',
+      });
+      await fetchCompanyPeriodicExportSettings(companyId);
+    }
+  } catch (e) {
+    if (e instanceof AxiosError) {
+      const detail = e.response?.data.detail;
+      commitAddNotification(store, {
+        messageKey: sharedMessages.responseError,
+        messageValues: {
+          detail: detail ? detail : e.response?.data ?? e.message,
+        },
+        color: 'error',
+      });
+    } else {
+      console.error(e);
+      commitAddNotification(store, {
+        messageKey: sharedMessages.genericError,
+        color: 'error',
+      });
+    }
   }
 };
 
@@ -167,12 +206,37 @@ const deleleExportSetting = async (
   exportSetting: GetCompanyPeriodicExportSetting | undefined
 ) => {
   if (exportSetting) {
-    await dispatchDeleteCompanyPeriodicExportSetting(store, {
-      companyId,
-      settingId: exportSetting.id,
-    });
-    // TODO: レスポンス受けて処理する＆エラー処理する
-    await fetchCompanyPeriodicExportSettings(companyId);
+    try {
+      await dispatchDeleteCompanyPeriodicExportSetting(store, {
+        companyId,
+        settingId: exportSetting.id,
+      });
+      commitAddNotification(store, {
+        messageKey: sharedMessages.subjectDeleted,
+        messageValues: {
+          subject: exportSetting.name,
+        },
+        color: 'success',
+      });
+      await fetchCompanyPeriodicExportSettings(companyId);
+    } catch (e) {
+      if (e instanceof AxiosError) {
+        const detail = e.response?.data.detail;
+        commitAddNotification(store, {
+          messageKey: sharedMessages.responseError,
+          messageValues: {
+            detail: detail ? detail : e.response?.data ?? e.message,
+          },
+          color: 'error',
+        });
+      } else {
+        console.error(e);
+        commitAddNotification(store, {
+          messageKey: sharedMessages.genericError,
+          color: 'error',
+        });
+      }
+    }
   } else {
     console.error('削除対象データが存在しない');
   }
@@ -207,7 +271,25 @@ onMounted(async () => {
     fetchCompanyPeriodicExportSettings(companyId),
     fetchCompanyExportOperations(companyId),
     fetchSendableCompanyUsers(companyId),
-  ]);
+  ]).catch((e) => {
+    hasInitializedError.value = true;
+    if (e instanceof AxiosError) {
+      const detail = e.response?.data.detail;
+      commitAddNotification(store, {
+        messageKey: sharedMessages.responseError,
+        messageValues: {
+          detail: detail ? detail : e.response?.data ?? e.message,
+        },
+        color: 'error',
+      });
+    } else {
+      console.error(e);
+      commitAddNotification(store, {
+        messageKey: sharedMessages.genericError,
+        color: 'error',
+      });
+    }
+  });
 });
 </script>
 

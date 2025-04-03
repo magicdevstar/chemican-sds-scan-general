@@ -199,6 +199,7 @@ export default defineMessages({
   rescueWarning:
     '「削除フラグを外す」をクリックすると、データに付与された削除フラグが外されます。',
   resendCode: 'コードを再送信',
+  responseError: 'エラーが発生しました。{detail}',
   revisionStatus: '改訂ステータス',
   riskAssessmentDate: 'SDSリスクアセスメント実施日',
   role: '権限',
@@ -221,6 +222,7 @@ export default defineMessages({
   statusInPreparation: '作成中',
   statusUpdateSuspended: '更新中止',
   subjectDeleteConfirmation: '{subject}を削除しますか',
+  subjectDeleted: '{subject}を削除しました',
   summary: '概要',
   supplierConfirmedAt: 'サプライヤーへの確認日',
   tag: 'タグ',
