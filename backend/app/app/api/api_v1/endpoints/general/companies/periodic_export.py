@@ -292,6 +292,7 @@ def get_settings(
                     setting.user.middle_name,
                     setting.user.first_name,
                 ),
+                created_user_id=setting.user.uuid,
                 created_at=setting.created_at,
                 enabled=True if setting.next_execute_at else False,
             )

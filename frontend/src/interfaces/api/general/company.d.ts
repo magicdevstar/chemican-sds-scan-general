@@ -701,6 +701,7 @@ export interface GetCompanyPeriodicExportSetting {
   last_execute_at: string | null;
   next_execute_at: string | null;
   created_by: string;
+  created_user_id: string;
   created_at: string;
   enabled: boolean;
 }

@@ -70,6 +70,7 @@ class GetCompanyPeriodicExportSettingResponse(BaseSchema):
     next_execute_at: Optional[datetime]
     last_execute_at: Optional[datetime]
     created_by: str
+    created_user_id: str
     created_at: datetime
     enabled: bool
 

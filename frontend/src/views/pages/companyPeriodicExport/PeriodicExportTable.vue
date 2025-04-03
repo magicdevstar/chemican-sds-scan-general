@@ -31,6 +31,9 @@
             :class="[
               $style.hoverRow,
               !exportSetting.enabled && $style.disabled,
+              exportSetting.enabled &&
+                currentUser.uuid !== exportSetting.created_user_id &&
+                $style.readonly,
             ]"
             @mouseover="highlightRow = exportSetting.id"
             @mouseleave="highlightRow = 0"
@@ -96,7 +99,9 @@
                   </button>
                 </div>
               </template>
-              <template v-else>
+              <template
+                v-else-if="currentUser.uuid === exportSetting.created_user_id"
+              >
                 <div :class="$style.rowButtons">
                   <button
                     :class="[$style.actionBtn, $style.greenBtn]"
@@ -144,7 +149,11 @@ import {
 } from '@/interfaces/api/general/company';
 import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
-import { readCompanyId, readUserLocale } from '@/store/main/getters';
+import {
+  readCompanyId,
+  readUserLocale,
+  readUserProfile,
+} from '@/store/main/getters';
 import { store } from '@/store/index';
 import PeriodicExportFormDialog, {
   ExportSettingForm,
@@ -186,6 +195,7 @@ const highlightRow = ref(0);
 const isOpenUpdateModal = ref(false);
 const isOpenDeleteModal = ref(false);
 const companyId = readCompanyId(store);
+const currentUser = readUserProfile(store);
 const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
 
 const updateExportSetting = (form: ExportSettingForm) => {
