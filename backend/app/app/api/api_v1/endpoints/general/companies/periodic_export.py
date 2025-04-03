@@ -1,4 +1,3 @@
-from zoneinfo import ZoneInfo
 import re
 from datetime import datetime, timedelta, timezone
 from dateutil.relativedelta import relativedelta
@@ -11,6 +10,7 @@ from fastapi import (
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from typing import List, Optional
+from zoneinfo import ZoneInfo
 
 from app import crud
 from app.api import deps
@@ -63,9 +63,10 @@ def get_sendable_users(
     ・権限が「閲覧者」は送信不可
     """
     if company_id != current_user.company_id:
+        cloud_logger.log_exception(f"別企業IDへのアクセス: {company_id}")
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content="アクセス対象外のデータへのアクセス",
+            content={"detail": Translator.t("messages.incorrect_request")},
         )
     try:
         users = crud.company.get_active_company_users(db=db, company_id=company_id)
@@ -263,9 +264,10 @@ def get_settings(
     次回エクスポート日時が設定されていないデータは無効な設定として返却する
     """
     if company_id != current_user.company_id:
+        cloud_logger.log_exception(f"別企業IDへのアクセス: {company_id}")
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content="アクセス対象外のデータへのアクセス",
+            content={"detail": Translator.t("messages.incorrect_request")},
         )
     try:
         settings = crud.company_periodic_export_setting.get_by_company_id(
@@ -324,40 +326,61 @@ def create_setting(
     設定の作成上限に達していた場合は、エラーを返却する
     """
     if company_id != current_user.company_id:
+        cloud_logger.log_exception(f"別企業IDへのアクセス: {company_id}")
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content="アクセス対象外のデータへのアクセス",
+            content={"detail": Translator.t("messages.incorrect_request")},
         )
 
     if len(body.name) == 0:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content="名前が設定されていません",
+            content={
+                "detail": Translator.t("messages.not_set_value").format(
+                    Translator.t("messages.name")
+                )
+            },
         )
     if len(body.name) > 20:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content="名前の文字数が20文字を超えています",
+            content={
+                "detail": Translator.t("messages.over_length").format(
+                    Translator.t("messages.name"), 20
+                )
+            },
         )
     if body.description is not None and len(body.description) > 100:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content="説明の文字数が100文字を超えています",
+            content={
+                "detail": Translator.t("messages.over_length").format(
+                    Translator.t("messages.description"), 100
+                )
+            },
         )
     if body.export_type not in EXPORT_TYPES:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content="不正なエクスポート種別です",
+            content={
+                "detail": Translator.t("messages.invalid_parameter").format(
+                    Translator.t("messages.export_type")
+                )
+            },
         )
     if body.export_frequency not in EXPORT_FREQUENCIES:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            conten="不正な頻度です",
+            content={
+                "detail": Translator.t("messages.invalid_parameter").format(
+                    Translator.t("messages.frequency")
+                )
+            },
         )
     if body.cc_user_ids is not None and len(body.cc_user_ids) > 10:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            conten="CCに追加する受信者の数が10件を超えています",
+            content={"detail": Translator.t("messages.over_cc_users").format(10)},
         )
 
     try:
@@ -370,7 +393,9 @@ def create_setting(
         if len(settings) > 10:
             return JSONResponse(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                content={"detail": "作成可能な定期エクスポート設定を超えています"},
+                content={
+                    "detail": Translator.t("messages.over_max_create_export_settings")
+                },
             )
 
         export_character_code = (
@@ -439,11 +464,11 @@ def get_setting_detail(
     設定の編集を行う際に必要な情報を返却する
     """
     if company_id != current_user.company_id:
+        cloud_logger.log_exception(f"別企業IDへのアクセス: {company_id}")
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content="アクセス対象外のデータへのアクセス",
+            content={"detail": Translator.t("messages.incorrect_request")},
         )
-
     try:
         setting = crud.company_periodic_export_setting.get_detail(
             db=db,
@@ -500,40 +525,61 @@ def update_setting(
 ):
     """指定の定期エクスポート設定を更新する"""
     if company_id != current_user.company_id:
+        cloud_logger.log_exception(f"別企業IDへのアクセス: {company_id}")
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content="アクセス対象外のデータへのアクセス",
+            content={"detail": Translator.t("messages.incorrect_request")},
         )
 
     if len(body.name) == 0:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content="名前が設定されていません",
+            content={
+                "detail": Translator.t("messages.not_set_value").format(
+                    Translator.t("messages.name")
+                )
+            },
         )
     if len(body.name) > 20:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content="名前の文字数が20文字を超えています",
+            content={
+                "detail": Translator.t("messages.over_length").format(
+                    Translator.t("messages.name"), 20
+                )
+            },
         )
     if body.description is not None and len(body.description) > 100:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content="説明の文字数が100文字を超えています",
+            content={
+                "detail": Translator.t("messages.over_length").format(
+                    Translator.t("messages.description"), 100
+                )
+            },
         )
     if body.export_type not in EXPORT_TYPES:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content="不正なエクスポート種別です",
+            content={
+                "detail": Translator.t("messages.invalid_parameter").format(
+                    Translator.t("messages.export_type")
+                )
+            },
         )
     if body.export_frequency not in EXPORT_FREQUENCIES:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            conten="不正な頻度です",
+            content={
+                "detail": Translator.t("messages.invalid_parameter").format(
+                    Translator.t("messages.frequency")
+                )
+            },
         )
     if body.cc_user_ids is not None and len(body.cc_user_ids) > 10:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            conten="CCに追加する受信者の数が10件を超えています",
+            content={"detail": Translator.t("messages.over_cc_users").format(10)},
         )
 
     try:
@@ -587,7 +633,10 @@ def update_setting(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        raise HTTPException(status_code=500, detail="Internal Server Error")
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content="Internal Server Error",
+        )
 
 
 @router.delete("/settings/{setting_id}")
@@ -603,9 +652,10 @@ def delete_setting(
 ):
     """指定の定期エクスポート設定を削除する"""
     if company_id != current_user.company_id:
+        cloud_logger.log_exception(f"別企業IDへのアクセス: {company_id}")
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content="アクセス対象外のデータへのアクセス",
+            content={"detail": Translator.t("messages.incorrect_request")},
         )
 
     try:
@@ -621,8 +671,8 @@ def delete_setting(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(
-            content={"detail": "削除処理でエラーが発生しました"},  # TODO
-            status_code=500,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content="Internal Server Error",
         )
 
 
