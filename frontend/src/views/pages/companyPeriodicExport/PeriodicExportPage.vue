@@ -3,34 +3,36 @@
     <div v-if="role !== RoleId.USER_ADMIN.value">
       {{ $t(m.pageViewPermission) }}
     </div>
-    <div v-else class="d-flex flex-row align-center">
-      <PeriodicExportFormDialog
-        :is-open="isOpenCreateDialog"
-        :operations="exportOperations"
-        :sendable-users="sendableUsers"
-        @create="createExportSetting"
-        @onClose="closeCreateDialog"
-      />
-      <v-btn
-        class="create-button"
-        outlined
-        color="primary"
-        :disabled="isLimitSettings(exportSettings)"
-        @click="showCreateDialog"
-      >
-        <v-icon left>mdi-plus</v-icon>
-        {{ $t(m.createLabel) }}
-      </v-btn>
-      <v-spacer />
-    </div>
+    <template v-else>
+      <div class="d-flex flex-row align-center">
+        <PeriodicExportFormDialog
+          :is-open="isOpenCreateDialog"
+          :operations="exportOperations"
+          :sendable-users="sendableUsers"
+          @create="createExportSetting"
+          @onClose="closeCreateDialog"
+        />
+        <v-btn
+          class="create-button"
+          outlined
+          color="primary"
+          :disabled="isLimitSettings(exportSettings)"
+          @click="showCreateDialog"
+        >
+          <v-icon left>mdi-plus</v-icon>
+          {{ $t(m.createLabel) }}
+        </v-btn>
+        <v-spacer />
+      </div>
 
-    <div class="d-flex flex-column">
-      <PeriodicExportTable
-        :export-settings.sync="exportSettings"
-        @updateExportSetting="updateExportSetting"
-        @deleleExportSetting="deleleExportSetting"
-      />
-    </div>
+      <div class="d-flex flex-column">
+        <PeriodicExportTable
+          :export-settings.sync="exportSettings"
+          @updateExportSetting="updateExportSetting"
+          @deleleExportSetting="deleleExportSetting"
+        />
+      </div>
+    </template>
   </div>
 </template>
 
@@ -197,6 +199,9 @@ const fetchSendableCompanyUsers = async (companyId: string) => {
 };
 
 onMounted(async () => {
+  if (role !== RoleId.USER_ADMIN.value) {
+    return;
+  }
   // ダイアログ表示用の情報を取得
   await Promise.all([
     fetchCompanyPeriodicExportSettings(companyId),
