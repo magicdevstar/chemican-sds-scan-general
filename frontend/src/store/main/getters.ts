@@ -45,6 +45,7 @@ export const readFirstNotification = read(getters.firstNotification);
 export const readIsCompanySubscription = read(getters.isCompanySubscription);
 export const readUserLocale = read(getters.userLocale);
 export const readInitialized = read(getters.initialized);
+export const readIsLoggedIn = read(getters.isLoggedIn);
 
 // Asserted readers to be used to avoid repetitive type guarding
 // in places where the value is always expected to be present.

@@ -87,7 +87,7 @@ const password = ref<string>('');
 const messageKey = ref<string>('');
 const messageText = ref<string>('');
 const messageType = ref<string>('');
-const chemicanUrl = process.env.VUE_APP_CHEMICAN_URL;
+const chemicanUrl = process.env.VUE_APP_CHEMICAN_URL || '/#';
 
 const signupUrl = computed(() => {
   return `${chemicanUrl}/signup`;
