@@ -131,6 +131,18 @@ class CRUDCompanyPeriodicExportSetting(
 
         return setting
 
+    def delete_all_by_company_id(self, db: Session, *, company_id: str):
+        """企業に紐づく定期エクスポート設定を削除する"""
+        db.execute(
+            CompanyPeriodicExportSetting.__table__.delete()
+            .where(
+                CompanyPeriodicExportSetting.company_id == company_id,
+                CompanyPeriodicExportSetting.deleted_at.is_(None),
+            )
+            .values(deleted_at=datetime.now())
+        )
+        db.flush()
+
     def disable(self, db: Session, *, id: int, company_id: str):
         """定期エクスポート設定を無効にする
 
@@ -158,6 +170,19 @@ class CRUDCompanyPeriodicExportSetting(
         db.flush()
 
         return setting
+
+    def disable_all_by_user_id(self, db: Session, *, company_id: str, user_id: str):
+        """ユーザーに紐づく定期エクスポート設定をすべて無効にする"""
+        db.execute(
+            CompanyPeriodicExportSetting.__table__.update()
+            .where(
+                CompanyPeriodicExportSetting.company_id == company_id,
+                CompanyPeriodicExportSetting.user_id == user_id,
+                CompanyPeriodicExportSetting.deleted_at.is_(None),
+            )
+            .values(next_execute_at=None)
+        )
+        db.flush()
 
 
 company_periodic_export_setting = CRUDCompanyPeriodicExportSetting(

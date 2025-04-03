@@ -512,7 +512,7 @@ def delete_company(
             db, company_id=prev_company.uuid,
         )
         crud.company_active_feature.delete_all_by_company_id(db, company_id=prev_company.uuid)
-
+        crud.company_periodic_export_setting.delete_all_by_company_id(db=db, company_id=prev_company.uuid)
         next_company = crud.company.update(
             db, db_obj=prev_company, obj_in=obj_in_company,
         )
@@ -2259,7 +2259,7 @@ async def download_company_sdses_csv(
     try:
         if not status_id_list:
             status_id_list = StatusId.to_list()
-        
+
         if sds_uuid_list and len(sds_uuid_list) and not is_selected_whole_sdses:
             sdses = crud.sds.get_sdses_by_uuid(
                 db=db,
@@ -2424,8 +2424,8 @@ async def batch_patch_sdses_csv(
                 is_order_by_desc=True,
                 limit=None,
             )
-        
-        db.refresh(current_user)   
+
+        db.refresh(current_user)
         user_permissions = [p.id for p in current_user.role.permissions]
 
         if isApproved:
@@ -2587,7 +2587,7 @@ def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_i
         raise ValueError(Translator.t('messages.sds_risk_assess_date_type'))
     if parse_date(risk_assess_date) != sds.assessed_at:
         response['risk_assess_date_changed_number'] += 1
-    
+
     # supplier_confirmation_date type only can YYYY-MM-DD.
     if supplier_confirmation_date and not re.match(r'^\d{4}-\d{2}-\d{2}$', supplier_confirmation_date):
         raise ValueError(Translator.t('messages.sds_supplier_confirmation_date_type'))
@@ -2614,7 +2614,7 @@ def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_i
     stored_departments_set = set(stored_departments)
     if posted_departments_set != stored_departments_set:
         response['department_changed_number'] += 1
-    
+
     # validate tags.
     for tag in tags:
         if tag:

@@ -431,7 +431,10 @@ def delete_company_user(
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_user_delete_permission),
 ) -> Any:
-    """
+    """企業所属のユーザーを削除する
+
+    削除対象のユーザーが定期エクスポート設定を作成していた場合、該当するエクスポートを無効にする
+
     Args:
         company_id(str): companyテーブルのuuid。
         email(str): 削除するユーザーのemail
@@ -444,8 +447,11 @@ def delete_company_user(
             return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
         user = crud.user.delete(db, email=email)
+        crud.company_periodic_export_setting.disable_all_by_user_id(
+            db=db, company_id=company_id, user_id=user.uuid
+        )
 
-        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
+        company = crud.company.get_by_uuid(db=db, uuid=company_id)
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
