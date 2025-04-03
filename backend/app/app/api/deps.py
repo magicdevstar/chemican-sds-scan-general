@@ -3,7 +3,7 @@ from typing import Generator, Optional
 
 from app import crud, models, schemas
 from app.constant.enum import BlockType, CompanyFeatureId, RoleId, Permission, UsedTokenType
-from app.core.auth import get_auth
+from app.core import auth as core_auth
 from app.core import security
 from app.core.config import settings
 from app.db.session import SessionLocal
@@ -35,7 +35,7 @@ def get_current_user(
     db: Session = Depends(get_db), token: str = Depends(reusable_oauth2)
 ) -> models.User:
     try:
-        auth = get_auth(request)
+        auth = core_auth.get_auth(request)
 
     except TokenVerificationError as e:
         print(e)
