@@ -2753,6 +2753,8 @@ async def download_company_sdses_csv(
     created_at_start_date: str = Query(default=""),
     created_at_end_date: str = Query(default=""),
     is_latest_only: bool = Query(default=False),
+    limit: int = Query(default=LIMIT),
+    page: int = Query(default=0),
 ) -> Any:
     try:
         if not status_id_list:
@@ -2789,7 +2791,8 @@ async def download_company_sdses_csv(
                 created_at_end_date=created_at_end_date,
                 is_latest_only=is_latest_only,
                 is_order_by_desc=True,
-                limit=None,
+                limit=limit,
+                skip=page * limit,
             )
 
         db.refresh(current_user)

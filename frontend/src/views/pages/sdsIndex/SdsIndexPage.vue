@@ -921,24 +921,58 @@ export default defineComponent({
         isLoading.value = false;
       }
     };
+
     const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
       isDownloadable.value = true;
       try {
-        const response = await downloadSelectedSdsesCSV({
+        const MAX_RECORDS = isSelectedWholeSdses.value ? total.value : 50;
+        const LIMIT = isSelectedWholeSdses.value ? 1000 : 50;
+        const defaultPage = isSelectedWholeSdses.value ? 0 : page.value - 1;
+        const baseParams = {
           companyId: store.state.main.company.uuid,
           data: {
             ...convertFilterParamsToRequest(currentFilterParams.value),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
             sds_uuid_list: isSelectedWholeSdses.value
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
-            is_selected_whole_sdses: isSelectedWholeSdses.value,
             keyword_list: keywordList.value,
-            limit: limit,
-            page: page,
+            limit: LIMIT,
           },
-        });
+        };
+
+        const totalRecords = Math.min(
+          MAX_RECORDS,
+          isSelectedWholeSdses.value ? MAX_RECORDS : selectedSdses.value.length
+        );
+        const totalPages = Math.ceil(totalRecords / LIMIT);
+
+        const csvChunks: string[] = [];
+
+        for (let page = defaultPage; page < totalPages; page++) {
+          const response = await downloadSelectedSdsesCSV({
+            ...baseParams,
+            data: {
+              ...baseParams.data,
+              page: page,
+            },
+          });
+
+          if (page === 0) {
+            csvChunks.push(response);
+          } else {
+            const lines = response.split('\n');
+            csvChunks.push(lines.slice(1).join('\n'));
+          }
+        }
+
+        const combinedCsv = csvChunks
+          .join('\n')
+          .split('\n')
+          .filter((line) => line && line.trim() !== '')
+          .join('\n');
         const encoder = new TextEncoder();
-        const data = encoder.encode('\uFEFF' + response);
+        const data = encoder.encode('\uFEFF' + combinedCsv);
 
         const blob = new Blob([data], {
           type: 'text/csv;charset=shift-jis;',
