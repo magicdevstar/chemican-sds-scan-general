@@ -3047,9 +3047,9 @@ def validate_update(db: Session, sds: Sds, item: dict, response: dict, company_i
     pdf_name = item['pdfName']
     risk_assess_date = item['riskAssessDate']
     supplier_confirmation_date = item['supplierConfirmationDate']
-    product_codes = item['department'].split(',')
+    product_codes = item['productCode'].split(',')
     tags = item['tag'].split(',')
-    departments = item['productCode'].split(',')
+    departments = item['department'].split(',')
 
     stored_tags = [t.name for t in sds.tags] or ['']
     stored_departments = [d.name for d in sds.departments] or ['']
