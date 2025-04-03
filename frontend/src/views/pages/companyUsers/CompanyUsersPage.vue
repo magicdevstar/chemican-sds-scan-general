@@ -228,7 +228,7 @@ const m = defineMessages({
   csvFileError: 'CSVファイルを選択してください。',
 });
 
-const { users, getCompanyUser } = useUserComposable();
+const { users, getCompanyUsers } = useUserComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 interface Department {
@@ -281,7 +281,7 @@ const removeDepartmentFilter = (uuid: string) => {
 };
 
 const fetchUsers = async () => {
-  await getCompanyUser();
+  await getCompanyUsers();
 };
 
 const toggleFilterPanel = () => {

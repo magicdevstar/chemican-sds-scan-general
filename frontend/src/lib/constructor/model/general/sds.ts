@@ -29,6 +29,7 @@ export const NewSds: Sds = {
   departments: [],
   created_by: '',
   created_user: null,
+  assignee_users: [],
   updated_by: '',
   published_at: null,
   revised_at: null,

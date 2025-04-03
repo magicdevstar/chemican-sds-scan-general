@@ -102,7 +102,7 @@ docker compose -f docker-compose.yml -f docker-compose.pytest.yml up pytest
 
 ## ドキュメント
 
-機能の一覧や進捗などは[Github](https://github.com/orgs/GoodMoneyger/projects)で管理
+機能の一覧や進捗などは[Notion](https://www.notion.so/Chemican-Engineering-Roadmap-c5aad2cd021348729d2de20ab7c6b279?pvs=4)で管理
 
 ---
 

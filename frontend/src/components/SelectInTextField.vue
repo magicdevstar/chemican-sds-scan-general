@@ -6,7 +6,7 @@
         props.placeholder || $t(sharedMessages.selectPlease)
       }}</span>
       <v-select
-        :value="props.selectValue"
+        :value="props.selectedValues"
         :items="filteredOptions"
         :item-disabled="disableItemHandler"
         item-text="title"
@@ -16,7 +16,7 @@
           props.noDataText || `${$t(m.noDataText, { label: $t(props.label) })}`
         "
         class="status-select"
-        @input="emits('handleInput', $event)"
+        @input="emits('onChange', $event)"
       >
         <template #prepend-item>
           <v-text-field
@@ -36,14 +36,14 @@
     </div>
     <div ref="chipAreaRef" class="mt-2 d-flex flex-wrap gap">
       <TextTruncatedChip
-        v-for="item in currentFilteredItems"
+        v-for="item in selectedItems"
         :key="item.value"
         :text="item.title"
         :max-length="truncateMaxLength"
         :color="chipColorHandler ? chipColorHandler(item) : ''"
         :label="props.isChipItemLabelType"
         :disabled="disableItemHandler ? disableItemHandler(item) : undefined"
-        @click:close="emits('handleRemove', item.value)"
+        @click:close="handleDeleteClick(item.value)"
       />
     </div>
   </div>
@@ -74,9 +74,8 @@ const props = defineProps<{
   placeholder?: string;
   textFieldPlaceholder?: string;
   noDataText?: string;
-  selectList: StateItem[];
-  selectValue: string[] | number[];
-  currentFilteredItems?: StateItem[];
+  options: StateItem[];
+  selectedValues: string[] | number[];
   isChipItemLabelType?: boolean;
   chipColorHandler?: (item: StateItem) => string;
   disableItemHandler?: (item: StateItem) => boolean;
@@ -89,15 +88,29 @@ const resizeObserver = ref<ResizeObserver | null>(null);
 const truncateMaxLength = ref<number | undefined>(undefined);
 
 const emits = defineEmits<{
-  (e: 'handleInput', value: string[] | number[]): void;
-  (e: 'handleRemove', value: string | number): void;
+  (e: 'onChange', value: string[] | number[]): void;
 }>();
 
 const filteredOptions = computed(() =>
-  props.selectList.filter((item) =>
+  props.options.filter((item) =>
     item.title.toLowerCase().includes(searchKeyword.value.toLowerCase())
   )
 );
+
+const selectedItems = computed(() =>
+  // NOTES: If use include(), got type error "argument of type string | number is not assignable to parameter of type never"
+  props.options.filter((option) =>
+    props.selectedValues.some((v: string | number) => v === option.value)
+  )
+);
+
+const handleDeleteClick = (value: string | number) => {
+  // NOTES: expected string[] | number[] type but filter method returns (string | number)[] type so cast it
+  const newValue = props.selectedValues.filter((v) => v !== value) as
+    | string[]
+    | number[];
+  emits('onChange', newValue);
+};
 
 onMounted(() => {
   if (chipAreaRef.value) {

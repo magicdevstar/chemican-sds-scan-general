@@ -74,16 +74,16 @@ department_list = [
     "開発部門9",
 ]
 tag_list = [
-    "タグ0",
-    "タグ1",
-    "タグ2",
-    "タグ3",
-    "タグ4",
-    "タグ5",
-    "タグ6",
-    "タグ7",
-    "タグ8",
-    "タグ9",
+    "tag0",
+    "tag1",
+    "tag2",
+    "tag3",
+    "tag4",
+    "tag5",
+    "tag6",
+    "tag7",
+    "tag8",
+    "tag9",
 ]
 sds_product_code_list = [
     "0",
@@ -118,7 +118,7 @@ def test_batch_patch_sdses_csv_by_user_role(
     mocker,
     mock_send_email,
 ) -> None:
-    body = "[{\"ファイルの固有ID\":\"ba3c4113-a4a9-9eb7-01f6-de5fc175255b\",\"PDFのファイル名\":\"0\",\"リスクアセスメント実施日\":\"2025-01-01\",\"サプライヤーへの確認日\":\"2025-02-14\",\"担当部署\":\"開発部門0\",\"タグ\":\"タグ0\",\"製品コード\":\"0\"},{\"ファイルの固有ID\":\"006741f3-29ca-815b-36d8-38c590532445\",\"PDFのファイル名\":\"1\",\"リスクアセスメント実施日\":\"2025-01-02\",\"サプライヤーへの確認日\":\"2025-02-15\",\"担当部署\":\"開発部門1\",\"タグ\":\"タグ1\",\"製品コード\":\"1\"},{\"ファイルの固有ID\":\"3d598ce8-c808-62ce-49ce-ca507443aa55\",\"PDFのファイル名\":\"2\",\"リスクアセスメント実施日\":\"2025-01-03\",\"サプライヤーへの確認日\":\"2025-02-16\",\"担当部署\":\"開発部門2\",\"タグ\":\"タグ2\",\"製品コード\":\"2\"},{\"ファイルの固有ID\":\"8497b242-6d87-04c5-9b7d-d76f15cf9e49\",\"PDFのファイル名\":\"3\",\"リスクアセスメント実施日\":\"2025-01-04\",\"サプライヤーへの確認日\":\"2025-02-17\",\"担当部署\":\"開発部門3\",\"タグ\":\"タグ3\",\"製品コード\":\"3\"},{\"ファイルの固有ID\":\"b84adeba-b1a1-7af0-7dc9-3ae6597eddc5\",\"PDFのファイル名\":\"4\",\"リスクアセスメント実施日\":\"2025-01-05\",\"サプライヤーへの確認日\":\"2025-02-18\",\"担当部署\":\"開発部門4\",\"タグ\":\"タグ4\",\"製品コード\":\"4\"},{\"ファイルの固有ID\":\"1b9b4d14-a8aa-1ebd-94de-c770f9739103\",\"PDFのファイル名\":\"5\",\"リスクアセスメント実施日\":\"2025-01-06\",\"サプライヤーへの確認日\":\"2025-02-19\",\"担当部署\":\"開発部門5\",\"タグ\":\"タグ5\",\"製品コード\":\"5\"},{\"ファイルの固有ID\":\"e7040eb5-58d6-3db7-629e-e77392f19a15\",\"PDFのファイル名\":\"6\",\"リスクアセスメント実施日\":\"2025-01-07\",\"サプライヤーへの確認日\":\"2025-02-20\",\"担当部署\":\"開発部門6\",\"タグ\":\"タグ6\",\"製品コード\":\"6\"},{\"ファイルの固有ID\":\"d0374fc1-b690-0569-bca1-93ab7c814691\",\"PDFのファイル名\":\"7\",\"リスクアセスメント実施日\":\"2025-01-08\",\"サプライヤーへの確認日\":\"2025-02-21\",\"担当部署\":\"開発部門7\",\"タグ\":\"タグ7\",\"製品コード\":\"7\"},{\"ファイルの固有ID\":\"69c954fe-12ee-b4cc-83aa-a7f3f882b166\",\"PDFのファイル名\":\"8\",\"リスクアセスメント実施日\":\"2025-01-09\",\"サプライヤーへの確認日\":\"2025-02-22\",\"担当部署\":\"開発部門8\",\"タグ\":\"タグ8\",\"製品コード\":\"8\"},{\"ファイルの固有ID\":\"fda5da5d-6e96-37ed-04e4-6039cb789292\",\"PDFのファイル名\":\"9\",\"リスクアセスメント実施日\":\"2025-01-10\",\"サプライヤーへの確認日\":\"2025-02-23\",\"担当部署\":\"開発部門9\",\"タグ\":\"タグ9\",\"製品コード\":\"9\"}]"
+    body = "[{\"sdsID\":\"ba3c4113-a4a9-9eb7-01f6-de5fc175255b\",\"pdfName\":\"0\",\"riskAssessDate\":\"2025-01-01\",\"supplierConfirmationDate\":\"2025-02-14\",\"department\":\"開発部門0\",\"tag\":\"tag0\",\"productCode\":\"0\"},{\"sdsID\":\"006741f3-29ca-815b-36d8-38c590532445\",\"pdfName\":\"1\",\"riskAssessDate\":\"2025-01-02\",\"supplierConfirmationDate\":\"2025-02-15\",\"department\":\"開発部門1\",\"tag\":\"tag1\",\"productCode\":\"1\"},{\"sdsID\":\"3d598ce8-c808-62ce-49ce-ca507443aa55\",\"pdfName\":\"2\",\"riskAssessDate\":\"2025-01-03\",\"supplierConfirmationDate\":\"2025-02-16\",\"department\":\"開発部門2\",\"tag\":\"tag2\",\"productCode\":\"2\"},{\"sdsID\":\"8497b242-6d87-04c5-9b7d-d76f15cf9e49\",\"pdfName\":\"3\",\"riskAssessDate\":\"2025-01-04\",\"supplierConfirmationDate\":\"2025-02-17\",\"department\":\"開発部門3\",\"tag\":\"tag3\",\"productCode\":\"3\"},{\"sdsID\":\"b84adeba-b1a1-7af0-7dc9-3ae6597eddc5\",\"pdfName\":\"4\",\"riskAssessDate\":\"2025-01-05\",\"supplierConfirmationDate\":\"2025-02-18\",\"department\":\"開発部門4\",\"tag\":\"tag4\",\"productCode\":\"4\"},{\"sdsID\":\"1b9b4d14-a8aa-1ebd-94de-c770f9739103\",\"pdfName\":\"5\",\"riskAssessDate\":\"2025-01-06\",\"supplierConfirmationDate\":\"2025-02-19\",\"department\":\"開発部門5\",\"tag\":\"tag5\",\"productCode\":\"5\"},{\"sdsID\":\"e7040eb5-58d6-3db7-629e-e77392f19a15\",\"pdfName\":\"6\",\"riskAssessDate\":\"2025-01-07\",\"supplierConfirmationDate\":\"2025-02-20\",\"department\":\"開発部門6\",\"tag\":\"tag6\",\"productCode\":\"6\"},{\"sdsID\":\"d0374fc1-b690-0569-bca1-93ab7c814691\",\"pdfName\":\"7\",\"riskAssessDate\":\"2025-01-08\",\"supplierConfirmationDate\":\"2025-02-21\",\"department\":\"開発部門7\",\"tag\":\"tag7\",\"productCode\":\"7\"},{\"sdsID\":\"69c954fe-12ee-b4cc-83aa-a7f3f882b166\",\"pdfName\":\"8\",\"riskAssessDate\":\"2025-01-09\",\"supplierConfirmationDate\":\"2025-02-22\",\"department\":\"開発部門8\",\"tag\":\"tag8\",\"productCode\":\"8\"},{\"sdsID\":\"fda5da5d-6e96-37ed-04e4-6039cb789292\",\"pdfName\":\"9\",\"riskAssessDate\":\"2025-01-10\",\"supplierConfirmationDate\":\"2025-02-23\",\"department\":\"開発部門9\",\"tag\":\"tag9\",\"productCode\":\"9\"}]"
     company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED, active_features=[CompanyFeatureId.MANAGE_USER_PERMISSION.value])
     departments = []
     tags = []
@@ -126,7 +126,7 @@ def test_batch_patch_sdses_csv_by_user_role(
         department = create_department_v2(db=db, company_id=company.uuid, name=f"開発部門{i}")
         departments.append(department)
 
-        tag = create_tag_v2(db=db, company_id=company.uuid, name=f"タグ{i}")
+        tag = create_tag_v2(db=db, company_id=company.uuid, name=f"tag{i}")
         tags.append(tag)
     user = create_user_v2(
         db=db,
@@ -201,7 +201,7 @@ def test_batch_patch_sdses_csv_success(
     mocker,
     mock_send_email,
 ) -> None:
-    body = "[{\"ファイルの固有ID\":\"ba3c4113-a4a9-9eb7-01f6-de5fc175255b\",\"PDFのファイル名\":\"0\",\"リスクアセスメント実施日\":\"2025-01-01\",\"サプライヤーへの確認日\":\"2025-02-14\",\"担当部署\":\"開発部門0\",\"タグ\":\"タグ0\",\"製品コード\":\"0\"},{\"ファイルの固有ID\":\"006741f3-29ca-815b-36d8-38c590532445\",\"PDFのファイル名\":\"1\",\"リスクアセスメント実施日\":\"2025-01-02\",\"サプライヤーへの確認日\":\"2025-02-15\",\"担当部署\":\"開発部門1\",\"タグ\":\"タグ1\",\"製品コード\":\"1\"},{\"ファイルの固有ID\":\"3d598ce8-c808-62ce-49ce-ca507443aa55\",\"PDFのファイル名\":\"2\",\"リスクアセスメント実施日\":\"2025-01-03\",\"サプライヤーへの確認日\":\"2025-02-16\",\"担当部署\":\"開発部門2\",\"タグ\":\"タグ2\",\"製品コード\":\"2\"},{\"ファイルの固有ID\":\"8497b242-6d87-04c5-9b7d-d76f15cf9e49\",\"PDFのファイル名\":\"3\",\"リスクアセスメント実施日\":\"2025-01-04\",\"サプライヤーへの確認日\":\"2025-02-17\",\"担当部署\":\"開発部門3\",\"タグ\":\"タグ3\",\"製品コード\":\"3\"},{\"ファイルの固有ID\":\"b84adeba-b1a1-7af0-7dc9-3ae6597eddc5\",\"PDFのファイル名\":\"4\",\"リスクアセスメント実施日\":\"2025-01-05\",\"サプライヤーへの確認日\":\"2025-02-18\",\"担当部署\":\"開発部門4\",\"タグ\":\"タグ4\",\"製品コード\":\"4\"},{\"ファイルの固有ID\":\"1b9b4d14-a8aa-1ebd-94de-c770f9739103\",\"PDFのファイル名\":\"5\",\"リスクアセスメント実施日\":\"2025-01-06\",\"サプライヤーへの確認日\":\"2025-02-19\",\"担当部署\":\"開発部門5\",\"タグ\":\"タグ5\",\"製品コード\":\"5\"},{\"ファイルの固有ID\":\"e7040eb5-58d6-3db7-629e-e77392f19a15\",\"PDFのファイル名\":\"6\",\"リスクアセスメント実施日\":\"2025-01-07\",\"サプライヤーへの確認日\":\"2025-02-20\",\"担当部署\":\"開発部門6\",\"タグ\":\"タグ6\",\"製品コード\":\"6\"},{\"ファイルの固有ID\":\"d0374fc1-b690-0569-bca1-93ab7c814691\",\"PDFのファイル名\":\"7\",\"リスクアセスメント実施日\":\"2025-01-08\",\"サプライヤーへの確認日\":\"2025-02-21\",\"担当部署\":\"開発部門7\",\"タグ\":\"タグ7\",\"製品コード\":\"7\"},{\"ファイルの固有ID\":\"69c954fe-12ee-b4cc-83aa-a7f3f882b166\",\"PDFのファイル名\":\"8\",\"リスクアセスメント実施日\":\"2025-01-09\",\"サプライヤーへの確認日\":\"2025-02-22\",\"担当部署\":\"開発部門8\",\"タグ\":\"タグ8\",\"製品コード\":\"8\"},{\"ファイルの固有ID\":\"fda5da5d-6e96-37ed-04e4-6039cb789292\",\"PDFのファイル名\":\"9\",\"リスクアセスメント実施日\":\"2025-01-10\",\"サプライヤーへの確認日\":\"2025-02-23\",\"担当部署\":\"開発部門9\",\"タグ\":\"タグ9\",\"製品コード\":\"9\"}]"
+    body = "[{\"sdsID\":\"ba3c4113-a4a9-9eb7-01f6-de5fc175255b\",\"pdfName\":\"0\",\"riskAssessDate\":\"2025-01-01\",\"supplierConfirmationDate\":\"2025-02-14\",\"department\":\"開発部門0\",\"tag\":\"tag0\",\"productCode\":\"0\"},{\"sdsID\":\"006741f3-29ca-815b-36d8-38c590532445\",\"pdfName\":\"1\",\"riskAssessDate\":\"2025-01-02\",\"supplierConfirmationDate\":\"2025-02-15\",\"department\":\"開発部門1\",\"tag\":\"tag1\",\"productCode\":\"1\"},{\"sdsID\":\"3d598ce8-c808-62ce-49ce-ca507443aa55\",\"pdfName\":\"2\",\"riskAssessDate\":\"2025-01-03\",\"supplierConfirmationDate\":\"2025-02-16\",\"department\":\"開発部門2\",\"tag\":\"tag2\",\"productCode\":\"2\"},{\"sdsID\":\"8497b242-6d87-04c5-9b7d-d76f15cf9e49\",\"pdfName\":\"3\",\"riskAssessDate\":\"2025-01-04\",\"supplierConfirmationDate\":\"2025-02-17\",\"department\":\"開発部門3\",\"tag\":\"tag3\",\"productCode\":\"3\"},{\"sdsID\":\"b84adeba-b1a1-7af0-7dc9-3ae6597eddc5\",\"pdfName\":\"4\",\"riskAssessDate\":\"2025-01-05\",\"supplierConfirmationDate\":\"2025-02-18\",\"department\":\"開発部門4\",\"tag\":\"tag4\",\"productCode\":\"4\"},{\"sdsID\":\"1b9b4d14-a8aa-1ebd-94de-c770f9739103\",\"pdfName\":\"5\",\"riskAssessDate\":\"2025-01-06\",\"supplierConfirmationDate\":\"2025-02-19\",\"department\":\"開発部門5\",\"tag\":\"tag5\",\"productCode\":\"5\"},{\"sdsID\":\"e7040eb5-58d6-3db7-629e-e77392f19a15\",\"pdfName\":\"6\",\"riskAssessDate\":\"2025-01-07\",\"supplierConfirmationDate\":\"2025-02-20\",\"department\":\"開発部門6\",\"tag\":\"tag6\",\"productCode\":\"6\"},{\"sdsID\":\"d0374fc1-b690-0569-bca1-93ab7c814691\",\"pdfName\":\"7\",\"riskAssessDate\":\"2025-01-08\",\"supplierConfirmationDate\":\"2025-02-21\",\"department\":\"開発部門7\",\"tag\":\"tag7\",\"productCode\":\"7\"},{\"sdsID\":\"69c954fe-12ee-b4cc-83aa-a7f3f882b166\",\"pdfName\":\"8\",\"riskAssessDate\":\"2025-01-09\",\"supplierConfirmationDate\":\"2025-02-22\",\"department\":\"開発部門8\",\"tag\":\"tag8\",\"productCode\":\"8\"},{\"sdsID\":\"fda5da5d-6e96-37ed-04e4-6039cb789292\",\"pdfName\":\"9\",\"riskAssessDate\":\"2025-01-10\",\"supplierConfirmationDate\":\"2025-02-23\",\"department\":\"開発部門9\",\"tag\":\"tag9\",\"productCode\":\"9\"}]"
     company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED, active_features=[CompanyFeatureId.MANAGE_USER_PERMISSION.value])
     departments = []
     tags = []
@@ -209,7 +209,7 @@ def test_batch_patch_sdses_csv_success(
         department = create_department_v2(db=db, company_id=company.uuid, name=f"開発部門{i}")
         departments.append(department)
 
-        tag = create_tag_v2(db=db, company_id=company.uuid, name=f"タグ{i}")
+        tag = create_tag_v2(db=db, company_id=company.uuid, name=f"tag{i}")
         tags.append(tag)
     user = create_user_v2(
         db=db,
@@ -291,7 +291,7 @@ def test_batch_patch_sdses_csv_success_to_be_blank(
     mocker,
     mock_send_email,
 ) -> None:
-    body = "[{\"ファイルの固有ID\":\"ba3c4113-a4a9-9eb7-01f6-de5fc175255b\",\"PDFのファイル名\":\"0\",\"リスクアセスメント実施日\":\"\",\"サプライヤーへの確認日\":\"\",\"担当部署\":\"\",\"タグ\":\"\",\"製品コード\":\"\"},{\"ファイルの固有ID\":\"006741f3-29ca-815b-36d8-38c590532445\",\"PDFのファイル名\":\"1\",\"リスクアセスメント実施日\":\"\",\"サプライヤーへの確認日\":\"\",\"担当部署\":\"\",\"タグ\":\"\",\"製品コード\":\"\"},{\"ファイルの固有ID\":\"3d598ce8-c808-62ce-49ce-ca507443aa55\",\"PDFのファイル名\":\"2\",\"リスクアセスメント実施日\":\"\",\"サプライヤーへの確認日\":\"\",\"担当部署\":\"\",\"タグ\":\"\",\"製品コード\":\"\"},{\"ファイルの固有ID\":\"8497b242-6d87-04c5-9b7d-d76f15cf9e49\",\"PDFのファイル名\":\"3\",\"リスクアセスメント実施日\":\"\",\"サプライヤーへの確認日\":\"\",\"担当部署\":\"\",\"タグ\":\"\",\"製品コード\":\"\"},{\"ファイルの固有ID\":\"b84adeba-b1a1-7af0-7dc9-3ae6597eddc5\",\"PDFのファイル名\":\"4\",\"リスクアセスメント実施日\":\"\",\"サプライヤーへの確認日\":\"\",\"担当部署\":\"\",\"タグ\":\"\",\"製品コード\":\"\"},{\"ファイルの固有ID\":\"1b9b4d14-a8aa-1ebd-94de-c770f9739103\",\"PDFのファイル名\":\"5\",\"リスクアセスメント実施日\":\"\",\"サプライヤーへの確認日\":\"\",\"担当部署\":\"\",\"タグ\":\"\",\"製品コード\":\"\"},{\"ファイルの固有ID\":\"e7040eb5-58d6-3db7-629e-e77392f19a15\",\"PDFのファイル名\":\"6\",\"リスクアセスメント実施日\":\"\",\"サプライヤーへの確認日\":\"\",\"担当部署\":\"\",\"タグ\":\"\",\"製品コード\":\"\"},{\"ファイルの固有ID\":\"d0374fc1-b690-0569-bca1-93ab7c814691\",\"PDFのファイル名\":\"7\",\"リスクアセスメント実施日\":\"\",\"サプライヤーへの確認日\":\"\",\"担当部署\":\"\",\"タグ\":\"\",\"製品コード\":\"\"},{\"ファイルの固有ID\":\"69c954fe-12ee-b4cc-83aa-a7f3f882b166\",\"PDFのファイル名\":\"8\",\"リスクアセスメント実施日\":\"\",\"サプライヤーへの確認日\":\"\",\"担当部署\":\"\",\"タグ\":\"\",\"製品コード\":\"\"},{\"ファイルの固有ID\":\"fda5da5d-6e96-37ed-04e4-6039cb789292\",\"PDFのファイル名\":\"9\",\"リスクアセスメント実施日\":\"\",\"サプライヤーへの確認日\":\"\",\"担当部署\":\"\",\"タグ\":\"\",\"製品コード\":\"\"}]"
+    body = "[{\"sdsID\":\"ba3c4113-a4a9-9eb7-01f6-de5fc175255b\",\"pdfName\":\"0\",\"riskAssessDate\":\"\",\"supplierConfirmationDate\":\"\",\"department\":\"\",\"tag\":\"\",\"productCode\":\"\"},{\"sdsID\":\"006741f3-29ca-815b-36d8-38c590532445\",\"pdfName\":\"1\",\"riskAssessDate\":\"\",\"supplierConfirmationDate\":\"\",\"department\":\"\",\"tag\":\"\",\"productCode\":\"\"},{\"sdsID\":\"3d598ce8-c808-62ce-49ce-ca507443aa55\",\"pdfName\":\"2\",\"riskAssessDate\":\"\",\"supplierConfirmationDate\":\"\",\"department\":\"\",\"tag\":\"\",\"productCode\":\"\"},{\"sdsID\":\"8497b242-6d87-04c5-9b7d-d76f15cf9e49\",\"pdfName\":\"3\",\"riskAssessDate\":\"\",\"supplierConfirmationDate\":\"\",\"department\":\"\",\"tag\":\"\",\"productCode\":\"\"},{\"sdsID\":\"b84adeba-b1a1-7af0-7dc9-3ae6597eddc5\",\"pdfName\":\"4\",\"riskAssessDate\":\"\",\"supplierConfirmationDate\":\"\",\"department\":\"\",\"tag\":\"\",\"productCode\":\"\"},{\"sdsID\":\"1b9b4d14-a8aa-1ebd-94de-c770f9739103\",\"pdfName\":\"5\",\"riskAssessDate\":\"\",\"supplierConfirmationDate\":\"\",\"department\":\"\",\"tag\":\"\",\"productCode\":\"\"},{\"sdsID\":\"e7040eb5-58d6-3db7-629e-e77392f19a15\",\"pdfName\":\"6\",\"riskAssessDate\":\"\",\"supplierConfirmationDate\":\"\",\"department\":\"\",\"tag\":\"\",\"productCode\":\"\"},{\"sdsID\":\"d0374fc1-b690-0569-bca1-93ab7c814691\",\"pdfName\":\"7\",\"riskAssessDate\":\"\",\"supplierConfirmationDate\":\"\",\"department\":\"\",\"tag\":\"\",\"productCode\":\"\"},{\"sdsID\":\"69c954fe-12ee-b4cc-83aa-a7f3f882b166\",\"pdfName\":\"8\",\"riskAssessDate\":\"\",\"supplierConfirmationDate\":\"\",\"department\":\"\",\"tag\":\"\",\"productCode\":\"\"},{\"sdsID\":\"fda5da5d-6e96-37ed-04e4-6039cb789292\",\"pdfName\":\"9\",\"riskAssessDate\":\"\",\"supplierConfirmationDate\":\"\",\"department\":\"\",\"tag\":\"\",\"productCode\":\"\"}]"
     company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED, active_features=[CompanyFeatureId.MANAGE_USER_PERMISSION.value])
     departments = []
     tags = []
@@ -299,7 +299,7 @@ def test_batch_patch_sdses_csv_success_to_be_blank(
         department = create_department_v2(db=db, company_id=company.uuid, name=f"開発部門{i}")
         departments.append(department)
 
-        tag = create_tag_v2(db=db, company_id=company.uuid, name=f"タグ{i}")
+        tag = create_tag_v2(db=db, company_id=company.uuid, name=f"tag{i}")
         tags.append(tag)
     user = create_user_v2(
         db=db,

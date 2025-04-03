@@ -47,9 +47,9 @@ cd /backend/app/scripts
 
 ### テスト実行方法
 
-ルートディレクトリから、次のコマンドを実行してください:
+ルートディレクトリで`npm run pytest`を実行するとテスト用のコンテナが立ち上がるので、それを使ってテストを行う
 
-```sh
+```terminal:sh
 npm run pytest
 ```
 
@@ -104,5 +104,3 @@ https://opentelemetry.io/docs/languages/python/
 ### リリース手順
 
 ルートディレクトリの[README.md](/README.md)を参照。
-
----
