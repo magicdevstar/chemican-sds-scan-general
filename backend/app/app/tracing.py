@@ -2,6 +2,8 @@ import logging
 import os
 
 from fastapi import FastAPI
+
+from app.core.config import settings
 from opentelemetry import trace
 from opentelemetry.exporter.cloud_trace import CloudTraceSpanExporter
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
@@ -33,11 +35,11 @@ def setup_tracing(app: FastAPI) -> None:
     + OTEL_TRACES_SAMPLER_ARG: 0.01-1 (parentbased_traceidratioの場合のサンプリングレート)
     """
 
-    if os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT") is None and os.getenv("OTEL_EXPORTER_GCP_TRACE_PROJECT_ID") is None:
+    if settings.OTEL_EXPORTER_OTLP_ENDPOINT is None and settings.OTEL_EXPORTER_GCP_TRACE_PROJECT_ID is None:
         logging.info("no tracing")
         return
 
-    if os.getenv("OTEL_EXPORTER_GCP_TRACE_PROJECT_ID"):
+    if settings.OTEL_EXPORTER_GCP_TRACE_PROJECT_ID is not None:
         logging.info("setup tracing with Cloud Trace")
         exporter = CloudTraceSpanExporter()
     else:
