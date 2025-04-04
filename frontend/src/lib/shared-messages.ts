@@ -128,7 +128,6 @@ export default defineMessages({
   hasNewerSdsRevision: 'このSDSには改訂日の新しいものが登録されています',
   invite: '招待',
   itemsPerPageText: '行/ページ:',
-  lastDay: '末日',
   lastExecutionDate: '最終実行日時',
   lastName: '姓',
   lastUpdatedDate: '最終更新日',

@@ -390,7 +390,6 @@ const emits = defineEmits<{
 const m = defineMessages({
   createTitle: '定期エクスポート設定の新規作成',
   requiredMessage: '{target}を指定してください',
-  maxLimitMessage: '{count}件以内にしてください',
   maxLimitMessageWithItem: '{target}は{count}件以内にしてください',
 });
 const $t = i18n.t.bind(i18n);
