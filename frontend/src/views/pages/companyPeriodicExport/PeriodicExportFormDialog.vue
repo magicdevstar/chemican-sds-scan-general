@@ -264,7 +264,7 @@
               multiple
               :placeholder="$t(sharedMessages.selectPlease)"
             >
-              <template #selection="data"></template>
+              <template #selection></template>
               <template #prepend-item>
                 <v-list-item>
                   <v-list-item-content>
@@ -294,8 +294,8 @@
               multiple
               rounded
             >
-              <template #item="data"></template>
-              <template #no-data="data"></template>
+              <template #item></template>
+              <template #no-data></template>
             </v-autocomplete>
           </div>
         </v-form>
