@@ -203,6 +203,7 @@ export default defineMessages({
   revisionStatus: '改訂ステータス',
   riskAssessmentDate: 'SDSリスクアセスメント実施日',
   role: '権限',
+  rowIndex: '{rowIndex} 行目',
   scheduledExportDate: '定期エクスポートの日時',
   sdsName: 'SDS名',
   sdsRevisedAt: 'SDS改訂日',
@@ -263,7 +264,6 @@ export default defineMessages({
   whitelistIpAddress: 'ホワイトリストIPアドレス',
   planNotAllow:
     '有償プラン契約のお客様のみご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
-  rowIndex: '{rowIndex} 行目',
   bulkEditProcessModalBodySText:
     '処理が完了しましたら、メールにてお知らせいたしますので今しばらくお待ちください。',
   bulkEditProcessModalBodyTText:
