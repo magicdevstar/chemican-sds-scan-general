@@ -641,6 +641,7 @@
   "views.pages.companyUsers.CompanyUsersTable.notSet": "未設定",
   "views.pages.companyUsers.CompanyUsersTable.resendActivationEmail": "このユーザーにアカウント登録完了メールを再送信する",
   "views.pages.companyUsers.CompanyUsersTable.set": "設定済み",
+  "views.pages.companyUsers.UserInviteDialog.alreadyExistsEmail": "このメールアドレスは既に登録されています。",
   "views.pages.companyUsers.UserInviteDialog.inviteUser": "ユーザーを招待",
   "views.pages.companyUsers.UserSendActivationDialog.completeRegistrationNote": "※ 送信後は24時間以内にアカウント登録完了を完了してください。",
   "views.pages.companyUsers.UserSendActivationDialog.resendConfirmationEmail": "アカウント登録完了用メールを再送信しますか？",
