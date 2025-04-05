@@ -1583,6 +1583,7 @@ export default defineComponent({
 
     const setFilters = async (): Promise<void> => {
       filterCriteria.value = { ...tempfilterCriteria.value };
+      toggleFilterPane();
       applyFilters();
     };
 
