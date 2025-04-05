@@ -10,57 +10,59 @@
           <v-btn
             outlined
             class="ml-5 custom-form-item primary--text my-filter-button"
-            @click="showMyFilterTooltip = !showMyFilterTooltip"
+            @click.stop="showMyFilterTooltip = !showMyFilterTooltip"
           >
             <MyFilterIcon class="mr-2" :size="21" />
             {{ $t(sharedMessages.myFilter) }}
           </v-btn>
         </template>
-        <div v-if="userSearchCriteriaList.length > 0">
-          <div
-            v-for="criteria in userSearchCriteriaList"
-            :key="criteria.uuid"
-            class="d-flex align-center criteria-item"
-          >
-            <template v-if="activeEditCriteria === criteria.uuid">
-              <v-text-field
-                v-model="formName"
-                outlined
-                dense
-                hide-details="auto"
-                :rules="[required, noLineBreak, isValidLength(48)]"
-                class="flex-grow-1 criteria-name"
-              />
-              <div class="flex-grow-0">
-                <v-btn
-                  depressed
-                  color="primary"
-                  class="mr-2"
-                  @click="handleSaveClick(criteria.uuid)"
-                  >保存する</v-btn
-                >
-                <v-btn
-                  icon
-                  small
-                  color="error"
-                  @click="handleDeleteClick(criteria.uuid)"
-                >
-                  <v-icon>mdi-delete</v-icon>
-                </v-btn>
-              </div>
-            </template>
-            <template v-else>
-              <div class="flex criteria-name">{{ criteria.name }}</div>
-              <div class="flex-grow-0">
-                <v-btn depressed @click="handleEditClick(criteria.uuid)"
-                  >名称編集</v-btn
-                >
-              </div>
-            </template>
+        <div ref="tooltipRef">
+          <div v-if="userSearchCriteriaList.length > 0">
+            <div
+              v-for="criteria in userSearchCriteriaList"
+              :key="criteria.uuid"
+              class="d-flex align-center criteria-item"
+            >
+              <template v-if="activeEditCriteria === criteria.uuid">
+                <v-text-field
+                  v-model="formName"
+                  outlined
+                  dense
+                  hide-details="auto"
+                  :rules="[required, noLineBreak, isValidLength(48)]"
+                  class="flex-grow-1 criteria-name"
+                />
+                <div class="flex-grow-0">
+                  <v-btn
+                    depressed
+                    color="primary"
+                    class="mr-2"
+                    @click="handleSaveClick(criteria.uuid)"
+                    >保存する</v-btn
+                  >
+                  <v-btn
+                    icon
+                    small
+                    color="error"
+                    @click="handleDeleteClick(criteria.uuid)"
+                  >
+                    <v-icon>mdi-delete</v-icon>
+                  </v-btn>
+                </div>
+              </template>
+              <template v-else>
+                <div class="flex criteria-name">{{ criteria.name }}</div>
+                <div class="flex-grow-0">
+                  <v-btn depressed @click="handleEditClick(criteria.uuid)"
+                    >名称編集</v-btn
+                  >
+                </div>
+              </template>
+            </div>
           </div>
-        </div>
-        <div v-else>
-          {{ $t(m.noMyFilter) }}
+          <div v-else>
+            {{ $t(m.noMyFilter) }}
+          </div>
         </div>
       </v-tooltip>
     </div>
@@ -89,7 +91,7 @@
 import { UserSearchCriteria } from '@/interfaces/api/general/company';
 import { defineMessages } from '@/lib/i18n';
 import { isValidLength, noLineBreak, required } from '@/lib/rule';
-import { ref, watchEffect } from 'vue';
+import { onBeforeUnmount, ref, watchEffect } from 'vue';
 import MyFilterIcon from '@/components/icons/MyFilterIcon.vue';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import sharedMessages from '@/lib/shared-messages';
@@ -108,6 +110,7 @@ const emits = defineEmits<{
 
 const activeEditCriteria = ref<string>();
 const formName = ref('');
+const tooltipRef = ref<HTMLElement>();
 
 const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
   useCompanyFeatureComposable();
@@ -141,14 +144,32 @@ const handleDeleteClick = (uuid: string) => {
   }
 };
 
+const clickEventListener = (e: MouseEvent) => {
+  const target = e.target as HTMLElement;
+  if (!showMyFilterTooltip.value || !tooltipRef.value) {
+    return;
+  }
+  if (!tooltipRef.value.contains(target)) {
+    showMyFilterTooltip.value = false;
+  }
+};
+
 const reset = () => {
   activeEditCriteria.value = undefined;
   formName.value = '';
 };
+
 watchEffect(() => {
-  if (!showMyFilterTooltip.value) {
+  if (showMyFilterTooltip.value) {
+    document.addEventListener('click', clickEventListener);
+  } else {
+    document.removeEventListener('click', clickEventListener);
     reset();
   }
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', clickEventListener);
 });
 </script>
 <style scoped lang="scss">
@@ -174,12 +195,16 @@ watchEffect(() => {
 .v-tooltip__content {
   &.my-filter-tooltip {
     pointer-events: auto;
-    padding: 20px 30px;
+    padding: 0;
     background-color: #fff !important;
     color: rgba(0, 0, 0, 0.6) !important;
     border-radius: 10px;
     box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2),
       0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);
+
+    > div {
+      padding: 20px 30px;
+    }
   }
 }
 </style>
