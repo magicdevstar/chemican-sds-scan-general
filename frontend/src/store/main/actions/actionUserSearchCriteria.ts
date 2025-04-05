@@ -6,7 +6,8 @@ import { commitAddNotification } from '@/store/main/mutations';
 import { AxiosError } from 'axios';
 
 const m = defineMessages({
-  searchCriteriaCreated: '検索条件を保存しました',
+  searchCriteriaCreated: 'マイフィルターを作成しました',
+  searchCriteriaDeleted: 'マイフィルターを削除しました',
 });
 
 export const actionGetUserSearchCriteria = async (
@@ -44,6 +45,30 @@ export const actionCreateUserSearchCriteria = async (
     );
     commitAddNotification(context, {
       messageKey: m.searchCriteriaCreated,
+      color: 'success',
+    });
+    return response;
+  } catch (error) {
+    const axiosError = error as AxiosError<ApiErrorResponse>;
+    await dispatchCheckApiError(context, axiosError);
+  }
+};
+
+export const actionDeleteUserSearchCriteria = async (
+  context: MainContext,
+  payload: {
+    userId: string;
+    companyId: string;
+    searchCriteriaId: string;
+  }
+) => {
+  try {
+    const response = await generalApi.deleteUserSearchCriteria(
+      context.state.token,
+      payload
+    );
+    commitAddNotification(context, {
+      messageKey: m.searchCriteriaDeleted,
       color: 'success',
     });
     return response;

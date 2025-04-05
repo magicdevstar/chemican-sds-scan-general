@@ -313,6 +313,19 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+  async deleteUserSearchCriteria(
+    token: string,
+    data: {
+      companyId: string;
+      userId: string;
+      searchCriteriaId: string;
+    }
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria/${data.searchCriteriaId}`,
+      authHeaders(token)
+    );
+  },
 
   async getCompanySdses(
     token: string,

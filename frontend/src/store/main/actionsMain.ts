@@ -59,6 +59,7 @@ import {
 import { actionSignUp } from '@/store/main/actions/actionSignUp';
 import {
   actionCreateUserSearchCriteria,
+  actionDeleteUserSearchCriteria,
   actionGetUserSearchCriteria,
 } from '@/store/main/actions/actionUserSearchCriteria';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
@@ -386,6 +387,7 @@ export const actionsMain = {
 
   actionGetUserSearchCriteria,
   actionCreateUserSearchCriteria,
+  actionDeleteUserSearchCriteria,
 
   async actionGetCurrentUser(context: MainContext) {
     try {
@@ -1800,4 +1802,7 @@ export const dispatchGetUserSearchCriteria = dispatch(
 );
 export const dispatchCreateUserSearchCriteria = dispatch(
   actionsMain.actionCreateUserSearchCriteria
+);
+export const dispatchDeleteUserSearchCriteria = dispatch(
+  actionsMain.actionDeleteUserSearchCriteria
 );

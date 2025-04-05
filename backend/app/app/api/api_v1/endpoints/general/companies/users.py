@@ -944,3 +944,32 @@ def create_user_search_criteria(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=500, content=Translator.t('messages.internal_server_error'),)
+
+
+@router.delete("/{user_id}/search-criteria/{user_search_criteria_id}")
+def delete_user_search_criteria(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    user_id: str = "",
+    user_search_criteria_id: str = "",
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    current_user: User = Depends(deps.get_current_active_user),
+):
+    try:
+        if current_user.company_id != company_id or current_user.uuid != user_id:
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
+
+        user = crud.user.get_by_uuid(db, uuid=user_id)
+        if user is None:
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
+
+        crud.user_search_criteria.delete(db, id=user_search_criteria_id)
+        db.commit()
+        return JSONResponse(status_code=200, content=Translator.t('messages.success_message'))
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=500, content=Translator.t('messages.internal_server_error'),)

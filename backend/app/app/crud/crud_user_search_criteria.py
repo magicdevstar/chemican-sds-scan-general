@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 
@@ -12,6 +13,7 @@ class CRUDUserSearchCriteria(CRUDBase[UserSearchCriteria, UserSearchCriteriaCrea
     def get_all_by_user_id(self, db: Session, *, user_id: str) -> UserSearchCriteria:
         return (db.query(UserSearchCriteria)
                 .filter(UserSearchCriteria.user_id == user_id)
+                .filter(UserSearchCriteria.deleted_at.is_(None))
                 .all())
 
 
@@ -26,6 +28,13 @@ class CRUDUserSearchCriteria(CRUDBase[UserSearchCriteria, UserSearchCriteriaCrea
         db.add(db_obj)
         db.flush()
         return db_obj
+
+
+    def delete(self, db: Session, *, id: str) -> None:
+        db_obj = db.query(UserSearchCriteria).filter(UserSearchCriteria.uuid == id).first()
+        if db_obj:
+            db_obj.deleted_at = datetime.now()
+            db.flush()
 
 
 user_search_criteria = CRUDUserSearchCriteria(UserSearchCriteria)

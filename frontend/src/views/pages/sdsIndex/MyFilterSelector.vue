@@ -37,6 +37,7 @@
                     depressed
                     color="primary"
                     class="mr-2"
+                    :disabled="isLoading"
                     @click="handleSaveClick(criteria.uuid)"
                     >保存する</v-btn
                   >
@@ -44,6 +45,7 @@
                     icon
                     small
                     color="error"
+                    :disabled="isLoading"
                     @click="handleDeleteClick(criteria.uuid)"
                   >
                     <v-icon>mdi-delete</v-icon>
@@ -53,7 +55,10 @@
               <template v-else>
                 <div class="flex criteria-name">{{ criteria.name }}</div>
                 <div class="flex-grow-0">
-                  <v-btn depressed @click="handleEditClick(criteria.uuid)"
+                  <v-btn
+                    depressed
+                    :disabled="isLoading"
+                    @click="handleEditClick(criteria.uuid)"
                     >名称編集</v-btn
                   >
                 </div>
@@ -91,6 +96,9 @@
 import { UserSearchCriteria } from '@/interfaces/api/general/company';
 import { defineMessages } from '@/lib/i18n';
 import { isValidLength, noLineBreak, required } from '@/lib/rule';
+import store from '@/store';
+import { dispatchDeleteUserSearchCriteria } from '@/store/main/actionsMain';
+import { readCompanyId, readUserProfile } from '@/store/main/getters';
 import { onBeforeUnmount, ref, watchEffect } from 'vue';
 import MyFilterIcon from '@/components/icons/MyFilterIcon.vue';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
@@ -111,6 +119,7 @@ const emits = defineEmits<{
 const activeEditCriteria = ref<string>();
 const formName = ref('');
 const tooltipRef = ref<HTMLElement>();
+const isLoading = ref(false);
 
 const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
   useCompanyFeatureComposable();
@@ -134,13 +143,24 @@ const handleSaveClick = (uuid: string) => {
   }
 };
 
-const handleDeleteClick = (uuid: string) => {
+const handleDeleteClick = async (uuid: string) => {
   const criteria = props.userSearchCriteriaList.find(
     (criteria) => criteria.uuid === uuid
   );
-  if (criteria) {
-    // TODO
+  if (!criteria) {
+    throw new Error('Criteria not found');
+  }
+
+  try {
+    isLoading.value = true;
+    await dispatchDeleteUserSearchCriteria(store, {
+      userId: readUserProfile(store).uuid,
+      companyId: readCompanyId(store),
+      searchCriteriaId: uuid,
+    });
     emits('deleted');
+  } finally {
+    isLoading.value = false;
   }
 };
 
