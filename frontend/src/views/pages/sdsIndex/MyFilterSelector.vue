@@ -41,7 +41,7 @@
                     class="mr-2"
                     :disabled="isLoading"
                     @click="handleSaveClick(criteria.uuid)"
-                    >保存する</v-btn
+                    >{{ $t(sharedMessages.save) }}</v-btn
                   >
                   <v-btn
                     icon
@@ -58,7 +58,7 @@
                 <div class="flex criteria-name">{{ criteria.name }}</div>
                 <div class="flex-grow-0">
                   <v-btn depressed @click="handleEditClick(criteria.uuid)"
-                    >名称編集</v-btn
+                    >{{ $t(m.editName) }}</v-btn
                   >
                 </div>
               </template>
@@ -108,6 +108,7 @@ import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   noMyFilter: 'こちらに保存したフィルターが表示されます。',
+  editName: '名称編集',
 });
 
 const props = defineProps<{

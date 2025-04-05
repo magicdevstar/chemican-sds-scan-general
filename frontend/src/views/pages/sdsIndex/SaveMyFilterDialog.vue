@@ -21,7 +21,7 @@
                 rows="2"
                 row-height="32"
                 persistent-hint
-                hint="48文字以内"
+                :hint="$t(m.hint)"
                 :rules="[required, noLineBreak, isValidLength(48)]"
                 @change="sanitize"
               ></v-textarea>
@@ -70,6 +70,7 @@ const m = defineMessages({
   modalDescription:
     'フィルター条件を保存することで、ワンクリックで適用することができるようになります。',
   formLabel: 'フィルター条件名（必須）',
+  hint: '48文字以内',
 });
 
 const props = defineProps<{
