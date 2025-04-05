@@ -77,7 +77,7 @@ const props = defineProps<{
 }>();
 const emits = defineEmits<{
   (e: 'input', value: boolean): void;
-  (e: 'saved'): void;
+  (e: 'created'): void;
 }>();
 
 const localValue = ref(props.value);
@@ -109,6 +109,7 @@ const sanitize = (value: string) => {
 };
 
 const handleSaveClick = async () => {
+  formRef.value?.validate();
   if (!isValidForm.value) {
     return;
   }
@@ -125,7 +126,7 @@ const handleSaveClick = async () => {
       criteria,
     });
     closeDialog();
-    emits('saved');
+    emits('created');
   } catch (e) {
     isLoading.value = false;
   }

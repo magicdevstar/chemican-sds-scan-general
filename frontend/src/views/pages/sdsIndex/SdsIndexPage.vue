@@ -58,6 +58,7 @@
           :current-filter-params="currentFilterParams"
           :reset-filters="resetFilters"
           @update="removeFilterParams"
+          @created:myFilter="fetchUserSearchCriteriaList"
         />
 
         <SdsFilterForm

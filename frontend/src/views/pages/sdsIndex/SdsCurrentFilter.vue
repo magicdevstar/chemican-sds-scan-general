@@ -254,7 +254,10 @@
           <v-icon>mdi-plus</v-icon>
           {{ $t(m.saveToMyFilter) }}
         </v-btn>
-        <SaveMyFilterDialog v-model="showSaveMyFilterDialog" />
+        <SaveMyFilterDialog
+          v-model="showSaveMyFilterDialog"
+          @created="emits('created:myFilter')"
+        />
       </div>
     </div>
   </div>
@@ -295,6 +298,7 @@ const emits = defineEmits<{
     key: SdsesFilterParamsKeys,
     value: SdsesFilterParamsValue
   ): void;
+  (e: 'created:myFilter'): void;
 }>();
 
 const showSaveMyFilterDialog = ref(false);
