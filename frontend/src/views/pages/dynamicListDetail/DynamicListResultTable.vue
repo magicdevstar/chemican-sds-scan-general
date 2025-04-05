@@ -1,7 +1,6 @@
 <template>
   <div>
-    <!-- insert into scrollbar here -->
-    <SdsTablePseudoScrollBar />
+    <SdsTablePseudoScrollBar :is-loading="isLoading" />
     <v-data-table
       ref="dataTable"
       class="shades transparent custom-data-table"
@@ -256,7 +255,6 @@ import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 import { splitTextWithLinks } from '@/utils/splitTextWithLinks';
-// import the scrollbar component
 import SdsTablePseudoScrollBar from '@/views/dashboard/SdsTablePseudoScrollBar.vue';
 
 const $t = i18n.t.bind(i18n);
