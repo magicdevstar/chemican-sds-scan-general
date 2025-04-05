@@ -24,15 +24,17 @@
               class="d-flex align-center criteria-item"
             >
               <template v-if="activeEditCriteria === criteria.uuid">
-                <v-text-field
-                  v-model="formName"
-                  outlined
-                  dense
-                  hide-details="auto"
-                  :rules="[required, noLineBreak, isValidLength(48)]"
-                  class="flex-grow-1 criteria-name"
-                />
-                <div class="flex-grow-0">
+                <v-form :ref="(el) => (formRef = el)" v-model="isValidForm">
+                  <v-text-field
+                    v-model="formName"
+                    outlined
+                    dense
+                    hide-details="auto"
+                    :rules="[required, noLineBreak, isValidLength(48)]"
+                    class="flex-grow-1 criteria-name"
+                  />
+                </v-form>
+                <div class="flex-grow-0 button-area">
                   <v-btn
                     depressed
                     color="primary"
@@ -55,10 +57,7 @@
               <template v-else>
                 <div class="flex criteria-name">{{ criteria.name }}</div>
                 <div class="flex-grow-0">
-                  <v-btn
-                    depressed
-                    :disabled="isLoading"
-                    @click="handleEditClick(criteria.uuid)"
+                  <v-btn depressed @click="handleEditClick(criteria.uuid)"
                     >名称編集</v-btn
                   >
                 </div>
@@ -97,7 +96,10 @@ import { UserSearchCriteria } from '@/interfaces/api/general/company';
 import { defineMessages } from '@/lib/i18n';
 import { isValidLength, noLineBreak, required } from '@/lib/rule';
 import store from '@/store';
-import { dispatchDeleteUserSearchCriteria } from '@/store/main/actionsMain';
+import {
+  dispatchDeleteUserSearchCriteria,
+  dispatchUpdateUserSearchCriteria,
+} from '@/store/main/actionsMain';
 import { readCompanyId, readUserProfile } from '@/store/main/getters';
 import { onBeforeUnmount, ref, watchEffect } from 'vue';
 import MyFilterIcon from '@/components/icons/MyFilterIcon.vue';
@@ -117,6 +119,8 @@ const emits = defineEmits<{
 }>();
 
 const activeEditCriteria = ref<string>();
+const formRef = ref();
+const isValidForm = ref(false);
 const formName = ref('');
 const tooltipRef = ref<HTMLElement>();
 const isLoading = ref(false);
@@ -133,13 +137,29 @@ const handleEditClick = (uuid: string) => {
       ?.name ?? '';
 };
 
-const handleSaveClick = (uuid: string) => {
+const handleSaveClick = async (uuid: string) => {
+  formRef.value?.validate();
+  if (!isValidForm.value) {
+    return;
+  }
   const criteria = props.userSearchCriteriaList.find(
     (criteria) => criteria.uuid === uuid
   );
-  if (criteria) {
-    // TODO
+  if (!criteria) {
+    throw new Error('Criteria not found');
+  }
+
+  try {
+    isLoading.value = true;
+    await dispatchUpdateUserSearchCriteria(store, {
+      userId: readUserProfile(store).uuid,
+      companyId: readCompanyId(store),
+      searchCriteriaId: uuid,
+      name: formName.value,
+    });
     emits('updated');
+  } finally {
+    isLoading.value = false;
   }
 };
 
@@ -195,6 +215,12 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 .criteria-item {
   padding: 4px 0;
+  &:has(.v-text-field__details) {
+    align-items: start !important;
+    .button-area {
+      margin-top: 2px;
+    }
+  }
 }
 .criteria-name {
   min-width: 400px;

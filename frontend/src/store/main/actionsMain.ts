@@ -61,6 +61,7 @@ import {
   actionCreateUserSearchCriteria,
   actionDeleteUserSearchCriteria,
   actionGetUserSearchCriteria,
+  actionUpdateUserSearchCriteria,
 } from '@/store/main/actions/actionUserSearchCriteria';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
 import axios, { AxiosError } from 'axios';
@@ -387,6 +388,7 @@ export const actionsMain = {
 
   actionGetUserSearchCriteria,
   actionCreateUserSearchCriteria,
+  actionUpdateUserSearchCriteria,
   actionDeleteUserSearchCriteria,
 
   async actionGetCurrentUser(context: MainContext) {
@@ -1802,6 +1804,9 @@ export const dispatchGetUserSearchCriteria = dispatch(
 );
 export const dispatchCreateUserSearchCriteria = dispatch(
   actionsMain.actionCreateUserSearchCriteria
+);
+export const dispatchUpdateUserSearchCriteria = dispatch(
+  actionsMain.actionUpdateUserSearchCriteria
 );
 export const dispatchDeleteUserSearchCriteria = dispatch(
   actionsMain.actionDeleteUserSearchCriteria

@@ -30,8 +30,22 @@ class CRUDUserSearchCriteria(CRUDBase[UserSearchCriteria, UserSearchCriteriaCrea
         return db_obj
 
 
+    def update_name(self, db: Session, *, id: str, name: str) -> UserSearchCriteria:
+        db_obj = (db.query(UserSearchCriteria)
+                  .filter(UserSearchCriteria.uuid == id)
+                  .filter(UserSearchCriteria.deleted_at.is_(None))
+                  .first())
+        if db_obj:
+            db_obj.name = name
+            db.flush()
+        return db_obj
+
+
     def delete(self, db: Session, *, id: str) -> None:
-        db_obj = db.query(UserSearchCriteria).filter(UserSearchCriteria.uuid == id).first()
+        db_obj = (db.query(UserSearchCriteria)
+                  .filter(UserSearchCriteria.uuid == id)
+                  .filter(UserSearchCriteria.deleted_at.is_(None))
+                  .first())
         if db_obj:
             db_obj.deleted_at = datetime.now()
             db.flush()

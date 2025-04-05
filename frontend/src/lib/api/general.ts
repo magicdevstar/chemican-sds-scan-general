@@ -313,6 +313,23 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+  async putUserSearchCriteria(
+    token: string,
+    data: {
+      companyId: string;
+      userId: string;
+      searchCriteriaId: string;
+      name: string;
+    }
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria/${data.searchCriteriaId}`,
+      {
+        name: data.name,
+      },
+      authHeaders(token)
+    );
+  },
   async deleteUserSearchCriteria(
     token: string,
     data: {

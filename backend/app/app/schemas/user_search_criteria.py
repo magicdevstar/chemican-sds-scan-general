@@ -25,9 +25,14 @@ class UserSearchCriteriaDetail(BaseSchema):
     uploadUsers: List[str]
 
 
-class UserSearchCriteriaRequest(BaseSchema):
+class UserSearchCriteriaCreateRequest(BaseSchema):
     name: str
     criteria: UserSearchCriteriaDetail
+
+
+class UserSearchCriteriaUpdateRequest(BaseSchema):
+    name: str
+
 
 class UserSearchCriteriaCreate(BaseSchema):
     user_id: str
@@ -35,9 +40,9 @@ class UserSearchCriteriaCreate(BaseSchema):
     name: str
     criteria: dict
 
+
 class UserSearchCriteriaUpdate(BaseSchema):
     uuid: str
     user_id: str
     company_id: str
     name: str
-    criteria: dict
