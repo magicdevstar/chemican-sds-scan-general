@@ -336,6 +336,38 @@
                     {{ department.name }}
                   </v-chip>
                 </div>
+                <!-- insert into holizen -->
+                <v-divider></v-divider>
+                <!-- insert into the chip of new sds and new add -->
+                <div
+                  v-if="filterCriteria.isNewSds || filterCriteria.isNewChecklist"
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <!-- isNewSds チップ -->
+                  <v-chip
+                    v-if="filterCriteria.isNewSds"
+                    close
+                    small
+                    color="primary"
+                    class="mr-2"
+                    @click:close="removeIsNewSds()"
+                  >
+                    {{ $t(sharedMessages.newSds) }}
+                  </v-chip>
+                  <!-- isNewChecklist チップ -->
+                  <v-chip
+                    v-if="filterCriteria.isNewChecklist"
+                    close
+                    small
+                    color="#cf3916"
+                    text-color="white"
+                    class="mr-2"
+                    @click:close="removeIsNewChecklist()"
+                  >
+                    {{ $t(sharedMessages.newAddition) }}
+                  </v-chip>
+                </div>
+
               </div>
 
               <v-spacer></v-spacer>
@@ -1577,14 +1609,28 @@ export default defineComponent({
       applyFilters();
     };
 
+    // remove filter of newsds
+    const removeIsNewSds = () => {
+      filterCriteria.value.isNewSds = false;
+      applyFilters();
+    }
+
+    // remove filter of isNewCheckList
+    const removeIsNewChecklist = () => {
+      filterCriteria.value.isNewChecklist = false;
+      applyFilters();
+    }
+
     const applyFilters = async (): Promise<void> => {
       resetPagenation();
       fetchDynamicListResults();
       cancelFilters();
     };
 
+    // change logic fo setFilter
     const setFilters = async (): Promise<void> => {
       filterCriteria.value = { ...tempfilterCriteria.value };
+      toggleFilterPane();
       applyFilters();
     };
 
