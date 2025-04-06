@@ -343,7 +343,7 @@
                   v-if="filterCriteria.isNewSds || filterCriteria.isNewChecklist"
                   class="d-flex align-center justify-content-start mb-1"
                 >
-                  <!-- isNewSds チップ -->
+                  <!-- isNewSds chip -->
                   <v-chip
                     v-if="filterCriteria.isNewSds"
                     close
@@ -354,7 +354,7 @@
                   >
                     {{ $t(sharedMessages.newSds) }}
                   </v-chip>
-                  <!-- isNewChecklist チップ -->
+                  <!-- isNewChecklist chip -->
                   <v-chip
                     v-if="filterCriteria.isNewChecklist"
                     close
