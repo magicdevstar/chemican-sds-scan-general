@@ -24,7 +24,7 @@
               class="d-flex align-center criteria-item"
             >
               <template v-if="activeEditCriteria === criteria.uuid">
-                <v-form :ref="(el) => (formRef = el)" v-model="isValidForm">
+                <v-form :ref="(el) => (formRef = el)" v-model="isValidForm" class="flex-grow-1">
                   <v-text-field
                     v-model="formName"
                     outlined
@@ -132,10 +132,15 @@ const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
 const showMyFilterTooltip = ref(false);
 
 const handleEditClick = (uuid: string) => {
+  const width = tooltipRef.value?.getBoundingClientRect().width;
   activeEditCriteria.value = uuid;
   formName.value =
     props.userSearchCriteriaList.find((criteria) => criteria.uuid === uuid)
       ?.name ?? '';
+  // form に切り替わったときにもとの幅を維持する
+  if (tooltipRef.value) {
+    tooltipRef.value.style.width = `${width}px`;
+  }
 };
 
 const handleSaveClick = async (uuid: string) => {
@@ -192,6 +197,7 @@ const clickEventListener = (e: MouseEvent) => {
   }
   if (!tooltipRef.value.contains(target)) {
     showMyFilterTooltip.value = false;
+    tooltipRef.value.style.width = 'auto';
   }
 };
 
@@ -215,6 +221,7 @@ onBeforeUnmount(() => {
 </script>
 <style scoped lang="scss">
 .criteria-item {
+  min-width: 400px;
   padding: 4px 0;
   &:has(.v-text-field__details) {
     align-items: start !important;
@@ -224,7 +231,6 @@ onBeforeUnmount(() => {
   }
 }
 .criteria-name {
-  min-width: 400px;
   margin-right: 10px;
 }
 .v-btn.custom-form-item {
