@@ -337,7 +337,7 @@
                   </v-chip>
                 </div>
                 <!-- insert into holizen -->
-                <v-divider></v-divider>
+                <v-divider class="mb-1"></v-divider>
                 <!-- insert into the chip of new sds and new add -->
                 <div
                   v-if="filterCriteria.isNewSds || filterCriteria.isNewChecklist"
@@ -367,7 +367,6 @@
                     {{ $t(sharedMessages.newAddition) }}
                   </v-chip>
                 </div>
-
               </div>
 
               <v-spacer></v-spacer>
@@ -1109,7 +1108,10 @@ export default defineComponent({
         filterCriteria.value.createdAtStartDate ||
         filterCriteria.value.createdAtEndDate ||
         filterCriteria.value.updatedAtStartDate ||
-        filterCriteria.value.updatedAtEndDate
+        filterCriteria.value.updatedAtEndDate ||
+        // add isNewSds and isNewCheckList
+        filterCriteria.value.isNewSds ||
+        filterCriteria.value.isNewChecklist       
       );
     });
 
@@ -1127,6 +1129,9 @@ export default defineComponent({
       filterCriteria.value.createdAtEndDate = '';
       filterCriteria.value.updatedAtStartDate = '';
       filterCriteria.value.updatedAtEndDate = '';
+      // add isNewSds and isNewCheckList
+      filterCriteria.value.isNewSds = false;
+      filterCriteria.value.isNewChecklist = false;
       tempfilterCriteria.value = { ...filterCriteria.value };
       applyFilters();
     };
@@ -1612,12 +1617,14 @@ export default defineComponent({
     // remove filter of newsds
     const removeIsNewSds = () => {
       filterCriteria.value.isNewSds = false;
+      tempfilterCriteria.value.isNewSds = false;
       applyFilters();
     }
 
     // remove filter of isNewCheckList
     const removeIsNewChecklist = () => {
       filterCriteria.value.isNewChecklist = false;
+      tempfilterCriteria.value.isNewChecklist = false;
       applyFilters();
     }
 
