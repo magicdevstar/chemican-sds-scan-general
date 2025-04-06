@@ -65,6 +65,7 @@ import {
   UserLanguageUpdate,
   UserLanguageResponse,
 } from '@/interfaces/api/general/language';
+import { SdsesFilterParams } from '@/composables/useSdsFilter';
 
 let cancelTokenSource: CancelTokenSource | null = null;
 
@@ -301,7 +302,7 @@ export const generalApi = {
       userId: string;
       companyId: string;
       name: string;
-      criteria: Record<string, never>;
+      criteria: SdsesFilterParams;
     }
   ) {
     return axios.post(

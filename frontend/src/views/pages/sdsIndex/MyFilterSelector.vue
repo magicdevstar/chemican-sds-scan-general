@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div v-if="isFeatureActive(COMPANY_FEATURES.MANAGE_SEARCH_CRITERIA)">
+    <template v-if="isFeatureActive(COMPANY_FEATURES.MANAGE_SEARCH_CRITERIA)">
       <v-tooltip
         v-model="showMyFilterTooltip"
         bottom
@@ -10,10 +10,13 @@
           <v-btn
             outlined
             class="ml-5 custom-form-item primary--text my-filter-button"
+            :class="{ active: !!activeMyFilter }"
             @click.stop="showMyFilterTooltip = !showMyFilterTooltip"
           >
             <MyFilterIcon class="mr-2" :size="21" />
-            {{ $t(sharedMessages.myFilter) }}
+            {{
+              activeMyFilter ? activeMyFilter.name : $t(sharedMessages.myFilter)
+            }}
           </v-btn>
         </template>
         <div ref="tooltipRef">
@@ -24,7 +27,11 @@
               class="d-flex align-center criteria-item"
             >
               <template v-if="activeEditCriteria === criteria.uuid">
-                <v-form :ref="(el) => (formRef = el)" v-model="isValidForm" class="flex-grow-1">
+                <v-form
+                  :ref="(el) => (formRef = el)"
+                  v-model="isValidForm"
+                  class="flex-grow-1"
+                >
                   <v-text-field
                     v-model="formName"
                     outlined
@@ -55,11 +62,18 @@
                 </div>
               </template>
               <template v-else>
-                <div class="flex criteria-name">{{ criteria.name }}</div>
-                <div class="flex-grow-0">
-                  <v-btn depressed @click="handleEditClick(criteria.uuid)"
-                    >{{ $t(m.editName) }}</v-btn
+                <div class="flex criteria-name">
+                  <span
+                    v-if="!isActiveMyFilter(criteria.uuid)"
+                    @click="handleNameClick(criteria)"
+                    >{{ criteria.name }}</span
                   >
+                  <span v-else class="active">{{ criteria.name }}</span>
+                </div>
+                <div class="flex-grow-0">
+                  <v-btn depressed @click="handleEditClick(criteria.uuid)">{{
+                    $t(m.editName)
+                  }}</v-btn>
                 </div>
               </template>
             </div>
@@ -69,7 +83,7 @@
           </div>
         </div>
       </v-tooltip>
-    </div>
+    </template>
     <div v-else>
       <v-tooltip bottom>
         <template #activator="tooltipActivator">
@@ -113,10 +127,12 @@ const m = defineMessages({
 
 const props = defineProps<{
   userSearchCriteriaList: UserSearchCriteria[];
+  activeMyFilter: UserSearchCriteria | undefined;
 }>();
 const emits = defineEmits<{
   (e: 'updated'): void;
   (e: 'deleted'): void;
+  (e: 'applyMyFilter', criteria: UserSearchCriteria): void;
 }>();
 
 const activeEditCriteria = ref<string>();
@@ -130,6 +146,15 @@ const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
   useCompanyFeatureComposable();
 
 const showMyFilterTooltip = ref(false);
+
+const isActiveMyFilter = (uuid: string) => {
+  return props.activeMyFilter?.uuid === uuid;
+};
+
+const handleNameClick = (criteria: UserSearchCriteria) => {
+  showMyFilterTooltip.value = false;
+  emits('applyMyFilter', criteria);
+};
 
 const handleEditClick = (uuid: string) => {
   const width = tooltipRef.value?.getBoundingClientRect().width;
@@ -163,6 +188,7 @@ const handleSaveClick = async (uuid: string) => {
       searchCriteriaId: uuid,
       name: formName.value,
     });
+    activeEditCriteria.value = undefined;
     emits('updated');
   } finally {
     isLoading.value = false;
@@ -184,6 +210,7 @@ const handleDeleteClick = async (uuid: string) => {
       companyId: readCompanyId(store),
       searchCriteriaId: uuid,
     });
+    activeEditCriteria.value = undefined;
     emits('deleted');
   } finally {
     isLoading.value = false;
@@ -232,11 +259,23 @@ onBeforeUnmount(() => {
 }
 .criteria-name {
   margin-right: 10px;
+  span {
+    cursor: pointer;
+    &.active {
+      color: #0f8277;
+      font-weight: bold;
+      cursor: default;
+    }
+  }
 }
 .v-btn.custom-form-item {
   &.my-filter-button {
     border-color: #0f8277 !important;
     background-color: #eee !important;
+    &.active {
+      background-color: #0f8277 !important;
+      color: #fff !important;
+    }
   }
   &.my-filter-button-disabled {
     cursor: default;

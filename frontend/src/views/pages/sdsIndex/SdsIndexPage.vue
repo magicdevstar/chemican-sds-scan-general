@@ -32,8 +32,10 @@
 
           <MyFilterSelector
             :user-search-criteria-list="userSearchCriteriaList"
+            :active-my-filter="activeMyFilter"
             @updated="fetchUserSearchCriteriaList"
             @deleted="fetchUserSearchCriteriaList"
+            @applyMyFilter="handleApplyMyFilter"
           />
 
           <v-spacer></v-spacer>
@@ -408,6 +410,7 @@ export default defineComponent({
     });
 
     const userSearchCriteriaList = ref<UserSearchCriteria[]>([]);
+    const activeMyFilter = ref<UserSearchCriteria>();
 
     const {
       sds,
@@ -454,6 +457,7 @@ export default defineComponent({
       dynamicListOptions,
       tagOptions,
       hasFilterParams,
+      applyFromMyFilter,
     } = useSdsFilter(users, tags, companyDepartments, dynamicLists);
     const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
       useCompanyFeatureComposable();
@@ -1474,7 +1478,10 @@ export default defineComponent({
       ]);
     };
 
-    const applyFilterParams = async () => {
+    const applyFilterParams = async (resetMyFilter = true) => {
+      if (resetMyFilter) {
+        activeMyFilter.value = undefined;
+      }
       applyFormFilterParams();
       resetStatuses();
       isSdsFilterOpen.value = false;
@@ -1556,6 +1563,12 @@ export default defineComponent({
       if (response?.data) {
         userSearchCriteriaList.value = response.data;
       }
+    };
+
+    const handleApplyMyFilter = (criteria: UserSearchCriteria) => {
+      activeMyFilter.value = criteria;
+      applyFromMyFilter(criteria);
+      applyFilterParams(false);
     };
 
     return {
@@ -1665,6 +1678,8 @@ export default defineComponent({
       generateInactiveMessage,
       userSearchCriteriaList,
       fetchUserSearchCriteriaList,
+      handleApplyMyFilter,
+      activeMyFilter,
     };
   },
 });

@@ -4,6 +4,7 @@ import { defineMessages } from '@/lib/i18n';
 import { dispatchCheckApiError, MainContext } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
 import { AxiosError } from 'axios';
+import { SdsesFilterParams } from '@/composables/useSdsFilter';
 
 const m = defineMessages({
   searchCriteriaCreated: 'マイフィルターを作成しました',
@@ -36,7 +37,7 @@ export const actionCreateUserSearchCriteria = async (
     userId: string;
     companyId: string;
     name: string;
-    criteria: Record<string, never>; // TODO: fix types
+    criteria: SdsesFilterParams;
   }
 ) => {
   try {

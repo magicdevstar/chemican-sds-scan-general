@@ -4,7 +4,10 @@ import { computed, ref, onMounted, Ref } from 'vue';
 import { StatusId } from '@/lib/enum';
 import { type useTagComposable } from '@/composables/useTag';
 import { useDepartmentComposable } from '@/composables/useDepartment';
-import { SdsFiltersAndIncludes } from '@/interfaces/api/general/company';
+import {
+  SdsFiltersAndIncludes,
+  UserSearchCriteria,
+} from '@/interfaces/api/general/company';
 import { i18n } from '@/plugins/vue-i18n';
 
 const $t = i18n.tc.bind(i18n);
@@ -131,6 +134,25 @@ export const useSdsFilter = (
     }
   };
 
+  const applyFromMyFilter = (criteria: UserSearchCriteria) => {
+    formFilterParams.value = {
+      statusGroupId: criteria.criteria.statusGroupId ?? [],
+      assigneeUsers: criteria.criteria.assigneeUsers ?? [],
+      tagIds: criteria.criteria.tagIds ?? [],
+      departmentUuids: criteria.criteria.departmentUuids ?? [],
+      dynamicListIds: criteria.criteria.dynamicListIds ?? [],
+      sdsName: criteria.criteria.sdsName ?? '',
+      productName: criteria.criteria.productName ?? '',
+      manufacturerName: criteria.criteria.manufacturerName ?? '',
+      productCode: criteria.criteria.productCode ?? '',
+      revisedAtStartDate: criteria.criteria.revisedAtStartDate ?? '',
+      revisedAtEndDate: criteria.criteria.revisedAtEndDate ?? '',
+      createdAtStartDate: criteria.criteria.createdAtStartDate ?? '',
+      createdAtEndDate: criteria.criteria.createdAtEndDate ?? '',
+      isLatestOnly: criteria.criteria.isLatestOnly ?? false,
+    };
+  };
+
   const userOptions = computed(() =>
     companyUsers.value.map((user) => ({
       value: user.uuid,
@@ -224,6 +246,7 @@ export const useSdsFilter = (
     statusOptions,
     dynamicListOptions,
     hasFilterParams,
+    applyFromMyFilter,
   };
 };
 

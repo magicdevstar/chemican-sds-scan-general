@@ -5,6 +5,7 @@ import { ProductCode } from '@/interfaces/model/general/product_code';
 import { ActiveFeature } from '@/interfaces/vuex/company';
 import { SdsResponse } from './sds';
 import { SortState } from '@/composables/useSds';
+import { SdsesFilterParams } from '@/composables/useSdsFilter';
 
 export interface CompanyShowResponse {
   uuid: string;
@@ -678,7 +679,7 @@ export interface SdsFiltersAndIncludes
 type UserSearchCriteria = {
   uuid: string;
   name: string;
-  criteria: Record<string, any>; // TODO: fix types
+  criteria: SdsesFilterParams;
 };
 
 export type GetUserSearchCriteriaResponse = UserSearchCriteria[];
