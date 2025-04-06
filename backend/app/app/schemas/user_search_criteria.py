@@ -1,32 +1,39 @@
-from typing import List
+from typing import List, Optional
+
+from pydantic import Field, ConfigDict
+from pydantic.alias_generators import to_camel
 
 from app.schemas import BaseSchema
+from app.schemas.sanitized_form import SanitizedStr
+
 
 class UserSearchCriteriaResponse(BaseSchema):
     uuid: str
     name: str
     criteria: dict
 
+    model_config = ConfigDict(alias_generator=to_camel)
+
 
 class UserSearchCriteriaDetail(BaseSchema):
-    createdAtStartDate: str
-    createdAtEndDate: str
-    departmentUuids: List[str]
-    dynamicListIds: List[int]
-    isLatestOnly: bool
-    manufacturerName: str
-    productCode: str
-    productName: str
-    revisedAtStartDate: str
-    revisedAtEndDate: str
-    sdsName: str
-    statusGroupId: List[str] # フロントエンドのi18nのkeyで渡される
-    tagIds: List[int]
-    uploadUsers: List[str]
+    created_at_start_date: Optional[SanitizedStr] =Field(default="", alias="createdAtStartDate")
+    created_at_end_date: Optional[SanitizedStr] = Field(default="", alias="createdAtEndDate")
+    department_uuids: Optional[List[str]] = Field(default=[], alias="departmentUuids")
+    dynamic_list_ids: Optional[List[int]] = Field(default=[], alias="dynamicListIds")
+    is_latest_only: Optional[bool] = Field(default=False, alias="isLatestOnly")
+    manufacturer_name: Optional[SanitizedStr] = Field(default="", alias="manufacturerName")
+    product_code: Optional[SanitizedStr] = Field(default="", alias="productCode")
+    product_name: Optional[SanitizedStr] = Field(default="", alias="productName")
+    revised_at_start_date: Optional[SanitizedStr] = Field(default="", alias="revisedAtStartDate")
+    revised_at_end_date: Optional[SanitizedStr] = Field(default="", alias="revisedAtEndDate")
+    sds_name: Optional[SanitizedStr] = Field(default="", alias="sdsName")
+    status_group_id: Optional[List[SanitizedStr]] = Field(default=[], alias="statusGroupId") # フロントエンドのi18nのkeyで渡される
+    tag_ids: Optional[List[int]] = Field(default=[], alias="tagIds")
+    assignee_users: Optional[List[str]] = Field(default=[], alias="assigneeUsers")
 
 
 class UserSearchCriteriaCreateRequest(BaseSchema):
-    name: str
+    name: str = Field(..., max_length=48)
     criteria: UserSearchCriteriaDetail
 
 

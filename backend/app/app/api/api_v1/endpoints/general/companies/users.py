@@ -931,7 +931,35 @@ def create_user_search_criteria(
         if user is None:
             return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
 
-        # TODO:各項目を精査
+        # assignee_users に含まれるユーザーが企業に所属しているか確認
+        company_users = crud.company.get_company_users(db=db, company_id=company_id)
+        company_user_id_set = {u.uuid for u in company_users}
+        for user_id in body.criteria.assignee_users:
+            if user_id not in company_user_id_set:
+                return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
+
+        # department_uuids に含まれる部署が企業に所属しているか確認
+        company_departments = crud.department.get_by_company_id(db, company_id=company_id)
+        company_department_id_set = {d.uuid for d in company_departments}
+        for department_id in body.criteria.department_uuids:
+            if department_id not in company_department_id_set:
+                return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
+
+        # dynamic_list_ids に含まれるチェックリストが企業に所属しているか確認
+        dynamic_lists = crud.dynamic_list.get_multi_by_company_id(db, company_id=company_id, skip=None, limit=None, show_all=False)
+        dynamic_list_id_set = {d.id for d in dynamic_lists}
+        for dynamic_list_id in body.criteria.dynamic_list_ids:
+            if dynamic_list_id not in dynamic_list_id_set:
+                return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
+
+        # tag_ids に含まれるタグが企業に所属しているか確認
+        tags = crud.tag.get_company_tags(db, company_id=company_id)
+        tag_id_set = {t.id for t in tags}
+        for tag_id in body.criteria.tag_ids:
+            if tag_id not in tag_id_set:
+                return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
+
+
         json = jsonable_encoder(body.criteria)
         crud.user_search_criteria.create(db, obj_in=UserSearchCriteriaCreate(
             company_id=company_id,
