@@ -284,6 +284,7 @@ const m = defineMessages({
   updateSuccess: '選択したSDSを更新しました。',
   totalCount: '全 {total}件',
   csvDateLimit: '10000以上のデータをアップロードできません。',
+  csvDownloadFail: 'CSVのダウンロードに失敗しました。',
   encodeTypeInvalid: 'フィールド内の文字エンコードが無効です。',
   sdsIdIsNotNull: 'SDS IDは空にできません。',
   sdsIdIsNotExist: 'SDS IDに該当するSDSが存在しません。',
@@ -951,7 +952,7 @@ export default defineComponent({
         );
         const totalPages = Math.ceil(totalRecords / LIMIT);
 
-        const csvChunks: string[] = [];
+        let combinedCsv = '';
 
         for (let loopPage = defaultPage; loopPage < totalPages; loopPage++) {
           const response = await downloadSelectedSdsesCSV({
@@ -963,33 +964,42 @@ export default defineComponent({
           });
 
           if (loopPage === defaultPage) {
-            csvChunks.push(response);
+            combinedCsv = response
+              .split('\n')
+              .filter((line: string) => line.trim() !== '')
+              .join('\n');
           } else {
             const lines = response.split('\n');
-            csvChunks.push(lines.slice(1).join('\n'));
+            const content = lines
+              .slice(1)
+              .filter((line: string) => line.trim() !== '')
+              .join('\n');
+            if (content) {
+              combinedCsv += '\n' + content;
+            }
           }
         }
 
-        const combinedCsv = csvChunks
-          .join('\n')
-          .split('\n')
-          .filter((line) => line && line.trim() !== '')
-          .join('\n');
-        const encoder = new TextEncoder();
-        const data = encoder.encode('\uFEFF' + combinedCsv);
+        if (combinedCsv) {
+          const encoder = new TextEncoder();
+          const data = encoder.encode('\uFEFF' + combinedCsv);
 
-        const blob = new Blob([data], {
-          type: 'text/csv;charset=shift-jis;',
-        });
+          const blob = new Blob([data], {
+            type: 'text/csv;charset=shift-jis;',
+          });
 
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = 'sds-data.csv';
-        link.click();
-        URL.revokeObjectURL(link.href);
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = 'sds-data.csv';
+          link.click();
+          URL.revokeObjectURL(link.href);
+        }
       } catch (error) {
-        isDownloadable.value = false;
-        console.error(error);
+        console.log(error);
+        commitAddNotification(store, {
+          messageKey: `${$t(m.csvDownloadFail)}`,
+          color: 'error',
+        });
       } finally {
         isDownloadable.value = false;
       }
