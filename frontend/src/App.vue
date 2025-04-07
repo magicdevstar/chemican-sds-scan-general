@@ -28,7 +28,7 @@
 import { onMounted, computed, ref } from 'vue';
 import { defineMessages } from '@/lib/i18n';
 import { store } from '@/store/index';
-import { dispatchUserLogOut, dispatchInit } from '@/store/main/actionsMain';
+import { dispatchInit, dispatchLogOut } from '@/store/main/actionsMain';
 import { readUserLocale, readInitialized } from '@/store/main/getters';
 import BaseNotificationsManager from '@/views/base/BaseNotificationsManager.vue';
 
@@ -50,7 +50,7 @@ onMounted(async function () {
 const locale = computed(() => readUserLocale(store));
 
 const logout = async (): Promise<void> => {
-  await dispatchUserLogOut(store);
+  await dispatchLogOut(store);
 };
 </script>
 

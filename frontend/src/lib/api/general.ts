@@ -28,7 +28,6 @@ import {
   CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateCompanyUserRequestBody,
-  UpdateMe2FaRequestBody,
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestQuery,
   ExportCompanySdsesRequest,
@@ -122,24 +121,8 @@ export const generalApi = {
   async signUp(data: SignUpRequestBody) {
     return publicApi.post('/signup', data);
   },
-  async logInGetToken(username: string, password: string) {
-    const params = new URLSearchParams();
-    params.append('username', username);
-    params.append('password', password);
-
-    return publicApi.post('/login/access-token', params);
-  },
-  async logout() {
-    return api.post('/logout', null);
-  },
   async getCompany(companyId: string) {
     return api.get<CompanyShowResponse>(`/companies/${companyId}`);
-  },
-  async login2FaVerify(idToken: string, tfaToken: string) {
-    return publicApi.post('/login/2fa-verify', {
-      id_token: idToken,
-      tfa_token: tfaToken,
-    });
   },
   async updateCompany(
     params: CompanyUpdateRequestParams,
@@ -204,9 +187,6 @@ export const generalApi = {
   },
   async updateMe(data: UserUpdateRequestBody) {
     return api.put<UserUpdateResponse>('/users/me', data);
-  },
-  async updateMe2Fa(data: UpdateMe2FaRequestBody) {
-    return api.put('/users/me', data);
   },
   async passwordRecovery(email: string) {
     return publicApi.post(`/password-recovery/${email}`);

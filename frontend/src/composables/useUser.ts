@@ -11,7 +11,6 @@ import {
 import {
   dispatchGetCurrentUser,
   dispatchUpdateCurrentUser,
-  dispatchUpdateCurrentUser2Fa,
   dispatchCreateCompanyUser,
   dispatchDeleteCompanyUser,
   dispatchGetCompanyUsers,
@@ -130,23 +129,6 @@ export const useUserComposable = () => {
     });
   };
 
-  const updateCurrentUser2Fa = async (data: {
-    patch: {
-      tfa_phone_number: string;
-    };
-    noNotification?: boolean;
-  }) => {
-    isLoading.value = true;
-    await dispatchUpdateCurrentUser2Fa(store, {
-      noNotification: data.noNotification,
-      patch: {
-        tfa_phone_number: data.patch.tfa_phone_number,
-      },
-    });
-    await dispatchGetCurrentUser(store);
-    isLoading.value = false;
-  };
-
   const updateUser = async (
     userId: string,
     form: Omit<CompanyUserFormData, 'email'>
@@ -184,7 +166,6 @@ export const useUserComposable = () => {
     resetCompanyUserPassword,
     createCompanyUser,
     updateCurrentUser,
-    updateCurrentUser2Fa,
     deleteCompanyUser,
     updateUser,
   };

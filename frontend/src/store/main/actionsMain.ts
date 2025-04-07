@@ -25,8 +25,6 @@ import {
 import { UserUpdateRequestBody } from '@/interfaces/api/general/user';
 import { ApiErrorResponse } from '@/interfaces/api/general/errorResponses';
 import { generalApi } from '@/lib/api/general';
-import { initialCompanyState } from '@/lib/constructor/vuex/company';
-import { NewUser } from '@/lib/constructor/vuex/user';
 import router from '@/router';
 import {
   actionCreateCompanyTag,
@@ -73,8 +71,7 @@ import {
   actionGetUserSearchCriteria,
   actionUpdateUserSearchCriteria,
 } from '@/store/main/actions/actionUserSearchCriteria';
-import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
-import axios, { AxiosError } from 'axios';
+import { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { ActionContext } from 'vuex';
 import { State } from '../state';
@@ -100,12 +97,9 @@ const m = defineMessages({
   inquiryAcknowledgement:
     'お問い合わせいただきありがとうございます。2〜3営業日以内にご返信いたします。',
   estimateAcknowledgement: 'お見積頂きありがとうございます。',
-  loginSuccess: 'ログインに成功しました。引き続きケミカンをご利用ください。',
   companyInfoUpdated: '企業情報の更新が完了しました',
   companySdsExpirationYearsUpdated: '要改訂になる条件の更新が完了しました',
   userInfoUpdated: 'ユーザー情報を更新しました。',
-  logoutSuccess: 'ログアウトしました',
-  logoutFailed: '正常にログアウトできませんでした。',
   tokenExpired: 'トークンの有効期限が切れました再度ログインしてください。',
   noPermission: '権限がありません。{details}',
   resourceNotFound: 'リソースが見つかりませんでした。{details}',
@@ -263,7 +257,7 @@ export const actionsMain = {
     }
   },
   actionSignUp,
-  async actionClerkLogIn(
+  async actionLogIn(
     context: MainContext,
     payload: { username: string; password: string }
   ) {
@@ -314,8 +308,9 @@ export const actionsMain = {
             });
           }
 
-          await dispatchRoute2FaVerify(context, {
-            mode: tfaStrategy,
+          await router.push({
+            name: 'loginVerify',
+            params: { mode: tfaStrategy },
           });
           return;
         } else {
@@ -329,7 +324,7 @@ export const actionsMain = {
       }
     }
   },
-  async actionClerkLogOut() {
+  async actionLogOut() {
     if (clerk.session && clerk.session.status === 'active') {
       await clerk.signOut();
 
@@ -339,94 +334,6 @@ export const actionsMain = {
       // Refresh the page to reinitialize cleanly.
       window.location.href = '/#/login?logout=true';
       window.location.reload();
-    }
-  },
-  async actionLogIn(
-    context: MainContext,
-    payload: { username: string; password: string }
-  ) {
-    try {
-      const response = await generalApi.logInGetToken(
-        payload.username,
-        payload.password
-      );
-      // Check if 2FA is required.
-      if (!response.data.access_token) {
-        if (!response.data.tfa_phone_number) {
-          // Currently only SMS is supported, so the phone number must be present.
-          await dispatchRouteLogOut(context, {
-            messageKey: sharedMessages.genericError,
-            messageType: 'error',
-          });
-          return;
-        }
-        await dispatchRoute2FaVerify(context, {
-          tfaToken: response.data.tfa_token,
-          tfaPhoneNumber: response.data.tfa_phone_number,
-          mode: 'sms',
-        });
-
-        return;
-      }
-      const token = response.data.access_token;
-      if (token) {
-        saveLocalToken(token);
-        // commitSetToken(context, token);
-        // commitSetLoggedIn(context, true);
-        await dispatchGetCurrentUser(context);
-        await dispatchGetCompany(context, {
-          companyId: context.state.userProfile?.company_id ?? '',
-        });
-        await dispatchRouteLoggedIn(context);
-        commitAddNotification(context, {
-          messageKey: m.loginSuccess,
-          color: 'success',
-        });
-      } else {
-        await dispatchRemoveLogIn(context);
-        await dispatchRouteLogOut(context, undefined);
-      }
-    } catch (err) {
-      const axiosError = err as AxiosError<ApiErrorResponse>;
-      await dispatchRemoveLogIn(context);
-      await dispatchRouteLogOut(context, {
-        messageText: axiosError?.response?.data?.detail,
-        messageType: 'error',
-      });
-    }
-  },
-  async actionVerify2Fa(
-    context: MainContext,
-    payload: { idToken: string; tfaToken: string }
-  ) {
-    try {
-      const response = await generalApi.login2FaVerify(
-        payload.idToken,
-        payload.tfaToken
-      );
-      if (response.data) {
-        saveLocalToken(response.data.access_token);
-        // commitSetToken(context, response.data.access_token);
-        // commitSetLoggedIn(context, true);
-        await dispatchGetCurrentUser(context);
-        await dispatchGetCompany(context, {
-          companyId: context.state.userProfile?.company_id ?? '',
-        });
-        await dispatchRouteLoggedIn(context);
-        commitAddNotification(context, {
-          messageKey: m.loginSuccess,
-          color: 'success',
-        });
-      } else {
-        await dispatchLogOut(context);
-      }
-    } catch (err) {
-      const axiosError = err as AxiosError<ApiErrorResponse>;
-      await dispatchRemoveLogIn(context);
-      await dispatchRouteLogOut(context, {
-        messageText: axiosError?.response?.data?.detail,
-        messageType: 'error',
-      });
     }
   },
   async actionGetCompany(context: MainContext, payload: { companyId: string }) {
@@ -639,69 +546,6 @@ export const actionsMain = {
     }
   },
 
-  async actionUpdateCurrentUser2Fa(
-    context: MainContext,
-    payload: {
-      noNotification?: boolean;
-      patch: {
-        tfa_phone_number: string;
-      };
-    }
-  ) {
-    try {
-      const response = await generalApi.updateMe2Fa(payload.patch);
-      if (response.data && !payload.noNotification) {
-        commitAddNotification(context, {
-          messageKey: m.tfaUpdated,
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
-      if (!payload.noNotification) {
-        await dispatchCheckApiError(context, axiosError);
-      }
-      throw axiosError;
-    }
-  },
-  async actionRemoveLogIn(context: MainContext) {
-    removeLocalToken();
-    commitSetCurrentUser(context, { ...NewUser });
-    commitSetCompany(context, { ...initialCompanyState });
-    commitSetDepartments(context, []);
-  },
-  async actionLogOut(
-    context: MainContext,
-    params: {
-      messageKey: string;
-      messageType: string;
-    } = {
-      messageKey: m.logoutSuccess,
-      messageType: 'success',
-    }
-  ) {
-    try {
-      if (!context.state.token) {
-        return;
-      }
-      await generalApi.logout();
-    } catch (e) {
-      if (axios.isAxiosError(e)) {
-        const errorStatus = e.response?.status || e.status;
-        if (errorStatus && errorStatus >= 500) {
-          commitAddNotification(context, {
-            messageKey: m.logoutFailed,
-            color: 'error',
-          });
-        }
-      }
-    }
-    await dispatchRemoveLogIn(context);
-    await dispatchRouteLogOut(context, params);
-  },
-  async actionUserLogOut(context: MainContext) {
-    await dispatchLogOut(context);
-  },
   actionRouteLogOut(
     _: MainContext,
     payload:
@@ -842,9 +686,6 @@ export const actionsMain = {
         router.push({ name: 'sdsUpload' });
       }
     }
-  },
-  actionRoute2FaVerify(_: MainContext, payload: { mode: string }) {
-    router.push({ name: 'loginVerify', params: payload });
   },
   async removeNotification(
     context: MainContext,
@@ -1841,30 +1682,21 @@ export const dispatchGetCurrentUser = dispatch(
   actionsMain.actionGetCurrentUser
 );
 export const dispatchSignUp = dispatch(actionsMain.actionSignUp);
-export const dispatchLogIn = dispatch(actionsMain.actionClerkLogIn);
-export const dispatchLogOut = dispatch(actionsMain.actionClerkLogOut);
+export const dispatchLogIn = dispatch(actionsMain.actionLogIn);
+export const dispatchLogOut = dispatch(actionsMain.actionLogOut);
 export const dispatchRegenerateActivationMail = dispatch(
   actionsMain.actionRegenerateActivationMail
 );
 export const dispatchResetCompanyUserPassword = dispatch(
   actionsMain.actionResetCompanyUserPassword
 );
-export const dispatchUserLogOut = dispatch(actionsMain.actionUserLogOut);
-export const dispatchRemoveLogIn = dispatch(actionsMain.actionRemoveLogIn);
 export const dispatchRouteLoggedIn = dispatch(actionsMain.actionRouteLoggedIn);
 export const dispatchRouteLogOut = dispatch(actionsMain.actionRouteLogOut);
-export const dispatchVerify2Fa = dispatch(actionsMain.actionVerify2Fa);
-export const dispatchRoute2FaVerify = dispatch(
-  actionsMain.actionRoute2FaVerify
-);
 export const dispatchUpdateCurrentUser = dispatch(
   actionsMain.actionUpdateCurrentUser
 );
 export const dispatchUpdateCompanyUser = dispatch(
   actionsMain.actionUpdateCompanyUser
-);
-export const dispatchUpdateCurrentUser2Fa = dispatch(
-  actionsMain.actionUpdateCurrentUser2Fa
 );
 export const dispatchRemoveNotification = dispatch(
   actionsMain.removeNotification
