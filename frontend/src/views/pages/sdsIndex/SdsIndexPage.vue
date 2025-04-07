@@ -931,7 +931,7 @@ export default defineComponent({
         const MAX_RECORDS = isSelectedWholeSdses.value
           ? MAX_LIMIT
           : limit.value;
-        const LIMIT = isSelectedWholeSdses.value ? 500 : limit.value;
+        const LIMIT = isSelectedWholeSdses.value ? 200 : limit.value;
         const defaultPage = isSelectedWholeSdses.value ? 0 : page.value - 1;
         const baseParams = {
           companyId: store.state.main.company.uuid,
