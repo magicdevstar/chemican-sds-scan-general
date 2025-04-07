@@ -3,7 +3,7 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from starlette.requests import Request
 
 # Create a context variable for locale
-current_locale = contextvars.ContextVar('current_locale', default='en')
+current_locale = contextvars.ContextVar('current_locale', default='ja-JP')
 
 class I18nMiddleware(BaseHTTPMiddleware):
     WHITE_LIST = ['en-US', 'ja-JP']
