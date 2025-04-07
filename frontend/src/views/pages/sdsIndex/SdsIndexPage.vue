@@ -925,8 +925,11 @@ export default defineComponent({
     const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
       isDownloadable.value = true;
       try {
-        const MAX_RECORDS = isSelectedWholeSdses.value ? total.value : 50;
-        const LIMIT = isSelectedWholeSdses.value ? 1000 : 50;
+        const MAX_LIMIT = total.value > 10000 ? 10000 : total.value;
+        const MAX_RECORDS = isSelectedWholeSdses.value
+          ? MAX_LIMIT
+          : limit.value;
+        const LIMIT = isSelectedWholeSdses.value ? 1000 : limit.value;
         const defaultPage = isSelectedWholeSdses.value ? 0 : page.value - 1;
         const baseParams = {
           companyId: store.state.main.company.uuid,
@@ -949,16 +952,16 @@ export default defineComponent({
 
         const csvChunks: string[] = [];
 
-        for (let page = defaultPage; page < totalPages; page++) {
+        for (let loopPage = defaultPage; loopPage < totalPages; loopPage++) {
           const response = await downloadSelectedSdsesCSV({
             ...baseParams,
             data: {
               ...baseParams.data,
-              page: page,
+              page: loopPage,
             },
           });
 
-          if (page === 0) {
+          if (loopPage === defaultPage) {
             csvChunks.push(response);
           } else {
             const lines = response.split('\n');
@@ -984,10 +987,8 @@ export default defineComponent({
         link.click();
         URL.revokeObjectURL(link.href);
       } catch (error) {
-        commitAddNotification(store, {
-          messageKey: `${error?.response?.data?.detail}`,
-          color: 'error',
-        });
+        isDownloadable.value = false;
+        console.error(error);
       } finally {
         isDownloadable.value = false;
       }
@@ -1000,6 +1001,7 @@ export default defineComponent({
       }
       return result;
     };
+
     const doUploadSelectedSdsesCSV = async (
       isApproved: boolean,
       hideParentModal: boolean
