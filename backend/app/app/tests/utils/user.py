@@ -1,4 +1,5 @@
 from typing import Dict
+from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
@@ -16,18 +17,16 @@ from app.tests.constant.seed import (
     customer_company_user_uuid,
 )
 from app.tests.utils.utils import random_email, random_lower_string
+from unittest.mock import patch
 
 
 def user_authentication_headers(
-    *, client: TestClient, email: str, password: str
+    *, client: TestClient, email: str, password: str, db: Session,
 ) -> Dict[str, str]:
-    data = {"username": email, "password": password}
+    # Get the user associated with the email
+    user = crud.user.get_by_email(db=db, email=email)
 
-    r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/login/access-token", data=data)
-    response = r.json()
-    auth_token = response["access_token"]
-    headers = {"Authorization": f"Bearer {auth_token}"}
+    headers = {"Authorization": f"Bearer {user.uuid}"}
     return headers
 
 
@@ -98,4 +97,4 @@ def authentication_token_from_email(
             db, db_obj=user, obj_in=user_in_update)
         db.commit()
 
-    return user_authentication_headers(client=client, email=email, password=password,)
+    return user_authentication_headers(client=client, email=email, password=password, db=db)
