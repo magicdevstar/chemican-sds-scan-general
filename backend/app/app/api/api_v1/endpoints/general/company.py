@@ -652,7 +652,7 @@ async def post_sdses(
 
         obj_in_list: list[SdsCreate] = []
         obj_in_tag_list: list[SdsTagCreate] = []
-        hash_matches = {}  # Store matches to process after initial creation
+        hash_matches = get_hash_matches(db=db, sds_list=body.sds_list)
 
         for sdsItem in body.sds_list:
             # アップロードするデータを初期化
@@ -660,12 +660,6 @@ async def post_sdses(
             timestamp: int = sdsItem.timestamp
             note: str = sdsItem.note
             
-            # Check for hash match if hash_value is provided
-            if hasattr(sdsItem, 'hash_value') and sdsItem.hash_value:
-                matching_sds = crud.sds.get_by_hash(db=db, hash_value=sdsItem.hash_value)
-                if matching_sds:
-                    hash_matches[sds_uuid] = matching_sds
-
             # DBに保存
             sds = SdsCreate(
                 id=0,
@@ -742,62 +736,8 @@ async def post_sdses(
         # Process hash matches
         for sds_uuid, matching_sds in hash_matches.items():
             matching_sdses = [s for s in sdses if s.uuid == sds_uuid]
-            for sds in matching_sdses:               
-                # Deep copy products
-                if matching_sds.sds_products:
-                    crud.sds_product.remove_by_sds_id(db=db, sds_id=sds.uuid)
-                    for product in matching_sds.sds_products:
-                        product_copy = SdsProductCreate(
-                            sds_id=sds.uuid,
-                            name=product.name,
-                            cas_no=product.cas_no,
-                            concentration_lower=product.concentration_lower,
-                            concentration_upper=product.concentration_upper,
-                            concentration_text=product.concentration_text,
-                            ec_no=product.ec_no,
-                            status_id=product.status_id
-                        )
-                        crud.sds_product.create(db=db, obj_in=product_copy)
-                
-                # Deep copy section8 data
-                if matching_sds.sds_section8_list:
-                    crud.sds_section8.remove_by_sds_id(db=db, sds_id=sds.uuid)
-                    for section8 in matching_sds.sds_section8_list:
-                        section8_copy = SdsSection8Create(
-                            sds_id=sds.uuid,
-                            occupational_exposure_limit_value=section8.occupational_exposure_limit_value,
-                            limit_value_type_id=section8.limit_value_type_id,
-                            substance_name=section8.substance_name,
-                            country_id=section8.country_id,
-                            cas_no=section8.cas_no,
-                            source_id=section8.source_id
-                        )
-                        crud.sds_section8.create(db=db, obj_in=section8_copy)
-                
-                # Deep copy section14 data
-                if matching_sds.sds_section14:
-                    crud.sds_section14.remove_by_sds_id(db=db, sds_id=sds.uuid)
-                    section14_copy = SdsSection14Create(
-                        sds_id=sds.uuid,
-                        land_transport_un_dangerous_goods=matching_sds.sds_section14.land_transport_un_dangerous_goods,
-                        land_transport_un_number=matching_sds.sds_section14.land_transport_un_number,
-                        land_transport_transport_hazard_class=matching_sds.sds_section14.land_transport_transport_hazard_class,
-                        land_transport_packing_group=matching_sds.sds_section14.land_transport_packing_group,
-                        sea_transport_un_dangerous_goods=matching_sds.sds_section14.sea_transport_un_dangerous_goods,
-                        sea_transport_un_number=matching_sds.sds_section14.sea_transport_un_number,
-                        sea_transport_transport_hazard_class=matching_sds.sds_section14.sea_transport_transport_hazard_class,
-                        sea_transport_packing_group=matching_sds.sds_section14.sea_transport_packing_group,
-                        air_transport_un_dangerous_goods=matching_sds.sds_section14.air_transport_un_dangerous_goods,
-                        air_transport_un_number=matching_sds.sds_section14.air_transport_un_number,
-                        air_transport_transport_hazard_class=matching_sds.sds_section14.air_transport_transport_hazard_class,
-                        air_transport_packing_group=matching_sds.sds_section14.air_transport_packing_group
-                    )
-                    crud.sds_section14.create(db=db, obj_in=section14_copy)
-                
-                # Copy sds_type if it exists
-                if matching_sds.sds_type:
-                    sds.sds_type = matching_sds.sds_type
-                
+            for sds in matching_sdses:
+                perform_sds_deep_copy(db=db, target_sds=sds, source_sds=matching_sds)
 
         hubspot_url = "Error：詳細を確認してください"
         # HubSpot関連処理（業務エラーにしない）
@@ -859,6 +799,8 @@ async def post_sdses(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
+
+
 
 
 @router.post(
@@ -977,7 +919,6 @@ class UpdateCompanySdsesBody(BaseModel):
     status_id_list: List[int] = Field(default=[])
     order_by_created_at: str = Field(default='')
     order_by_revised_at: str = Field(default='')
-    order_by_assessed_at: str = Field(default='')
     order_by_name: str = Field(default='')
     order_by_status: str = Field(default='')
     user_id_list: List[str] = Field(default=[])
@@ -3233,3 +3174,473 @@ def send_notification_email(current_user: User, success_num: int, failed_num: in
         mime_type="html",
         content=email_content
     )
+
+def perform_sds_deep_copy(db: Session, target_sds: Sds, source_sds: Sds):
+    """
+    Perform a deep copy of all SDS data from a source SDS to a target SDS.
+    
+    This function handles copying all associated data including:
+    - Products
+    - Section 1 data (manufacturers and importers)
+    - Section 2 data (hazards and labels)
+    - Section 3 data (materials and CAS numbers)
+    - Section 8 data (ACGIH, JSOH, DNEL/DMEL)
+    - Section 9 data (physical properties, flash point, boiling point)
+    - Section 14 data (transport information)
+    - Section 15 data (regulatory information)
+    - SDS Type data (including language settings)
+    
+    Args:
+        db: Database session
+        target_sds: The SDS object to copy data to (destination)
+        source_sds: The SDS object to copy data from (source)
+    """
+    # Deep copy products - we need to get product IDs to relate other sections
+    new_products = []
+    if source_sds.sds_products:                   
+        # Create new products based on matching SDS
+        product_list = []
+        for product in source_sds.sds_products:
+            product_create = SdsProductCreate(
+                sds_id=target_sds.uuid,
+                name=product.name
+            )
+            product_list.append(product_create)
+        
+        new_products = crud.sds_section.create_sds_products(db=db, list_obj_in=product_list)
+    
+    # Deep copy section1 data (manufacturers and importers)
+    # Manufacturers
+    manufacturers_list = []
+    for i, product in enumerate(source_sds.sds_products):
+        if i < len(new_products):
+            for manufacturer in product.sds_section1_manufacturers:
+                manufacturer_copy = schemas.SdsSection1ManufacturerCreate(
+                    sds_id=target_sds.uuid,
+                    sds_product_id=new_products[i].id,
+                    name=manufacturer.name,
+                    address=manufacturer.address,
+                    phone=manufacturer.phone,
+                    email=manufacturer.email,
+                    deleted_at=None
+                )
+                manufacturers_list.append(manufacturer_copy)
+    
+    if manufacturers_list:
+        db.bulk_insert_mappings(SdsSection1Manufacturer, manufacturers_list)
+        db.flush()
+    
+    # Importers
+    importers_list = []
+    for i, product in enumerate(source_sds.sds_products):
+        if i < len(new_products):
+            for importer in product.sds_section1_importers:
+                importer_copy = schemas.SdsSection1ImporterCreate(
+                    sds_id=target_sds.uuid,
+                    sds_product_id=new_products[i].id,
+                    name=importer.name,
+                    address=importer.address,
+                    phone=importer.phone,
+                    email=importer.email,
+                    deleted_at=None
+                )
+                importers_list.append(importer_copy)
+    
+    if importers_list:
+        db.bulk_insert_mappings(SdsSection1Importer, importers_list)
+        db.flush()
+    
+    # Deep copy section2 data (hazards, labels)
+    section2_list = []
+    for i, product in enumerate(source_sds.sds_products):
+        if i < len(new_products):
+            for section2 in product.sds_section2_list:
+                section2_copy = SdsSection2(
+                    sds_id=target_sds.uuid,
+                    sds_product_id=new_products[i].id,
+                    classification=section2.classification,
+                    deleted_at=None
+                )
+                db.add(section2_copy)
+                section2_list.append(section2_copy)
+    
+    if section2_list:
+        db.flush()  # Flush to get IDs for the new section2 records
+        
+        # Copy section2 hazards
+        hazard_list = []
+        for i, product in enumerate(source_sds.sds_products):
+            if i < len(new_products) and i < len(section2_list):
+                for s2_idx, section2 in enumerate(product.sds_section2_list):
+                    if s2_idx < len(section2_list):
+                        for hazard in section2.sds_section2_hazard_list:
+                            hazard_copy = SdsSection2Hazard(
+                                sds_id=target_sds.uuid,
+                                sds_section2_id=section2_list[s2_idx].id,
+                                hazard_statement_id=hazard.hazard_statement_id,
+                                hazard_class_id=hazard.hazard_class_id,
+                                hazard_category_id=hazard.hazard_category_id,
+                                deleted_at=None
+                            )
+                            hazard_list.append(hazard_copy)
+        
+        if hazard_list:
+            db.bulk_insert_mappings(SdsSection2Hazard, hazard_list)
+            db.flush()
+        
+        # Copy section2 labels
+        label_list = []
+        for i, product in enumerate(source_sds.sds_products):
+            if i < len(new_products) and i < len(section2_list):
+                for s2_idx, section2 in enumerate(product.sds_section2_list):
+                    if s2_idx < len(section2_list):
+                        for label in section2.label_list:
+                            label_copy = SdsSection2Label(
+                                sds_id=target_sds.uuid,
+                                sds_section2_id=section2_list[s2_idx].id,
+                                signal_word=label.signal_word,
+                                pictogram_ids=label.pictogram_ids,
+                                precautionary_statement_ids=label.precautionary_statement_ids,
+                                deleted_at=None
+                            )
+                            label_list.append(label_copy)
+        
+        if label_list:
+            db.bulk_insert_mappings(SdsSection2Label, label_list)
+            db.flush()
+    
+    # Deep copy section3 data (materials and CAS numbers)
+    section3_list = []
+    for i, product in enumerate(source_sds.sds_products):
+        if i < len(new_products):
+            for section3 in product.sds_section3_list:
+                section3_copy = SdsSection3(
+                    sds_id=target_sds.uuid,
+                    sds_product_id=new_products[i].id,
+                    deleted_at=None
+                )
+                db.add(section3_copy)
+                section3_list.append(section3_copy)
+    
+    if section3_list:
+        db.flush()  # Flush to get IDs for the new section3 records
+        
+        # Copy section3 materials
+        material_list = []
+        for i, product in enumerate(source_sds.sds_products):
+            if i < len(new_products) and i < len(section3_list):
+                for s3_idx, section3 in enumerate(product.sds_section3_list):
+                    if s3_idx < len(section3_list):
+                        for material in section3.material_list:
+                            material_copy = SdsSection3Material(
+                                sds_id=target_sds.uuid,
+                                sds_section3_id=section3_list[s3_idx].id,
+                                name=material.name,
+                                concentration_min=material.concentration_min,
+                                concentration_max=material.concentration_max,
+                                concentration_unit=material.concentration_unit,
+                                deleted_at=None
+                            )
+                            material_list.append(material_copy)
+        
+        if material_list:
+            db.bulk_insert_mappings(SdsSection3Material, material_list)
+            db.flush()
+            
+            # Copy section3 CAS numbers
+            cas_list = []
+            material_idx = 0
+            for i, product in enumerate(source_sds.sds_products):
+                if i < len(new_products):
+                    for section3 in product.sds_section3_list:
+                        for material in section3.material_list:
+                            if material_idx < len(material_list):
+                                for cas in material.cas_list:
+                                    cas_copy = SdsSection3Cas(
+                                        sds_id=target_sds.uuid,
+                                        sds_section3_material_id=material_list[material_idx].id,
+                                        cas_number=cas.cas_number,
+                                        deleted_at=None
+                                    )
+                                    cas_list.append(cas_copy)
+                            material_idx += 1
+            
+            if cas_list:
+                db.bulk_insert_mappings(SdsSection3Cas, cas_list)
+                db.flush()
+    
+    # Deep copy section8 data (general)
+    # Create basic section8 data
+    crud.sds_section.create_section8(db=db, sds_id=target_sds.uuid)
+    
+    # Deep copy section8 ACGIH data
+    for i, product in enumerate(source_sds.sds_products):
+        if i < len(new_products):
+            for section8_acgih in product.sds_section8_acgih_list:
+                # Create ACGIH
+                new_acgih = crud.sds_section.create_section8_acgih(
+                    db=db, 
+                    sds_id=target_sds.uuid,
+                    sds_product_id=new_products[i].id
+                )
+                
+                # Copy materials and their CAS numbers
+                for material in section8_acgih.material_list:
+                    new_material = crud.sds_section.create_section8_acgih_material(
+                        db=db,
+                        sds_id=target_sds.uuid,
+                        sds_section8_acgih_id=new_acgih.id
+                    )
+                    
+                    # Copy CAS numbers
+                    for cas in material.cas_list:
+                        crud.sds_section.create_section8_acgih_cas(
+                            db=db,
+                            sds_id=target_sds.uuid,
+                            sds_section8_acgih_material_id=new_material.id
+                        )
+    
+    # Deep copy section8 JSOH data
+    for i, product in enumerate(source_sds.sds_products):
+        if i < len(new_products):
+            for section8_jsoh in product.sds_section8_jsoh_list:
+                # Create JSOH
+                new_jsoh = crud.sds_section.create_section8_jsoh(
+                    db=db, 
+                    sds_id=target_sds.uuid,
+                    sds_product_id=new_products[i].id
+                )
+                
+                # Copy materials and their CAS numbers
+                for material in section8_jsoh.material_list:
+                    new_material = crud.sds_section.create_section8_jsoh_material(
+                        db=db,
+                        sds_id=target_sds.uuid,
+                        sds_section8_jsoh_id=new_jsoh.id
+                    )
+                    
+                    # Copy CAS numbers
+                    for cas in material.cas_list:
+                        crud.sds_section.create_section8_jsoh_cas(
+                            db=db,
+                            sds_id=target_sds.uuid,
+                            sds_section8_jsoh_material_id=new_material.id
+                        )
+    
+    # Deep copy section8 DNEL/DMEL data
+    for i, product in enumerate(source_sds.sds_products):
+        if i < len(new_products):
+            for section8_dnel_dmel in product.sds_section8_dnel_dmel_list:
+                # Create DNEL/DMEL
+                new_dnel_dmel = crud.sds_section.create_section8_dnel_dmel(
+                    db=db, 
+                    sds_id=target_sds.uuid,
+                    sds_product_id=new_products[i].id
+                )
+                
+                # Copy materials and their CAS numbers
+                for material in section8_dnel_dmel.material_list:
+                    new_material = crud.sds_section.create_section8_dnel_dmel_material(
+                        db=db,
+                        sds_id=target_sds.uuid,
+                        sds_section8_dnel_dmel_id=new_dnel_dmel.id
+                    )
+                    
+                    # Copy CAS numbers
+                    for cas in material.cas_list:
+                        crud.sds_section.create_section8_dnel_dmel_cas(
+                            db=db,
+                            sds_id=target_sds.uuid,
+                            sds_section8_dnel_dmel_material_id=new_material.id
+                        )
+    
+    # Deep copy section9 data (physical and chemical properties)
+    section9_list = []
+    for i, product in enumerate(source_sds.sds_products):
+        if i < len(new_products):
+            for section9 in product.sds_section9_list:
+                section9_copy = schemas.SdsSection9Create(
+                    sds_id=target_sds.uuid,
+                    sds_product_id=new_products[i].id,
+                    condition=section9.condition,
+                    physical_condition=section9.physical_condition,
+                    form=section9.form
+                )
+                section9_list.append(section9_copy)
+    
+    if section9_list:
+        db.bulk_insert_mappings(SdsSection9, section9_list)
+        db.flush()
+    
+    # Copy flash point data
+    flash_point_list = []
+    for i, product in enumerate(source_sds.sds_products):
+        if i < len(new_products):
+            for flash_point in product.sds_section9_flash_point_list:
+                flash_point_copy = schemas.SdsSection9FlashPointCreate(
+                    id=0,
+                    sds_id=target_sds.uuid,
+                    sds_product_id=new_products[i].id,
+                    unit_id=flash_point.unit_id,
+                    flash_point_min=flash_point.flash_point_min,
+                    flash_point_max=flash_point.flash_point_max,
+                    flash_point_inequality_sign=flash_point.flash_point_inequality_sign,
+                    measurement_method=flash_point.measurement_method,
+                    deleted_at=None
+                )
+                flash_point_list.append(flash_point_copy)
+    
+    if flash_point_list:
+        db.bulk_insert_mappings(SdsSection9FlashPoint, flash_point_list)
+        db.flush()
+    
+    # Copy boiling point data
+    boiling_point_list = []
+    for i, product in enumerate(source_sds.sds_products):
+        if i < len(new_products):
+            for boiling_point in product.sds_section9_boiling_point_list:
+                boiling_point_copy = schemas.SdsSection9BoilingPointCreate(
+                    id=0,
+                    sds_id=target_sds.uuid,
+                    sds_product_id=new_products[i].id,
+                    unit_id=boiling_point.unit_id,
+                    boiling_point_min=boiling_point.boiling_point_min,
+                    boiling_point_max=boiling_point.boiling_point_max,
+                    boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,
+                    measurement_method=boiling_point.measurement_method,
+                    deleted_at=None
+                )
+                boiling_point_list.append(boiling_point_copy)
+    
+    if boiling_point_list:
+        db.bulk_insert_mappings(SdsSection9BoilingPoint, boiling_point_list)
+        db.flush()
+    
+    # Deep copy section14 data (transport information)
+    if source_sds.sds_section14:
+        # Create section14 with a blank UN number or copy the existing one
+        un_number = source_sds.sds_section14.un_number if source_sds.sds_section14.un_number else ""
+        section14_copy = SdsSection14(
+            sds_id=target_sds.uuid,
+            un_number=un_number,
+            deleted_at=None
+        )
+        
+        # Remove any existing section14. Since we have a one to one relationship. 
+        # Since the copy is done in a new SDS there should not be a section14 already.
+        # This is added just in case. Need to make sure this is the correct approach
+        db.query(SdsSection14).filter(SdsSection14.sds_id == target_sds.uuid).delete()
+        db.flush()
+        
+        db.add(section14_copy)
+        db.flush()
+    
+    # Deep copy section15 data (regulatory information)
+    section15_list = []
+    for i, product in enumerate(source_sds.sds_products):
+        if i < len(new_products):
+            for section15 in product.sds_section15_list:
+                section15_copy = schemas.SdsSection15Create(
+                    id=0,
+                    sds_id=target_sds.uuid,
+                    sds_product_id=new_products[i].id,
+                    law_id=section15.law_id,
+                    regulation1_id=section15.regulation1_id,
+                    regulation2_id=section15.regulation2_id,
+                    regulation3_id=section15.regulation3_id,
+                    regulation4_id=section15.regulation4_id,
+                    regulation5_id=section15.regulation5_id,
+                    applicable=section15.applicable,
+                    text=section15.text
+                )
+                section15_list.append(section15_copy)
+    
+    if section15_list:
+        db.bulk_insert_mappings(SdsSection15, section15_list)
+        db.flush()
+        
+        # Copy section15 materials
+        material_list = []
+        for i, product in enumerate(source_sds.sds_products):
+            if i < len(new_products):
+                for s15_idx, section15 in enumerate(product.sds_section15_list):
+                    if s15_idx < len(section15_list):
+                        for material in section15.material_list:
+                            material_copy = SdsSection15Material(
+                                sds_id=target_sds.uuid,
+                                sds_section15_id=section15_list[s15_idx].id,
+                                name=material.name,
+                                deleted_at=None
+                            )
+                            material_list.append(material_copy)
+        
+        if material_list:
+            db.bulk_insert_mappings(SdsSection15Material, material_list)
+            db.flush()
+            
+            # Copy section15 CAS numbers
+            cas_list = []
+            material_idx = 0
+            for i, product in enumerate(source_sds.sds_products):
+                if i < len(new_products):
+                    for section15 in product.sds_section15_list:
+                        for material in section15.material_list:
+                            if material_idx < len(material_list):
+                                for cas in material.cas_list:
+                                    cas_copy = SdsSection15Cas(
+                                        sds_id=target_sds.uuid,
+                                        sds_section15_material_id=material_list[material_idx].id,
+                                        cas_number=cas.cas_number,
+                                        deleted_at=None
+                                    )
+                                    cas_list.append(cas_copy)
+                            material_idx += 1
+            
+            if cas_list:
+                db.bulk_insert_mappings(SdsSection15Cas, cas_list)
+                db.flush()
+    
+    # Copy sds_type if it exists - this includes language settings
+    if source_sds.sds_type:
+        # Remove any existing type. Since we have a one to one relationship. 
+        # Since the copy is done in a new SDS there should not be a type already.
+        # This is added just in case. Need to make sure this is the correct approach
+        db.query(SdsType).filter(SdsType.sds_id == target_sds.uuid).delete()
+        db.flush()
+        
+        # Create new SDS type with the same language setting
+        language_id = source_sds.sds_type.language_id
+        # Make sure we use a valid language code (ja-JP or en-US)
+        if language_id not in [LanguageId.JA, LanguageId.EN]:
+            language_id = LanguageId.JA
+            
+        sds_type = SdsType(
+            sds_id=target_sds.uuid,
+            language_id=language_id,
+            fee=source_sds.sds_type.fee,
+            is_embedded=source_sds.sds_type.is_embedded
+        )
+        db.add(sds_type)
+        db.flush()
+
+def get_hash_matches(db: Session, sds_list: List[schemas.SdsFileWithTag]) -> Dict[str, Sds]:
+    """
+    Find existing SDS records that match the hash values of the provided SDS list.
+    
+    Args:
+        db: Database session
+        sds_list: List of SDS items to check for hash matches
+        
+    Returns:
+        Dict[str, Sds]: A dictionary with sds_uuid as key and matching SDS object as value
+    """
+    hash_matches = {}
+    
+    for sds_item in sds_list:
+        # Check for hash match if hash_value is provided
+        if hasattr(sds_item, 'hash_value') and sds_item.hash_value:
+            matching_sds = crud.sds.get_by_hash(db=db, hash_value=sds_item.hash_value)
+            if matching_sds:
+                hash_matches[sds_item.sds_uuid] = matching_sds
+                
+    return hash_matches

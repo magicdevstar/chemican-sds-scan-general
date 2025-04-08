@@ -1783,7 +1783,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             Sds.deleted_at.is_(None)
         ).first()
 
-    def _get_revision_group_uuid_to_update(self, db: Session, sds: Sds):
+    def _get_revision_group_uuid_to_update(self, db: Session, sds: Sds) -> Tuple[Tuple[str, ...], Optional[str]]:
         current_sds_info = db.execute(text("""
             SELECT s.id AS sds_id,
                 s.uuid AS sds_uuid,
