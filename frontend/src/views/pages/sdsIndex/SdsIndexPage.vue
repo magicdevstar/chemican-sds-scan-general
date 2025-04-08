@@ -1411,7 +1411,7 @@ export default defineComponent({
       isDisableSdsBulkCsvDialog.value = hideParentModal;
       isVisibleCSVValidationDialog.value = true;
       validationErrorMsgs.value = validationMsgs;
-      fetchSdsesProcessString.value = `${$t(m.sdsValidationFinished)}`;
+      fetchSdsesProcessString.value = $t(m.sdsValidationFinished)};
     };
 
     const closeBulkCsvUploadForm = () => {
