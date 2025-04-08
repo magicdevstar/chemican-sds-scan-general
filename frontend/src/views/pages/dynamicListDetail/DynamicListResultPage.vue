@@ -1615,14 +1615,14 @@ export default defineComponent({
     };
 
     // remove filter of newsds
-    const removeIsNewSds = () => {
+    const removeIsNewSds = async (): Promise<void> => {
       filterCriteria.value.isNewSds = false;
       tempfilterCriteria.value.isNewSds = false;
       applyFilters();
     }
 
     // remove filter of isNewCheckList
-    const removeIsNewChecklist = () => {
+    const removeIsNewChecklist = async (): Promise<void> => {
       filterCriteria.value.isNewChecklist = false;
       tempfilterCriteria.value.isNewChecklist = false;
       applyFilters();
@@ -2102,6 +2102,9 @@ export default defineComponent({
       removeCreatedAtEndDate,
       removeUpdatedAtStartDate,
       removeUpdatedAtEndDate,
+      // add remove filter of newsds
+      removeIsNewSds,
+      removeIsNewChecklist,
       getFullName,
       searchUserText,
       searchTagText,
