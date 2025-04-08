@@ -307,6 +307,7 @@ const m = defineMessages({
   sdsProductCodeDuplicated: '同一の製品コード名が複数入力されています。',
   sdsDateNonChanged: 'csvデータには変更はありません。',
   sdsFetchProcess: 'SDS データを取得しています...',
+  sdsValidationFinished: '検証完了!',
 });
 
 interface ErrorMsg {
@@ -1410,6 +1411,7 @@ export default defineComponent({
       isDisableSdsBulkCsvDialog.value = hideParentModal;
       isVisibleCSVValidationDialog.value = true;
       validationErrorMsgs.value = validationMsgs;
+      fetchSdsesProcessString.value = `${$t(m.sdsValidationFinished)}`;
     };
 
     const closeBulkCsvUploadForm = () => {

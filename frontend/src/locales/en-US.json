@@ -774,6 +774,7 @@
   "views.pages.sdsIndex.SdsIndexPage.sdsTagDuplicated": "There are multiple entries for the tag name.",
   "views.pages.sdsIndex.SdsIndexPage.sdsTagNameInvalid": "Tag name is not valid.",
   "views.pages.sdsIndex.SdsIndexPage.sdsTagNameIsNotOver45": "Tag: Please enter 45 characters or less.",
+  "views.pages.sdsIndex.SdsIndexPage.sdsValidationFinished": "Verification complete!",
   "views.pages.sdsIndex.SdsIndexPage.totalCount": "Total count: {total} documents",
   "views.pages.sdsIndex.SdsIndexPage.updateSuccess": "Selected SDS has been updated",
   "views.pages.sdsIndexError.SdsIndexErrorPage.reset": "Reset",

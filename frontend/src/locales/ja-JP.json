@@ -774,6 +774,7 @@
   "views.pages.sdsIndex.SdsIndexPage.sdsTagDuplicated": "同一のタグ名が複数入力されています。",
   "views.pages.sdsIndex.SdsIndexPage.sdsTagNameInvalid": "存在しないタグが含まれています。",
   "views.pages.sdsIndex.SdsIndexPage.sdsTagNameIsNotOver45": "タグ名は45文字以内で入力してください。",
+  "views.pages.sdsIndex.SdsIndexPage.sdsValidationFinished": "検証完了!",
   "views.pages.sdsIndex.SdsIndexPage.totalCount": "全 {total}件",
   "views.pages.sdsIndex.SdsIndexPage.updateSuccess": "選択したSDSを更新しました。",
   "views.pages.sdsIndexError.SdsIndexErrorPage.reset": "リセット",
