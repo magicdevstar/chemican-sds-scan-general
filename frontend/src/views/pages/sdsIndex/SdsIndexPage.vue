@@ -1078,7 +1078,7 @@ export default defineComponent({
       departmentChangedNumber.value = 0;
       tagChangedNumber.value = 0;
       productCodeChangedNumber.value = 0;
-      fetchSdsesProcessString.value = `${$t(m.sdsFetchProcess)}`;
+      fetchSdsesProcessString.value = $t(m.sdsFetchProcess);
 
       if (isSelectedWholeSdses.value) {
         const requestFilterParams = convertFilterParamsToRequest(
