@@ -108,6 +108,9 @@
         :selected-sdses="selectedSdses"
         :is-downloadable="isDownloadable"
         :is-uploadable="isUploadable"
+        :total-changed-number="totalChangedNumber"
+        :upload-process-number="uploadProcessNumber"
+        :fetch-sdses-process-string="fetchSdsesProcessString"
         :reset-selected-sdses="resetSelectedSdses"
         :is-selected-all-sdses="isSelectedAllSdses"
         :is-selected-whole-sdses="isSelectedWholeSdses"
@@ -303,6 +306,7 @@ const m = defineMessages({
   sdsTagDuplicated: '同一のタグ名が複数入力されています。',
   sdsProductCodeDuplicated: '同一の製品コード名が複数入力されています。',
   sdsDateNonChanged: 'csvデータには変更はありません。',
+  sdsFetchProcess: 'SDS データを取得しています...',
 });
 
 interface ErrorMsg {
@@ -373,6 +377,8 @@ export default defineComponent({
     const isVisibleCSVValidationDialog = ref<boolean>(false);
     const isVisibleCsvBulkUpdateProcessingDialog = ref<boolean>(false);
     const totalChangedNumber = ref<number>(0);
+    const uploadProcessNumber = ref<number>(0);
+    const fetchSdsesProcessString = ref<string>('');
     const nameChangedNumber = ref<number>(0);
     const riskAssessDateChangedNumber = ref<number>(0);
     const supplierConfirmationDateChangedNumber = ref<number>(0);
@@ -1064,12 +1070,14 @@ export default defineComponent({
       }
       isUploadable.value = true;
       totalChangedNumber.value = csvDataArray.length;
+      uploadProcessNumber.value = 0;
       nameChangedNumber.value = 0;
       riskAssessDateChangedNumber.value = 0;
       supplierConfirmationDateChangedNumber.value = 0;
       departmentChangedNumber.value = 0;
       tagChangedNumber.value = 0;
       productCodeChangedNumber.value = 0;
+      fetchSdsesProcessString.value = `${$t(m.sdsFetchProcess)}`;
 
       if (isSelectedWholeSdses.value) {
         const requestFilterParams = convertFilterParamsToRequest(
@@ -1094,7 +1102,7 @@ export default defineComponent({
           return false;
         }
       }
-
+      fetchSdsesProcessString.value = '';
       let rowIndex = 1;
       for (const csvData of csvDataArray) {
         let isAdded = false;
@@ -1393,7 +1401,8 @@ export default defineComponent({
           !isAdded && changedCsvData.value.push(csvData);
           isAdded = true;
         }
-
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        uploadProcessNumber.value = rowIndex;
         rowIndex++;
       }
 
@@ -1572,6 +1581,8 @@ export default defineComponent({
       isVisibleCSVValidationDialog,
       isVisibleCsvBulkUpdateProcessingDialog,
       totalChangedNumber,
+      uploadProcessNumber,
+      fetchSdsesProcessString,
       nameChangedNumber,
       riskAssessDateChangedNumber,
       supplierConfirmationDateChangedNumber,
