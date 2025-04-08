@@ -997,7 +997,7 @@ export default defineComponent({
       } catch (error) {
         console.log(error);
         commitAddNotification(store, {
-          messageKey: `${$t(m.csvDownloadFail)}`,
+          messageKey: m.csvDownloadFail,
           color: 'error',
         });
       } finally {
