@@ -1402,6 +1402,7 @@ export default defineComponent({
           !isAdded && changedCsvData.value.push(csvData);
           isAdded = true;
         }
+
         await new Promise((resolve) => setTimeout(resolve, 0));
         uploadProcessNumber.value = rowIndex;
         rowIndex++;
@@ -1411,7 +1412,7 @@ export default defineComponent({
       isDisableSdsBulkCsvDialog.value = hideParentModal;
       isVisibleCSVValidationDialog.value = true;
       validationErrorMsgs.value = validationMsgs;
-      fetchSdsesProcessString.value = $t(m.sdsValidationFinished)};
+      fetchSdsesProcessString.value = $t(m.sdsValidationFinished);
     };
 
     const closeBulkCsvUploadForm = () => {

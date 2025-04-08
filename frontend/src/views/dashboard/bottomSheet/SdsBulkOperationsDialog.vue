@@ -130,9 +130,12 @@
                 style="width: 100%; padding-left: 30px"
               >
                 <div v-if="fetchSdsesProcessString === ''">
-                  {{ $t(m.csvValidationProcess) }} ({{
-                    uploadProcessNumber
-                  }})/{{ $t(m.csvProcessTotal) }} ({{ totalChangedNumber }}):
+                  {{
+                    $t(m.csvValidationProcess, {
+                      uploadCount: uploadProcessNumber,
+                      totalCount: totalChangedNumber,
+                    })
+                  }}
                 </div>
                 <div v-else>
                   {{ $t(fetchSdsesProcessString) }}
@@ -218,8 +221,7 @@ const m = defineMessages({
     '※一括編集できるSDSのファイル数は10,000件が上限です。',
   csvHandleFinish: 'アップロード完了',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
-  csvValidationProcess: '検証中',
-  csvProcessTotal: '合計',
+  csvValidationProcess: '検証中({uploadCount})/合計({totalCount})',
 });
 
 const props = defineProps<{
