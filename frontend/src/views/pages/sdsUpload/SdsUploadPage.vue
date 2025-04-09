@@ -382,6 +382,7 @@ import SelectInTextField from '@/components/SelectInTextField.vue';
 import BaseBottomSheet from '@/views/base/BaseBottomSheet.vue';
 import { useTagComposable } from '@/composables/useTag';
 import TagChip from '@/components/TagChip.vue';
+import { calculateFileHash } from '@/utils/hash-utils';
 
 const { tags, getCompanyTag } = useTagComposable();
 
@@ -623,35 +624,6 @@ const isPDFEncrypted = (file: File): Promise<boolean> => {
   });
 };
 
-const calculateFileHash = async (file: File): Promise<string | null> => {
-  // Check if crypto API is available
-  if (!window.crypto || !window.crypto.subtle) {
-    console.warn('Crypto API is not available in this browser');
-    return null;
-  }
-
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      try {
-        const arrayBuffer = e.target?.result as ArrayBuffer;
-        const hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuffer);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        const hashHex = hashArray
-          .map((b) => b.toString(16).padStart(2, '0'))
-          .join('');
-        resolve(hashHex);
-      } catch (error) {
-        console.error('Hash calculation error:', error);
-        // In case of any other crypto-related errors, also return null
-        resolve(null);
-      }
-    };
-    reader.onerror = (error) => reject(error);
-    reader.readAsArrayBuffer(file);
-  });
-};
-
 const showUploadDialog = () => {
   uploadDialog.value = true;
 };
@@ -765,7 +737,7 @@ const createFiles = async () => {
   isUploading.value = true;
   try {
     // Calculate hashes for all files
-    const hashPromises = files.value.map((file) => calculateFileHash(file));
+    const hashPromises = files.value.map((file) => calculateFileHash(file, window));
     const fileHashes = await Promise.all(hashPromises);
 
     // Add hash values to file metadata
