@@ -386,29 +386,38 @@
         </tr>
         <tr>
           <td class="content-item-title col-4">{{ $t(m.attachments) }}</td>
-          <td>
-            <div v-for="(attachment, index) in attachments" :key="index">
-              <div v-if="!isEditing" style="margin: 5px">
-                <span v-if="!hasPermission(P.SDS_DOWNLOAD)">
-                  {{ attachment.name }}
-                </span>
-                <a
-                  v-else
-                  href="#"
-                  target="_blank"
-                  class="file-link"
-                  @click.prevent="
-                    downloadFile(attachment.uuid, attachment.name)
-                  "
-                >
-                  {{ attachment.name }}
-                </a>
-              </div>
-              <div v-else class="file-link">
-                <v-chip close @click:close="removeAttachment(index)">
-                  <v-icon left> mdi-file-document-outline </v-icon>
-                  {{ attachment.name }}
-                </v-chip>
+          <td style="padding: 0; position: relative;">
+            <div v-if="isUploading" style="position: absolute; top: 0; left: -55%; width: 155%;">
+              <v-progress-linear
+                indeterminate
+                color="#057857"
+                height="4"
+              ></v-progress-linear>
+            </div>
+            <div style="padding: 12px;">
+              <div v-for="(attachment, index) in attachments" :key="index">
+                <div v-if="!isEditing" style="margin: 5px">
+                  <span v-if="!hasPermission(P.SDS_DOWNLOAD)">
+                    {{ attachment.name }}
+                  </span>
+                  <a
+                    v-else
+                    href="#"
+                    target="_blank"
+                    class="file-link"
+                    @click.prevent="
+                      downloadFile(attachment.uuid, attachment.name)
+                    "
+                  >
+                    {{ attachment.name }}
+                  </a>
+                </div>
+                <div v-else class="file-link">
+                  <v-chip close @click:close="removeAttachment(index)">
+                    <v-icon left> mdi-file-document-outline </v-icon>
+                    {{ attachment.name }}
+                  </v-chip>
+                </div>
               </div>
             </div>
           </td>
@@ -679,6 +688,7 @@ const files = ref<File[]>([]);
 const localAttachments = ref<Attachment[]>([]);
 const productCode = ref<string>('');
 const localProductCodes = ref<ProductCode[]>([]);
+const isUploading = ref<boolean>(false);
 
 const clearProductCode = () => {
   productCode.value = '';
@@ -728,6 +738,7 @@ const emits = defineEmits<{
   (e: 'update:attachments', data: Array<Attachment>): void;
   (e: 'exportCreateSimple', data: string): void;
   (e: 'exportCreateSimpleV3', data: string): void;
+  (e: 'update:isUploading', data: boolean): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -956,6 +967,8 @@ const handleFileUpload = async (e: Event) => {
 
   try {
     if (tmp.length > 0) {
+      isUploading.value = true;
+      emits('update:isUploading', true);
       files.value = [...files.value, ...tmp];
       const res = await dispatchGetAttachmentGcsSignedUrl(store, {
         companyId: store.state.main.company.uuid,
@@ -995,9 +1008,13 @@ const handleFileUpload = async (e: Event) => {
           }
         }
       }
+      isUploading.value = false;
+      emits('update:isUploading', false);
     }
   } catch (error) {
     console.error(error);
+    isUploading.value = false;
+    emits('update:isUploading', false);
   }
 };
 

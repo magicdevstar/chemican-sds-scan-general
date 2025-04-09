@@ -58,6 +58,7 @@
           elevation="0"
           color="primary"
           class="ml-3"
+          :disabled="isUploading"
           @click="
             resetProductIndex(),
               updatePdf(''),
@@ -183,6 +184,7 @@
                       @update:departments="updateFileDepartments"
                       @exportCreateSimple="exportCreateSimple"
                       @exportCreateSimpleV3="exportCreateSimpleV3"
+                      @update:isUploading="isUploading = $event"
                     />
                   </template>
                 </SdsTableSectionAccordionDefault>
@@ -1154,6 +1156,7 @@ const fileTags = ref<TagResponse[]>([
 const productIndex = ref<number>(0);
 const textToCopy = ref<string>('');
 const tooltipMessage = ref<string>($t(m.copyUrl));
+const isUploading = ref<boolean>(false);
 
 const generateUrl = (uuid): string => {
   const protocol = window.location.protocol;
