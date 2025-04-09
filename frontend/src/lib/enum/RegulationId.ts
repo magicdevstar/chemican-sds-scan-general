@@ -499,34 +499,9 @@ export class RegulationId {
     '特定化学物質等（特化則）',
     100020000
   );
-
-  static readonly REGULATION1_LAW_ISHL_0029 = new RegulationId(
-    200020029,
-    '第一類特定化学物質 ; Class I',
-    '第一類特定化学物質',
-    'Class I',
-    '第一類特定化学物質',
-    100020000
-  );
-
-  static readonly REGULATION1_LAW_ISHL_0030 = new RegulationId(
-    200020030,
-    '第二類特定化学物質 ; Class II',
-    '第二類特定化学物質',
-    'Class II',
-    '第二類特定化学物質',
-    100020000
-  );
-
-  static readonly REGULATION1_LAW_ISHL_0031 = new RegulationId(
-    200020031,
-    '第三類特定化学物質 ; Class III',
-    '第三類特定化学物質',
-    'Class III',
-    '第三類特定化学物質',
-    100020000
-  );
-
+  // 200020029 was deleted and moved to 300020004
+  // 200020030 was deleted and moved to 300020005
+  // 200020031 was deleted and moved to 300020006
   static readonly REGULATION1_LAW_ISHL_0032 = new RegulationId(
     200020032,
     '皮膚等障害化学物質等(規則 第594条の2 第1項)',
