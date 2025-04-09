@@ -273,11 +273,16 @@ const updateSelectedSdses = (
   emits('update', form);
 };
 
+const downloadSelectedSdsesPDF = () => {
+  emits('downloadPDF');
+};
+
 const isDeleteDialogVisible = ref(false);
 const isBulkUpdateDialogVisible = ref(false);
 const isCsvUploadDownloadDialogVisible = ref(false);
 const isDownloadDialogVisible = ref(false);
 const isVisible = ref(false);
+
 watch(
   () => props.selectedSdses.length,
   (newLength) => {
