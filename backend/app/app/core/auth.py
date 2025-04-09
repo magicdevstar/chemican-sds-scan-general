@@ -1,6 +1,6 @@
 import httpx
 from clerk_backend_api import Clerk
-from clerk_backend_api.jwks_helpers import authenticate_request, AuthenticateRequestOptions
+from clerk_backend_api.jwks_helpers import authenticate_request, verify_token, AuthenticateRequestOptions
 
 from app.core.config import settings
 
