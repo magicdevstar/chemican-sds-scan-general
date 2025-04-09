@@ -386,15 +386,18 @@
         </tr>
         <tr>
           <td class="content-item-title col-4">{{ $t(m.attachments) }}</td>
-          <td style="padding: 0; position: relative;">
-            <div v-if="isUploading" style="position: absolute; top: 0; left: -55%; width: 155%;">
+          <td style="padding: 0; position: relative">
+            <div
+              v-if="isUploading"
+              style="position: absolute; top: 0; left: -55%; width: 155%"
+            >
               <v-progress-linear
                 indeterminate
                 color="#057857"
                 height="4"
               ></v-progress-linear>
             </div>
-            <div style="padding: 12px;">
+            <div style="padding: 12px">
               <div v-for="(attachment, index) in attachments" :key="index">
                 <div v-if="!isEditing" style="margin: 5px">
                   <span v-if="!hasPermission(P.SDS_DOWNLOAD)">
