@@ -1542,6 +1542,33 @@ export class RegulationId {
       '特定有機化学物質',
       LawId.LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS.value
     );
+  static readonly REGULATION1_LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS_0008 =
+    new RegulationId(
+      200160008,
+      '特定物質;Specific Chemicals',
+      '特定物質',
+      'Specific Chemicals',
+      '特定物質',
+      LawId.LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS.value
+    );
+  static readonly REGULATION1_LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS_0009 =
+    new RegulationId(
+      200160009,
+      '第一種指定物質;First-Class Designated Chemicals',
+      '第一種指定物質',
+      'First-Class Designated Chemicals',
+      '第一種指定物質',
+      LawId.LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS.value
+    );
+  static readonly REGULATION1_LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS_0010 =
+    new RegulationId(
+      200160010,
+      '第二種指定物質;Second-Class Designated Chemicals',
+      '第二種指定物質',
+      'Second-Class Designated Chemicals',
+      '第二種指定物質',
+      LawId.LAW_ACT_ON_PROHIBITION_OF_CHEMICAL_WEAPONS.value
+    );
   static readonly REGULATION1_LAW_ACT_ON_THE_CONTROL_OF_HOUSEHOLD_PRODUCTS_CONTAINING_HARMFUL_SUBSTANCES_0000 =
     new RegulationId(
       200170000,
@@ -1722,6 +1749,38 @@ export class RegulationId {
     '特別管理物質',
     'Specially Controlled Substances',
     '特別管理物質',
+    LawId.LAW_ISHL.value
+  );
+  static readonly REGULATION2_LAW_ISHL_0016 = new RegulationId(
+    300020016,
+    '管理第2類物質;Class 2 Controlled Substances',
+    '管理第2類物質',
+    'Class 2 Controlled Substances',
+    '管理第2類物質',
+    LawId.LAW_ISHL.value
+  );
+  static readonly REGULATION2_LAW_ISHL_0017 = new RegulationId(
+    300020017,
+    'オーラミン等;Auramine, etc.',
+    'オーラミン等',
+    'Auramine, etc.',
+    'オーラミン等',
+    LawId.LAW_ISHL.value
+  );
+  static readonly REGULATION2_LAW_ISHL_0018 = new RegulationId(
+    300020018,
+    '特別有機溶剤等;Special Organic Solvents, etc.',
+    '特別有機溶剤等',
+    'Special Organic Solvents, etc.',
+    '特別有機溶剤等',
+    LawId.LAW_ISHL.value
+  );
+  static readonly REGULATION2_LAW_ISHL_0019 = new RegulationId(
+    300020019,
+    '特定第2類物質;Specified Class 2 Substances',
+    '特定第2類物質',
+    'Specified Class 2 Substances',
+    '特定第2類物質',
     LawId.LAW_ISHL.value
   );
   static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0001 = new RegulationId(

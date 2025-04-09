@@ -237,6 +237,7 @@
           <v-row>
             <v-col cols="3">
               <SelectStatus
+                :filter-panel-status-label="$t(sharedMessages.analysis_status)"
                 :select-list="statusOptions"
                 :select-value="formFilterParams.statusGroupId"
                 :current-filtered-status="currentFilterStatus"

@@ -115,6 +115,9 @@ class Settings(BaseSettings):
     ZENDESK_API_TOKEN: str
     ZENDESK_EMAIL: str
     EMAIL_RECIPIENTS: str
-
+    
+    # OpenTelemetry
+    OTEL_EXPORTER_OTLP_ENDPOINT: Optional[str] = None
+    OTEL_EXPORTER_GCP_TRACE_PROJECT_ID: Optional[str] = None
 
 settings = Settings()

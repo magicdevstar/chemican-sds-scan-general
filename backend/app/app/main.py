@@ -1,14 +1,16 @@
-import os
 import logging
+import os
+
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.middleware.cors import CORSMiddleware
+
 from app.api.api_v1.api import api_router
 from app.api.middleware.access_log import AccessLogMiddleware
 from app.core.config import settings
+from app.tracing import setup_tracing
 from app.utils.i18n_middleware import I18nMiddleware
-from app.utils.translator import Translator
 
 # Ensure API_SERVER_PATH_PREFIX starts with a slash
 api_prefix = '/api/v1'
@@ -63,3 +65,6 @@ if settings.ENV in ["stg", "prod"]:
 # Ensure the router prefix starts with a slash
 router_prefix = api_prefix
 app.include_router(api_router, prefix=router_prefix)
+
+# tracing
+setup_tracing(app)
