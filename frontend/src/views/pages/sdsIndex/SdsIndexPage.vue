@@ -982,7 +982,7 @@ export default defineComponent({
 
         if (combinedCsv) {
           const encoder = new TextEncoder();
-          const data = encoder.encode('\uFEFF' + combinedCsv);
+          const data = encoder.encode('\uFEFF' + combinedCsv); // Shift-JIS encoding
 
           const blob = new Blob([data], {
             type: 'text/csv;charset=shift-jis;',
