@@ -10,7 +10,7 @@ import {
   dispatchUpdateCurrentUser2Fa,
   dispatchCreateCompanyUser,
   dispatchDeleteCompanyUser,
-  dispatchGetCompanyUser,
+  dispatchGetCompanyUsers,
   dispatchRegenerateActivationMail,
   dispatchUpdateCompanyUser,
   dispatchResetCompanyUserPassword,
@@ -29,16 +29,15 @@ export interface CompanyUserFormData {
   roleId: number;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const useUserComposable = () => {
   const isLoading = ref<boolean>(false);
   const user: User = { ...readUserProfile(store) };
   const users = ref<User[]>([]);
 
-  const getCompanyUser = async (): Promise<void> => {
+  const getCompanyUsers = async (): Promise<void> => {
     users.value.splice(0);
 
-    const response = await dispatchGetCompanyUser(store, {
+    const response = await dispatchGetCompanyUsers(store, {
       companyId: readCompanyId(store),
     });
     if (response) {
@@ -89,7 +88,7 @@ export const useUserComposable = () => {
       },
       companyId: readCompanyId(store),
     });
-    await getCompanyUser();
+    await getCompanyUsers();
   };
 
   const deleteCompanyUser = async (email: string): Promise<void> => {
@@ -97,7 +96,7 @@ export const useUserComposable = () => {
       companyId: readCompanyId(store),
       email: email,
     });
-    await getCompanyUser();
+    await getCompanyUsers();
   };
 
   const updateCurrentUser = async (): Promise<void> => {
@@ -176,7 +175,7 @@ export const useUserComposable = () => {
     isLoading,
     user,
     users,
-    getCompanyUser,
+    getCompanyUsers,
     regenerateActivationMail,
     resetCompanyUserPassword,
     createCompanyUser,

@@ -174,6 +174,26 @@
           </v-tooltip>
         </div>
       </template>
+      <template #[`item.assignee_users`]="{ item }">
+        <div v-for="assignee in item.assignee_users" :key="assignee.uuid">
+          <v-tooltip right>
+            <template #activator="{ on, attrs }">
+              <span v-bind="attrs" v-on="on">
+                {{ assignee.last_name }}
+                {{ assignee.middle_name }}
+                {{ assignee.first_name }}
+              </span>
+            </template>
+            <span>
+              {{ $t(sharedMessages.departments) }}:
+              {{
+                getJoinedDepartmentName(assignee?.departments) ||
+                $t(sharedMessages.none)
+              }}</span
+            >
+          </v-tooltip>
+        </div>
+      </template>
       <template #[`item.departments`]="{ item }">
         <v-chip
           v-for="(department, index) in item.departments"
@@ -380,8 +400,8 @@ const headers = [
     class: 'grey lighten-3 font-weight-bold',
   },
   {
-    text: $t(sharedMessages.uploadUser),
-    value: 'created_user',
+    text: $t(sharedMessages.assignee),
+    value: 'assignee_users',
     sortable: false,
     width: '155px',
     divider: true,

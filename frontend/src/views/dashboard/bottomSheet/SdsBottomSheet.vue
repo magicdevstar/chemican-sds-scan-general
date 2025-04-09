@@ -3,14 +3,11 @@
     <BaseBottomSheet :show="selectedSdses.length > 0">
       <div class="d-flex align-center">
         <v-btn
-          v-if="isEditable"
-          elevation="0"
-          class="ml-3"
-          :loading="isLoadingUpdate"
-          :disabled="
-            isLoadingUpdate || !hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)
-          "
-          @click="isBulkUpdateDialogVisible = true"
+          :color="isVisible ? 'transparent' : ''"
+          :borderless="isVisible"
+          :depressed="isVisible"
+          :class="isVisible ? 'white--text' : ''"
+          @click="toggleVisible"
         >
           {{ $t(sharedMessages.bulkOperations) }}
           <v-icon v-if="isVisible" color="white" right>
@@ -125,15 +122,10 @@
     />
     <SdsBulkOperationsDialog
       v-model="isCsvUploadDownloadDialogVisible"
-      :is-loading-update="isLoadingUpdate"
       :is-downloadable="isDownloadable"
-      :upload-progress="uploadProgress"
-      :is-pass-validation="isPassValidation"
+      :is-uploadable="isUploadable"
       @downloadCSV="downloadSelectedSdsesCSV"
-      @uploadCSV="uploadSelectedSdsesCSV"
-      @upDateUploadProgress="upDateUploadProgress"
-      @updateisVisibleCSVValidationDialog="updateisVisibleCSVValidationDialog"
-      @updateIsPassValidation="updateIsPassValidation"
+      @csvFileValidate="csvFileValidate"
     />
     <BulkDeleteDialog
       v-model="isDeleteDialogVisible"
@@ -159,6 +151,7 @@ import SdsBulkOperationsDialog from '@/views/dashboard/bottomSheet/SdsBulkOperat
 import { usePermissionComposable } from '@/composables/usePermission';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
+import { csvItem } from '@/utils/csvValidation';
 
 const m = defineMessages({
   // selectedAll: '一覧のSDS{total}件をすべて選択',
@@ -177,12 +170,6 @@ const props = defineProps({
   total: {
     type: Number,
     default: 0,
-  },
-  uploadProgress: { type: Number, default: 0 },
-  isPassValidation: {
-    type: Boolean,
-    default: false,
-    required: false,
   },
   isSelectedAllSdses: {
     type: Boolean,
@@ -204,6 +191,11 @@ const props = defineProps({
     required: false,
   },
   isDownloadable: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
+  isUploadable: {
     type: Boolean,
     default: false,
     required: false,
@@ -244,10 +236,11 @@ const emits = defineEmits<{
     form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
   ): void;
   (e: 'downloadCSV'): void;
-  (e: 'uploadCSV', file: File, hideModal: boolean): void;
-  (e: 'upDateUploadProgress'): void;
-  (e: 'updateisVisibleCSVValidationDialog'): void;
-  (e: 'updateIsPassValidation'): void;
+  (
+    e: 'csvFileValidate',
+    csvDataArray: csvItem[],
+    hideParentModal: boolean
+  ): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -264,34 +257,21 @@ const downloadSelectedSdsesCSV = (): void => {
   emits('downloadCSV');
 };
 
-const uploadSelectedSdsesCSV = (file: File, hideParentModal: boolean): void => {
-  emits('uploadCSV', file, hideParentModal);
+const csvFileValidate = (
+  csvDataArray: csvItem[],
+  hideParentModal: boolean
+): void => {
+  emits('csvFileValidate', csvDataArray, hideParentModal);
 };
 
-const upDateUploadProgress = (): void => {
-  emits('upDateUploadProgress');
+const toggleVisible = () => {
+  isVisible.value = !isVisible.value;
 };
-
-const updateIsPassValidation = (): void => {
-  emits('updateIsPassValidation');
-};
-
-// const toggleVisible = () => {
-//   isVisible.value = !isVisible.value;
-// };
 
 const updateSelectedSdses = (
   form: Omit<UpdateCompanySdsesRequestBody, 'sds_uuid_list'>
 ): void => {
   emits('update', form);
-};
-
-const updateisVisibleCSVValidationDialog = (): void => {
-  emits('updateisVisibleCSVValidationDialog');
-};
-
-const downloadSelectedSdsesPDF = (): void => {
-  emits('downloadPDF');
 };
 
 const isDeleteDialogVisible = ref(false);

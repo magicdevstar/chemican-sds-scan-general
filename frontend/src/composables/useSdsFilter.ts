@@ -13,7 +13,7 @@ const LOCAL_STRAGE_KEY = 'sdsesFilterParams';
 
 export type SdsesFilterParams = {
   statusGroupId: string[];
-  uploadUsers: string[];
+  assigneeUsers: string[];
   tagIds: number[];
   departmentUuids: string[];
   dynamicListIds: number[];
@@ -40,7 +40,7 @@ export type SdsesFilterParamsValue =
 
 const defaultValue: SdsesFilterParams = {
   statusGroupId: [], // Keep the status filter
-  uploadUsers: [], // Add a filter for the upload user
+  assigneeUsers: [], // Add a filter for the assignee user
   tagIds: [], //Add a filter for the tags
   departmentUuids: [], // Add a filter for the department
   dynamicListIds: [], // Add a filter for the dynamic list
@@ -75,7 +75,7 @@ export const convertFilterParamsToRequest = (
         )
         .map((statusId) => statusId.value)
     : StatusId.values(),
-  user_id_list: filterParams.uploadUsers,
+  user_id_list: filterParams.assigneeUsers,
   department_id_list: filterParams.departmentUuids,
   dynamic_list_id_list: filterParams.dynamicListIds,
   tag_id_list: filterParams.tagIds,
@@ -99,7 +99,7 @@ export const convertFilterParamsToRequest = (
 });
 
 export const useSdsFilter = (
-  uploadUsers: Ref<User[]>,
+  companyUsers: Ref<User[]>,
   tags: ReturnType<typeof useTagComposable>['tags'],
   departments: ReturnType<typeof useDepartmentComposable>['companyDepartments'],
   dynamicList: Ref<Array<DynamicList>>
@@ -132,7 +132,7 @@ export const useSdsFilter = (
   };
 
   const userOptions = computed(() =>
-    uploadUsers.value.map((user) => ({
+    companyUsers.value.map((user) => ({
       value: user.uuid,
       title: [user.last_name, user.middle_name, user.first_name]
         .filter((text) => Boolean(text))
@@ -177,7 +177,7 @@ export const useSdsFilter = (
   const hasFilterParams = computed(() =>
     Boolean(
       currentFilterParams.value.statusGroupId.length > 0 ||
-        currentFilterParams.value.uploadUsers.length > 0 ||
+        currentFilterParams.value.assigneeUsers.length > 0 ||
         currentFilterParams.value.tagIds.length > 0 ||
         currentFilterParams.value.departmentUuids.length > 0 ||
         currentFilterParams.value.dynamicListIds.length > 0 ||

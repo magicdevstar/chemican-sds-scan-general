@@ -24,7 +24,6 @@ import {
   dispatchGetCompanySdsPdf,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
-  dispatchGetCompanyUploadUsers,
   dispatchUpdateCompanySds,
   dispatchUpdateCompanySdses,
   dispatchDownloadCompanySdsesCSV,
@@ -43,7 +42,6 @@ type UseSdsComposable = {
   sdses: Ref<Sds[]>;
   total: Ref<number>;
   pdfBlob: Ref<string>;
-  companyUploadUsers: Ref<Array<User>>;
   updateCompanySds: (
     companyId: string,
     fileId: string,
@@ -79,7 +77,6 @@ export const useSdsComposable = (): UseSdsComposable => {
   const wholeSds = ref<Array<Sds>>([]);
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
-  const companyUploadUsers = ref<Array<User>>([]);
 
   const fetchCompanySdsesCount = async (data: {
     companyId: string;
@@ -104,19 +101,6 @@ export const useSdsComposable = (): UseSdsComposable => {
     }
   };
 
-  const fetchCompanyUploadUsers = async (data: {
-    companyId: string;
-  }): Promise<void> => {
-    companyUploadUsers.value.splice(0);
-
-    const res = await dispatchGetCompanyUploadUsers(store, data);
-
-    if (!res) {
-      return;
-    }
-
-    companyUploadUsers.value.push(...res.data);
-  };
   const fetchSdsPdf = async (data: {
     companyId: string;
     sdsId: string;
@@ -134,7 +118,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     companyId: string;
     data: GetCompanySdsesRequestQuery;
   }): Promise<void> => {
-    if (data.data.limit > 4999) {
+    if (data.data.limit > 500) {
       const limit = 500;
       let offset = 0;
       let hasMoreData = true;
@@ -159,7 +143,7 @@ export const useSdsComposable = (): UseSdsComposable => {
           hasMoreData = false;
         }
 
-        if (limit * offset > 4999) {
+        if (limit * offset > 9999) {
           hasMoreData = false;
         }
       }
@@ -195,6 +179,7 @@ export const useSdsComposable = (): UseSdsComposable => {
         gcs_signed_url: att.gcs_signed_url || '',
       }));
       sds.value.status_id = res.data.sds.status_id;
+      sds.value.assignee_users = res.data.sds.assignee_users;
       sds.value.updated_by = res.data.sds.updated_by;
       sds.value.timestamp = res.data.sds.timestamp;
       sds.value.published_at = res.data.sds.published_at;
@@ -600,8 +585,6 @@ export const useSdsComposable = (): UseSdsComposable => {
     total,
     pdfBlob,
     wholeSds,
-    companyUploadUsers,
-    fetchCompanyUploadUsers,
     fetchCompanySds,
     fetchCompanySdses,
     fetchSdsPdf,
@@ -625,6 +608,7 @@ const convertSdsToSdsRequestBody = (
   name: sds.name,
   department_id_list: departments.map((d) => d.uuid),
   tag_id_list: tags.map((t) => t.id.toString()),
+  assignee_user_id_list: sds.assignee_users.map((u) => u.uuid),
   product_codes: sds.product_codes,
   note: sds.note,
   attachments: sds.attachments,

@@ -29,6 +29,7 @@ from .permission import PermissionBase  # noqa
 from .role import RoleResponse  # noqa
 from .sds import (SdsBase, SdsCreate, SdsFile, SdsReanalysis,  # noqa
                   SdsUpdate, SdsUpdateStatusId, SdsFileWithTag)
+from .sds_assignee import SdsAssigneeCreate  # noqa
 from .sds_product import (SdsProductBase, SdsProductCreate,  # noqa
                           SdsProductResponse, SdsProductUpdate)
 from .sds_section1 import SdsSection1ImporterBase  # noqa

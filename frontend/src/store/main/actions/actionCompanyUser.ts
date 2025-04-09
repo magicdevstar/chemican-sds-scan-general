@@ -19,14 +19,14 @@ const m = defineMessages({
   passwordReissueMailSent: 'パスワード再発行のメールを送信しました。',
 });
 
-export const actionGetCompanyUser = async (
+export const actionGetCompanyUsers = async (
   context: MainContext,
   payload: {
     companyId: string;
   }
 ) => {
   try {
-    return await generalApi.getCompanyUser(
+    return await generalApi.getCompanyUsers(
       context.state.token,
       payload.companyId
     );

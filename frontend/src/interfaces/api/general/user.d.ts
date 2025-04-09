@@ -17,7 +17,6 @@ export type UserResponse = {
   middle_name: string;
   email: string;
   phone: string;
-  department: string;
   departments: {
     uuid: string;
     name: string;
