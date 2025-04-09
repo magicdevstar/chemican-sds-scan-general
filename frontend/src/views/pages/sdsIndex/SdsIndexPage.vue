@@ -117,10 +117,6 @@
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
         @downloadCSV="doDownloadSelectedSdsesCSV"
-        @uploadCSV="handleFileUpload"
-        @upDateUploadProgress="handleUploadProgressUpdate"
-        @updateisVisibleCSVValidationDialog="updateisVisibleCSVValidationDialog"
-        @updateIsPassValidation="updateIsPassValidation"
         @downloadPDF="doDownloadSelectedSdsesPDF"
         @csvFileValidate="csvFileValidate"
       />
