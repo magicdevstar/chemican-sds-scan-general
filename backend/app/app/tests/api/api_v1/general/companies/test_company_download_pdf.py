@@ -21,7 +21,6 @@ BULK_PDF_DOWNLOAD_MONTHLY_LIMIT = 10
         "select_whole_sdses", 
         "sds_uuid_list", 
         "expected_status",
-        "id"
     ],
     [
         # Existing role-based tests
