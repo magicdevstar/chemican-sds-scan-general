@@ -25,24 +25,24 @@ BULK_PDF_DOWNLOAD_MONTHLY_LIMIT = 10
     ],
     [
         # Existing role-based tests
-        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, 0, True, [], status.HTTP_200_OK, id="success_admin_zero_downloads"),
-        pytest.param(RoleId.USER_EDITOR, PlanId.PAID_UNLIMITED, 0, True, [], status.HTTP_200_OK, id="success_editor_zero_downloads"),
-        pytest.param(RoleId.USER_DOWNLOADABLE_VIEWER, PlanId.PAID_UNLIMITED, 0, True, [], status.HTTP_200_OK, id="success_downloadable_viewer_zero_downloads"),
-        pytest.param(RoleId.USER_VIEWER, PlanId.PAID_UNLIMITED, 0, True, [], status.HTTP_403_FORBIDDEN, id="fail_viewer"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, 0, True, [], status.HTTP_200_OK, test_id="success_admin_zero_downloads"),
+        pytest.param(RoleId.USER_EDITOR, PlanId.PAID_UNLIMITED, 0, True, [], status.HTTP_200_OK, test_id="success_editor_zero_downloads"),
+        pytest.param(RoleId.USER_DOWNLOADABLE_VIEWER, PlanId.PAID_UNLIMITED, 0, True, [], status.HTTP_200_OK, test_id="success_downloadable_viewer_zero_downloads"),
+        pytest.param(RoleId.USER_VIEWER, PlanId.PAID_UNLIMITED, 0, True, [], status.HTTP_403_FORBIDDEN, test_id="fail_viewer"),
         
         # Plan-based test
-        pytest.param(RoleId.USER_ADMIN, PlanId.FREE, 0, True, [], status.HTTP_402_PAYMENT_REQUIRED, id="fail_free_plan"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.FREE, 0, True, [], status.HTTP_402_PAYMENT_REQUIRED, test_id="fail_free_plan"),
         
         # Download count tests
-        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, BULK_PDF_DOWNLOAD_MONTHLY_LIMIT - 1, True, [], status.HTTP_200_OK, id="success_one_below_limit"),
-        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, BULK_PDF_DOWNLOAD_MONTHLY_LIMIT, True, [], status.HTTP_402_PAYMENT_REQUIRED, id="fail_exactly_at_limit"),
-        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, BULK_PDF_DOWNLOAD_MONTHLY_LIMIT + 1, True, [], status.HTTP_402_PAYMENT_REQUIRED, id="fail_one_above_limit"),
-        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, 1, True, [], status.HTTP_200_OK, id="success_one_download"),
-        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, BULK_PDF_DOWNLOAD_MONTHLY_LIMIT // 2, True, [], status.HTTP_200_OK, id="success_half_limit"),
-        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, 100, True, [], status.HTTP_402_PAYMENT_REQUIRED, id="fail_far_above_limit"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, BULK_PDF_DOWNLOAD_MONTHLY_LIMIT - 1, True, [], status.HTTP_200_OK, test_id="success_one_below_limit"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, BULK_PDF_DOWNLOAD_MONTHLY_LIMIT, True, [], status.HTTP_402_PAYMENT_REQUIRED, test_id="fail_exactly_at_limit"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, BULK_PDF_DOWNLOAD_MONTHLY_LIMIT + 1, True, [], status.HTTP_402_PAYMENT_REQUIRED, test_id="fail_one_above_limit"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, 1, True, [], status.HTTP_200_OK, test_id="success_one_download"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, BULK_PDF_DOWNLOAD_MONTHLY_LIMIT // 2, True, [], status.HTTP_200_OK, test_id="success_half_limit"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, 100, True, [], status.HTTP_402_PAYMENT_REQUIRED, test_id="fail_far_above_limit"),
         
         # SDS selection test
-        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, 0, False, [], status.HTTP_400_BAD_REQUEST, id="fail_empty_sds_selection"),
+        pytest.param(RoleId.USER_ADMIN, PlanId.PAID_UNLIMITED, 0, False, [], status.HTTP_400_BAD_REQUEST, test_id="fail_empty_sds_selection"),
     ],
 )
 def test_download_pdf_by_user_role(
