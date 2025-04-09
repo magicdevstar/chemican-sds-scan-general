@@ -1443,6 +1443,7 @@ export default defineComponent({
         rowIndex++;
       }
 
+      // update ui after validation
       isUploadable.value = false;
       isDisableSdsBulkCsvDialog.value = hideParentModal;
       isVisibleCSVValidationDialog.value = true;
