@@ -652,15 +652,3 @@ def is_active_create_checklist_feature(
     active_feature_ids = [feature.id for feature in company.active_features]
     return CompanyFeatureId.CREATE_CHECKLIST.value in active_feature_ids
 
-def has_sds_download_permission(
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-) -> bool:
-    permission = Permission.SDS_DOWNLOAD.value
-    permissions = [p.id for p in current_user.role.permissions]
-    if permission not in permissions and "ALL_PRIVILEGES" not in permissions:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not Authorized Role",
-        )
-    return current_user

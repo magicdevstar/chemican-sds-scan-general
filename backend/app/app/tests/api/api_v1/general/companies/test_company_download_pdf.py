@@ -14,10 +14,10 @@ from app.tests.utils.company import create_company_v2, create_department_v2, cre
 @pytest.mark.parametrize(
     ["role_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_DOWNLOADABLE_VIEWER, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_DOWNLOADABLE_VIEWER, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_download_pdf_by_user_role(
@@ -46,9 +46,6 @@ def test_download_pdf_by_user_role(
         headers=user["token_headers"],
     )
 
-    assert r.status_code == expected_status, (
-        f"Expected status {expected_status}, got {r.status_code}. "
-        f"Response: {r.text}"
-    )
+    assert r.status_code == expected_status
 
 
