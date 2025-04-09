@@ -27,12 +27,13 @@
 
 3. サービスを起動します:
    ```bash
-   docker compose up general_frontend general_server
+   docker compose up general_frontend general_server jaeger
    ```
 
 これにより以下のサービスが利用可能になります:
 - バックエンド: http://localhost:8000
 - フロントエンド: http://localhost:8080
+- jaeger(分散トレーシング): http://localhost:16686
 
 テスト用アカウント:
 - ユーザー名: `test@example.com` または `test+client@example.com`

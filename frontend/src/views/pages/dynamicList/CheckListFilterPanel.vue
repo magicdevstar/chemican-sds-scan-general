@@ -118,12 +118,14 @@
                 close
                 small
                 class="mr-2"
+                :class="StatusChipDesign(status)"
+                color="transparent"
                 @click:close="removeArrayFilterItem('status', status)"
               >
                 {{
                   $t(
                     statusOptions.find((option) => option.value === status)
-                      .title
+                      .value
                   )
                 }}
               </v-chip>
@@ -352,13 +354,27 @@
                 </v-row>
               </v-col>
               <v-col cols="3" class="p-2">
-                <SelectInTextField
-                  :label="$t(sharedMessages.status)"
-                  :placeholder="$t(sharedMessages.selectPlease)"
-                  :text-field-placeholder="$t(m.searchStatus)"
-                  :options="statusOptions"
-                  :selected-values="filterCriteriaTemp.status"
-                  @onChange="filterCriteriaTemp.status = $event"
+                <SelectStatus
+                  :filter-panel-status-label="$t(sharedMessages.status)"
+                  :select-list="statusOptions"
+                  :select-value="filterCriteriaTemp.status"
+                  :current-filtered-status="
+                    filterCriteriaTemp.status.map((state) => ({
+                      value: state,
+                      title: $t(
+                        statusOptions.find((option) => option.value === state)
+                          .value
+                      ),
+                      state: StatusChipDesign(state),
+                    }))
+                  "
+                  @handleInput="filterCriteriaTemp.status = $event"
+                  @handleRemove="
+                    filterCriteriaTemp.status =
+                      filterCriteriaTemp.status.filter(
+                        (state) => state !== $event
+                      )
+                  "
                 />
               </v-col>
 
@@ -392,7 +408,8 @@
 import { ref, computed } from 'vue';
 import { formatToDate, fromISO } from '@/utils/datetime';
 import { PropType } from 'vue';
-import { DynamicList } from '@/views/dashboard/DynamicListTable.vue';
+import DynamicList from '@/views/dashboard/DynamicListTable.vue';
+import SelectStatus from '@/components/SelectStatus.vue';
 import { getFullName } from '@/utils/string';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
@@ -405,7 +422,6 @@ const locale = computed(() => readUserLocale(store));
 const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
-  searchStatus: 'ステータスを検索',
   searchCreator: '作成者を検索',
 });
 
@@ -448,10 +464,22 @@ const filterCriteriaTemp = ref({
 });
 
 const statusOptions = [
-  { value: '作成中', title: $t(sharedMessages.statusInPreparation) },
-  { value: '更新中止', title: $t(sharedMessages.statusUpdateSuspended) },
-  { value: '作成済み', title: $t(sharedMessages.statusCreated) },
+  { value: sharedMessages.statusInPreparation, state: 'analyzing' },
+  { value: sharedMessages.statusUpdateSuspended, state: 'impossible' },
+  { value: sharedMessages.statusCreated, state: 'complete' },
 ];
+
+// devide status chip per design
+const StatusChipDesign = (status: string): string => {
+  switch (status) {
+    case sharedMessages.statusInPreparation:
+      return 'analyzing';
+    case sharedMessages.statusUpdateSuspended:
+      return 'impossible';
+    case sharedMessages.statusCreated:
+      return 'complete';
+  }
+};
 
 const filteredCreatorOptions = computed(() => {
   return props.dynamicLists.map((list) => ({
@@ -491,6 +519,7 @@ const applyFilters = () => {
   filterCriteria.value = { ...filterCriteriaTemp.value };
   const value = filteredDynamicLists;
   emits('update:filteredDynamicLists', value);
+  cancelFilters();
 };
 
 const resetFilters = () => {
@@ -543,10 +572,10 @@ const filteredDynamicLists = computed(() => {
     const matchesStatus = filterCriteria.value.status.length
       ? filterCriteria.value.status.includes(
           !item.is_query_ready
-            ? '作成中'
+            ? sharedMessages.statusInPreparation
             : item.suspended_at !== null
-            ? '更新中止'
-            : '作成済み'
+            ? sharedMessages.statusUpdateSuspended
+            : sharedMessages.statusCreated
         )
       : true;
 
@@ -585,5 +614,18 @@ const hasFilterCriteria = computed(() => {
 .chip-container {
   display: flex;
   flex-direction: column;
+}
+// for the filter state chip
+.analyzing {
+  background: #1976d2 !important;
+  color: white;
+}
+.complete {
+  background: #4caf50 !important;
+  color: white;
+}
+.impossible {
+  background: #ff5252 !important;
+  color: white;
 }
 </style>
