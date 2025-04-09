@@ -26,7 +26,7 @@ locale = {
   'pdf_download_plan_limit': "有償プラン契約のお客様のみご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。",
   'pdf_download_count_limit': "月間のダウンロード上限回数を超えました",
   'pdf_download_file_limit': "一度にダウンロード可能なSDSファイル数1,000件を超えています",
-  'pdf_download_subject': "SDSデータのダウンロードが完了しました",
+  'pdf_download_subject': "SDSデータの一括ダウンロードが完了しました",
   'tag_name_invalid': "タグ名が無効です。",  
   'department_name_invalid': "部署名が無効です。",
   'sds_department_non_edit': "自分が所属していない部署のSDSは編集できません。",
@@ -90,11 +90,10 @@ https://chemican.com/ja/contact <br/>
   'csv_upload_summary': "全{}件中\n新規: {}件\n更新: {}件\n未変更のためスキップ{}件",
   'csv_upload_result': "{} がユーザーCSVアップロードを実行しました。{}",
   'send_pdf_download_email': """
-    SDSデータのダウンロードが完了しました,
     {}様<br>
     <br>
     ご対応ありがとうございます。ケミカンです。<br>
-    SDSデータのダウンロードが完了しました。<br>
+    SDSデータの一括ダウンロードが完了しました。<br>
     <br>
     ダウンロードするには、<a href='{}'> こちらのリンク</a> をクリックしてください。<br>
     リンクは24時間で期限切れになります。<br>
