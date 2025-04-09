@@ -384,12 +384,12 @@
             </div>
           </td>
         </tr>
-        <tr>
+        <tr style="position: relative">
           <td class="content-item-title col-4">{{ $t(m.attachments) }}</td>
-          <td style="padding: 0; position: relative">
+          <td>
             <div
               v-if="isUploading"
-              style="position: absolute; top: 0; left: -55%; width: 155%"
+              style="position: absolute; top: 0; left: 0%; width: 100%"
             >
               <v-progress-linear
                 indeterminate
