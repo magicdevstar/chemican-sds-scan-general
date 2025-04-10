@@ -159,7 +159,6 @@ export default defineMessages({
   productCode: '製品コード',
   productName: '製品名',
   productNameChange: '製品名の変更(製品名を入力してください)',
-  assignedUser:'担当ユーザー',
   reanalysisPrompt: '問題のあった項目、不足点を記入してください',
   reanalysisRequest: '再データ化依頼',
   register: '無料で試してみる',

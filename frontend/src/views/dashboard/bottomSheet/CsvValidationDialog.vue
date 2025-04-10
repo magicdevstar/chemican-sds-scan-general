@@ -213,7 +213,7 @@
               <v-divider></v-divider>
               <!-- sds assigned user-->
               <v-card-text>
-                <strong>{{ $t(sharedMessages.assignedUser) }}</strong
+                <strong>{{ $t(sharedMessages.assignee) }}</strong
                 ><br />
                 <div v-if="!props.validationErrorMsgs.assignedUser.length">
                   {{ props.assignedUserChangedNumber }}
