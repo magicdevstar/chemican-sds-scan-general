@@ -154,6 +154,7 @@
       :revised-at.sync="activeSds.revised_at"
       :created-at="activeSds.created_at"
       :updated-at="activeSds.updated_at"
+      :upload-user="activeSds.created_user"
       :assignee-users.sync="activeSds.assignee_users"
       :company-users="users"
       :name.sync="activeSds.name"
