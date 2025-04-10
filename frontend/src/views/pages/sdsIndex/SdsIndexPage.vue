@@ -297,9 +297,9 @@ const m = defineMessages({
   sdsTagNameIsNotOver45: 'タグ名は45文字以内で入力してください。',
   sdsTagNameInvalid: '存在しないタグが含まれています。',
   sdsRiskAssessDateType:
-    'リスクアセスメント実施日は YYYY-MM-DD 形式である必要があります。',
+    'リスクアセスメント実施日は YYYY/MM/DD 形式である必要があります。',
   sdsSupplierConfirmationDateType:
-    'サプライヤーへの確認日は YYYY-MM-DD 形式である必要があります。',
+    'サプライヤーへの確認日は YYYY/MM/DD 形式である必要があります。',
   sdsDepartmentDuplicated: '同一の部署名が複数入力されています。',
   sdsTagDuplicated: '同一のタグ名が複数入力されています。',
   sdsProductCodeDuplicated: '同一の製品コード名が複数入力されています。',

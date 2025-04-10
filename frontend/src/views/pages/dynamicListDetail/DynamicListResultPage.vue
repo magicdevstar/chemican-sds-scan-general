@@ -1579,6 +1579,7 @@ export default defineComponent({
     const applyFilters = async (): Promise<void> => {
       resetPagenation();
       fetchDynamicListResults();
+      cancelFilters();
     };
 
     const setFilters = async (): Promise<void> => {
