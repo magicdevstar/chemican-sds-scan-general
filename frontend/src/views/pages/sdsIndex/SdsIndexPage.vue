@@ -140,6 +140,10 @@
       <CsvBulkUpdateProcessingDialog
         v-model="isVisibleCsvBulkUpdateProcessingDialog"
       />
+
+      <PdfBulkDownloadProcessingDialog
+        v-model="isVisiblePdfBulkDownloadProcessingDialog"
+      />
     </v-main>
     <SdsTableDrawer
       v-if="showSdsDetailView"
@@ -229,6 +233,7 @@ import {
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
 import CsvValidationDialog from '@/views/dashboard/bottomSheet/CsvValidationDialog.vue';
 import CsvBulkUpdateProcessingDialog from '@/views/dashboard/bottomSheet/CsvBulkUpdateProcessingDialog.vue';
+import PdfBulkDownloadProcessingDialog from '@/views/dashboard/bottomSheet/PdfBulkDownloadProcessingDialog.vue';
 import CompanySdsTable from '@/views/dashboard/CompanySdsTable.vue';
 import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
@@ -327,6 +332,7 @@ export default defineComponent({
     SdsBottomSheet,
     CsvValidationDialog,
     CsvBulkUpdateProcessingDialog,
+    PdfBulkDownloadProcessingDialog,
     CompanySdsTable,
     SdsTableDrawer,
     SdsSearchForm,
@@ -373,6 +379,7 @@ export default defineComponent({
 
     const isVisibleCSVValidationDialog = ref<boolean>(false);
     const isVisibleCsvBulkUpdateProcessingDialog = ref<boolean>(false);
+    const isVisiblePdfBulkDownloadProcessingDialog =  ref<boolean>(false);
     const totalChangedNumber = ref<number>(0);
     const nameChangedNumber = ref<number>(0);
     const riskAssessDateChangedNumber = ref<number>(0);
@@ -1411,6 +1418,7 @@ export default defineComponent({
 
     const doDownloadSelectedSdsesPDF = async (): Promise<void> => {
       isLoading.value = true;
+      isVisiblePdfBulkDownloadProcessingDialog.value = true;
       try {
         await downloadSelectedSdsesPDF({
           companyId: store.state.main.company.uuid,
@@ -1594,6 +1602,7 @@ export default defineComponent({
       showSdsDetailView,
       isVisibleCSVValidationDialog,
       isVisibleCsvBulkUpdateProcessingDialog,
+      isVisiblePdfBulkDownloadProcessingDialog,
       totalChangedNumber,
       nameChangedNumber,
       riskAssessDateChangedNumber,
