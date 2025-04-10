@@ -379,7 +379,7 @@ export default defineComponent({
 
     const isVisibleCSVValidationDialog = ref<boolean>(false);
     const isVisibleCsvBulkUpdateProcessingDialog = ref<boolean>(false);
-    const isVisiblePdfBulkDownloadProcessingDialog =  ref<boolean>(false);
+    const isVisiblePdfBulkDownloadProcessingDialog = ref<boolean>(false);
     const totalChangedNumber = ref<number>(0);
     const nameChangedNumber = ref<number>(0);
     const riskAssessDateChangedNumber = ref<number>(0);
