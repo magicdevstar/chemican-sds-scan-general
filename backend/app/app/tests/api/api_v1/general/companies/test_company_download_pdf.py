@@ -5,6 +5,7 @@ import pytest
 from app.constant.enum import (CompanyFeatureId, PlanId, RoleId)
 from app.core.config import settings
 from fastapi.testclient import TestClient
+from unittest.mock import patch
 from sqlalchemy.orm import Session
 from fastapi import status
 from app.tests.utils.company import create_company_v2, create_department_v2, create_user_v2, create_sds_v2, create_tag_v2
@@ -89,5 +90,11 @@ def test_download_pdf_by_user_role(
         url,
         headers=user["token_headers"],
     )
+
+    with patch('app.crud.bulk_download_log.count_log', return_value=download_count):
+        r = client.get(
+            url,
+            headers=user["token_headers"],
+        )
 
     assert r.status_code == expected_status
