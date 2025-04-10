@@ -78,8 +78,7 @@ https://chemican.com/ja/contact <br/>
       SDS data download completed,
       Mx.{}<br>
       <br>
-      Thank you for your help. This is Chemican. <br>
-      SDS data download completed. <br>
+      SDS data download completed.
       <br>
       Click <a href='{}'>this link</a> to download. <br>
       The link will expire in 24 hours. <br>
@@ -96,7 +95,7 @@ https://chemican.com/ja/contact <br/>
       <br>
       Company website: https://chemican.net/<br>
       Chemican website: https://sdsocr.com/<br>
-      Inquiries: https://support.chemican.com/hc/ja/requests/new<br>
+      Inquiries: https://chemican.com/ja/contact<br>
       ==================================================<br>
     """,
   'registration_email': """

@@ -2,7 +2,7 @@ import base64
 import datetime
 import os
 import traceback
-from typing import Any, List, Optional, Set, Dict
+from typing import Any, List, Optional, Set, Dict, Tuple
 import csv
 import shutil
 import asyncio
@@ -3302,6 +3302,8 @@ async def get_sds_pdf_download(
             )
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
+        sds_data = [(sds.timestamp, sds.replaced_name) for sds in sdses]
+
         background_tasks.add_task(
             request_bulk_pdf_download_api,
             current_user.first_name,
@@ -3309,7 +3311,7 @@ async def get_sds_pdf_download(
             current_user.email,
             current_user.company.name,
             company_id,
-            sdses,
+            sds_data,
         )
 
         obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(company_id=company_id)
@@ -3332,22 +3334,22 @@ async def request_bulk_pdf_download_api(
     user_email: str,
     company_name: str,
     company_id: str,
-    sdses: List[Sds],
+    sds_data: List[Tuple[str, str]],
 ):
     try:
         pdf_downlaod_temp_dir = mkdtemp(dir=gettempdir())
         os.makedirs(pdf_downlaod_temp_dir, exist_ok=True)
 
-        for sds in sdses:
-            filepath = f"sds/{company_id}/{sds.timestamp}.{sds.replaced_name}"
+        for timestamp, replaced_name in sds_data:
+            filepath = f"sds/{company_id}/{timestamp}.{replaced_name}"
             content = crud.crud_storage.get_file(filepath=filepath)
-            local_filepath = os.path.join(pdf_downlaod_temp_dir, sds.replaced_name)
+            local_filepath = os.path.join(pdf_downlaod_temp_dir, replaced_name)
             with open(local_filepath, "wb") as f:  
                 f.write(content) 
         
-        timestamp = datetime.datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
+        current_timestamp = datetime.datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
 
-        zip_filename = f"{timestamp}.zip"
+        zip_filename = f"{current_timestamp}.zip"
         zip_path = os.path.join(pdf_downlaod_temp_dir, zip_filename)
 
         crud.crud_storage.create_zip_file(pdf_downlaod_temp_dir, zip_path)

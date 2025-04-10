@@ -92,7 +92,6 @@ https://chemican.com/ja/contact <br/>
   'send_pdf_download_email': """
     {}様<br>
     <br>
-    ご対応ありがとうございます。ケミカンです。<br>
     SDSデータの一括ダウンロードが完了しました。<br>
     <br>
     ダウンロードするには、<a href='{}'> こちらのリンク</a> をクリックしてください。<br>
@@ -109,7 +108,7 @@ https://chemican.com/ja/contact <br/>
     <br>
     会社ウェブサイト：https://chemican.net/<br>
     ケミカンウェブサイト：https://sdsocr.com/<br>
-    お問い合わせ：https://support.chemican.com/hc/ja/requests/new<br>
+    お問い合わせ：https://chemican.com/ja/contact<br>
     =======================================<br>
     """,
   'registration_email': """
