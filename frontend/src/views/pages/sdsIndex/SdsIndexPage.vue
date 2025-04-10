@@ -131,6 +131,7 @@
         :department-changed-number="departmentChangedNumber"
         :tag-changed-number="tagChangedNumber"
         :product-code-changed-number="productCodeChangedNumber"
+        :assigned-user-changed-number="assignedUserChangedNumber"
         :validation-error-msgs="validationErrorMsgs"
         @uploadCSV="doUploadSelectedSdsesCSV"
         @closeCsvUploadForm="closeBulkCsvUploadForm"
@@ -262,6 +263,7 @@ import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { readUserLocale } from '@/store/main/getters';
 import { ProductCode } from '@/interfaces/model/general/product_code';
+import { AssignedUser } from '@/interfaces/model/general/assignee_user';
 import VueI18n from 'vue-i18n';
 import {
   fixStr,
@@ -302,6 +304,7 @@ const m = defineMessages({
   sdsDepartmentDuplicated: '同一の部署名が複数入力されています。',
   sdsTagDuplicated: '同一のタグ名が複数入力されています。',
   sdsProductCodeDuplicated: '同一の製品コード名が複数入力されています。',
+  sdsAssignedUserDupicated: '同一の担当ユーザーが複数入力されています。',
   sdsDateNonChanged: 'csvデータには変更はありません。',
 });
 
@@ -319,6 +322,7 @@ interface ValidationResult {
   tag: ErrorMsg[];
   department: ErrorMsg[];
   productCode: ErrorMsg[];
+  assignedUser: ErrorMsg[];
 }
 
 export default defineComponent({
@@ -379,6 +383,7 @@ export default defineComponent({
     const departmentChangedNumber = ref<number>(0);
     const tagChangedNumber = ref<number>(0);
     const productCodeChangedNumber = ref<number>(0);
+    const assignedUserChangedNumber = ref<number>(0);
 
     const isDisableSdsBulkCsvDialog = ref<boolean>(true);
     const changedCsvData = ref<Array<csvItem>>([]);
@@ -391,6 +396,7 @@ export default defineComponent({
       tag: [],
       department: [],
       productCode: [],
+      assignedUser: [],
     });
 
     const {
@@ -1051,6 +1057,7 @@ export default defineComponent({
         tag: [],
         department: [],
         productCode: [],
+        assignedUser: [],
       };
       validationErrorMsgs.value = validationMsgs;
 
@@ -1070,6 +1077,7 @@ export default defineComponent({
       departmentChangedNumber.value = 0;
       tagChangedNumber.value = 0;
       productCodeChangedNumber.value = 0;
+      assignedUserChangedNumber.value = 0;
 
       if (isSelectedWholeSdses.value) {
         const requestFilterParams = convertFilterParamsToRequest(
@@ -1148,6 +1156,10 @@ export default defineComponent({
           csvData?.productCode === ''
             ? []
             : csvData?.productCode?.normalize('NFC').trim().split(',');
+        const csvAssignedUsers =
+          csvData?.assignedUser === ''
+            ? []
+            : csvData?.assignedUser?.normalize('NFC').trim().split(',');
 
         // validation sdsName
         if (!pdfName || pdfName.trim() === '') {
@@ -1394,6 +1406,46 @@ export default defineComponent({
           isAdded = true;
         }
 
+        // assigned user validation
+        if (csvAssignedUsers?.length) {
+          const { seen, duplicates } =
+            filterDuplicateTextInArray(csvAssignedUsers);
+          if (duplicates.length) {
+            for (const assignedUser of duplicates) {
+              const validationMsg: ErrorMsg = {
+                rowIndex: rowIndex + 1,
+                message: `[${assignedUser}] ${$t(m.sdsAssignedUserDupicated)}`,
+              };
+              validationMsgs.errorCount += 1;
+              validationMsgs.assignedUser.push(validationMsg);
+            }
+          }
+        }
+
+        const currentAssignedUsersNameArray = storedSds?.[0]?.assignee_users
+          ?.length
+          ? storedSds[0].assignee_users.map((assigneeUser: AssignedUser) => {
+              const lastName = assigneeUser.last_name ?? '';
+              const firstName = assigneeUser.first_name ?? '';
+              return (lastName + firstName).normalize('NFC').trim();
+            })
+          : [];
+        if (
+          storedSds[0] &&
+          !areSetsEqual(
+            new Set(csvAssignedUsers),
+            new Set(currentAssignedUsersNameArray)
+          )
+        ) {
+          console.log(
+            new Set(csvAssignedUsers),
+            new Set(currentAssignedUsersNameArray)
+          );
+          assignedUserChangedNumber.value += 1;
+          !isAdded && changedCsvData.value.push(csvData);
+          isAdded = true;
+        }
+
         rowIndex++;
       }
 
@@ -1578,6 +1630,7 @@ export default defineComponent({
       departmentChangedNumber,
       tagChangedNumber,
       productCodeChangedNumber,
+      assignedUserChangedNumber,
       validationErrorMsgs,
       isDisableSdsBulkCsvDialog,
       productFormItems,

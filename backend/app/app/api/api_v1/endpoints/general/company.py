@@ -2810,6 +2810,7 @@ async def download_company_sdses_csv(
             "担当部署": ",".join(d.name for d in sds.departments),
             "タグ": ",".join(t.name for t in sds.tags),
             "製品コード": ",".join(pc.product_code for pc in sds.product_codes),
+            "担当ユーザー": ",".join(f"{user.last_name}{user.first_name}" for user in sds.assignee_users),
         } for sds in sdses]
 
 
@@ -2939,6 +2940,7 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     department_names = update_data['department'].split(',')
     tag_names = update_data['tag'].split(',')
     product_codes = update_data['productCode'].split(',') or []
+    assignee_users = update_data['assignedUser'].split(',') or []
 
     departments: List[Department] = []
     tags: List[Tag] = []
@@ -3000,6 +3002,8 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
         for product_code in product_codes if product_code
     ]
     crud.sds_product_code.update_bulk(db=db, sds_id=uuid, obj_in=prod_objs_in)
+
+    # Update Assignee User
 
 # Helper functions for batch patch
 def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str, user_permissions: list, current_user: User):

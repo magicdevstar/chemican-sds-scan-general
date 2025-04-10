@@ -11,6 +11,7 @@ const COLUMN_MAPPING: Record<string, keyof csvItem> = {
   担当部署: 'department',
   タグ: 'tag',
   製品コード: 'productCode',
+  担当ユーザー: 'assignedUser',
 } as const;
 
 // Define the csvItem type (ensure this matches your actual type)
@@ -22,6 +23,7 @@ export interface csvItem {
   department?: string;
   tag?: string;
   productCode?: string;
+  assignedUser?: string;
 }
 
 // Helper function to compare two sets

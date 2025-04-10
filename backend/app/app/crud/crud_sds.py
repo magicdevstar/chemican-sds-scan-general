@@ -604,6 +604,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         query = (db.query(Sds)
                  .filter(Sds.deleted_at.is_(None))
                  .filter(Sds.uuid.in_(uuid_list))
+                 .options(joinedload(Sds.assignee_users))
                  .options(noload(Sds.assistant_logs))
                  .options(noload(Sds.assistant_log_cross_checks))
                  .options(noload(Sds.sds_products))
