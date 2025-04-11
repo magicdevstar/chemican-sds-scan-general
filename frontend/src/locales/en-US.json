@@ -275,6 +275,7 @@
   "lib.shared-messages.update": "Update",
   "lib.shared-messages.updateTag": "Update Tag",
   "lib.shared-messages.uploadCsvFile": "Add File",
+  "lib.shared-messages.uploadUser": "Upload User",
   "lib.shared-messages.usageGuide": "Usage Guide (JP)",
   "lib.shared-messages.valuesBetweenExclusive": "Greater than {minValue}{unit} (>), less than or equal to {maxValue}{unit} (≦)",
   "lib.shared-messages.valuesBetweenExclusiveExclusive": "Greater than {minValue}{unit} (>), less than {maxValue}{unit} (<)",
