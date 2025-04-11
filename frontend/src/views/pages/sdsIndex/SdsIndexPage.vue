@@ -1489,6 +1489,13 @@ export default defineComponent({
         });
       }
 
+      // Start processing and await completion
+      const result = await processChunk(0);
+      if (!result) return false;
+
+      // Final UI updates
+      uploadProcessNumber.value = rowIndex - 1;
+      
       // update ui after validation
       isUploadable.value = false;
       isDisableSdsBulkCsvDialog.value = hideParentModal;
