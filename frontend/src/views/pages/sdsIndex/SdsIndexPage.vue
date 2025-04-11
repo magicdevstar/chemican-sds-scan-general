@@ -1495,7 +1495,7 @@ export default defineComponent({
 
       // Final UI updates
       uploadProcessNumber.value = rowIndex - 1;
-      
+
       // update ui after validation
       isUploadable.value = false;
       isDisableSdsBulkCsvDialog.value = hideParentModal;
