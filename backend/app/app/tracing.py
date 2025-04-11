@@ -9,7 +9,6 @@ from opentelemetry.exporter.cloud_trace import CloudTraceSpanExporter
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.instrumentation.asgi import OpenTelemetryMiddleware
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from opentelemetry.instrumentation.psycopg2 import Psycopg2Instrumentor
 from opentelemetry.instrumentation.requests import RequestsInstrumentor
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
@@ -41,7 +40,7 @@ def setup_tracing(app: FastAPI) -> None:
 
     if settings.OTEL_EXPORTER_GCP_TRACE_PROJECT_ID is not None:
         logging.info("setup tracing with Cloud Trace")
-        exporter = CloudTraceSpanExporter()
+        exporter = CloudTraceSpanExporter(resource_regex=".*")
     else:
         logging.info("setup tracing with OTLP")
         exporter = OTLPSpanExporter()
@@ -61,8 +60,6 @@ def setup_tracing(app: FastAPI) -> None:
     SQLAlchemyInstrumentor().instrument(enable_commenter=True, commenter_options={})
     # https://opentelemetry-python-contrib.readthedocs.io/en/latest/instrumentation/psycopg2/psycopg2.html
     Psycopg2Instrumentor().instrument(enable_commenter=True, commenter_options={})
-    # https://pypi.org/project/opentelemetry-instrumentation-httpx/
-    HTTPXClientInstrumentor().instrument()
     # see about excludes and url filter -> https://opentelemetry-python-contrib.readthedocs.io/en/latest/instrumentation/urllib3/urllib3.html
     URLLib3Instrumentor().instrument() 
     # see about excludes -> https://opentelemetry-python-contrib.readthedocs.io/en/latest/instrumentation/requests/requests.html

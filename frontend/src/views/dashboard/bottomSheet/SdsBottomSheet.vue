@@ -121,6 +121,9 @@
     />
     <SdsBulkOperationsDialog
       v-model="isCsvUploadDownloadDialogVisible"
+      :total-changed-number="totalChangedNumber"
+      :upload-process-number="uploadProcessNumber"
+      :fetch-sdses-process-string="fetchSdsesProcessString"
       :is-downloadable="isDownloadable"
       :is-uploadable="isUploadable"
       @downloadCSV="downloadSelectedSdsesCSV"
@@ -167,6 +170,18 @@ const m = defineMessages({
 
 const props = defineProps({
   total: {
+    type: Number,
+    default: 0,
+  },
+  totalChangedNumber: {
+    type: Number,
+    default: 0,
+  },
+  fetchSdsesProcessString: {
+    type: String,
+    default: '',
+  },
+  uploadProcessNumber: {
     type: Number,
     default: 0,
   },
