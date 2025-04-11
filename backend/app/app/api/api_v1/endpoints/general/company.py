@@ -2912,8 +2912,16 @@ async def batch_patch_sdses_csv(
         user_permissions = [p.id for p in current_user.role.permissions]
 
         if isApproved:
-            background_tasks.add_task(
-                process_background_updates,
+            # background_tasks.add_task(
+            #     process_background_updates,
+            #     db=db,
+            #     company_id=company_id,
+            #     current_user=current_user,
+            #     user_permissions=user_permissions,
+            #     parsed_data=parsed_data,
+            #     sdses=sdses
+            # )
+            process_background_updates(
                 db=db,
                 company_id=company_id,
                 current_user=current_user,
@@ -2940,10 +2948,12 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     department_names = update_data['department'].split(',')
     tag_names = update_data['tag'].split(',')
     product_codes = update_data['productCode'].split(',') or []
-    assignee_users = update_data['assignedUser'].split(',') or []
+    assignee_user_names = update_data['assignedUser'].split(',') or []
 
     departments: List[Department] = []
     tags: List[Tag] = []
+
+    assignee_users = crud.user.get_users_by_company_id(db=db, company_id=company_id)
 
     # Udate PDF Name
     pdf_name_obj_in = SdsUpdateName(name=pdf_name)
@@ -3004,6 +3014,15 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     crud.sds_product_code.update_bulk(db=db, sds_id=uuid, obj_in=prod_objs_in)
 
     # Update Assignee User
+    user_name_to_uuid = {f"{user.last_name}{user.first_name}": user.uuid for user in assignee_users}
+
+    assignee_user_objs_in = [
+        SdsAssigneeCreate(sds_id=uuid, user_id=user_name_to_uuid[assignee_user_name])
+        for assignee_user_name in assignee_user_names
+        if assignee_user_name and assignee_user_name in user_name_to_uuid
+    ]
+    if assignee_user_objs_in:
+        crud.sds_assignee.update_bulk(db=db, sds_id=uuid, obj_in=assignee_user_objs_in)
 
 # Helper functions for batch patch
 def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str, user_permissions: list, current_user: User):

@@ -305,6 +305,7 @@ const m = defineMessages({
   sdsTagDuplicated: '同一のタグ名が複数入力されています。',
   sdsProductCodeDuplicated: '同一の製品コード名が複数入力されています。',
   sdsAssignedUserDupicated: '同一の担当ユーザーが複数入力されています。',
+  sdsAssignedUserUnregistered:'登録されていないユーザーです。',
   sdsDateNonChanged: 'csvデータには変更はありません。',
 });
 
@@ -1420,6 +1421,21 @@ export default defineComponent({
               validationMsgs.assignedUser.push(validationMsg);
             }
           }
+
+          const activateUsers = users.value.filter((user) => user.is_active);
+          for (const assignedUser of seen) {
+            const isAssignedUser = activateUsers.filter(
+              (user) => user.last_name + user.first_name === assignedUser
+            );
+            if (!isAssignedUser.length) {
+              const validationMsg: ErrorMsg = {
+                rowIndex: rowIndex + 1,
+                message: `[${assignedUser}] ${$t(m.sdsAssignedUserUnregistered)}`,
+              };
+              validationMsgs.errorCount += 1;
+              validationMsgs.assignedUser.push(validationMsg);
+            }
+          }
         }
 
         const currentAssignedUsersNameArray = storedSds?.[0]?.assignee_users
@@ -1437,10 +1453,6 @@ export default defineComponent({
             new Set(currentAssignedUsersNameArray)
           )
         ) {
-          console.log(
-            new Set(csvAssignedUsers),
-            new Set(currentAssignedUsersNameArray)
-          );
           assignedUserChangedNumber.value += 1;
           !isAdded && changedCsvData.value.push(csvData);
           isAdded = true;

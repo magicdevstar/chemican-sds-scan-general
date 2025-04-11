@@ -1,5 +1,6 @@
 import datetime
 import logging
+import unicodedata
 from typing import Any, Dict, List, Optional, Union
 
 from app.core.security import get_password_hash, verify_password
@@ -25,6 +26,20 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             .limit(limit)
             .all()
         )
+    
+    def get_users_by_company_id(self, db: Session, company_id: str) -> List[User]:
+        try:
+            data = (
+                db.query(User)
+                .filter(User.is_active == True)
+                .filter(User.company_id == company_id)
+                .filter(User.deleted_at.is_(None))
+                .all()
+            )            
+            return data
+        except Exception as e:
+            db.rollback()
+            raise
 
     def get_inactive_users_of_exact_age(self, db: Session, days: int) -> List[User]:
         target_date = datetime.datetime.now() - datetime.timedelta(days=days)
