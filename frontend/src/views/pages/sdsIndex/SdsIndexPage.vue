@@ -285,6 +285,7 @@ const m = defineMessages({
   updateSuccess: '選択したSDSを更新しました。',
   totalCount: '全 {total}件',
   csvDateLimit: '10000以上のデータをアップロードできません。',
+  csvDownloadFail: 'CSVのダウンロードに失敗しました。',
   encodeTypeInvalid: 'フィールド内の文字エンコードが無効です。',
   sdsIdIsNotNull: 'SDS IDは空にできません。',
   sdsIdIsNotExist: 'SDS IDに該当するSDSが存在しません。',
@@ -923,37 +924,81 @@ export default defineComponent({
         isLoading.value = false;
       }
     };
+
     const doDownloadSelectedSdsesCSV = async (): Promise<void> => {
       isDownloadable.value = true;
       try {
-        const response = await downloadSelectedSdsesCSV({
+        const MAX_LIMIT = total.value > 10000 ? 10000 : total.value;
+        const MAX_RECORDS = isSelectedWholeSdses.value
+          ? MAX_LIMIT
+          : limit.value;
+        const LIMIT = isSelectedWholeSdses.value ? 500 : limit.value;
+        const defaultPage = isSelectedWholeSdses.value ? 0 : page.value - 1;
+        const baseParams = {
           companyId: store.state.main.company.uuid,
           data: {
             ...convertFilterParamsToRequest(currentFilterParams.value),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
             sds_uuid_list: isSelectedWholeSdses.value
               ? []
               : selectedSdses.value.map((sds) => sds.uuid),
-            is_selected_whole_sdses: isSelectedWholeSdses.value,
             keyword_list: keywordList.value,
-            limit: limit,
-            page: page,
+            limit: LIMIT,
           },
-        });
-        const encoder = new TextEncoder();
-        const data = encoder.encode('\uFEFF' + response);
+        };
 
-        const blob = new Blob([data], {
-          type: 'text/csv;charset=shift-jis;',
-        });
+        const totalRecords = Math.min(
+          MAX_RECORDS,
+          isSelectedWholeSdses.value ? MAX_RECORDS : selectedSdses.value.length
+        );
+        const totalPages = Math.ceil(totalRecords / LIMIT);
 
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = 'sds-data.csv';
-        link.click();
-        URL.revokeObjectURL(link.href);
+        let combinedCsv = '';
+
+        for (let loopPage = defaultPage; loopPage < totalPages; loopPage++) {
+          const response = await downloadSelectedSdsesCSV({
+            ...baseParams,
+            data: {
+              ...baseParams.data,
+              page: loopPage,
+            },
+          });
+
+          if (loopPage === defaultPage) {
+            combinedCsv = response
+              .split('\n')
+              .filter((line: string) => line.trim() !== '')
+              .join('\n');
+          } else {
+            const lines = response.split('\n');
+            const content = lines
+              .slice(1)
+              .filter((line: string) => line.trim() !== '')
+              .join('\n');
+            if (content) {
+              combinedCsv += '\n' + content;
+            }
+          }
+        }
+
+        if (combinedCsv) {
+          const encoder = new TextEncoder();
+          const data = encoder.encode('\uFEFF' + combinedCsv); // Shift-JIS encoding
+
+          const blob = new Blob([data], {
+            type: 'text/csv;charset=shift-jis;',
+          });
+
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = 'sds-data.csv';
+          link.click();
+          URL.revokeObjectURL(link.href);
+        }
       } catch (error) {
+        console.log(error);
         commitAddNotification(store, {
-          messageKey: `${error?.response?.data?.detail}`,
+          messageKey: m.csvDownloadFail,
           color: 'error',
         });
       } finally {
@@ -968,6 +1013,7 @@ export default defineComponent({
       }
       return result;
     };
+
     const doUploadSelectedSdsesCSV = async (
       isApproved: boolean,
       hideParentModal: boolean
@@ -1398,6 +1444,7 @@ export default defineComponent({
         rowIndex++;
       }
 
+      // update ui after validation
       isUploadable.value = false;
       isDisableSdsBulkCsvDialog.value = hideParentModal;
       isVisibleCSVValidationDialog.value = true;
