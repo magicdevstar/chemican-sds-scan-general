@@ -58,10 +58,10 @@ opentelemetry-instrumentation-requests = "^0.52b1"
 opentelemetry-instrumentation-urllib3 = "^0.52b1"
 opentelemetry-instrumentation-psycopg2 = "^0.52b1"
 opentelemetry-instrumentation-asgi = "^0.52b1"
-httpx = "^0.27.2"
 
 [tool.poetry.dev-dependencies]
 python = "^3.9.7"
+httpx = "^0.27.2"
 mypy = "^1.2.0"
 black = "^19.10b0"
 isort = "^4.3.21"
