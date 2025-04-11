@@ -106,6 +106,7 @@
       :assessed-at.sync="activeSds.assessed_at"
       :active-sds.sync="activeSds"
       :status-options="statusOptions"
+      :upload-user="activeSds.created_user"
       :assignee-users.sync="activeSds.assignee_users"
       :company-users="users"
       @showPrevSds="showPrevSds"
