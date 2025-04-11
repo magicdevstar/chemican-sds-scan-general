@@ -343,11 +343,7 @@ https://b-book.run/@chemican_aeall<br>
  
  この度はケミカンにご登録いただきありがとうございます。<br>
  
- 以下のURLをクリックして、登録の完了をお願いいたします。<br>
- 
- <br>
- 
- {}/#/signup/activation?token={}<br>
+ <a href='{}/#/signup/activation?token={}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br>
  
  <br>
  
