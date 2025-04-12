@@ -670,6 +670,14 @@ export const actionsMain = {
         });
         break;
       }
+      case 422: {
+        commitAddNotification(context, {
+          messageKey: m.errorUpdatingData,
+          messageValues: { details: errorDetail?.detail ?? '' },
+          color: 'error',
+        });
+        break;
+      }
       case 500:
       case 501:
       case 502:
