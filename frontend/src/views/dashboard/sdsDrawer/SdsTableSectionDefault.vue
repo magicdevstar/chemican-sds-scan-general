@@ -389,7 +389,7 @@
             <div class="content-item-title ">
               {{ $t(m.attachments) }}
             </div>
-            <div v-if="hasPermission(P.SDS_DOWNLOAD) && props.attachments.length > 0" class="download-indicator">
+            <div v-if="hasPermission(P.SDS_DOWNLOAD) && props.attachments.length > 0 && !isEditing" class="download-indicator">
               {{  $t(m.downloadInformationText) }}
             </div>
             <div v-for="(attachment, index) in attachments.slice(0, calcCountOfDisplayedAttachments(
