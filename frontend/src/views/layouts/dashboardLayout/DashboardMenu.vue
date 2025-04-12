@@ -102,7 +102,9 @@ const m = defineMessages({
 const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 // ロケールに基づいて問い合わせページURLを設定
 const contactPageUrl = computed(() => {
-  return i18n.locale === 'ja-JP' ? process.env.VUE_APP_CONTACT_PAGE : process.env.VUE_APP_CONTACT_PAGE_EN;
+  return i18n.locale === 'ja-JP'
+    ? process.env.VUE_APP_CONTACT_PAGE
+    : process.env.VUE_APP_CONTACT_PAGE_EN;
 });
 
 const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
