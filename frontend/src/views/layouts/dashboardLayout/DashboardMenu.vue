@@ -82,6 +82,8 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { store } from '@/store/index';
 import { dispatchSetUserLocale } from '@/store/main/actionsMain';
+import { computed } from 'vue';
+import { i18n } from '@/plugins/vue-i18n';
 
 const changeLocale = (locale: string) => {
   dispatchSetUserLocale(store, locale);
@@ -98,7 +100,10 @@ const m = defineMessages({
 });
 
 const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
-const contactPageUrl = process.env.VUE_APP_CONTACT_PAGE;
+// ロケールに基づいて問い合わせページURLを設定
+const contactPageUrl = computed(() => {
+  return i18n.locale === 'ja-JP' ? process.env.VUE_APP_CONTACT_PAGE : process.env.VUE_APP_CONTACT_PAGE_EN;
+});
 
 const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
   useCompanyFeatureComposable();
