@@ -522,6 +522,7 @@
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.attachmentLimitError": "Your current contract plan allows you to attach {count} files to an SDS. If you would like to attach more files, please request to purchase additional options by clicking 'Contact Us' on the top right of the Kemikan menu bar.",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.attachments": "Attachments",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.commentFromChemican": "Comment from Chemican",
+  "views.dashboard.sdsDrawer.SdsTableSectionDefault.downloadInformationText": "Click each file to download",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.fileUploadPrompt": "Drag and Drop here or select files",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.filesCanBeGenerated": "{count} files can be generated",
   "views.dashboard.sdsDrawer.SdsTableSectionDefault.lastUpdatedAt": "Last Updated At",
