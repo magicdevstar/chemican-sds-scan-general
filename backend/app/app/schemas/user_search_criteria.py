@@ -38,7 +38,7 @@ class UserSearchCriteriaCreateRequest(BaseSchema):
 
 
 class UserSearchCriteriaUpdateRequest(BaseSchema):
-    name: str
+    name: str = Field(..., max_length=48)
 
 
 class UserSearchCriteriaCreate(BaseSchema):
