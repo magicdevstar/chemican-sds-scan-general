@@ -1,6 +1,6 @@
 <template>
   <div>
-    <span class="subtitle-2">{{ $t(sharedMessages.analysis_status) }}</span>
+    <span class="subtitle-2">{{ $t(filterPanelStatusLabel) }}</span>
     <div class="select-wrap">
       <span class="select-label">{{ $t(sharedMessages.selectPlease) }}</span>
       <v-select
@@ -47,6 +47,7 @@ const props = defineProps<{
   selectList: StateList;
   selectValue: StatusFilterValue;
   currentFilteredStatus: StateList;
+  filterPanelStatusLabel: string;
 }>();
 
 const emits = defineEmits<{
