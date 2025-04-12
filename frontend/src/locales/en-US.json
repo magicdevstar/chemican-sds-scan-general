@@ -743,6 +743,8 @@
   "views.pages.resetPassword.ResetPasswordPage.changePassword": "Change Password",
   "views.pages.resetPassword.ResetPasswordPage.invalidToken": "Password reset link is invalid or expired. Please initiate the password reset process again.",
   "views.pages.resetPassword.ResetPasswordPage.passwordResetFailed": "Failed to reset password. Please try again or contact support.",
+  "views.pages.sdsIndex.DeleteMyFilterDialog.modalDescription": "This action cannot be undone",
+  "views.pages.sdsIndex.DeleteMyFilterDialog.modalTitle": "Delete my filter?",
   "views.pages.sdsIndex.ExportSdses.allSds": "All SDS",
   "views.pages.sdsIndex.ExportSdses.cautionCompletedOnly": "Only data with the status \"Analysis Complete\" will be exported (data that is in analysis will not be exported)",
   "views.pages.sdsIndex.ExportSdses.cautionTime": "Data export may take up to 60 minutes",

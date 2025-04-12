@@ -82,6 +82,11 @@
             {{ $t(m.noMyFilter) }}
           </div>
         </div>
+        <DeleteMyFilterDialog
+          v-model="showDeleteDialog"
+          :search-criteria-id="deleteSearchCriteriaId"
+          @deleted="emits('deleted')"
+        />
       </v-tooltip>
     </template>
     <div v-else>
@@ -111,10 +116,10 @@ import { defineMessages } from '@/lib/i18n';
 import { isValidLength, noLineBreak, required } from '@/lib/rule';
 import store from '@/store';
 import {
-  dispatchDeleteUserSearchCriteria,
   dispatchUpdateUserSearchCriteria,
 } from '@/store/main/actionsMain';
 import { readCompanyId, readUserProfile } from '@/store/main/getters';
+import DeleteMyFilterDialog from '@/views/pages/sdsIndex/DeleteMyFilterDialog.vue';
 import { onBeforeUnmount, ref, watchEffect } from 'vue';
 import MyFilterIcon from '@/components/icons/MyFilterIcon.vue';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
@@ -141,6 +146,8 @@ const isValidForm = ref(false);
 const formName = ref('');
 const tooltipRef = ref<HTMLElement>();
 const isLoading = ref(false);
+const showDeleteDialog = ref(false);
+const deleteSearchCriteriaId = ref<string>('');
 
 const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
   useCompanyFeatureComposable();
@@ -203,18 +210,8 @@ const handleDeleteClick = async (uuid: string) => {
     throw new Error('Criteria not found');
   }
 
-  try {
-    isLoading.value = true;
-    await dispatchDeleteUserSearchCriteria(store, {
-      userId: readUserProfile(store).uuid,
-      companyId: readCompanyId(store),
-      searchCriteriaId: uuid,
-    });
-    activeEditCriteria.value = undefined;
-    emits('deleted');
-  } finally {
-    isLoading.value = false;
-  }
+  showDeleteDialog.value = true;
+  deleteSearchCriteriaId.value = uuid;
 };
 
 const clickEventListener = (e: MouseEvent) => {

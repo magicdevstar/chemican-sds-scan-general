@@ -743,6 +743,8 @@
   "views.pages.resetPassword.ResetPasswordPage.changePassword": "パスワードを変更",
   "views.pages.resetPassword.ResetPasswordPage.invalidToken": "パスワードリセットリンクが無効または期限切れです。再度パスワード再発行の手続きを行ってください。",
   "views.pages.resetPassword.ResetPasswordPage.passwordResetFailed": "パスワードのリセットに失敗しました。もう一度お試しいただくか、サポートにお問い合わせください。",
+  "views.pages.sdsIndex.DeleteMyFilterDialog.modalDescription": "この操作は取り消すことができません",
+  "views.pages.sdsIndex.DeleteMyFilterDialog.modalTitle": "マイフィルターを削除しますか？",
   "views.pages.sdsIndex.ExportSdses.allSds": "全てのSDS",
   "views.pages.sdsIndex.ExportSdses.cautionCompletedOnly": "ステータスが「分析完了」のみデータがエクスポートされます。（分析中のデータはエクスポートされません）",
   "views.pages.sdsIndex.ExportSdses.cautionTime": "データ出力には最大で60分程度かかる可能性があります。",
