@@ -116,7 +116,6 @@ const handleSaveClick = async () => {
   }
   isLoading.value = true;
   try {
-    isLoading.value = false;
     const criteria = JSON.parse(
       localStorage.getItem(SDS_FILTER_LOCAL_STORAGE_KEY) || '{}'
     );
@@ -126,6 +125,7 @@ const handleSaveClick = async () => {
       name: name.value,
       criteria,
     });
+    isLoading.value = false;
     closeDialog();
     emits('created');
   } catch (e) {
