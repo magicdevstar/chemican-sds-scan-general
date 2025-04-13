@@ -605,5 +605,6 @@ https://b-book.run/@chemican_aeall<br>
  
  ===================================<br>
  
-  """
+  """,
+  'search_criteria_already_exists': "同名のマイフィルターがすでに存在します。",
 }

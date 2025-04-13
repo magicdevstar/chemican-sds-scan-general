@@ -16,6 +16,13 @@ class CRUDUserSearchCriteria(CRUDBase[UserSearchCriteria, UserSearchCriteriaCrea
                 .filter(UserSearchCriteria.deleted_at.is_(None))
                 .all())
 
+    def get_by_name(self, db: Session, *, name: str, user_id: str) -> UserSearchCriteria:
+        return (db.query(UserSearchCriteria)
+                .filter(UserSearchCriteria.name == name)
+                .filter(UserSearchCriteria.user_id == user_id)
+                .filter(UserSearchCriteria.deleted_at.is_(None))
+                .first())
+
 
     def create(self, db: Session, *, obj_in: UserSearchCriteriaCreate) -> UserSearchCriteria:
         db_obj = UserSearchCriteria(

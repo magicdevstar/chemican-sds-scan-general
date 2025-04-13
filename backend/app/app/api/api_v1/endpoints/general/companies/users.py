@@ -931,6 +931,10 @@ def create_user_search_criteria(
         if user is None:
             return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
 
+        criteria = crud.user_search_criteria.get_by_name(db, name=body.name, user_id=user_id)
+        if criteria is not None:
+            return JSONResponse(status_code=400, content={"detail": Translator.t('messages.search_criteria_already_exists')})
+
         # assignee_users に含まれるユーザーが企業に所属しているか確認
         company_users = crud.company.get_company_users(db=db, company_id=company_id)
         company_user_id_set = {u.uuid for u in company_users}
@@ -996,6 +1000,10 @@ def update_user_search_criteria(
         user = crud.user.get_by_uuid(db, uuid=user_id)
         if user is None:
             return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
+
+        criteria = crud.user_search_criteria.get_by_name(db, name=body.name, user_id=user_id)
+        if criteria is not None and criteria.uuid != user_search_criteria_id:
+            return JSONResponse(status_code=400, content={"detail": Translator.t('messages.search_criteria_already_exists')})
 
         user_search_criteria = crud.user_search_criteria.update_name(db=db, id=user_search_criteria_id, name=body.name)
         db.commit()
