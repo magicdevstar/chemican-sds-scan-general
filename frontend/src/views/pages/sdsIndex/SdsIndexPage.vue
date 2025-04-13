@@ -34,7 +34,7 @@
             :user-search-criteria-list="userSearchCriteriaList"
             :active-my-filter="activeMyFilter"
             @updated="fetchUserSearchCriteriaList"
-            @deleted="fetchUserSearchCriteriaList"
+            @deleted="handleMyFilterDeleted"
             @applyMyFilter="handleApplyMyFilter"
           />
 
@@ -1577,6 +1577,11 @@ export default defineComponent({
       await fetchUserSearchCriteriaList();
     };
 
+    const handleMyFilterDeleted = async () => {
+      activeMyFilter.value = undefined;
+      await fetchUserSearchCriteriaList();
+    };
+
     return {
       resetFilters,
       sortState,
@@ -1687,6 +1692,7 @@ export default defineComponent({
       handleApplyMyFilter,
       activeMyFilter,
       handleMyFilterCreated,
+      handleMyFilterDeleted,
     };
   },
 });
