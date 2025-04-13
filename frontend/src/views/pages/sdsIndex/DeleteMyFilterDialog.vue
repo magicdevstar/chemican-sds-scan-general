@@ -16,22 +16,22 @@
 
       <template #action>
         <v-card-actions>
-          <v-spacer></v-spacer>
           <v-btn
-            color="cancel"
-            text
-            :loading="isLoading"
-            @click="handleCancelClick"
-          >
-            {{ $t(sharedMessages.cancel) }}
-          </v-btn>
-          <v-btn
-            color="primary"
+            color="error"
             text
             :loading="isLoading"
             @click="handleDeleteClick"
           >
             {{ $t(sharedMessages.deleteAction) }}
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            text
+            :loading="isLoading"
+            @click="handleCancelClick"
+          >
+            {{ $t(sharedMessages.cancel) }}
           </v-btn>
         </v-card-actions>
       </template>
