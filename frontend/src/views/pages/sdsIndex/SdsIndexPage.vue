@@ -1541,8 +1541,9 @@ export default defineComponent({
         await getCompanyUsers();
         await getCompanyTag();
         await fetchCompanyExportOperations(readCompanyId(store));
-
-        await fetchUserSearchCriteriaList();
+        if (isFeatureActive(COMPANY_FEATURES.MANAGE_SEARCH_CRITERIA)) {
+          await fetchUserSearchCriteriaList();
+        }
 
         const uuid = router.currentRoute.query.uuid;
         if (uuid && typeof uuid === 'string') {

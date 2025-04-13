@@ -892,8 +892,15 @@ def get_user_search_criteria(
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
+    is_active_user_search_criteria_feature=Depends(deps.is_active_user_search_criteria_feature),
 ):
     try:
+        if not is_active_user_search_criteria_feature:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content="403 Forbidden",
+            )
+
         if current_user.company_id != company_id or current_user.uuid != user_id:
             return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
 
@@ -922,8 +929,15 @@ def create_user_search_criteria(
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
+    is_active_user_search_criteria_feature=Depends(deps.is_active_user_search_criteria_feature),
 ):
     try:
+        if not is_active_user_search_criteria_feature:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content="403 Forbidden",
+            )
+
         if current_user.company_id != company_id or current_user.uuid != user_id:
             return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
 
@@ -992,8 +1006,15 @@ def update_user_search_criteria(
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
+    is_active_user_search_criteria_feature=Depends(deps.is_active_user_search_criteria_feature),
 ):
     try:
+        if not is_active_user_search_criteria_feature:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content="403 Forbidden",
+            )
+
         if current_user.company_id != company_id or current_user.uuid != user_id:
             return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
 
@@ -1027,8 +1048,15 @@ def delete_user_search_criteria(
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     current_user: User = Depends(deps.get_current_active_user),
+    is_active_user_search_criteria_feature=Depends(deps.is_active_user_search_criteria_feature),
 ):
     try:
+        if not is_active_user_search_criteria_feature:
+            return JSONResponse(
+                status_code=status.HTTP_403_FORBIDDEN,
+                content="403 Forbidden",
+            )
+
         if current_user.company_id != company_id or current_user.uuid != user_id:
             return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
 
