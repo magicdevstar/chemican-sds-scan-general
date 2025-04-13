@@ -38,6 +38,7 @@ import {
   UploadCompanySdsesCSVResponse,
   GetUserSearchCriteriaResponse,
   PostUserSearchCriteriaResponse,
+  PutUserSearchCriteriaResponse,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -324,7 +325,7 @@ export const generalApi = {
       name: string;
     }
   ) {
-    return axios.put(
+    return axios.put<PutUserSearchCriteriaResponse>(
       `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria/${data.searchCriteriaId}`,
       {
         name: data.name,

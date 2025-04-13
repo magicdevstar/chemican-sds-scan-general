@@ -684,3 +684,4 @@ type UserSearchCriteria = {
 
 export type GetUserSearchCriteriaResponse = UserSearchCriteria[];
 export type PostUserSearchCriteriaResponse = UserSearchCriteria;
+export type PutUserSearchCriteriaResponse = UserSearchCriteria;

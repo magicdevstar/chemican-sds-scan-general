@@ -997,10 +997,10 @@ def update_user_search_criteria(
         if user is None:
             return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
 
-        crud.user_search_criteria.update_name(db=db, id=user_search_criteria_id, name=body.name)
+        user_search_criteria = crud.user_search_criteria.update_name(db=db, id=user_search_criteria_id, name=body.name)
         db.commit()
 
-        return JSONResponse(status_code=200, content=Translator.t('messages.success_message'))
+        return user_search_criteria
 
 
     except Exception as e:

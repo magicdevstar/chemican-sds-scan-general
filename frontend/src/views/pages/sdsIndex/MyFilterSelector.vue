@@ -133,7 +133,7 @@ const props = defineProps<{
   activeMyFilter: UserSearchCriteria | undefined;
 }>();
 const emits = defineEmits<{
-  (e: 'updated'): void;
+  (e: 'updated', criteria: UserSearchCriteria): void;
   (e: 'deleted'): void;
   (e: 'applyMyFilter', criteria: UserSearchCriteria): void;
 }>();
@@ -187,14 +187,17 @@ const handleSaveClick = async (uuid: string) => {
 
   try {
     isLoading.value = true;
-    await dispatchUpdateUserSearchCriteria(store, {
+    const response = await dispatchUpdateUserSearchCriteria(store, {
       userId: readUserProfile(store).uuid,
       companyId: readCompanyId(store),
       searchCriteriaId: uuid,
       name: formName.value,
     });
     activeEditCriteria.value = undefined;
-    emits('updated');
+    if (!response?.data) {
+      throw new Error('Failed to update user search criteria');
+    }
+    emits('updated', response.data);
   } finally {
     isLoading.value = false;
   }
