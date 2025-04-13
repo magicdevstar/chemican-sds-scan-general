@@ -392,9 +392,7 @@
             <div v-if="hasPermission(P.SDS_DOWNLOAD) && props.attachments.length > 0 && !isEditing" class="download-indicator">
               {{  $t(m.downloadInformationText) }}
             </div>
-            <div v-for="(attachment, index) in attachments.slice(0, calcCountOfDisplayedAttachments(
-              isAttachmentsFolded, isEditing
-            ))" :key="index">
+            <div v-for="(attachment, index) in attachments.slice(0, calcCountOfDisplayedAttachments(isAttachmentsFolded, isEditing))" :key="index">
               <div v-if="!isEditing" style="margin: 5px">
                 <v-chip 
                   v-if="!hasPermission(P.SDS_DOWNLOAD)"
@@ -423,11 +421,11 @@
               </div>
             </div>
             <div v-if="canFoldItems() && !isEditing">
-              <div class="d-flex accordian-btn" v-if="isAttachmentsFolded" @click="toggleToFoldAttachments">
+              <div v-if="isAttachmentsFolded" class="d-flex accordian-btn" @click="toggleToFoldAttachments">
                 <v-icon size=20 color="primary">mdi-plus</v-icon>
                 <p class="ma-0">もっと見る</p>
               </div>
-              <div class="d-flex accordian-btn" v-else @click="toggleToFoldAttachments">
+              <div v-else class="d-flex accordian-btn" @click="toggleToFoldAttachments">
                 <v-icon size=20 color="primary">mdi-minus</v-icon>
                 <p class="ma-0">閉じる</p>
               </div>
