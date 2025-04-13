@@ -961,7 +961,7 @@ def create_user_search_criteria(
 
 
         json = jsonable_encoder(body.criteria)
-        crud.user_search_criteria.create(db, obj_in=UserSearchCriteriaCreate(
+        user_search_criteria = crud.user_search_criteria.create(db, obj_in=UserSearchCriteriaCreate(
             company_id=company_id,
             user_id=user_id,
             name=body.name,
@@ -969,7 +969,7 @@ def create_user_search_criteria(
         ))
 
         db.commit()
-        return JSONResponse(status_code=200, content=Translator.t('messages.success_message'))
+        return user_search_criteria
 
     except Exception as e:
         db.rollback()

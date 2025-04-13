@@ -46,12 +46,10 @@ import { ref, watch } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
-import { SDS_FILTER_LOCAL_STORAGE_KEY } from '@/composables/useSdsFilter';
 
 const m = defineMessages({
   modalTitle: 'マイフィルターを削除しますか？',
-  modalDescription:
-    'この操作は取り消すことができません',
+  modalDescription: 'この操作は取り消すことができません',
 });
 
 const props = defineProps<{
@@ -82,7 +80,6 @@ const closeDialog = () => {
   localValue.value = false;
   emits('input', false);
 };
-
 
 const handleDeleteClick = async () => {
   isLoading.value = true;

@@ -256,7 +256,7 @@
         </v-btn>
         <SaveMyFilterDialog
           v-model="showSaveMyFilterDialog"
-          @created="emits('created:myFilter')"
+          @created="(value) => emits('created:myFilter', value)"
         />
       </div>
     </div>
@@ -273,6 +273,7 @@ import {
   SdsesFilterParamsValue,
   UseSdsFilter,
 } from '@/composables/useSdsFilter';
+import { UserSearchCriteria } from '@/interfaces/api/general/company';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { Department } from '@/interfaces/model/general/department';
 import { Tag } from '@/interfaces/model/general/tag';
@@ -298,7 +299,7 @@ const emits = defineEmits<{
     key: SdsesFilterParamsKeys,
     value: SdsesFilterParamsValue
   ): void;
-  (e: 'created:myFilter'): void;
+  (e: 'created:myFilter', value: UserSearchCriteria): void;
 }>();
 
 const showSaveMyFilterDialog = ref(false);

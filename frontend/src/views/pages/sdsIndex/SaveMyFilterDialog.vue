@@ -64,6 +64,7 @@ import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { SDS_FILTER_LOCAL_STORAGE_KEY } from '@/composables/useSdsFilter';
+import { UserSearchCriteria } from '@/interfaces/api/general/company';
 
 const m = defineMessages({
   modalTitle: '現在のフィルター条件に名前をつけて保存する',
@@ -78,7 +79,7 @@ const props = defineProps<{
 }>();
 const emits = defineEmits<{
   (e: 'input', value: boolean): void;
-  (e: 'created'): void;
+  (e: 'created', value: UserSearchCriteria): void;
 }>();
 
 const localValue = ref(props.value);
@@ -119,15 +120,18 @@ const handleSaveClick = async () => {
     const criteria = JSON.parse(
       localStorage.getItem(SDS_FILTER_LOCAL_STORAGE_KEY) || '{}'
     );
-    await dispatchCreateUserSearchCriteria(store, {
+    const response = await dispatchCreateUserSearchCriteria(store, {
       userId: readUserProfile(store).uuid,
       companyId: readCompanyId(store),
       name: name.value,
       criteria,
     });
+    if (!response || !response.data) {
+      throw new Error('Failed to create user search criteria');
+    }
     isLoading.value = false;
     closeDialog();
-    emits('created');
+    emits('created', response.data);
   } catch (e) {
     isLoading.value = false;
   }

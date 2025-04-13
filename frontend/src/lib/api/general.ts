@@ -37,6 +37,7 @@ import {
   GetCompanyExportOperationsResponse,
   UploadCompanySdsesCSVResponse,
   GetUserSearchCriteriaResponse,
+  PostUserSearchCriteriaResponse,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -305,7 +306,7 @@ export const generalApi = {
       criteria: SdsesFilterParams;
     }
   ) {
-    return axios.post(
+    return axios.post<PostUserSearchCriteriaResponse>(
       `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria`,
       {
         name: data.name,

@@ -60,7 +60,7 @@
           :current-filter-params="currentFilterParams"
           :reset-filters="resetFilters"
           @update="removeFilterParams"
-          @created:myFilter="fetchUserSearchCriteriaList"
+          @created:myFilter="handleMyFilterCreated"
         />
 
         <SdsFilterForm
@@ -1571,6 +1571,12 @@ export default defineComponent({
       applyFilterParams(false);
     };
 
+    const handleMyFilterCreated = async (criteria: UserSearchCriteria) => {
+      // Filter is already applied so only set the activeMyFilter
+      activeMyFilter.value = criteria;
+      await fetchUserSearchCriteriaList();
+    };
+
     return {
       resetFilters,
       sortState,
@@ -1680,6 +1686,7 @@ export default defineComponent({
       fetchUserSearchCriteriaList,
       handleApplyMyFilter,
       activeMyFilter,
+      handleMyFilterCreated,
     };
   },
 });

@@ -115,9 +115,7 @@ import { UserSearchCriteria } from '@/interfaces/api/general/company';
 import { defineMessages } from '@/lib/i18n';
 import { isValidLength, noLineBreak, required } from '@/lib/rule';
 import store from '@/store';
-import {
-  dispatchUpdateUserSearchCriteria,
-} from '@/store/main/actionsMain';
+import { dispatchUpdateUserSearchCriteria } from '@/store/main/actionsMain';
 import { readCompanyId, readUserProfile } from '@/store/main/getters';
 import DeleteMyFilterDialog from '@/views/pages/sdsIndex/DeleteMyFilterDialog.vue';
 import { onBeforeUnmount, ref, watchEffect } from 'vue';
