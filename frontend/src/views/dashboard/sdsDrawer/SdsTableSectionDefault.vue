@@ -769,17 +769,17 @@ const closeDeleteProductModal = (): void => {
 
 const toggleToFoldAttachments = (): void => {
   isAttachmentsFolded.value = !isAttachmentsFolded.value;
-}
+};
 
 const canFoldItems = (): boolean => {
   return props.attachments.length > MIN_FOLDED_ATTACHMENTS_COUNT;
-}
+};
 
 const calcCountOfDisplayedAttachments = (isFolded: boolean, featureDisabled: boolean): number => {
   return isFolded && !featureDisabled
     ? Math.min(props.attachments.length, MIN_FOLDED_ATTACHMENTS_COUNT) 
-    : props.attachments.length
-}
+    : props.attachments.length;
+};
 
 const calcName = computed({
   get: (): string => {
