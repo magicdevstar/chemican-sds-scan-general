@@ -33,8 +33,8 @@
           <MyFilterSelector
             :user-search-criteria-list="userSearchCriteriaList"
             :active-my-filter="activeMyFilter"
-            @updated="handleMyFilterUpdated"
-            @deleted="handleMyFilterDeleted"
+            @updated="handleSetMyFilter"
+            @deleted="handleSetMyFilter"
             @applyMyFilter="handleApplyMyFilter"
           />
 
@@ -60,7 +60,7 @@
           :current-filter-params="currentFilterParams"
           :reset-filters="resetFilters"
           @update="removeFilterParams"
-          @created:myFilter="handleMyFilterCreated"
+          @created:myFilter="handleSetMyFilter"
         />
 
         <SdsFilterForm
@@ -1571,18 +1571,8 @@ export default defineComponent({
       applyFilterParams(false);
     };
 
-    const handleMyFilterCreated = async (criteria: UserSearchCriteria) => {
-      // Filter is already applied so only set the activeMyFilter
-      activeMyFilter.value = criteria;
-      await fetchUserSearchCriteriaList();
-    };
-
-    const handleMyFilterDeleted = async () => {
-      activeMyFilter.value = undefined;
-      await fetchUserSearchCriteriaList();
-    };
-
-    const handleMyFilterUpdated = async (criteria: UserSearchCriteria) => {
+    const handleSetMyFilter = async (criteria?: UserSearchCriteria) => {
+      // undefined is passed by delete action
       activeMyFilter.value = criteria;
       await fetchUserSearchCriteriaList();
     };
@@ -1696,9 +1686,7 @@ export default defineComponent({
       fetchUserSearchCriteriaList,
       handleApplyMyFilter,
       activeMyFilter,
-      handleMyFilterCreated,
-      handleMyFilterDeleted,
-      handleMyFilterUpdated,
+      handleSetMyFilter,
     };
   },
 });
