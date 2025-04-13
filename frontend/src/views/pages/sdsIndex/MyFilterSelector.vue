@@ -271,6 +271,7 @@ onBeforeUnmount(() => {
     border-color: #0f8277 !important;
     background-color: #eee !important;
     &.active {
+      text-transform: none !important;
       background-color: #0f8277 !important;
       color: #fff !important;
     }
