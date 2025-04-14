@@ -1592,9 +1592,9 @@ export class RegulationId {
   );
   static readonly REGULATION1_LAW_PMD_ACT_0000 = new RegulationId(
     200300000,
-    '日本薬局方;Japanese Pharmaceutical Codex',
+    '日本薬局方;Japanese Pharmacopoeia',
     '日本薬局方',
-    'Japanese Pharmaceutical Codex',
+    'Japanese Pharmacopoeia',
     '日本薬局方',
     LawId.LAW_PMD_ACT.value
   );
