@@ -3336,43 +3336,43 @@ async def get_sds_pdf_download(
 
         # --- test code --- #
 
-        written_files = []
-        error_files = []
-        pdf_downlaod_temp_dir = mkdtemp(dir=gettempdir())
-        os.makedirs(pdf_downlaod_temp_dir, exist_ok=True)
-        for timestamp, replaced_name in sds_data:
-            filepath = f"sds/{company_id}/{timestamp}.{replaced_name}"
-            try:
-                content = crud.crud_storage.get_file(filepath=filepath)
-                local_filepath = os.path.join(pdf_downlaod_temp_dir, replaced_name)
-                with open(local_filepath, "wb") as f:
-                    f.write(content)
-                written_files.append(replaced_name)
-            except Exception as e:
-                error_files.append(f'replaced_name:{replaced_name},error:{e}')
+        # written_files = []
+        # error_files = []
+        # pdf_downlaod_temp_dir = mkdtemp(dir=gettempdir())
+        # os.makedirs(pdf_downlaod_temp_dir, exist_ok=True)
+        # for timestamp, replaced_name in sds_data:
+        #     filepath = f"sds/{company_id}/{timestamp}.{replaced_name}"
+        #     try:
+        #         content = crud.crud_storage.get_file(filepath=filepath)
+        #         local_filepath = os.path.join(pdf_downlaod_temp_dir, replaced_name)
+        #         with open(local_filepath, "wb") as f:
+        #             f.write(content)
+        #         written_files.append(replaced_name)
+        #     except Exception as e:
+        #         error_files.append(f'replaced_name:{replaced_name},error:{e}')
 
-        zip_filename = "SDS一括ダウンロ.zip"
-        zip_path = os.path.join(pdf_downlaod_temp_dir, zip_filename)
+        # zip_filename = "SDS一括ダウンロ.zip"
+        # zip_path = os.path.join(pdf_downlaod_temp_dir, zip_filename)
 
-        zip_included, zip_errors = crud.crud_storage.test_create_zip_file(pdf_downlaod_temp_dir, zip_path)
+        # zip_included, zip_errors = crud.crud_storage.test_create_zip_file(pdf_downlaod_temp_dir, zip_path)
 
-        unincluded = [file for file in written_files if file not in zip_included]
-        return JSONResponse(status_code=200, content={'message':'success','sds_count':len(sdses), 'success_count':len(zip_included), 'unincluded':unincluded, 'create_zip_success_result':zip_included, 'written_files':written_files, 'create_zip_error_result':zip_errors})
+        # unincluded = [file for file in written_files if file not in zip_included]
+        # return JSONResponse(status_code=200, content={'message':'success','sds_count':len(sdses), 'success_count':len(zip_included), 'unincluded':unincluded, 'create_zip_success_result':zip_included, 'written_files':written_files, 'create_zip_error_result':zip_errors})
         
         # --- end test code --- #
 
-        # background_tasks.add_task(
-        #     request_bulk_pdf_download_api,
-        #     db,
-        #     current_user.first_name,
-        #     current_user.last_name,
-        #     current_user.email,
-        #     current_user.company.name,
-        #     company_id,
-        #     sds_data,
-        # )
+        background_tasks.add_task(
+            request_bulk_pdf_download_api,
+            db,
+            current_user.first_name,
+            current_user.last_name,
+            current_user.email,
+            current_user.company.name,
+            company_id,
+            sds_data,
+        )
 
-        # return JSONResponse(status_code=200, content={'message':'success','sds_count':len(sdses)})
+        return JSONResponse(status_code=200, content={'message':'success','sds_count':len(sdses)})
         
         
     except Exception as e:
