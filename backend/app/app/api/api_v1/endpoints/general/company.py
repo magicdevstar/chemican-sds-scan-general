@@ -3334,18 +3334,33 @@ async def get_sds_pdf_download(
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         sds_data = [(sds.timestamp, sds.replaced_name) for sds in sdses]
 
-        background_tasks.add_task(
-            request_bulk_pdf_download_api,
-            db,
-            current_user.first_name,
-            current_user.last_name,
-            current_user.email,
-            current_user.company.name,
-            company_id,
-            sds_data,
-        )
+        written_files = []
+        error_files = []
+        pdf_downlaod_temp_dir = mkdtemp(dir=gettempdir())
+        os.makedirs(pdf_downlaod_temp_dir, exist_ok=True)
+        for timestamp, replaced_name in sds_data:
+            filepath = f"sds/{company_id}/{timestamp}.{replaced_name}"
+            try:
+                content = crud.crud_storage.get_file(filepath=filepath)
+                local_filepath = os.path.join(pdf_downlaod_temp_dir, replaced_name)
+                with open(local_filepath, "wb") as f:
+                    f.write(content)
+                written_files.append(replaced_name)
+            except Exception as e:
+                error_files.append(f'replaced_name:{replaced_name},error:{e}')
 
-        return JSONResponse(status_code=200, content={'message':'success','sds_count':len(sdses)})
+        # background_tasks.add_task(
+        #     request_bulk_pdf_download_api,
+        #     db,
+        #     current_user.first_name,
+        #     current_user.last_name,
+        #     current_user.email,
+        #     current_user.company.name,
+        #     company_id,
+        #     sds_data,
+        # )
+
+        return JSONResponse(status_code=200, content={'message':'success','sds_count':len(sdses), 'success_count':len(written_files), 'error_files':error_files})
         
     except Exception as e:
         db.rollback()
