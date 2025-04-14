@@ -121,4 +121,4 @@ def test_create_zip_file(directory, zip_filename):
                         included_files.append(file)
                     except Exception as e:
                         error_files.append((f'replaced_name:{file},error:{e}'))
-    return error_files
+    return included_files, error_files

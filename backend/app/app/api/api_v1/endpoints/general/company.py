@@ -3354,9 +3354,9 @@ async def get_sds_pdf_download(
         zip_filename = "SDS一括ダウンロ.zip"
         zip_path = os.path.join(pdf_downlaod_temp_dir, zip_filename)
 
-        create_zip_error_result = crud.crud_storage.test_create_zip_file(pdf_downlaod_temp_dir, zip_path)
+        zip_included, zip_errors = crud.crud_storage.test_create_zip_file(pdf_downlaod_temp_dir, zip_path)
 
-        return JSONResponse(status_code=200, content={'message':'success','sds_count':len(sdses), 'success_count':len(written_files), 'error_files':error_files, 'create_zip_error_result':create_zip_error_result})
+        return JSONResponse(status_code=200, content={'message':'success','sds_count':len(sdses), 'success_count':len(written_files), 'error_files':error_files, 'create_zip_success_result':zip_included, 'create_zip_error_result':zip_errors})
         
         # --- end test code --- #
 
