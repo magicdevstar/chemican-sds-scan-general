@@ -3360,7 +3360,7 @@ async def get_sds_pdf_download(
             sds_data,
         )
 
-        return JSONResponse(status_code=200, content={'message':'success','sds_count':len(sdses), 'success_count':len(written_files), 'error_files':error_files})
+        return JSONResponse(status_code=200, content={'message':'success','sds_count':len(sdses)})
         
     except Exception as e:
         db.rollback()
