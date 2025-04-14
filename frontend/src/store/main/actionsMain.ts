@@ -8,7 +8,7 @@ import {
   UpdateCompanySdsesRequestBody,
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestQuery,
-  GetCompanySdsesAsExcelRequestQuery,
+  ExportCompanySdsesRequest,
   GetCompanySdsesCountRequestQuery,
   DownloadCompanySdsesCSVRequestQuery,
   DownloadCompanySdsesPDFRequestQuery,
@@ -1107,7 +1107,7 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-      data: GetCompanySdsesAsExcelRequestQuery;
+      data: ExportCompanySdsesRequest;
     }
   ) {
     try {

@@ -12,6 +12,7 @@ from app.core.config import settings
 from app.models.company import Company
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
+from app.schemas.company import ExportCompanySdsesBody
 from app.utils.translator import Translator
 
 
@@ -283,79 +284,35 @@ def export_sds(
     return JSONResponse(status_code=200, content="Success")
 
 
-@router.get("")
-async def get_sds_export(
+@router.post("", response_model=str)
+async def export_sdses(
     *,
     background_tasks: BackgroundTasks,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    keyword: Optional[list[str]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
-    status_id_list: Optional[List[int]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
+    body: ExportCompanySdsesBody,
     company: Company = Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
-    client_ip=Depends(deps.is_whitelist_ip),
-    has_permission=Depends(deps.has_sds_export_permission),
-    sds_uuid_list: Optional[List[str]] = Query(default=None),
-    export_type: str = Query(default=None),
-    file_format: str = Query(default=None),
-    export_format: Optional[str] = Query(default=None),
-    character_code: Optional[str] = Query(default=None),
-    # filter
-    is_whole_sdses: bool = Query(default=False),
-    is_selected_whole_sdses: bool = Query(default=False),
-    keyword_list: List[str] = Query(default=[]),
-    order_by_created_at: str = Query(default=""),
-    order_by_revised_at: str = Query(default=""),
-    order_by_name: str = Query(default=""),
-    order_by_status: str = Query(default=""),
-    order_by_assessed_at: str = Query(default=""),
-    order_by_supplier_confirmed_at: str = Query(default=""),
-    user_id_list: List[str] = Query(default=[]),
-    tag_id_list: List[int] = Query(default=[]),
-    department_id_list: List[str] = Query(default=[]),
-    dynamic_list_id_list: List[int] = Query(default=[]),
-    sds_name: str = Query(default=""),
-    product_name: str = Query(default=""),
-    revised_at_start_date: str = Query(default=""),
-    revised_at_end_date: str = Query(default=""),
-    created_at_start_date: str = Query(default=""),
-    created_at_end_date: str = Query(default=""),
-    has_product: bool = Query(default=False),
-    has_section1: bool = Query(default=False),
-    has_section2: bool = Query(default=False),
-    has_section3: bool = Query(default=False),
-    has_section8: bool = Query(default=False),
-    has_section8_acgih: bool = Query(default=False),
-    has_section8_jsoh: bool = Query(default=False),
-    has_section8_dnel_dmel: bool = Query(default=False),
-    has_section9: bool = Query(default=False),
-    has_section14: bool = Query(default=False),
-    has_section15: bool = Query(default=False),
-    has_assistant_log_cannot_analysis: bool = Query(default=False),
-    has_assistant_log_reconfirmation: bool = Query(default=False),
-    is_latest_only: bool = Query(default=False),
-) -> Any:
+    _client_ip=Depends(deps.is_whitelist_ip),
+    _has_permission=Depends(deps.has_sds_export_permission),
+):
     """SDSのエクスポート依頼を受け付け、エクスポートAPIに処理を移譲する
 
     ファイル形式がExcelの場合はSDS Export APIに、それ以外はCREATE SIMPLE APIにリクエストする
 
     Args:
         company_id (str): エクスポートを実行する企業のUUID
-        export_type (str): エクスポート種別。「normal」か「custom」
-        file_format (str): ファイル形式
-        export_format (str): エクスポート形式
-        character_code (str): エクスポート文字コード。「shift-jis」か「utf-8」
-        sds_uuid_list (list[str]): エクスポート対象SDSのUUID一覧
+        body (ExportCompanySdsesBody): エクスポート設定の指定と絞り込み条件
     """
     try:
         to_export_sds_uuid_list = []
         # Export selected SDS list
-        if sds_uuid_list and not is_selected_whole_sdses:
+        if body.sds_uuid_list and not body.is_selected_whole_sdses:
             sdses = crud.sds.get_sdses_by_uuid(
                 db=db,
-                uuid_list=sds_uuid_list,
+                uuid_list=body.sds_uuid_list,
             )
-        elif is_whole_sdses:
+        elif body.is_whole_sdses:
             status_id_list = [StatusId.SECOND_CHECK_DONE]
             sdses = crud.sds.get_sdses(
                 db,
@@ -366,45 +323,30 @@ async def get_sds_export(
             )
         # Export All SDS with filter
         else:
-            if status_id_list is None or len(status_id_list) == 0:
+            if body.status_id_list is None or len(body.status_id_list) == 0:
                 status_id_list = StatusId.to_list()
+            else:
+                status_id_list = body.status_id_list
             sdses = crud.sds.get_sdses(
                 db,
+                limit=None,
+                keyword_list=body.keyword_list,
                 company_id=company_id,
                 status_id_list=status_id_list,
-                user_id_list=user_id_list,
-                department_id_list=department_id_list,
-                tag_id_list=tag_id_list,
-                dynamic_list_id_list=dynamic_list_id_list,
-                order_by_created_at=order_by_created_at,
-                order_by_revised_at=order_by_revised_at,
-                order_by_assessed_at=order_by_assessed_at,
-                order_by_name=order_by_name,
-                order_by_status=order_by_status,
-                order_by_supplier_confirmed_at=order_by_supplier_confirmed_at,
-                keyword_list=keyword_list,
-                sds_name=sds_name,
-                product_name=product_name,
-                revised_at_start_date=revised_at_start_date,
-                revised_at_end_date=revised_at_end_date,
-                created_at_start_date=created_at_start_date,
-                created_at_end_date=created_at_end_date,
-                has_product=has_product,
-                has_section1=has_section1,
-                has_section2=has_section2,
-                has_section3=has_section3,
-                has_section8=has_section8,
-                has_section8_acgih=has_section8_acgih,
-                has_section8_jsoh=has_section8_jsoh,
-                has_section8_dnel_dmel=has_section8_dnel_dmel,
-                has_section9=has_section9,
-                has_section14=has_section14,
-                has_section15=has_section15,
-                has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis,  # noqa E501
-                has_assistant_log_reconfirmation=has_assistant_log_reconfirmation,  # noqa E501
-                is_latest_only=is_latest_only,
+                manufacturer_name=body.manufacturer_name,
+                sds_name=body.sds_name,
+                product_name=body.product_name,
+                product_code=body.product_code,
+                revised_at_start_date=body.revised_at_start_date,
+                revised_at_end_date=body.revised_at_end_date,
+                created_at_start_date=body.created_at_start_date,
+                created_at_end_date=body.created_at_end_date,
+                user_id_list=body.user_id_list,
+                department_id_list=body.department_id_list,
+                tag_id_list=body.tag_id_list,
+                dynamic_list_id_list=body.dynamic_list_id_list,
                 is_order_by_desc=True,
-                limit=None,
+                is_latest_only=body.is_latest_only,
             )
         # 分析完了のみエクスポート可
         denied_sds_list = []
@@ -424,8 +366,6 @@ async def get_sds_export(
             )
         to_export_sds_uuid_list = [to_export_sds.uuid for to_export_sds in sdses]
 
-        if status_id_list is None:
-            status_id_list = [StatusId.SECOND_CHECK_DONE]
         if current_user.company_id != company_id:
             return JSONResponse(
                 status_code=400,
@@ -440,10 +380,10 @@ async def get_sds_export(
             PlanId(company.plan_id).to_string(),
             current_user,
             to_export_sds_uuid_list,
-            export_type,
-            file_format,
-            export_format,
-            character_code,
+            body.export_type,
+            body.file_format,
+            body.export_format,
+            body.character_code,
             None,
         )
 

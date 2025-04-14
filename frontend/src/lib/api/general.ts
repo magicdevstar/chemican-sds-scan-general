@@ -31,7 +31,7 @@ import {
   UpdateMe2FaRequestBody,
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestQuery,
-  GetCompanySdsesAsExcelRequestQuery,
+  ExportCompanySdsesRequest,
   GetCompanySdsesCountRequestQuery,
   UploadCompanySdsesCSVRequestBody,
   DownloadCompanySdsesPDFRequestQuery,
@@ -357,12 +357,11 @@ export const generalApi = {
   async exportCompanySdses(
     token: string,
     companyId: string,
-    data: GetCompanySdsesAsExcelRequestQuery
+    data: ExportCompanySdsesRequest
   ) {
-    const query = qs.stringify(data, { indices: false });
-    // TODO: クエリーパラメータでは文字数限界が来そうなので、POSTに変更したい
-    return axios.get(
-      `${apiUrl}/api/v1/companies/${companyId}/sdses/export?${query}`,
+    return axios.post<string>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/export`,
+      data,
       authHeaders(token)
     );
   },
