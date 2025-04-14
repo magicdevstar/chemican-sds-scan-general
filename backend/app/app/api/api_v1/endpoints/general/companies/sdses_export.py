@@ -52,17 +52,19 @@ def request_sds_export_api(
     company_id: str,
     cc_emails: Optional[List[str]],
 ):
-    res = requests.post(
-        url,
-        headers={"Content-Type": "application/json"},
-        json={
-            "sds_uuid_list": sds_uuid_list,
-            "user_id": user_id,
-            "company_id": company_id,
-            "cc_emails": cc_emails,
-        },
-    )
-    return res
+    try:
+        requests.post(
+            url,
+            headers={"Content-Type": "application/json"},
+            json={
+                "sds_uuid_list": sds_uuid_list,
+                "user_id": user_id,
+                "company_id": company_id,
+                "cc_emails": cc_emails,
+            },
+        )
+    except Exception as e:
+        print(f"Excel export request failed: {e}")
 
 
 # TODO: 現状この処理で発生したエラーはユーザに通知されず、ユーザ側は成功したように見えるため、対応が必要
@@ -98,24 +100,26 @@ def request_create_simple_api(
         character_code (str): エクスポート文字コード
         cc_emails (Optional[List[str]]): エクスポート結果を送信するCCのアドレス
     """
-    res = requests.post(
-        url,
-        headers={"Content-Type": "application/json"},
-        json={
-            "userFirstName": user_first_name,
-            "userLastName": user_last_name,
-            "userEmail": user_email,
-            "companyId": company_id,
-            "companyName": company_name,
-            "companyPlan": company_plan,
-            "sdsIds": sds_uuid_list,
-            "exportFormat": export_format,
-            "customFormatKey": custom_format_key,
-            "characterCode": character_code,
-            "ccEmails": cc_emails,
-        },
-    )
-    return res
+    try:
+        requests.post(
+            url,
+            headers={"Content-Type": "application/json"},
+            json={
+                "userFirstName": user_first_name,
+                "userLastName": user_last_name,
+                "userEmail": user_email,
+                "companyId": company_id,
+                "companyName": company_name,
+                "companyPlan": company_plan,
+                "sdsIds": sds_uuid_list,
+                "exportFormat": export_format,
+                "customFormatKey": custom_format_key,
+                "characterCode": character_code,
+                "ccEmails": cc_emails,
+            },
+        )
+    except Exception as e:
+        print(f"CSV export request failed: {e}")
 
 
 def export_sds(

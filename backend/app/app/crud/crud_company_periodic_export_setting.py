@@ -19,6 +19,32 @@ class CRUDCompanyPeriodicExportSetting(
         CompanyPeriodicExportSettingCreate,
     ]
 ):
+    def get_by_id(
+        self, db: Session, *, id: int
+    ) -> Optional[CompanyPeriodicExportSetting]:
+        return (
+            db.query(CompanyPeriodicExportSetting)
+            .outerjoin(
+                Company,
+                and_(
+                    Company.uuid == CompanyPeriodicExportSetting.company_id,
+                    Company.deleted_at.is_(None),
+                ),
+            )
+            .outerjoin(
+                User,
+                and_(
+                    User.uuid == CompanyPeriodicExportSetting.user_id,
+                    User.deleted_at.is_(None),
+                ),
+            )
+            .filter(
+                CompanyPeriodicExportSetting.id == id,
+                CompanyPeriodicExportSetting.deleted_at.is_(None),
+            )
+            .first()
+        )
+
     def get_by_company_id(
         self, db: Session, *, company_id: str
     ) -> List[CompanyPeriodicExportSetting]:
