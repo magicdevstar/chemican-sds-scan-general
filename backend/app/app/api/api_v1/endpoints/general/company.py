@@ -3337,6 +3337,7 @@ async def get_sds_pdf_download(
 
         background_tasks.add_task(
             request_bulk_pdf_download_api,
+            db,
             current_user.first_name,
             current_user.last_name,
             current_user.email,
@@ -3344,10 +3345,6 @@ async def get_sds_pdf_download(
             company_id,
             sds_data,
         )
-
-        obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(company_id=company_id)
-        crud.bulk_download_log.create(db=db, obj_in=obj_in)
-        db.commit()
 
         return JSONResponse(status_code=200, content="Success")
         
@@ -3360,6 +3357,7 @@ async def get_sds_pdf_download(
         )
 
 async def request_bulk_pdf_download_api(
+    db: Session,
     user_first_name: str,
     user_last_name: str,
     user_email: str,
@@ -3391,6 +3389,10 @@ async def request_bulk_pdf_download_api(
             download_link = crud.crud_storage.get_signed_url(destination_blob_name, bucket_name, expiration=72 * 60)
             send_email_with_pdf_download_link(user_first_name, user_last_name, user_email, download_link)
             asyncio.create_task(delay(crud.crud_storage.delete_blob, bucket_name, destination_blob_name, timeout=72 * 60 * 60))
+
+            obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(company_id=company_id)
+            crud.bulk_download_log.create(db=db, obj_in=obj_in)
+            db.commit()
 
     except Exception as e:
         cloud_logger.log_exception(e)
