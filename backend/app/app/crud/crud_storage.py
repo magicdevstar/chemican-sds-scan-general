@@ -106,3 +106,19 @@ def create_zip_file(directory, zip_filename):
                     file_path = os.path.join(root, file)
                     encoded_file_name = file.encode('utf-8', 'ignore').decode('utf-8')
                     zipf.write(file_path, encoded_file_name)
+
+def test_create_zip_file(directory, zip_filename):
+    included_files = []
+    error_files = []
+    with zipfile.ZipFile(zip_filename, 'w', zipfile.ZIP_DEFLATED, strict_timestamps=False) as zipf:
+        for root, _, files in os.walk(directory):
+            for file in files:
+                if file != os.path.basename(zip_filename):
+                    try:
+                        file_path = os.path.join(root, file)
+                        encoded_file_name = file.encode('utf-8', 'ignore').decode('utf-8')
+                        zipf.write(file_path, encoded_file_name)
+                        included_files.append(file)
+                    except Exception as e:
+                        error_files.append((f'replaced_name:{file},error:{e}'))
+    return error_files
