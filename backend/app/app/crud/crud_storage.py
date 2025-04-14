@@ -104,5 +104,6 @@ def create_zip_file(directory, zip_filename):
             for file in files:
                 if file != os.path.basename(zip_filename):
                     file_path = os.path.join(root, file)
-                    encoded_file_name = file.encode('utf-8', 'ignore').decode('utf-8')
-                    zipf.write(file_path, encoded_file_name)
+                    # encoded_file_name = file.encode('utf-8', 'ignore').decode('utf-8')
+                    # print(f"encoded_file_name: {encoded_file_name}, file_name:{file}")
+                    zipf.write(file_path, file)

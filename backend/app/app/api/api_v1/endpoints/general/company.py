@@ -3372,7 +3372,7 @@ async def request_bulk_pdf_download_api(
             filepath = f"sds/{company_id}/{timestamp}.{replaced_name}"
             content = crud.crud_storage.get_file(filepath=filepath)
             local_filepath = os.path.join(pdf_downlaod_temp_dir, replaced_name)
-            with open(local_filepath, "wb") as f:  
+            with open(local_filepath, "wb") as f:
                 f.write(content) 
         
         zip_filename = "SDS一括ダウンロ.zip"
