@@ -75,19 +75,18 @@ https://chemican.com/ja/contact <br/>
   'csv_upload_summary': "In Total {}. \nNew: {}. \nUpdate: {}. \nSkip {} for unchanged.",
   'csv_upload_result': "{} performed user CSV upload. {}.",
   'send_pdf_download_email':"""
-      SDS data download completed,
       Mx.{}<br>
       <br>
-      SDS data download completed.
+      Thank you for your support. This is Chemican.<br>
+      Bulk download of SDS has been completed.<br>
+      Click the link below to complete the download.<br>
+      ▼ Download link <a href='{}'>this link</a> to download. <br>
+      ※ The link expires in 72 hours. Please download as soon as possible. <br>
+      ※ This email is sent to customers who use Chemican.<br>
       <br>
-      Click <a href='{}'>this link</a> to download. <br>
-      The link will expire in 24 hours. <br>
-      Once the deadline has passed, the file will be deleted and you will no longer be able to access it from this link. <br>
-      <br>
-      *This email is sent from Chemican to customers who use the service. <br>
-      This is a send-only address, so we cannot respond to replies. <br>
-      Please be aware of this in advance. <br>
-      <br>
+      This is a send-only address, so we will not be able to reply to your reply.<br>
+      Thank you for your understanding.<br>
+      If you have any questions, please contact the following inquiry desk.<br>
       ===================================================<br>
       Chemican Co., Ltd.<br>
       〒104-0045<br>
