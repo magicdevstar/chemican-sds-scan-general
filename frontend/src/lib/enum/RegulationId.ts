@@ -1726,38 +1726,6 @@ export class RegulationId {
     '特別管理物質',
     LawId.LAW_ISHL.value
   );
-  static readonly REGULATION2_LAW_ISHL_0016 = new RegulationId(
-    300020016,
-    '管理第2類物質;Class 2 Controlled Substances',
-    '管理第2類物質',
-    'Class 2 Controlled Substances',
-    '管理第2類物質',
-    LawId.LAW_ISHL.value
-  );
-  static readonly REGULATION2_LAW_ISHL_0017 = new RegulationId(
-    300020017,
-    'オーラミン等;Auramine, etc.',
-    'オーラミン等',
-    'Auramine, etc.',
-    'オーラミン等',
-    LawId.LAW_ISHL.value
-  );
-  static readonly REGULATION2_LAW_ISHL_0018 = new RegulationId(
-    300020018,
-    '特別有機溶剤等;Special Organic Solvents, etc.',
-    '特別有機溶剤等',
-    'Special Organic Solvents, etc.',
-    '特別有機溶剤等',
-    LawId.LAW_ISHL.value
-  );
-  static readonly REGULATION2_LAW_ISHL_0019 = new RegulationId(
-    300020019,
-    '特定第2類物質;Specified Class 2 Substances',
-    '特定第2類物質',
-    'Specified Class 2 Substances',
-    '特定第2類物質',
-    LawId.LAW_ISHL.value
-  );
   static readonly REGULATION2_LAW_FIRE_SERVICE_ACT_0001 = new RegulationId(
     300040001,
     '自己反応性物質 ; Self-Reactive Substances',
@@ -1837,6 +1805,38 @@ export class RegulationId {
     '施行規則第194条危険物告示別表第1',
     '施行規則第194条危険物告示別表第1',
     100130000
+  );
+  static readonly REGULATION3_LAW_ISHL_0000 = new RegulationId(
+    400020000,
+    '管理第2類物質;Class 2 Controlled Substances',
+    '管理第2類物質',
+    'Class 2 Controlled Substances',
+    '管理第2類物質',
+    LawId.LAW_ISHL.value
+  );
+  static readonly REGULATION3_LAW_ISHL_0001 = new RegulationId(
+    400020001,
+    'オーラミン等;Auramine, etc.',
+    'オーラミン等',
+    'Auramine, etc.',
+    'オーラミン等',
+    LawId.LAW_ISHL.value
+  );
+  static readonly REGULATION3_LAW_ISHL_0002 = new RegulationId(
+    400020002,
+    '特別有機溶剤等;Special Organic Solvents, etc.',
+    '特別有機溶剤等',
+    'Special Organic Solvents, etc.',
+    '特別有機溶剤等',
+    LawId.LAW_ISHL.value
+  );
+  static readonly REGULATION3_LAW_ISHL_0003 = new RegulationId(
+    400020003,
+    '特定第2類物質;Specified Class 2 Substances',
+    '特定第2類物質',
+    'Specified Class 2 Substances',
+    '特定第2類物質',
+    LawId.LAW_ISHL.value
   );
   static readonly REGULATION3_LAW_FIRE_SERVICE_ACT_0000 = new RegulationId(
     400040000,
