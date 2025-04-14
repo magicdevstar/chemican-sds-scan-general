@@ -3288,7 +3288,7 @@ async def get_sds_pdf_download(
         else:
             if status_id_list is None or len(status_id_list) == 0:
                 status_id_list = StatusId.to_list()
-            keyword_list = [re.escape(k.lower()) for k in keyword_list]
+            # keyword_list = [re.escape(k.lower()) for k in keyword_list]
             sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
