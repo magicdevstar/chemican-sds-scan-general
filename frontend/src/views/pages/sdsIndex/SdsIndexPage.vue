@@ -1520,7 +1520,6 @@ export default defineComponent({
     };
 
     const doDownloadSelectedSdsesPDF = async (): Promise<void> => {
-      isLoading.value = true;
       isVisiblePdfBulkDownloadProcessingDialog.value = true;
       try {
         await downloadSelectedSdsesPDF({
