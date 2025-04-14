@@ -3356,7 +3356,8 @@ async def get_sds_pdf_download(
 
         zip_included, zip_errors = crud.crud_storage.test_create_zip_file(pdf_downlaod_temp_dir, zip_path)
 
-        return JSONResponse(status_code=200, content={'message':'success','sds_count':len(sdses), 'success_count':len(written_files), 'error_files':error_files, 'create_zip_success_result':zip_included, 'create_zip_error_result':zip_errors})
+        unincluded = [file for file in written_files if file not in zip_included]
+        return JSONResponse(status_code=200, content={'message':'success','sds_count':len(sdses), 'success_count':len(zip_included), 'unincluded':unincluded, 'create_zip_success_result':zip_included, 'create_zip_error_result':zip_errors})
         
         # --- end test code --- #
 
