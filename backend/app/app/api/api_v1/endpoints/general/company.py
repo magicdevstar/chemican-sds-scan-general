@@ -3378,9 +3378,7 @@ async def request_bulk_pdf_download_api(
             with open(local_filepath, "wb") as f:  
                 f.write(content) 
         
-        current_timestamp = datetime.datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
-
-        zip_filename = f"{current_timestamp}.zip"
+        zip_filename = "SDS一括ダウンロ.zip"
         zip_path = os.path.join(pdf_downlaod_temp_dir, zip_filename)
 
         crud.crud_storage.create_zip_file(pdf_downlaod_temp_dir, zip_path)
