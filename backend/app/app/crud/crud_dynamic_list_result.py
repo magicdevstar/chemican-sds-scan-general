@@ -22,7 +22,8 @@ from app.schemas.dynamic_list_result import (
 )
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy import func, or_, and_
+from sqlalchemy import asc, desc, func, or_, and_
+from sqlalchemy.sql.expression import collate
 
 def parse_date(date_string):
     if date_string:
@@ -220,9 +221,9 @@ class CRUDDynamicListResult(
 
         if order_by_name:
             if order_by_name == "asc":
-                query = query.order_by(Sds.name.asc())
+                query = query.order_by(asc(collate(Sds.name, "ja")))
             elif order_by_name == "desc":
-                query = query.order_by(Sds.name.desc())
+                query = query.order_by(desc(collate(Sds.name, "ja")))
 
         if order_by_revised_at:
             if order_by_revised_at == "asc":
