@@ -41,7 +41,11 @@
 
         <v-card-text class="contents py-5">
           {{ $t(m.exportInstructions) }}
-          <v-form ref="exportForm" class="mt-6 export-form">
+          <v-form
+            ref="exportForm"
+            class="mt-6 export-form"
+            :disabled="isExporting"
+          >
             <div class="selectable-card">
               <p class="mb-2">{{ $t(m.exportTarget) }}</p>
               <v-radio-group
@@ -240,6 +244,7 @@
             color="cancel"
             text
             outlined
+            :disabled="isExporting"
             @click="handleCloseDialog"
           >
             {{ $t(sharedMessages.cancel) }}
