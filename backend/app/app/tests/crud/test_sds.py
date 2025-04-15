@@ -3,7 +3,7 @@ from typing import Optional
 
 import pytest
 from app import crud
-from app.constant.enum import Section2GHSCategoryId, Section2GHSItemId
+from app.constant.enum import Section2GHSCategoryId, Section2GHSItemId, StatusId
 from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3,
                         SdsSection3Material, SdsSection8ACGIH,
                         SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
@@ -296,3 +296,41 @@ def test_delete_company_sds(
                     assert material.deleted_at is not None
                     for cas in material.cas_list:
                         assert cas.deleted_at is not None
+
+
+def test_get_by_hash(db: Session, teardown_before_test, create_company, create_user, teardown):
+    # Arrange: create an SDS with a known hash_value
+    import uuid
+    from app.models import Sds
+    from app import crud
+    
+    company = create_company
+    user = create_user
+    sds_uuid = str(uuid.uuid4())
+    hash_value = "testhash1234567890abcdef"
+    sds = Sds(
+        uuid=sds_uuid,
+        company_id=company.uuid,
+        name="Test SDS",
+        replaced_name="Test SDS",
+        timestamp=1234567890,
+        created_by=user.uuid,
+        updated_by=user.uuid,
+        published_at=None,
+        revised_at=None,
+        status_id=StatusId.SECOND_CHECK_DONE,
+        note="test note",
+        admin_note="admin note",
+        hash_value=hash_value,
+    )
+    db.add(sds)
+    db.commit()
+    db.refresh(sds)
+    
+    # Act: retrieve by hash
+    found = crud.sds.get_by_hash(db, hash_value=hash_value)
+    
+    # Assert: correct SDS is returned
+    assert found is not None
+    assert found.hash_value == hash_value
+    assert found.uuid == sds_uuid

@@ -18,6 +18,7 @@ from .crud_sds_assignee import sds_assignee
 from .crud_sds_department import sds_department
 from .crud_sds_section_updated_by_ai import sds_section_update_by_ai
 from .crud_sds_section import sds_section
+from .crud_sds_copy_by_hash import sds_copy_by_hash
 from .crud_sds_type import sds_type
 from .crud_storage import storage
 from .crud_tag import tag
