@@ -382,6 +382,11 @@
               </v-btn>
             </div>
           </div>
+          <!-- insert into the total count target sdses -->
+          <p style="color: #0f8277;">
+            {{ $t(sharedMessages.searchResultsCount) }}
+            <span class="font-bold" style="color: #0f8277;">{{ $t(sharedMessages.searchResultsCountBold, { count: filteredItemCount }) }}</span>
+          </p>
         </div>
         <div>
           <v-expand-transition>
@@ -1027,6 +1032,8 @@ export default defineComponent({
     const statusIdList = ref<Array<number>>([...StatusId.values()]);
     const dynamicList = ref<DynamicList>({ ...NewDynamicList });
     const uploadedTotal = ref<number>(0);
+    // for get filter total count
+    const filteredItemCount = ref<number>(0);
     const lastCount = ref<number>(0);
     const companyFiles = ref<Sds[]>([]);
     const canExportCreateSimpleCount = ref<number>(0);
@@ -1462,6 +1469,7 @@ export default defineComponent({
       return note;
     };
 
+    // fetch dynamic list results by finding filter criteria
     const fetchDynamicListResults = async (): Promise<void> => {
       isLoadingSdses.value = true;
       companyFiles.value.splice(0);
@@ -1496,6 +1504,8 @@ export default defineComponent({
       });
       if (res) {
         total.value = res.data.total;
+        // for total count filter
+        filteredItemCount.value = res.data.length;
         companyFiles.value.splice(0);
         companyFiles.value.push(
           ...res.data.map((x) => {
@@ -2062,6 +2072,8 @@ export default defineComponent({
       formatToDate,
       exportDynamicListResults,
       uploadedTotal,
+      // filtered total count
+      filteredItemCount,
       lastCount,
       companyFiles,
       nextUpdateDate,
