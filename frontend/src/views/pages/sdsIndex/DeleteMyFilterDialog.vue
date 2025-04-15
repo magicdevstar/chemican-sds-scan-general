@@ -10,7 +10,7 @@
     <BaseFormCard :header="$t(m.modalTitle)">
       <template #content>
         <v-card-text class="mt-2">
-          <div class="mb-4">{{ $t(m.modalDescription) }}</div>
+          <div class="mb-4">{{ $t(sharedMessages.operationIrreversible) }}</div>
         </v-card-text>
       </template>
 
@@ -49,7 +49,6 @@ import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   modalTitle: 'マイフィルターを削除しますか？',
-  modalDescription: 'この操作は取り消すことができません',
 });
 
 const props = defineProps<{
