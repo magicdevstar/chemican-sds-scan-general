@@ -1125,13 +1125,19 @@ export const actionsMain = {
       } else {
         const { detail, denied_sds_list: deniedSdsList } = axiosError.response
           .data as ApiErrorResponse;
-        if (detail) {
+        if (detail && deniedSdsList) {
           commitAddNotification(context, {
             messageKey: m.pleaseCheck,
             messageValues: {
               detail: detail ?? '',
               issues: (deniedSdsList ?? []).map((s) => s.name).join(', '),
             },
+            color: 'error',
+          });
+        } else if (detail) {
+          commitAddNotification(context, {
+            messageKey: m.errorUpdatingData,
+            messageValues: { details: detail },
             color: 'error',
           });
         } else {

@@ -69,7 +69,7 @@ async def execute_periodic_export(
             )
 
         for setting in settings:
-            background_tasks.add_task(periodic_export, db, background_tasks, setting.id)
+            background_tasks.add_task(periodic_export_task, db, background_tasks, setting.id)
 
         return JSONResponse(
             content=jsonable_encoder(
@@ -86,7 +86,7 @@ async def execute_periodic_export(
         )
 
 
-def periodic_export(
+def periodic_export_task(
     db: Session,
     background_tasks: BackgroundTasks,
     setting_id: int,
@@ -175,7 +175,7 @@ def periodic_export(
             limit=None,
         )
         sds_uuid_list = [to_export_sds.uuid for to_export_sds in sdses]
-        response = export_sds(
+        error_message = export_sds(
             background_tasks,
             db,
             company_id,
@@ -189,10 +189,6 @@ def periodic_export(
             setting.export_character_code,
             cc_emails=[user.email for user in cc_users],
         )
-
-        error_message = None
-        if response.status_code != 200:
-            error_message = response.body
 
         now = datetime.now()
         next_export_date = get_next_export_date(
