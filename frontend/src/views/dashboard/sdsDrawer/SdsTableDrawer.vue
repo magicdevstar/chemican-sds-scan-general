@@ -58,6 +58,7 @@
           elevation="0"
           color="primary"
           class="ml-3"
+          :disabled="isUploading"
           :loading="isUploading"
           @click="
             resetProductIndex(),
