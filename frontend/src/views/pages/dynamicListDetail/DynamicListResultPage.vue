@@ -336,14 +336,13 @@
                     {{ department.name }}
                   </v-chip>
                 </div>
-                <!-- insert into holizen -->
+
                 <v-divider class="mb-1"></v-divider>
-                <!-- insert into the chip of new sds and new add -->
+
                 <div
                   v-if="filterCriteria.isNewSds || filterCriteria.isNewChecklist"
                   class="d-flex align-center justify-content-start mb-1"
                 >
-                  <!-- isNewSds chip -->
                   <v-chip
                     v-if="filterCriteria.isNewSds"
                     close
@@ -354,7 +353,6 @@
                   >
                     {{ $t(sharedMessages.newSds) }}
                   </v-chip>
-                  <!-- isNewChecklist chip -->
                   <v-chip
                     v-if="filterCriteria.isNewChecklist"
                     close
@@ -382,10 +380,9 @@
               </v-btn>
             </div>
           </div>
-          <!-- insert into the total count target sdses -->
-          <p style="color: #0f8277;">
+          <p v-if="hasFilterCriteria" style="color: #0f8277;">
             {{ $t(sharedMessages.searchResultsCount) }}
-            <span class="font-bold" style="color: #0f8277;">{{ $t(sharedMessages.searchResultsCountBold, { count: filteredItemCount }) }}</span>
+            <span class="font-bold" style="color: #0f8277;">{{ $t(sharedMessages.documentCounter, { count: filteredItemCount }) }}</span>
           </p>
         </div>
         <div>

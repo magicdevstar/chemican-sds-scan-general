@@ -250,7 +250,6 @@
   "lib.shared-messages.searchAssigneeUsers": "Search Person in Charge",
   "lib.shared-messages.searchDepartment": "Search Deployment",
   "lib.shared-messages.searchResultsCount": "Search Results:",
-  "lib.shared-messages.searchResultsCountBold": " {count} Items",
   "lib.shared-messages.searchTags": "Search by Tag",
   "lib.shared-messages.selectPlease": "Please Select",
   "lib.shared-messages.selectionHint": "Please select from options or type and press Enter",
