@@ -513,7 +513,7 @@ class CsvUserUpdateInfo(TypedDict):
 
 
 # CSV一括登録で新規追加されるユーザをHubSpotに登録する
-def bulk_hubspot_registration(company: Company, new_user: CsvUserCreateInfo):
+def bulk_hubspot_registration(company_id: str, company_name: str, plan_id: int, new_user: CsvUserCreateInfo):
     email = new_user["user"].email
     department_name = new_user["department_name"]
 
@@ -523,7 +523,7 @@ def bulk_hubspot_registration(company: Company, new_user: CsvUserCreateInfo):
 
         if contact_exists:
             contact_id = contact.results[0].id
-            properties = {"tenant_id": company.uuid}
+            properties = {"tenant_id": company_id}
             hs_department = contact.results[0].properties.get("busyo")
             hs_position = contact.results[0].properties.get("jobtitle")
 
@@ -539,14 +539,14 @@ def bulk_hubspot_registration(company: Company, new_user: CsvUserCreateInfo):
                 )
 
             # TODO 関数名変更
-            if company.plan_id > 0:
+            if plan_id > 0:
                 life_cycle_stage = "customer"
-                update_contact_due_to_plan_change(contact_id, company.uuid, life_cycle_stage)
+                update_contact_due_to_plan_change(contact_id, company_id, life_cycle_stage)
 
         else:
             contact = create_new_contact(
                 mail=email,
-                company=company.name,
+                company=company_name,
                 phone=new_user["user"].phone,
                 firstname=new_user["user"].first_name,
                 lastname=new_user["user"].last_name,
@@ -558,7 +558,7 @@ def bulk_hubspot_registration(company: Company, new_user: CsvUserCreateInfo):
             if contact is not None:
                 contact_id = contact.id
 
-                properties = {"tenant_id": company.uuid}
+                properties = {"tenant_id": company_id}
                 contact = api_update_contact_properties(
                     contact_id=contact_id,
                     properties=properties,
@@ -571,18 +571,19 @@ def bulk_hubspot_registration(company: Company, new_user: CsvUserCreateInfo):
                     )
 
                 # TODO 関数名変更
-                if company.plan_id > 0:
+                if plan_id > 0:
                     life_cycle_stage = "customer"
-                    update_contact_due_to_plan_change(contact_id, company.uuid, life_cycle_stage)
+                    update_contact_due_to_plan_change(contact_id, company_id, life_cycle_stage)
 
-    except:
+    except Exception as e:
+        cloud_logger.log_exception(e)
         sendError(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=Translator.t('messages.hubspot_api_failure_csv_registration').format(company.name, company.uuid, email),
+            text=Translator.t('messages.hubspot_api_failure_csv_registration').format(company_name, company_id, email),
         )
     sendSlackNotification(
         url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-        text=Translator.t('messages.csv_registration_complete').format(company.name, company.uuid),
+        text=Translator.t('messages.csv_registration_complete').format(company_name, company_id),
     )
 
 
@@ -597,7 +598,7 @@ def send_activation_mail_bulk(
     try:
         to_list = [email]
         activation_link = f"{settings.ORIGIN_URL}/activate/{activation_token}"
-        subject = Translator.t('messages.user_invitation_message').format(current_user.last_name)
+        subject = Translator.t('messages.user_invitation_message').format(last_name)
         mime_type = "plain"
         content=generate_create_user_mail_body(last_name, password, activation_token)
 
@@ -607,7 +608,8 @@ def send_activation_mail_bulk(
             mime_type=mime_type,
             content=content,
         )
-    except:
+    except Exception as e:
+        cloud_logger.log_exception(e)
         activation_link = f"{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}"
         sendError(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
@@ -673,6 +675,7 @@ async def post_company_users_csv(
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         company_name = company.name
+        company_plan = company.plan_id
         company_users = crud.company.get_company_users_by_emails(db=db, company_id=company_id, emails=emails)
         company_users_dict = {user.email: user for user in company_users}
         company_departments = crud.department.get_by_company_id(db, company_id=company_id)
@@ -833,7 +836,7 @@ async def post_company_users_csv(
             )
 
             # 新規登録ユーザーをHubspotに登録
-            background_tasks.add_task(bulk_hubspot_registration, company, new_user)
+            background_tasks.add_task(bulk_hubspot_registration, company_id, company_name, company_plan, new_user)
 
         result = textwrap.dedent(Translator.t('messages.csv_upload_summary').format(len(df), len(new_users), len(update_users), len(warnings)))
         sendSlackNotification(

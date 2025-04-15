@@ -27,12 +27,13 @@
 
 3. サービスを起動します:
    ```bash
-   docker compose up general_frontend general_server
+   docker compose up general_frontend general_server jaeger
    ```
 
 これにより以下のサービスが利用可能になります:
 - バックエンド: http://localhost:8000
 - フロントエンド: http://localhost:8080
+- jaeger(分散トレーシング): http://localhost:16686
 
 テスト用アカウント:
 - ユーザー名: `test@example.com` または `test+client@example.com`
@@ -101,7 +102,7 @@ docker compose -f docker-compose.yml -f docker-compose.pytest.yml up pytest
 
 ## ドキュメント
 
-機能の一覧や進捗などは[Github](https://github.com/orgs/GoodMoneyger/projects)で管理
+機能の一覧や進捗などは[Notion](https://www.notion.so/Chemican-Engineering-Roadmap-c5aad2cd021348729d2de20ab7c6b279?pvs=4)で管理
 
 ---
 

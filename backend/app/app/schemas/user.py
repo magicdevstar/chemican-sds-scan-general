@@ -77,6 +77,14 @@ class UserResponse(UserBase):
     deleted_at: Optional[datetime] = None
 
 
+class UserSimpleResponse(BaseSchema):
+    uuid: str
+    first_name: str
+    middle_name: str
+    last_name: str
+    departments: List[DepartmentResponse] = []
+
+
 class UserRequest(BaseSchema):
     email: SanitizedEmailStr
     first_name: SanitizedStr = Field(..., min_length=1, pattern=disallow_characters([","]))

@@ -312,6 +312,7 @@ export interface UpdateCompanySdsRequestBody {
   updated_by: string;
   department_id_list: string[];
   tag_id_list: string[];
+  assignee_user_id_list: string[];
   deleted_at: string | null;
   sds_section8_list: Array<{
     id: number;
@@ -568,6 +569,7 @@ export interface UpdateCompanySdsRequestBody {
 export interface UpdateReconfirmationSdsRequestBody {
   department_id_list: string[];
   tag_id_list: number[];
+  assignee_user_id_list: string[];
   note: string;
   supplier_confirmed_at: string | null;
   assessed_at: string | null;

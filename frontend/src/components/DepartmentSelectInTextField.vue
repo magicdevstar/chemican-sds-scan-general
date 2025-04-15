@@ -15,18 +15,20 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { defineEmits, defineProps } from 'vue';
 import { useDepartmentComposable } from '@/composables/useDepartment';
 
-type StateItem = { value: string; title: string };
+type OptionItem = { value: string; title: string };
 
 // wrapped SelectInTextField.vue component for handling department chip color and disable item
 defineProps<{
+  // same as SelectInTextFieldProps
   label?: string;
   placeholder?: string;
   textFieldPlaceholder?: string;
   noDataText?: string;
-  selectList: StateItem[];
-  selectValue: string[];
-  currentFilteredItems?: StateItem[];
   isChipItemLabelType?: boolean;
+  // override
+  options: OptionItem[];
+  selectedValues: string[];
+  // additional
   disableChipHandler?: boolean;
   disableDisableItemHandler?: boolean;
 }>();
@@ -38,11 +40,11 @@ defineEmits<{
 const { isOwnDepartment } = useDepartmentComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
-const chipColorHandler = (item: StateItem) => {
+const chipColorHandler = (item: OptionItem) => {
   return isOwnDepartment(item.value) ? 'teal lighten-5' : '';
 };
 
-const disableHandler = (item: StateItem) => {
+const disableHandler = (item: OptionItem) => {
   return (
     !isOwnDepartment(item.value) && !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
   );

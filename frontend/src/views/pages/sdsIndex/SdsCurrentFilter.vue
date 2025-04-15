@@ -145,21 +145,21 @@
             </div>
           </div>
           <div
-            v-if="currentFilterParams.uploadUsers.length"
+            v-if="currentFilterParams.assigneeUsers.length"
             class="d-flex align-center justify-content-start"
           >
             <span class="body-2 flex-grow-0 flex-shrink-0 mr-2"
-              >{{ $t(sharedMessages.uploadUser) }} :
+              >{{ $t(sharedMessages.assignee) }} :
             </span>
             <div>
               <v-chip
-                v-for="(userId, index) in currentFilterParams.uploadUsers"
+                v-for="(userId, index) in currentFilterParams.assigneeUsers"
                 :key="`user-${index}`"
                 close
                 small
                 class="mr-2"
                 @click:close="
-                  handleDeleteFilterFromArrayParam('uploadUsers', userId)
+                  handleDeleteFilterFromArrayParam('assigneeUsers', userId)
                 "
               >
                 {{ getUserName(userId) }}
@@ -273,7 +273,7 @@ import sharedMessages from '@/lib/shared-messages';
 import { UnwrapRef } from 'vue';
 
 const props = defineProps<{
-  uploadUsers: User[];
+  companyUsers: User[];
   tags: Tag[];
   status: UnwrapRef<UseSdsFilter['statusOptions']>;
   departments: Department[];
@@ -311,7 +311,7 @@ const handleDeleteFilterParam = (key: SdsesFilterParamsKeys) => {
 };
 
 const getUserName = (userId: string): string => {
-  const user = props.uploadUsers.find((user) => user.uuid === userId);
+  const user = props.companyUsers.find((user) => user.uuid === userId);
 
   if (!user) {
     return '';

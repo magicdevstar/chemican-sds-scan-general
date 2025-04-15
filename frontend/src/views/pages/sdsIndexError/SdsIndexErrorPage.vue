@@ -106,6 +106,8 @@
       :assessed-at.sync="activeSds.assessed_at"
       :active-sds.sync="activeSds"
       :status-options="statusOptions"
+      :assignee-users.sync="activeSds.assignee_users"
+      :company-users="users"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
@@ -143,6 +145,7 @@ import { ReconfirmationSds, SdsResponse } from '@/interfaces/api/general/sds';
 import { Department } from '@/interfaces/model/general/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
+import { useUserComposable } from '@/composables/useUser';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
@@ -161,6 +164,7 @@ const DefaultReconfirmationSds: ReconfirmationSds = {
   comment_created_at: '',
   departments: [],
   tags: [],
+  assignee_users: [],
   created_user: null,
   dynamic_list_result: [],
   product_codes: [],
@@ -259,6 +263,7 @@ export default defineComponent({
       (sds1, sds2) => sds1.uuid === sds2.uuid
     );
     const { statusOptions } = useSdsFilter([], [], companyDepartments);
+    const { users, getCompanyUsers } = useUserComposable();
 
     watch(showSdsDetailView, (next) => {
       if (next === false) {
@@ -836,6 +841,7 @@ export default defineComponent({
           form: {
             department_id_list: departments.map((v) => v.uuid),
             tag_id_list: tags.map((v) => v.id),
+            assignee_user_id_list: data.assignee_users.map((v) => v.uuid),
             note: data.note,
             assessed_at: data.assessed_at,
             supplier_confirmed_at: data.supplier_confirmed_at,
@@ -885,6 +891,7 @@ export default defineComponent({
       await fetchCompanySdsesCount();
       await fetchCompanySdsesCountWithCondition();
       await getCompanyDepartments();
+      await getCompanyUsers();
     });
 
     return {
@@ -928,6 +935,7 @@ export default defineComponent({
       companyDepartments,
       sharedMessages,
       m,
+      users,
     };
   },
 });

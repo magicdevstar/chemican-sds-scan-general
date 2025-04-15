@@ -97,3 +97,25 @@ export const formatToDateTime = (
     return '';
   }
 };
+
+export const isValidDateFormat = (input: string): boolean => {
+  const allowedFormats = [
+    'yyyy/MM/dd', // YYYY/MM/DD
+    'yyyy-MM-dd', // YYYY-MM-DD
+    'yyyy/M/d', // YYYY/M/D
+  ];
+
+  const datePattern = /^\d{4}[-/]\d{1,2}[-/]\d{1,2}$/;
+  if (!datePattern.test(input)) {
+    return false;
+  }
+
+  for (const format of allowedFormats) {
+    const dt = DateTime.fromFormat(input, format);
+    if (dt.isValid) {
+      return true;
+    }
+  }
+
+  return false;
+};

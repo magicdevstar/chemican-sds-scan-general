@@ -51,6 +51,13 @@ class Sds(BaseModel):
         foreign_keys="[UserReanalysisComment.sds_id]",
         primaryjoin="and_(Sds.uuid==UserReanalysisComment.sds_id)",
     )
+    assignee_users = relationship(
+        "User",
+        secondary="sds_assignee",
+        back_populates="assigned_sdses",
+        uselist=True,
+        lazy="noload"
+    )
     created_user = relationship("User", back_populates="created_sdses",
                                 uselist=False, foreign_keys=[created_by], lazy="noload")
     departments = relationship(
