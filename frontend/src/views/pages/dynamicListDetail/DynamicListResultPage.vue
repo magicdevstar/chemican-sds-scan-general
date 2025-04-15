@@ -823,6 +823,7 @@
       :departments.sync="sds.departments"
       :company-departments="companyDepartments"
       :active-sds.sync="sds"
+      :upload-user="sds.created_user"
       :assignee-users.sync="sds.assignee_users"
       :company-users="users"
       @showPrevSds="showPrevSds"
@@ -1579,6 +1580,7 @@ export default defineComponent({
     const applyFilters = async (): Promise<void> => {
       resetPagenation();
       fetchDynamicListResults();
+      cancelFilters();
     };
 
     const setFilters = async (): Promise<void> => {
