@@ -310,7 +310,7 @@ const m = defineMessages({
   sdsTagDuplicated: '同一のタグ名が複数入力されています。',
   sdsProductCodeDuplicated: '同一の製品コード名が複数入力されています。',
   sdsAssignedUserDupicated: '同一の担当ユーザーが複数入力されています。',
-  sdsAssignedUserUnregistered:'登録されていないユーザーです。',
+  sdsAssignedUserUnregistered: '登録されていないユーザーです。',
   sdsDateNonChanged: 'csvデータには変更はありません。',
   sdsFetchProcess: 'SDS データを取得しています...',
   sdsValidationFinished: '検証完了!',
@@ -1228,6 +1228,10 @@ export default defineComponent({
               csvData?.productCode === ''
                 ? []
                 : csvData?.productCode?.normalize('NFC').trim().split(',');
+            const csvAssignedUsers =
+              csvData?.assignedUser === ''
+                ? []
+                : csvData?.assignedUser?.normalize('NFC').trim().split(',');
 
             // Validation sdsName
             if (!pdfName || pdfName.trim() === '') {
@@ -1476,6 +1480,64 @@ export default defineComponent({
               )
             ) {
               productCodeChangedNumber.value += 1;
+              !isAdded && changedCsvData.value.push(csvData);
+              isAdded = true;
+            }
+
+            // assignee user validation
+            if (csvAssignedUsers?.length) {
+              const { seen, duplicates } =
+                filterDuplicateTextInArray(csvAssignedUsers);
+              if (duplicates.length) {
+                for (const assignedUser of duplicates) {
+                  const validationMsg: ErrorMsg = {
+                    rowIndex: rowIndex + 1,
+                    message: `[${assignedUser}] ${$t(
+                      m.sdsAssignedUserDupicated
+                    )}`,
+                  };
+                  validationMsgs.errorCount += 1;
+                  validationMsgs.assignedUser.push(validationMsg);
+                }
+              }
+              const activatedUsers = users.value.filter(
+                (user) => user.is_active
+              );
+              for (const assignedUser of seen) {
+                const assignedUsers = activatedUsers.filter(
+                  (user) => user.last_name + user.first_name === assignedUser
+                );
+                if (!assignedUsers.length) {
+                  const validationMsg: ErrorMsg = {
+                    rowIndex: rowIndex + 1,
+                    message: `[${assignedUser}] ${$t(
+                      m.sdsAssignedUserUnregistered
+                    )}`,
+                  };
+                  validationMsgs.errorCount += 1;
+                  validationMsgs.assignedUser.push(validationMsg);
+                }
+              }
+            }
+
+            const currentAssignedUsersNameArray = storedSds?.[0]?.assignee_users
+              ?.length
+              ? storedSds[0].assignee_users.map(
+                  (assigneeUser: AssignedUser) => {
+                    const lastName = assigneeUser.last_name ?? '';
+                    const firstName = assigneeUser.first_name ?? '';
+                    return (lastName + firstName).normalize('NFC').trim();
+                  }
+                )
+              : [];
+            if (
+              storedSds[0] &&
+              !areSetsEqual(
+                new Set(csvAssignedUsers),
+                new Set(currentAssignedUsersNameArray)
+              )
+            ) {
+              assignedUserChangedNumber.value += 1;
               !isAdded && changedCsvData.value.push(csvData);
               isAdded = true;
             }
