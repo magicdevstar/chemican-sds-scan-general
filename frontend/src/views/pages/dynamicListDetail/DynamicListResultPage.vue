@@ -341,7 +341,9 @@
                 <v-divider class="mb-1"></v-divider>
 
                 <div
-                  v-if="filterCriteria.isNewSds || filterCriteria.isNewChecklist"
+                  v-if="
+                    filterCriteria.isNewSds || filterCriteria.isNewChecklist
+                  "
                   class="d-flex align-center justify-content-start mb-1"
                 >
                   <v-chip
@@ -381,9 +383,11 @@
               </v-btn>
             </div>
           </div>
-          <p v-if="hasFilterCriteria" style="color: #0f8277;">
+          <p v-if="hasFilterCriteria" style="color: #0f8277">
             {{ $t(sharedMessages.searchResultsCount) }}
-            <span class="font-bold" style="color: #0f8277;">{{ $t(sharedMessages.documentCounter, { count: filteredItemCount }) }}</span>
+            <span class="font-bold" style="color: #0f8277">{{
+              $t(sharedMessages.documentCounter, { count: filteredItemCount })
+            }}</span>
           </p>
         </div>
         <div>
@@ -716,7 +720,9 @@
                       </v-select>
                       <div class="mt-2 d-flex flex-wrap">
                         <v-chip
-                          v-for="(userId, index) in tempfilterCriteria.assigneeUsers"
+                          v-for="(
+                            userId, index
+                          ) in tempfilterCriteria.assigneeUsers"
                           :key="`user-${index}`"
                           close
                           small
@@ -782,7 +788,7 @@
                         return-object
                       >
                         <template v-slot:selection="data">
-                          <!-- for valid space -->  
+                          <!-- for valid space -->
                         </template>
                         <!-- for search place holder -->
                         <template #prepend-item>
@@ -798,7 +804,9 @@
                       </v-select>
                       <div class="mt-2 d-flex flex-wrap">
                         <v-chip
-                          v-for="(department, index) in tempfilterCriteria.departments"
+                          v-for="(
+                            department, index
+                          ) in tempfilterCriteria.departments"
                           :key="index"
                           close
                           small
@@ -1162,7 +1170,7 @@ export default defineComponent({
         filterCriteria.value.updatedAtEndDate ||
         // add isNewSds and isNewCheckList
         filterCriteria.value.isNewSds ||
-        filterCriteria.value.isNewChecklist       
+        filterCriteria.value.isNewChecklist
       );
     });
 
@@ -1673,13 +1681,13 @@ export default defineComponent({
       filterCriteria.value.isNewSds = false;
       tempfilterCriteria.value.isNewSds = false;
       applyFilters();
-    }
+    };
 
     const removeIsNewChecklist = async (): Promise<void> => {
       filterCriteria.value.isNewChecklist = false;
       tempfilterCriteria.value.isNewChecklist = false;
       applyFilters();
-    }
+    };
 
     const applyFilters = async (): Promise<void> => {
       resetPagenation();
