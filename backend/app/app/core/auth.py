@@ -63,7 +63,7 @@ def update_clerk_user_password(user_uuid: str, hashed_password: str):
     return res
 
 
-def create_clerk_user(user_uuid: str, email: str, hashed_password: str):
+def create_clerk_user(user_uuid: str, company_uuid: str, email: str, hashed_password: str):
     """
     Creates a new Clerk user with the given user UUID, email, and hashed password.
 
@@ -77,6 +77,9 @@ def create_clerk_user(user_uuid: str, email: str, hashed_password: str):
         "email_address": email,
         "password_digest": hashed_password,
         "password_hasher": "bcrypt",
+        "public_metadata": {
+            "company_id": company_uuid
+        },
     })
 
     assert res is not None
