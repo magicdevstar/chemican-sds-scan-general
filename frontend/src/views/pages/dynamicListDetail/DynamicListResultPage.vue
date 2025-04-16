@@ -298,7 +298,7 @@
                     class="mr-2"
                     @click:close="removeAssigneeUserId(userId)"
                   >
-                    {{ getFullName(userId) }}
+                    {{ getFullName(userId.uuid) }}
                   </v-chip>
                 </div>
                 <div
@@ -318,6 +318,7 @@
                     {{ tag.name }}
                   </v-chip>
                 </div>
+                <!-- here is the chip of upper side panel -->
                 <div
                   v-if="filterCriteria.departments.length"
                   class="d-flex align-center justify-content-start mb-1"
@@ -693,12 +694,15 @@
                       <v-select
                         v-model="tempfilterCriteria.assigneeUsers"
                         :items="filteredUsers"
-                        :label="assigneeUsersLabel"
+                        :label="$t(sharedMessages.selectPlease)"
                         item-value="uuid"
                         item-text="full_name"
                         multiple
-                        hide-details
+                        return-object
                       >
+                        <template v-slot:selection="data">
+                          <!-- for valid space -->
+                        </template>
                         <template #prepend-item>
                           <v-text-field
                             v-model="searchUserText"
@@ -710,6 +714,18 @@
                           ></v-text-field>
                         </template>
                       </v-select>
+                      <div class="mt-2 d-flex flex-wrap">
+                        <v-chip
+                          v-for="(userId, index) in tempfilterCriteria.assigneeUsers"
+                          :key="`user-${index}`"
+                          close
+                          small
+                          class="mr-2 mb-2"
+                          @click:close="removeAssigneeUserId(userId)"
+                        >
+                          {{ getFullName(userId.uuid) }}
+                        </v-chip>
+                      </div>
                     </v-col>
                     <v-col cols="4">
                       <span class="subtitle-2">{{
@@ -718,13 +734,16 @@
                       <v-select
                         v-model="tempfilterCriteria.tags"
                         :items="filteredTags"
-                        :label="tagsLabel"
+                        :label="$t(sharedMessages.selectPlease)"
                         multiple
                         item-value="uuid"
                         item-text="name"
-                        hide-details
                         return-object
                       >
+                        <template v-slot:selection="data">
+                          <!-- for valid space -->
+                        </template>
+                        <!-- for search place holder -->
                         <template #prepend-item>
                           <v-text-field
                             v-model="searchTagText"
@@ -736,6 +755,18 @@
                           ></v-text-field>
                         </template>
                       </v-select>
+                      <div class="mt-2 d-flex flex-wrap">
+                        <v-chip
+                          v-for="(tag, index) in tempfilterCriteria.tags"
+                          :key="index"
+                          close
+                          small
+                          class="mr-2 mb-2"
+                          @click:close="removeTagsId(tag.id)"
+                        >
+                          {{ tag.name }}
+                        </v-chip>
+                      </div>
                     </v-col>
                     <v-col cols="4">
                       <span class="subtitle-2">{{
@@ -746,10 +777,14 @@
                         :items="filteredDepartments"
                         item-value="uuid"
                         item-text="name"
-                        :label="departmentsLabel"
+                        :label="$t(sharedMessages.selectPlease)"
                         multiple
                         return-object
                       >
+                        <template v-slot:selection="data">
+                          <!-- for valid space -->  
+                        </template>
+                        <!-- for search place holder -->
                         <template #prepend-item>
                           <v-text-field
                             v-model="searchDepartmentText"
@@ -761,6 +796,18 @@
                           ></v-text-field>
                         </template>
                       </v-select>
+                      <div class="mt-2 d-flex flex-wrap">
+                        <v-chip
+                          v-for="(department, index) in tempfilterCriteria.departments"
+                          :key="index"
+                          close
+                          small
+                          class="mr-2 mb-2"
+                          @click:close="removeDepartmentId(department.uuid)"
+                        >
+                          {{ department.name }}
+                        </v-chip>
+                      </div>
                     </v-col>
                   </v-row>
                   <v-row class="d-flex align-center">
@@ -1628,7 +1675,6 @@ export default defineComponent({
       applyFilters();
     }
 
-    // remove filter of isNewCheckList
     const removeIsNewChecklist = async (): Promise<void> => {
       filterCriteria.value.isNewChecklist = false;
       tempfilterCriteria.value.isNewChecklist = false;
@@ -1638,10 +1684,9 @@ export default defineComponent({
     const applyFilters = async (): Promise<void> => {
       resetPagenation();
       fetchDynamicListResults();
-      cancelFilters();
+      // cancelFilters();
     };
 
-    // change logic fo setFilter
     const setFilters = async (): Promise<void> => {
       filterCriteria.value = { ...tempfilterCriteria.value };
       toggleFilterPane();
