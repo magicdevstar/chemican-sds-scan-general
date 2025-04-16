@@ -1251,6 +1251,29 @@ export const actionsMain = {
     }
   },
 
+  async actionPdfDownloadCount(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }
+  ) {
+    try {
+      const { companyId } = payload;
+      const response = await generalApi.downloadPdfCount(
+        context.state.token,
+        companyId
+      );
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError<ApiErrorResponse>;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw axiosError;
+    }
+  },
+
   async actionDownloadCompanySdsesPDF(
     context: MainContext,
     payload: {
@@ -1742,6 +1765,9 @@ export const dispatchUploadCompanySdsesCSV = dispatch(
 );
 export const dispatchDownloadCompanySdsesCSV = dispatch(
   actionsMain.actionDownloadCompanySdsesCSV
+);
+export const dispatchGetPdfDownloadCount = dispatch(
+  actionsMain.actionPdfDownloadCount
 );
 export const dispatchDownloadCompanySdsesPDF = dispatch(
   actionsMain.actionDownloadCompanySdsesPDF
