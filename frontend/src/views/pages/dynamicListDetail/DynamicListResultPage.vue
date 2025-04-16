@@ -704,7 +704,7 @@
                         multiple
                         return-object
                       >
-                        <template v-slot:selection="data">
+                        <template #selection="data">
                           <!-- for valid space -->
                         </template>
                         <template #prepend-item>
@@ -746,7 +746,7 @@
                         item-text="name"
                         return-object
                       >
-                        <template v-slot:selection="data">
+                        <template #selection="data">
                           <!-- for valid space -->
                         </template>
                         <!-- for search place holder -->
@@ -787,7 +787,7 @@
                         multiple
                         return-object
                       >
-                        <template v-slot:selection="data">
+                        <template #selection="data">
                           <!-- for valid space -->
                         </template>
                         <!-- for search place holder -->
