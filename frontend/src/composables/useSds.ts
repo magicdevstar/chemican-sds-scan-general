@@ -29,6 +29,7 @@ import {
   dispatchDownloadCompanySdsesCSV,
   dispatchUploadCompanySdsesCSV,
   dispatchDownloadCompanySdsesPDF,
+  dispatchGetPdfDownloadCount,
 } from '@/store/main/actionsMain';
 import { DepartmentsState } from '@/interfaces/vuex/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
@@ -77,6 +78,17 @@ export const useSdsComposable = (): UseSdsComposable => {
   const wholeSds = ref<Array<Sds>>([]);
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
+  const pdfDownloadCount = ref<number>(0);
+
+  const fetchDownloadPdfCount = async (data: {
+    companyId: string;
+  }): Promise<void> => {
+    pdfDownloadCount.value = 0;
+    const res = await dispatchGetPdfDownloadCount(store, {
+      companyId: data.companyId,
+    });
+    pdfDownloadCount.value = res.data.download_count;
+  };
 
   const fetchCompanySdsesCount = async (data: {
     companyId: string;
@@ -585,6 +597,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     total,
     pdfBlob,
     wholeSds,
+    pdfDownloadCount,
     fetchCompanySds,
     fetchCompanySdses,
     fetchSdsPdf,
@@ -595,6 +608,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     updateCompanySdses,
     downloadSelectedSdsesCSV,
     uploadSelectedSdsesCSV,
+    fetchDownloadPdfCount,
     downloadSelectedSdsesPDF,
   };
 };
