@@ -114,7 +114,7 @@ const headers = [
     sortable: false,
   },
   {
-    text: $t(sharedMessages.departments),
+    text: $t(sharedMessages.department),
     value: 'departments',
     sortable: false,
     width: '200px',
