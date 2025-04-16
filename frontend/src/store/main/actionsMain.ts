@@ -293,9 +293,9 @@ export const actionsMain = {
           const phoneNumberFactor = signIn?.supportedSecondFactors?.find(
             (sf) => sf.strategy === 'phone_code'
           );
-          const phoneNumberId = phoneNumberFactor?.safeIdentifier;
+          const phoneNumberId = phoneNumberFactor?.phoneNumberId;
 
-          if (!phoneNumberId) {
+          if (phoneNumberFactor && !phoneNumberId) {
             throw new Error('Clerk phone number not found');
           }
 
@@ -317,6 +317,7 @@ export const actionsMain = {
           throw new Error('Clerk login failed');
         }
       } catch (error) {
+        console.log(error);
         return {
           error: true,
           messageText: getMessageKeyByClerkError(error as Error),
