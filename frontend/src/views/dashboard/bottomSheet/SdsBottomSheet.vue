@@ -136,6 +136,7 @@
     />
     <BulkDownloadDialog
       v-model="isDownloadDialogVisible"
+      :pdf-download-count="pdfDownloadCount"
       @download="downloadSelectedSdsesPDF"
     />
   </div>
@@ -182,6 +183,10 @@ const props = defineProps({
     default: '',
   },
   uploadProcessNumber: {
+    type: Number,
+    default: 0,
+  },
+  pdfDownloadCount: {
     type: Number,
     default: 0,
   },
