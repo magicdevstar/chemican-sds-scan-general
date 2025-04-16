@@ -3493,7 +3493,6 @@ def request_bulk_pdf_download_api(
         if is_upload:
             download_link = crud.crud_storage.get_signed_url(destination_blob_name, bucket_name, expiration=72 * 60)
             send_email_with_pdf_download_link(user_first_name, user_last_name, user_email, download_link)
-            asyncio.create_task(delay(crud.crud_storage.delete_blob, bucket_name, destination_blob_name, timeout=72 * 60 * 60))
 
             obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(company_id=company_id)
             crud.bulk_download_log.create(db=db, obj_in=obj_in)
