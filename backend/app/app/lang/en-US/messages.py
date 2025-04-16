@@ -76,7 +76,7 @@ https://chemican.com/ja/contact <br/>
   'csv_upload_result': "{} performed user CSV upload. {}.",
   'pdf_download_plan_limit': "This function is only available to customers with a paid plan. If you would like to use this function, please contact us by clicking 'Contact Us' in the upper right corner of the Kemikan menu bar. ",
   'pdf_download_count_limit': "You have exceeded your monthly download limit",
-  'pdf_download_file_limit': "You have exceeded the maximum number of SDS files that can be downloaded at one time, which is 1,000",
+  'pdf_download_file_limit': "You have exceeded the maximum number of SDS files that can be downloaded at one time, which is 3,000",
   'pdf_download_subject': "You have completed the bulk download of SDS data",
   'send_pdf_download_email':"""
       Mx.{}<br>
