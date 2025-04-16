@@ -702,11 +702,11 @@
                         item-value="uuid"
                         item-text="full_name"
                         multiple
+                        hide-details
                         return-object
                       >
-                        <template #selection>
-                          <!-- for valid space -->
-                        </template>
+                        <!-- for valid space -->
+                        <template #selection></template>
                         <template #prepend-item>
                           <v-text-field
                             v-model="searchUserText"
@@ -742,14 +742,13 @@
                         :items="filteredTags"
                         :label="$t(sharedMessages.selectPlease)"
                         multiple
+                        hide-details
                         item-value="uuid"
                         item-text="name"
                         return-object
                       >
-                        <template #selection>
-                          <!-- for valid space -->
-                        </template>
-                        <!-- for search place holder -->
+                        <!-- for valid space -->
+                        <template #selection></template>
                         <template #prepend-item>
                           <v-text-field
                             v-model="searchTagText"
@@ -784,13 +783,12 @@
                         item-value="uuid"
                         item-text="name"
                         :label="$t(sharedMessages.selectPlease)"
+                        hide-details
                         multiple
                         return-object
                       >
-                        <template #selection>
-                          <!-- for valid space -->
-                        </template>
-                        <!-- for search place holder -->
+                        <!-- for valid space -->
+                        <template #selection></template>
                         <template #prepend-item>
                           <v-text-field
                             v-model="searchDepartmentText"
@@ -2267,5 +2265,11 @@ ul.checklist-info {
   word-break: break-word;
   line-height: 1.6;
   margin-bottom: 0;
+}
+
+.v-text-field__details {
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 </style>
