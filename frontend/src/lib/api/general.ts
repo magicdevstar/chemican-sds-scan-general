@@ -423,6 +423,13 @@ export const generalApi = {
     );
   },
 
+  async downloadPdfCount(token: string, companyId: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/download/pdf_count`,
+      authHeaders(token)
+    );
+  },
+
   async downloadCompanySdsesPDF(
     token: string,
     companyId: string,
