@@ -704,7 +704,7 @@
                         multiple
                         return-object
                       >
-                        <template #selection="data">
+                        <template #selection>
                           <!-- for valid space -->
                         </template>
                         <template #prepend-item>
@@ -746,7 +746,7 @@
                         item-text="name"
                         return-object
                       >
-                        <template #selection="data">
+                        <template #selection>
                           <!-- for valid space -->
                         </template>
                         <!-- for search place holder -->
@@ -787,7 +787,7 @@
                         multiple
                         return-object
                       >
-                        <template #selection="data">
+                        <template #selection>
                           <!-- for valid space -->
                         </template>
                         <!-- for search place holder -->
