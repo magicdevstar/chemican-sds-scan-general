@@ -422,13 +422,15 @@ def request_dynamic_list(
 
         # Asanaにタスクを作成
         asana_task_url = "Error：詳細を確認してください"
+        
+        # 変数の定義をtryブロックの外に移動
+        department_names = []
+        for d in current_user.departments:
+            department_names.append(d.name)
+        
+        law_regulation = "\n".join(body.law_regulation_text)
+        
         try:
-            department_names = []
-            for d in current_user.departments:
-                department_names.append(d.name)
-            
-            law_regulation = "\n".join(body.law_regulation_text)
-            
             task = create_checklist_request_task(
                 company_name=body.company_name,
                 user_name=f"{current_user.last_name} {current_user.first_name}",
@@ -456,13 +458,9 @@ def request_dynamic_list(
             )
 
         # Slackにも通知を送信
-        department_names = []
-        for d in current_user.departments:
-            department_names.append(d.name)
-        law_regulation = "\n".join(body.law_regulation_text)
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_DYNAMIC_LIST,
-            text=f"チェックリストの作成リクエストがありました\n企業名: {body.company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {' / '.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\nAsana URL: {asana_task_url}\n\nリスト名: {name}\n詳細: {body.description}\n対象法令/細則: {law_regulation}",  # noqa
+            text=f"チェックリストの作成リクエストがありました\n企業名: {body.company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {' / '.join(department_names)}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nAsana URL: {asana_task_url}\n\nリスト名: {name}\n詳細: {body.description}\n対象法令/細則: {law_regulation}",  # noqa
         )
 
         return dynamic_list
