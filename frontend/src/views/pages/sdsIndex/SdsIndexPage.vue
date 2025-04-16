@@ -110,6 +110,7 @@
         :is-uploadable="isUploadable"
         :total-changed-number="totalChangedNumber"
         :upload-process-number="uploadProcessNumber"
+        :pdf-download-count="pdfDownloadCount"
         :fetch-sdses-process-string="fetchSdsesProcessString"
         :reset-selected-sdses="resetSelectedSdses"
         :is-selected-all-sdses="isSelectedAllSdses"
@@ -416,6 +417,7 @@ export default defineComponent({
       total,
       pdfBlob,
       wholeSds,
+      pdfDownloadCount,
       fetchCompanySds,
       fetchCompanySdses,
       fetchSdsPdf,
@@ -425,6 +427,7 @@ export default defineComponent({
       deleteCompanySdses,
       downloadSelectedSdsesCSV,
       uploadSelectedSdsesCSV,
+      fetchDownloadPdfCount,
       downloadSelectedSdsesPDF,
     } = useSdsComposable();
     const { users, getCompanyUsers } = useUserComposable();
@@ -1649,6 +1652,7 @@ export default defineComponent({
         await getCompanyUsers();
         await getCompanyTag();
         await fetchCompanyExportOperations(readCompanyId(store));
+        await fetchDownloadPdfCount({ companyId: readCompanyId(store) });
 
         const uuid = router.currentRoute.query.uuid;
         if (uuid && typeof uuid === 'string') {
@@ -1693,6 +1697,7 @@ export default defineComponent({
       isSelectedAllSdses,
       isSelectedIndeterminateSdses,
       isSelectedWholeSdses,
+      pdfDownloadCount,
       toggleSelectedSds,
       toggleAllSelectedSdses,
       toggleWholeSelectedSdses,
