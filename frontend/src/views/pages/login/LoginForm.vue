@@ -14,12 +14,11 @@
     <p class="mb-0">{{ $t(sharedMessages.password) }}</p>
     <v-text-field
       id="password"
-      :rules="[required, isRightLengthPasswordForLogin]"
+      :rules="[required]"
       name="password"
       data-cy="password-input"
       :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
       :type="showPassword ? 'text' : 'password'"
-      :hint="$t(sharedMessages.passwordFormatInfoLogin)"
       outlined
       dense
       @keydown.enter="submit"
@@ -32,7 +31,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { isRightLengthPasswordForLogin, required } from '@/lib/rule';
+import { required } from '@/lib/rule';
 import sharedMessages from '@/lib/shared-messages';
 
 defineProps<{

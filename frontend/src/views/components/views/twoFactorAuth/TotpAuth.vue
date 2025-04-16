@@ -1,10 +1,5 @@
 <template>
   <v-col class="totp-auth-board">
-    <!-- Error Alert -->
-    <v-row v-if="errorAlert" class="error-row">
-      <v-alert type="error" class="error-alert">{{ errorAlert }}</v-alert>
-    </v-row>
-
     <!-- Step 1: Add TOTP -->
     <v-row v-if="currentStep === 'add'" class="totp-setup">
       <span class="instruction-text">{{ $t(m.addStepInstruction) }}</span>
@@ -51,6 +46,11 @@
           @keydown="handleKeydownOtp"
         ></v-otp-input>
       </div>
+
+      <!-- Error Alert -->
+      <v-alert v-if="errorAlert" type="error" class="error-alert">{{
+        errorAlert
+      }}</v-alert>
 
       <div class="button-container">
         <v-btn
@@ -168,6 +168,7 @@ const currentStep = ref<AddTotpSteps>('add');
 const totpUri = ref<string | null>(null);
 const totpSecret = ref<string | null>(null);
 const totpCode = ref('');
+const totpInput = ref(null);
 const verificationPending = ref(false);
 const errorAlert = ref('');
 const showLogoutConfirmDialog = ref(false);
@@ -192,7 +193,7 @@ const createTotp = async () => {
       }
       backupCodes.value = codeRes.codes;
     } else {
-      errorAlert.value = $t(getMessageKeyByClerkError(error));
+      errorAlert.value = getMessageKeyByClerkError(error);
     }
   }
 };
@@ -207,8 +208,11 @@ const submitIfComplete = () => {
 };
 
 const handleKeydownOtp = (event: KeyboardEvent) => {
-  const charCode = event.charCode ? event.charCode : event.keyCode;
-  if (charCode < 48 || charCode > 57) {
+  const allowedKeys = ['Backspace', 'Delete'];
+  const isDigit = /^\d$/.test(event.key);
+  const isProcessKey = event.key === 'Process' || event.key === 'Unidentified';
+
+  if ((!isDigit && !allowedKeys.includes(event.key)) || isProcessKey) {
     event.preventDefault();
   }
 };
@@ -258,8 +262,9 @@ const verifyTotpCode = async () => {
     currentStep.value = 'backupcodes';
   } catch (error) {
     console.error(error);
+    totpInput.value?.focus();
     errorAlert.value =
-      $t(getMessageKeyByClerkError(error)) || $t(sharedMessages.tfaInvalidCode);
+      getMessageKeyByClerkError(error) || $t(sharedMessages.tfaInvalidCode);
   } finally {
     verificationPending.value = false;
   }
@@ -317,7 +322,7 @@ createTotp();
 
 .totp-auth-board {
   max-width: 500px;
-  margin: 0 auto;
+  margin: 40px auto;
   justify-content: center;
   display: flex;
   flex-direction: column;
@@ -428,9 +433,6 @@ createTotp();
   flex: 0;
 }
 .error-alert {
-  margin-top: 10px;
-}
-.error-row {
-  flex: 0 0 auto;
+  margin: 0;
 }
 </style>

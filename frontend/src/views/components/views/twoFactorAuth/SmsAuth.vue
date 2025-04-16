@@ -320,11 +320,11 @@ const submitIfComplete = () => {
 };
 
 const handleKeydownOtp = (event: KeyboardEvent) => {
-  const charCode = event.charCode ? event.charCode : event.keyCode;
-  if (charCode < 48 || charCode > 57) {
-    event.preventDefault();
-  }
-  if (event.key === 'Process' || event.key === 'Unidentified') {
+  const allowedKeys = ['Backspace', 'Delete'];
+  const isDigit = /^\d$/.test(event.key);
+  const isProcessKey = event.key === 'Process' || event.key === 'Unidentified';
+
+  if ((!isDigit && !allowedKeys.includes(event.key)) || isProcessKey) {
     event.preventDefault();
   }
 };
@@ -363,7 +363,7 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 .phone-auth-board {
-  margin-top: 14vh;
+  margin: 40px auto;
   display: flex;
   flex-direction: column;
   flex-direction: column;

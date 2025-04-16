@@ -86,7 +86,7 @@ const moveToRecoveryCode = () => {
 <style scoped lang="scss">
 .auth-setup {
   display: flex;
-  height: 100vh;
+  min-height: 100vh;
   font-family: Arial, sans-serif;
 }
 
