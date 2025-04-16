@@ -1589,6 +1589,7 @@ export default defineComponent({
             keyword_list: keywordList.value,
           },
         }),
+        fetchDownloadPdfCount({ companyId: readCompanyId(store) }),
       ]);
     };
 
@@ -1652,7 +1653,6 @@ export default defineComponent({
         await getCompanyUsers();
         await getCompanyTag();
         await fetchCompanyExportOperations(readCompanyId(store));
-        // await fetchDownloadPdfCount({ companyId: readCompanyId(store) });
 
         const uuid = router.currentRoute.query.uuid;
         if (uuid && typeof uuid === 'string') {
