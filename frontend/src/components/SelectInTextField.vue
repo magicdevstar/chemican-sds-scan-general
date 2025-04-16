@@ -97,12 +97,20 @@ const filteredOptions = computed(() =>
   )
 );
 
-const selectedItems = computed(() =>
-  // NOTES: If use include(), got type error "argument of type string | number is not assignable to parameter of type never"
-  props.options.filter((option) =>
-    props.selectedValues.some((v: string | number) => v === option.value)
-  )
-);
+const selectedItems = computed(() => {
+  const alreadyIncludedValues = new Set<string | number>();
+  return props.options.filter((option) => {
+    const isSelected = props.selectedValues.some(
+      (v: string | number) => v === option.value
+    );
+    const isDuplicate = alreadyIncludedValues.has(option.value);
+    if (isSelected && !isDuplicate) {
+      alreadyIncludedValues.add(option.value);
+      return true;
+    }
+    return false;
+  });
+});
 
 const handleDeleteClick = (value: string | number) => {
   // NOTES: expected string[] | number[] type but filter method returns (string | number)[] type so cast it
