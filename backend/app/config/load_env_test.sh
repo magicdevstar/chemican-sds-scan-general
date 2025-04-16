@@ -75,3 +75,4 @@ export ACCESS_LOG_PUBSUB_TOPIC_ID=$(gcloud secrets versions access latest --secr
 export DOCUMENT_REQUEST_URL=$(gcloud secrets versions access latest --secret="DOCUMENT_REQUEST_URL")
 
 export CLERK_SECRET_KEY=mocked
+export CLERK_JWKS_PUBLIC_KEY=mocked

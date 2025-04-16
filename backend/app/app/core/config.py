@@ -125,6 +125,7 @@ class Settings(BaseSettings):
     DOCUMENT_REQUEST_URL: Optional[str] = None
 
     CLERK_SECRET_KEY: str
+    CLERK_JWKS_PUBLIC_KEY: str
 
 
 settings = Settings()

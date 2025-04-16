@@ -8,6 +8,7 @@ clerk = Clerk(bearer_auth=settings.CLERK_SECRET_KEY)
 
 auth_request_options = AuthenticateRequestOptions(
     authorized_parties=[settings.ORIGIN_URL],
+    jwt_key=settings.CLERK_JWKS_PUBLIC_KEY,
 )
 
 
