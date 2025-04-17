@@ -78,7 +78,7 @@ export const useSdsesExport = () => {
 
   const exportSdses = async (
     selectedSdses: Sds[],
-    params: SdsFilters,
+    params: SdsFilters
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ): Promise<AxiosResponse<string, any>> => {
     if (!exportFileType.value) {
