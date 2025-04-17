@@ -3022,7 +3022,7 @@ def test_get_company_sds_export(
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses/export",
         headers=user_info["token_headers"],
-        json=[body],
+        json=body,
     )
     assert r.status_code == expected_status
 
@@ -3069,7 +3069,7 @@ def test_get_company_sds_create_simple_export(
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses/export",
         headers=user_info["token_headers"],
-        json=[body],
+        json=body,
     )
     assert r.status_code == expected_status
 
