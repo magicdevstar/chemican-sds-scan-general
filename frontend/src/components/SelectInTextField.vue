@@ -98,18 +98,9 @@ const filteredOptions = computed(() =>
 );
 
 const selectedItems = computed(() => {
-  const alreadyIncludedValues = new Set<string | number>();
-  return props.options.filter((option) => {
-    const isSelected = props.selectedValues.some(
-      (v: string | number) => v === option.value
-    );
-    const isDuplicate = alreadyIncludedValues.has(option.value);
-    if (isSelected && !isDuplicate) {
-      alreadyIncludedValues.add(option.value);
-      return true;
-    }
-    return false;
-  });
+  return props.selectedValues.map((v: string | number) =>
+    props.options.find((option) => v === option.value)
+  );
 });
 
 const handleDeleteClick = (value: string | number) => {
