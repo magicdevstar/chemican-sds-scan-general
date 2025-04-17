@@ -25,6 +25,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
+from app.utils.hubspot import save_utm_properties_if_first_time
 
 
 router = APIRouter()
@@ -40,6 +41,11 @@ class SendDocumentBody(BaseModel):
     company_name: str = Field(..., min_length=1)
     email: EmailStr = Field(...)
     g_recaptcha_response: str = Field(...)
+    utm_source: Optional[str] = Field(default=None)
+    utm_medium: Optional[str] = Field(default=None)
+    utm_campaign: Optional[str] = Field(default=None)
+    utm_term: Optional[str] = Field(default=None)
+    utm_content: Optional[str] = Field(default=None)
 
     @field_validator("first_name")
     def first_name_validator(cls, value):
@@ -108,6 +114,19 @@ async def inquiry_document(
                     contact_id=contact_id,
                     properties=properties
                 )
+
+            contact = await save_utm_properties_if_first_time(
+                contact=contact,
+                email=body.email,
+                contact_id=contact_id,
+                utm_values={
+                    "utm_source": body.utm_source,
+                    "utm_medium": body.utm_medium,
+                    "utm_campaign": body.utm_campaign,
+                    "utm_term": body.utm_term,
+                    "utm_content": body.utm_content,
+                }
+            )
             hubspot_url = (
                 f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
             )
@@ -132,6 +151,19 @@ async def inquiry_document(
                     contact = api_update_contact_status(
                         contact_id=contact_id, status="PAPER"
                     )
+
+                contact = await save_utm_properties_if_first_time(
+                    contact=contact,
+                    email=body.email,
+                    contact_id=contact_id,
+                    utm_values={
+                        "utm_source": body.utm_source,
+                        "utm_medium": body.utm_medium,
+                        "utm_campaign": body.utm_campaign,
+                        "utm_term": body.utm_term,
+                        "utm_content": body.utm_content,
+                    }
+                )
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
