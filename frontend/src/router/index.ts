@@ -109,10 +109,7 @@ const router = new Router({
         {
           path: 'inquiry',
           name: 'inquiry',
-          component: () =>
-            import(
-              /* webpackChunkName: "login" */ '../views/pages/inquiry/InquiryPage.vue'
-            ),
+          beforeEnter: redirectToChemicanLP('contact'),
         },
         {
           path: 'en/contact',
