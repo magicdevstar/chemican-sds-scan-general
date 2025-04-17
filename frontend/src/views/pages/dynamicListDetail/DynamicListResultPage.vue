@@ -318,7 +318,6 @@
                     {{ tag.name }}
                   </v-chip>
                 </div>
-                <!-- here is the chip of upper side panel -->
                 <div
                   v-if="filterCriteria.departments.length"
                   class="d-flex align-center justify-content-start mb-1"
@@ -1082,7 +1081,6 @@ export default defineComponent({
     const statusIdList = ref<Array<number>>([...StatusId.values()]);
     const dynamicList = ref<DynamicList>({ ...NewDynamicList });
     const uploadedTotal = ref<number>(0);
-    // for get filter total count
     const filteredItemCount = ref<number>(0);
     const lastCount = ref<number>(0);
     const companyFiles = ref<Sds[]>([]);
@@ -1166,7 +1164,6 @@ export default defineComponent({
         filterCriteria.value.createdAtEndDate ||
         filterCriteria.value.updatedAtStartDate ||
         filterCriteria.value.updatedAtEndDate ||
-        // add isNewSds and isNewCheckList
         filterCriteria.value.isNewSds ||
         filterCriteria.value.isNewChecklist
       );
@@ -1186,7 +1183,6 @@ export default defineComponent({
       filterCriteria.value.createdAtEndDate = '';
       filterCriteria.value.updatedAtStartDate = '';
       filterCriteria.value.updatedAtEndDate = '';
-      // add isNewSds and isNewCheckList
       filterCriteria.value.isNewSds = false;
       filterCriteria.value.isNewChecklist = false;
       tempfilterCriteria.value = { ...filterCriteria.value };
@@ -1554,7 +1550,6 @@ export default defineComponent({
       });
       if (res) {
         total.value = res.data.total;
-        // for total count filter
         filteredItemCount.value = res.data.length;
         companyFiles.value.splice(0);
         companyFiles.value.push(
@@ -1690,7 +1685,6 @@ export default defineComponent({
     const applyFilters = async (): Promise<void> => {
       resetPagenation();
       fetchDynamicListResults();
-      // cancelFilters();
     };
 
     const setFilters = async (): Promise<void> => {

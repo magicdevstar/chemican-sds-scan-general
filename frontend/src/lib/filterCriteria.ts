@@ -16,7 +16,6 @@ export interface DynamicListResultFilterCriteria {
   updatedAtStartDate?: string;
   updatedAtEndDate?: string;
   isNew?: boolean;
-  // add the status of isNewSds and isNewChecklist
   isNewChecklist?: boolean;
   isNewSds?: boolean;
 }
