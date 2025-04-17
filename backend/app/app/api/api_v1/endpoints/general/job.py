@@ -166,15 +166,13 @@ def periodic_export_task(
                 return
 
         # エクスポート処理の呼び出し
-        status_id_list = [StatusId.SECOND_CHECK_DONE]
-        sdses = crud.sds.get_sdses(  # TODO: Too slow
+        sds_ids = crud.sds.get_sds_ids_for_export(
             db,
             company_id=company_id,
-            status_id_list=status_id_list,
+            status_id_list=[StatusId.SECOND_CHECK_DONE],
             is_order_by_desc=True,
-            limit=None,
         )
-        sds_uuid_list = [to_export_sds.uuid for to_export_sds in sdses]
+        sds_uuid_list = [sds_id for sds_id in sds_ids]
         error_message = export_sds(
             background_tasks,
             db,
