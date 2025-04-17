@@ -91,8 +91,6 @@ class ExportCompanySdsesBody(BaseSchema):
         None  # エクスポート文字コード。「shift-jis」か「utf-8」
     )
     sds_uuid_list: Optional[List[str]] = None  # エクスポート対象SDSのUUID一覧
-    is_whole_sdses: Optional[bool] = False
-    is_selected_whole_sdses: Optional[bool] = False
 
     # Filter
     keyword_list: Optional[List[str]] = []

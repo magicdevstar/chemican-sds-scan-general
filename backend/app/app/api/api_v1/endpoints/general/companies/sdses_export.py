@@ -10,6 +10,7 @@ from app.api import deps
 from app.constant.enum import PlanId, StatusId
 from app.core.config import settings
 from app.models.company import Company
+from app.models.sds import Sds
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.schemas.company import ExportCompanySdsesBody
@@ -223,8 +224,8 @@ def export_sdses_task(
     body: ExportCompanySdsesBody,
 ):
     """エクスポート対象のSDSを検索し、SDSエクスポート処理を呼び出す
-    ただし、sds_uuid_listが指定されている場合は、それらをエクスポート対象とする。
-    この関数はバックグラウンドタスクとして実行され、エクスポート処理を非同期で行います。
+    ただし、sds_uuid_listが指定されている場合は、検索を行わない。
+    この関数はバックグラウンドタスクとして実行され、エクスポート処理を非同期で行う。
 
     Args:
         background_tasks (BackgroundTasks): バックグラウンドタスク
@@ -236,41 +237,28 @@ def export_sdses_task(
         body (ExportCompanySdsesBody): エクスポート設定の指定と絞り込み条件
     """
     try:
-        status_id_list = [StatusId.SECOND_CHECK_DONE]
         if sds_uuid_list is None or len(sds_uuid_list) == 0:
-            # Export selected SDS list
-            if body.is_whole_sdses:
-                sdses = crud.sds.get_sdses(
-                    db,
-                    company_id=company_id,
-                    status_id_list=status_id_list,
-                    is_order_by_desc=True,
-                    limit=None,
-                )
-            # Export All SDS with filter
-            else:
-                sdses = crud.sds.get_sdses(
-                    db,
-                    limit=None,
-                    keyword_list=body.keyword_list,
-                    company_id=company_id,
-                    status_id_list=status_id_list,
-                    manufacturer_name=body.manufacturer_name,
-                    sds_name=body.sds_name,
-                    product_name=body.product_name,
-                    product_code=body.product_code,
-                    revised_at_start_date=body.revised_at_start_date,
-                    revised_at_end_date=body.revised_at_end_date,
-                    created_at_start_date=body.created_at_start_date,
-                    created_at_end_date=body.created_at_end_date,
-                    user_id_list=body.user_id_list,
-                    department_id_list=body.department_id_list,
-                    tag_id_list=body.tag_id_list,
-                    dynamic_list_id_list=body.dynamic_list_id_list,
-                    is_order_by_desc=True,
-                    is_latest_only=body.is_latest_only,
-                )
-            sds_uuid_list = [to_export_sds.uuid for to_export_sds in sdses]
+            sds_ids = crud.sds.get_sds_ids_for_export(
+                db,
+                company_id=company_id,
+                keyword_list=body.keyword_list,
+                status_id_list=body.status_id_list,
+                manufacturer_name=body.manufacturer_name,
+                sds_name=body.sds_name,
+                product_name=body.product_name,
+                product_code=body.product_code,
+                revised_at_start_date=body.revised_at_start_date,
+                revised_at_end_date=body.revised_at_end_date,
+                created_at_start_date=body.created_at_start_date,
+                created_at_end_date=body.created_at_end_date,
+                user_id_list=body.user_id_list,
+                department_id_list=body.department_id_list,
+                tag_id_list=body.tag_id_list,
+                dynamic_list_id_list=body.dynamic_list_id_list,
+                is_order_by_desc=True,
+                is_latest_only=body.is_latest_only,
+            )
+            sds_uuid_list = [sds_id for sds_id in sds_ids]
 
         return export_sds(
             background_tasks,
@@ -371,11 +359,19 @@ async def export_sdses(
     try:
         to_export_sds_uuid_list = []
         # Export selected SDS list
-        if body.sds_uuid_list and not body.is_selected_whole_sdses:
+        if body.sds_uuid_list is not None and len(body.sds_uuid_list) > 0:
+            query = (
+                db.query(Sds.uuid, Sds.name, Sds.status_id)
+                .filter(Sds.deleted_at.is_(None))
+                .filter(Sds.uuid.in_(body.sds_uuid_list))
+                .order_by(Sds.created_at.desc(), Sds.id.asc())
+            )
             sdses = crud.sds.get_sdses_by_uuid(
                 db=db,
                 uuid_list=body.sds_uuid_list,
+                query=query,
             )
+
             # 分析完了のみエクスポート可
             denied_sds_list = []
             for sds in sdses:

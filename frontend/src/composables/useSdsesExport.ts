@@ -68,7 +68,7 @@ export const useSdsesExport = () => {
               filterParams.statusGroupId.includes(statusId.groupId)
             )
             .map((statusId) => statusId.value)
-        : StatusId.values(),
+        : undefined,
     user_id_list: filterParams.assigneeUsers,
     department_id_list: filterParams.departmentUuids,
     tag_id_list: filterParams.tagIds,
@@ -79,7 +79,6 @@ export const useSdsesExport = () => {
   const exportSdses = async (
     selectedSdses: Sds[],
     params: SdsFilters,
-    is_selected_whole_sdses?: boolean
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ): Promise<AxiosResponse<string, any>> => {
     if (!exportFileType.value) {
@@ -87,14 +86,11 @@ export const useSdsesExport = () => {
       throw new Error('ファイル形式を指定してください');
     }
     const selectedSdsesUuid = selectedSdses.map((sds) => sds.uuid);
-    const is_whole_sdses = exportSdsesTarget.value === 'all' ? true : false;
 
     return await dispatchExportSdses(store, {
       companyId: readCompanyId(store),
       data: {
         ...params,
-        is_selected_whole_sdses,
-        is_whole_sdses: is_whole_sdses,
         export_type: exportSdsesType.value,
         file_format: exportFileType.value,
         export_format: exportSdsesFormat.value,
