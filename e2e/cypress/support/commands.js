@@ -1,16 +1,69 @@
 import '@testing-library/cypress/add-commands';
 import 'cypress-iframe';
+import Mustache from 'mustache';
+
+const interpolatedIntercept = (opts, data) => {
+  const { fixture, ...interceptOpts } = opts;
+  cy.log(fixture);
+  return cy.fixture(fixture).then((template) => {
+    const out = Mustache.render(JSON.stringify(template), data);
+    return cy.intercept(interceptOpts, JSON.parse(out));
+  });
+};
 
 // Custom command to login to the application programmatically
-Cypress.Commands.add('login', (url = '/#/dashboard/sds/upload') => {
-  cy.visit(url);
-  cy.clerkSignIn({
-    strategy: 'password',
-    identifier: 'test+clerk_test@example.com',
-    password: 'Test1!Test1!',
-  });
-  cy.reload();
-});
+Cypress.Commands.add(
+  'login',
+  ({
+    url = '/#/dashboard/sds/upload',
+    email = 'test+client@example.com',
+    userId = 'b9c2523b-b135-4e59-bba0-ed7d8f77e0e3',
+    companyId = 'b9c2523b-b135-4e59-bba0-ed7d8f77e0e3',
+    password = 'Test1!Test1!',
+    interceptOpts = {},
+  } = {}) => {
+    if (process.env.E2E_USE_ACTUAL_CLERK_LOGIN) {
+      cy.clerkSignIn({
+        strategy: 'password',
+        identifier: email,
+        password,
+      });
+    } else {
+      const vars = { email, userId, companyId };
+      cy.mockBackendAuthentication(email);
+      interpolatedIntercept(
+        {
+          method: 'GET',
+          url: 'https://*.clerk.accounts.dev/v1/client*',
+          fixture: '2fa/client.json',
+          ...interceptOpts,
+        },
+        vars
+      );
+      interpolatedIntercept(
+        {
+          method: 'POST',
+          url: 'https://*.clerk.accounts.dev/v1/client/sessions/*/tokens/with_external_id*',
+          fixture: '2fa/session-token.json',
+          ...interceptOpts,
+        },
+        vars
+      );
+      interpolatedIntercept(
+        {
+          method: 'POST',
+          url: 'https://*.clerk.accounts.dev/v1/client/sessions/*/touch*',
+          fixture: '2fa/touch.json',
+          ...interceptOpts,
+        },
+        vars
+      );
+    }
+    if (url !== null) {
+      cy.visit(url);
+    }
+  }
+);
 
 // This is a custom command to find an element by its text content.
 // It is useful when you want to find an element that is broken up into
@@ -177,14 +230,13 @@ Cypress.Commands.add('mockBackendAuthentication', (email) => {
       }
     );
   } else {
-    cy.log(
-      'Mocking backend clerk authentication to test+clerk_test@example.com'
-    );
+    cy.log('Mocking backend clerk authentication to test+client@example.com');
     cy.setBackendMocks({
       'app.core.auth.get_auth': {
         is_signed_in: true,
         payload: {
-          userId: '046d7f30-60fb-4c84-b252-bb74b93286ac',
+          userId: 'b9c2523b-b135-4e59-bba0-ed7d8f77e0e3',
+          __plain: true,
         },
       },
     });

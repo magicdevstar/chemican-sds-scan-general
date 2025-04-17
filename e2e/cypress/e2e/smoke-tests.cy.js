@@ -60,34 +60,29 @@ describe('Smoke Tests', () => {
     // Read the mail and extract the initial password to do the first login
     cy.getEmailText().then((emailText) => {
       cy.log('Email text:', emailText);
-      // Extract the password reset URL from the Email, finding:
-      // <b>Initial Password:</b> {}<br>
-      // or <b>初期パスワード:</b> {}<br>
-      cy.decodeEscapedCharacter(emailText).then((unescaped) => {
-        // Extract password from the email text
-        const passwordMatch = unescaped.match(/(?:Your initial password is: |初期パスワード: )(.*?)(?:<br>|$)/);
-        const password = passwordMatch ? passwordMatch[1] : null;
-        if (!password) {
-          throw new Error('Could not extract password from email');
-        }
-        cy.log(`Extracted password: ${password}`);
+      // Extract the password reset URL from the Email
+      const password = emailText.match(/<b>初期パスワード:<\/b> (.*)<br>/)[1];
+      const activationLink = emailText.match(
+        /[a-zA-Z0-9:/]*\/#\/signup\/activation\?token=[A-Za-z0-9._-]+/
+      )[0];
+      cy.log(`Extracted password: ${password}`);
+      cy.log(`Activation link: ${activationLink}`);
 
-        // Activate the user programmatically by updating the database
-        cy.runSql(
-          `UPDATE "user" SET "is_active" = TRUE WHERE "email" = '${email}';`
-        ).then(() => {
-          cy.log(`User ${email} activated directly in database`);
+      // Visit the activation link
+      cy.visit(activationLink);
+      cy.findByTextContent(/アカウント登録完了しました！/).should('be.visible');
+      cy.log(`User ${email} activated successfully`);
 
-          // Verify the signup was successful, by attempting to log in
-          cy.visit('/#/login');
-          cy.findByTextElementThatActsAsLabel('メールアドレス').type(email);
-          cy.findByTextElementThatActsAsLabel('パスワード').type(password);
-          cy.findByRole('button', { name: /ログイン/ }).click();
+      // Verify the signup was successful, by attempting to log in
+      // Since we're mocking the Clerk user creation, we can only
+      // login programmatically to bypass the clerk user retrieval.
+      // Still the next section confirms that the user has been
+      // successfully created in the Chemican database.
+      cy.login({ email });
+      cy.reload();
 
-          // Verify navigation to SDS Index page or a known post-login element
-          cy.findByTextContent(/SDS登録時の注意事項/).should('be.visible');
-        });
-      });
+      // Verify navigation to SDS Index page or a known post-login element
+      cy.findByTextContent(/SDS登録時の注意事項/).should('be.visible');
     });
   });
 
@@ -139,19 +134,12 @@ describe('Smoke Tests', () => {
       'loginRequest'
     );
     cy.visit('/#/login');
-    cy.findByTextElementThatActsAsLabel('メールアドレス').type(
-      'test+client@example.com'
-    );
-<<<<<<< HEAD
-    cy.findByTextElementThatActsAsLabel('パスワード').type('Test2!Test2!');
-=======
     cy.findByTextElementThatActsAsLabel('メールアドレス').type(emailAddress);
 
     // WARNING: Since the Clerk password update was mocked, we need to use the old password.
     // This last bit does hence not represent a true end-to-end test case. However, since there
     // is no way to idempotently reset the Clerk password, we currently have no other choice.
     cy.findByTextElementThatActsAsLabel('パスワード').type('Test1!Test1!');
->>>>>>> 5208e2634 (♻️ Refactor E2Es to work with new Clerk authentication)
     cy.findByRole('button', { name: /ログイン/ }).click();
 
     // Verify navigation to SDS Index page or a known post-login element
@@ -159,6 +147,8 @@ describe('Smoke Tests', () => {
   });
 
   it('logs in and checks the dashboard', () => {
+    // NOTE: This test tests against the actual Clerk test environment.
+    // All other tests mock the authentication to minimize side effects.
     cy.visit('/#/login');
 
     // Enter login credentials
@@ -173,8 +163,24 @@ describe('Smoke Tests', () => {
   });
 
   it('logs in with 2FA and checks the dashboard', () => {
-    // Start test
     cy.visit('/#/login');
+
+    if (!process.env.E2E_USE_ACTUAL_CLERK_LOGIN) {
+      // Set up the Clerk mocks for 2FA
+      cy.intercept('POST', 'https://*.clerk.accounts.dev/v1/client/sign_ins*', {
+        fixture: '2fa/sign-ins.json',
+      });
+      cy.intercept(
+        'POST',
+        'https://*.clerk.accounts.dev/v1/client/sign_ins/*/prepare_second_factor*',
+        { fixture: '2fa/prepare-second-factor.json' }
+      );
+      cy.intercept(
+        'POST',
+        'https://*.clerk.accounts.dev/v1/client/sign_ins/*/attempt_second_factor*',
+        { fixture: '2fa/attempt-second-factor.json' }
+      );
+    }
 
     // Enter login credentials
     cy.findByTextElementThatActsAsLabel('メールアドレス').type(
@@ -185,6 +191,9 @@ describe('Smoke Tests', () => {
 
     // Verify the 2FA page is displayed
     cy.findByTextContent(/二要素認証/).should('be.visible');
+
+    // Set login intercepts
+    cy.login({ url: null });
 
     // Switch to phone code method
     cy.findByRole('button', { name: /SMSコードを使う/ }).click();
@@ -199,12 +208,17 @@ describe('Smoke Tests', () => {
     cy.findByTextContent(/SDS登録時の注意事項/, { timeout: 20000 }).should(
       'be.visible'
     );
-
-    cy.clerkSignOut();
   });
 
   it('logs out correctly', () => {
-    cy.login();
+    cy.login({ interceptOpts: { times: 1 } }); // Only mock once, so the logout can be tested after the refresh
+
+    if (!process.env.E2E_USE_ACTUAL_CLERK_LOGIN) {
+      // Mock the logout request
+      cy.intercept('POST', 'https://*.clerk.accounts.dev/v1/client/sessions*', {
+        statusCode: 200,
+      });
+    }
 
     // Click the logout button
     cy.get('button[data-cy="user-menu-button"]').click();
@@ -248,7 +262,6 @@ describe('Smoke Tests', () => {
     });
     cy.findByText('基本情報').click();
     cy.findByTextElementThatActsAsLabel('企業名').should('be.visible');
-    cy.pause();
 
     // Navigate to the whitelist IPs page
     cy.get('button[data-cy="user-menu-button"]').click();
@@ -327,7 +340,7 @@ describe('Smoke Tests', () => {
   });
 
   it('handles basic checklist page functionality', () => {
-    cy.login('/#/dashboard/dynamic/list');
+    cy.login({ url: '/#/dashboard/dynamic/list' });
 
     // Verify key elements on Dynamic List page
     cy.findByTextContent(/リスト作成/).should('be.visible');
@@ -358,13 +371,18 @@ describe('Smoke Tests', () => {
   });
 
   it('handles basic SDS list functionality', () => {
+    // Mock the clerk user retrieval which is used to decorate
+    // the company users response with TFA info.
+    cy.setBackendMocks({
+      'app.core.auth.get_clerk_users_by_uuid': [],
+    });
     // Set up SDS list request interception, so we can wait for it
     cy.intercept(
       'GET',
       new RegExp('http://localhost:8000/api/v1/companies/.*/sdses')
     ).as('sdsListRequest');
 
-    cy.login('/#/dashboard/sds/index');
+    cy.login({ url: '/#/dashboard/sds/index' });
 
     // Verify key elements on SDS List page
     cy.findByTextContent(/SDS一覧/).should('be.visible');
@@ -452,7 +470,13 @@ describe('Smoke Tests', () => {
   });
 
   it('allows SDS list export', () => {
-    cy.login('/#/dashboard/sds/index');
+    // Mock the clerk user retrieval which is used to decorate
+    // the company users response with TFA info.
+    cy.setBackendMocks({
+      'app.core.auth.get_clerk_users_by_uuid': [],
+    });
+
+    cy.login({ url: '/#/dashboard/sds/index' });
 
     // Intercept the export request so we can wait for it
     cy.intercept(
@@ -495,6 +519,12 @@ describe('Smoke Tests', () => {
   });
 
   it('correctly displays the single SDS drawer', () => {
+    // Mock the clerk user retrieval which is used to decorate
+    // the company users response with TFA info.
+    cy.setBackendMocks({
+      'app.core.auth.get_clerk_users_by_uuid': [],
+    });
+
     // Intercept the PDF request since it requires google cloud storage
     cy.readFile('cypress/fixtures/files/ethanol.pdf', 'base64').then((pdf) => {
       cy.intercept(
@@ -508,7 +538,7 @@ describe('Smoke Tests', () => {
       ).as('pdfRequest');
     });
 
-    cy.login('/#/dashboard/sds/index');
+    cy.login({ url: '/#/dashboard/sds/index' });
 
     // Click the first item and verify the drawer content
     cy.findByTextContent(/07033250\.pdf/).click();
@@ -530,7 +560,13 @@ describe('Smoke Tests', () => {
   });
 
   it('handles basic checklist page functionality', () => {
-    cy.login('/#/dashboard/dynamic/list');
+    // Mock the clerk user retrieval which is used to decorate
+    // the company users response with TFA info.
+    cy.setBackendMocks({
+      'app.core.auth.get_clerk_users_by_uuid': [],
+    });
+
+    cy.login({ url: '/#/dashboard/dynamic/list' });
 
     cy.findByText(
       /安衛法 \| 労安法の規制対象物質を含む可能性のあるSDS/
@@ -542,7 +578,7 @@ describe('Smoke Tests', () => {
   });
 
   it('displays the company info correctly', () => {
-    cy.login('/#/dashboard/company');
+    cy.login({ url: '/#/dashboard/company' });
 
     cy.findByText('基本情報').click();
 
@@ -581,7 +617,7 @@ describe('Smoke Tests', () => {
   });
 
   it('handles basic IP whitelisting functionality', () => {
-    cy.login('/#/security/ip_address_restriction');
+    cy.login({ url: '/#/security/ip_address_restriction' });
 
     // Verify the whitelist IPs Page
     cy.findByText(/ホワイトIPリストの追加/).should('be.visible');
@@ -611,7 +647,7 @@ describe('Smoke Tests', () => {
   });
 
   it('handles basic department management functionality', () => {
-    cy.login('/#/dashboard/company/departments');
+    cy.login({ url: '/#/dashboard/company/departments' });
 
     // Verify the department management page
     cy.findByText(/第0営業部/).should('be.visible');
@@ -637,7 +673,7 @@ describe('Smoke Tests', () => {
   });
 
   it('handles basic own user settings', () => {
-    cy.login('/#/dashboard/user');
+    cy.login({ url: '/#/dashboard/user' });
 
     // Verify the user page
     cy.findByTextElementThatActsAsLabel('姓')
@@ -651,7 +687,7 @@ describe('Smoke Tests', () => {
 
     cy.findByTextElementThatActsAsLabel('メールアドレス')
       .should('be.visible')
-      .and('have.value', 'test+clerk_test@example.com');
+      .and('have.value', 'test+client@example.com');
 
     cy.findByText('部署')
       .next()
@@ -693,7 +729,7 @@ describe('Smoke Tests', () => {
   });
 
   it('handles basic tag management', () => {
-    cy.login('/#/dashboard/company/tags');
+    cy.login({ url: '/#/dashboard/company/tags' });
 
     // Verify the tag management page
     cy.findByText(/初期データ/).should('be.visible');

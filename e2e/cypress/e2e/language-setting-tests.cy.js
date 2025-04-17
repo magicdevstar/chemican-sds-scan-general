@@ -1,19 +1,5 @@
 describe('Language Setting Tests', () => {
   beforeEach(() => {
-    // Listen for uncaught exceptions and ignore "Company ID is not set" errors
-    // This is a workaround for a known issue in our frontend code
-    // In our frontend code, when a user logs out,
-    // There's a tiny moment in between where the user data is gone but the page hasn't changed yet.
-    // This causes the "Company ID is not set" error.
-    // This does not affect the normal user operations.
-    cy.on('uncaught:exception', (err) => {
-      // Return false to prevent the error from failing the test
-      if (err.message.includes('Company ID is not set')) {
-        return false;
-      }
-      // For other errors, let them fail the test
-      return true;
-    });
     // Reset the database before each test
     //cy.dropAndSeedDb();
     // Clear any mocks
@@ -103,10 +89,6 @@ describe('Language Setting Tests', () => {
       signUpUserEn(email);
     }
 
-    // Since we're not really creating clerk users, we need to mock the
-    // authentication to force the new user to be logged in correctly.
-    cy.mockBackendAuthentication(email);
-
     // Activate the user directly in the database
     cy.runSql(
       `UPDATE "user" SET "is_active" = TRUE WHERE "email" = '${email}';`
@@ -163,29 +145,9 @@ describe('Language Setting Tests', () => {
     cy.log(
       `[STEP] Starting login process for ${email} with language ${language}`
     );
-    cy.visit('/#/login');
 
-    // Use appropriate selectors based on language
-    if (language === 'ja-JP') {
-      cy.log(`[INFO] Using Japanese selectors`);
-      // Japanese selectors
-      cy.findByTextElementThatActsAsLabel('メールアドレス').type(email);
-      cy.get('@currentPassword').then((currentPassword) => {
-        cy.log('[DEBUG] Using password for login:', currentPassword);
-        cy.findByTextElementThatActsAsLabel('パスワード').type(currentPassword);
-      });
-      cy.findByRole('button', { name: /ログイン/ }).click();
-    } else {
-      cy.log(`[INFO] Using English selectors`);
-      // English selectors (default for other languages)
-      cy.findByTextElementThatActsAsLabel('Email Address').type(email);
-      cy.get('@currentPassword').then((currentPassword) => {
-        cy.log('[DEBUG] Using password for login:', currentPassword);
-        cy.findByTextElementThatActsAsLabel('Password').type(currentPassword);
-      });
-      cy.findByRole('button', { name: /Login/ }).click();
-    }
-    cy.log(`[INFO] Login request submitted for ${email}`);
+    cy.login({ email, interceptOpts: { times: 1 } });
+    cy.reload();
   };
 
   // Helper function to verify the login process is complete
@@ -212,6 +174,12 @@ describe('Language Setting Tests', () => {
 
   // Helper function to perform logout action based on language
   const logoutUser = (language) => {
+    if (!process.env.E2E_USE_ACTUAL_CLERK_LOGIN) {
+      // Mock the logout request
+      cy.intercept('POST', 'https://*.clerk.accounts.dev/v1/client/sessions*', {
+        statusCode: 200,
+      });
+    }
     cy.log(`[STEP] Logging out user for language ${language}`);
     const uiText = getExpectedUITextForLanguage(language);
     cy.get('button').find('.mdi-cog-outline').click();
@@ -355,7 +323,7 @@ describe('Language Setting Tests', () => {
       cy.log(`[STEP 5] Logging out to test language persistence`);
       logoutUser(targetLanguage);
 
-      // Verify logout completed.After log out default language will be shown
+      // Verify logout completed. After log out default language will be shown
       verifyLogout(defaultLanguage);
 
       // STEP 6: Login again to verify language preference persisted
@@ -386,6 +354,10 @@ describe('Language Setting Tests', () => {
   };
 
   const setLanguageBeforeLoad = (language) => {
+    // WARNING: I've found this window:before:load hook to be rather flaky, especially
+    // when running with the dev tools open and doing refreshs via `cy.reload()`.
+    // It appears to be working fine in headless mode though. If possible, we might
+    // want to consider using a different approach to set the browser language.
     cy.on('window:before:load', (win) => {
       setBrowserLanguage(win, language);
     });

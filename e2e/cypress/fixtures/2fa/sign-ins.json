@@ -1,0 +1,113 @@
+{
+  "response": {
+    "object": "sign_in_attempt",
+    "id": "sia_2vnZROHENAfSCDPW06TMD07JXI4",
+    "status": "needs_second_factor",
+    "supported_identifiers": [
+      "email_address"
+    ],
+    "supported_first_factors": [
+      {
+        "strategy": "password"
+      },
+      {
+        "strategy": "email_code",
+        "safe_identifier": "{{email}}",
+        "email_address_id": "idn_2uIMJz12KaTIh0WyPLvW2PvHsEd",
+        "primary": true
+      },
+      {
+        "strategy": "reset_password_email_code",
+        "safe_identifier": "{{email}}",
+        "email_address_id": "idn_2uIMJz12KaTIh0WyPLvW2PvHsEd",
+        "primary": true
+      }
+    ],
+    "supported_second_factors": [
+      {
+        "strategy": "totp"
+      },
+      {
+        "strategy": "backup_code"
+      },
+      {
+        "strategy": "phone_code",
+        "safe_identifier": "+*********00",
+        "phone_number_id": "idn_2vgAAdDMgz75NAbwzKCPNxSfNm2",
+        "default": true
+      }
+    ],
+    "first_factor_verification": {
+      "status": "verified",
+      "strategy": "password",
+      "attempts": 1,
+      "expire_at": null
+    },
+    "second_factor_verification": null,
+    "identifier": "{{email}}",
+    "user_data": null,
+    "created_session_id": null,
+    "abandon_at": 1744869189984
+  },
+  "client": {
+    "object": "client",
+    "id": "client_2unQbTzz43ErOl6sG2xNwipPIr3",
+    "sessions": [],
+    "sign_in": {
+      "object": "sign_in_attempt",
+      "id": "sia_2vnZROHENAfSCDPW06TMD07JXI4",
+      "status": "needs_second_factor",
+      "supported_identifiers": [
+        "email_address"
+      ],
+      "supported_first_factors": [
+        {
+          "strategy": "password"
+        },
+        {
+          "strategy": "email_code",
+          "safe_identifier": "{{email}}",
+          "email_address_id": "idn_2uIMJz12KaTIh0WyPLvW2PvHsEd",
+          "primary": true
+        },
+        {
+          "strategy": "reset_password_email_code",
+          "safe_identifier": "{{email}}",
+          "email_address_id": "idn_2uIMJz12KaTIh0WyPLvW2PvHsEd",
+          "primary": true
+        }
+      ],
+      "supported_second_factors": [
+        {
+          "strategy": "totp"
+        },
+        {
+          "strategy": "backup_code"
+        },
+        {
+          "strategy": "phone_code",
+          "safe_identifier": "+*********00",
+          "phone_number_id": "idn_2vgAAdDMgz75NAbwzKCPNxSfNm2",
+          "default": true
+        }
+      ],
+      "first_factor_verification": {
+        "status": "verified",
+        "strategy": "password",
+        "attempts": 1,
+        "expire_at": null
+      },
+      "second_factor_verification": null,
+      "identifier": "{{email}}",
+      "user_data": null,
+      "created_session_id": null,
+      "abandon_at": 1744869189984
+    },
+    "sign_up": null,
+    "last_active_session_id": null,
+    "cookie_expires_at": null,
+    "captcha_bypass": false,
+    "created_at": 1742881929910,
+    "updated_at": 1844782790348
+  }
+}

@@ -26,5 +26,8 @@
     "prettier": "^3.4.2",
     "superstatic": "^9.2.0",
     "wait-on": "^8.0.1"
+  },
+  "dependencies": {
+    "mustache": "^4.2.0"
   }
 }
