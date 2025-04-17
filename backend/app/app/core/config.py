@@ -117,6 +117,5 @@ class Settings(BaseSettings):
     
     # OpenTelemetry
     OTEL_EXPORTER_OTLP_ENDPOINT: Optional[str] = None
-    OTEL_EXPORTER_GCP_TRACE_PROJECT_ID: Optional[str] = None
 
 settings = Settings()
