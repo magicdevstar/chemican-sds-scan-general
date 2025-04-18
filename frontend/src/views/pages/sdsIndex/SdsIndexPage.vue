@@ -1520,7 +1520,7 @@ export default defineComponent({
               }
             }
 
-            const currentAssignedUsersNameArray = storedSds?.[0]?.assignee_users
+            const currentAssignedUserNamesArray = storedSds?.[0]?.assignee_users
               ?.length
               ? storedSds[0].assignee_users.map(
                   (assigneeUser: AssignedUser) => {
@@ -1534,10 +1534,22 @@ export default defineComponent({
               storedSds[0] &&
               !areSetsEqual(
                 new Set(csvAssignedUsers),
-                new Set(currentAssignedUsersNameArray)
+                new Set(currentAssignedUserNamesArray)
               )
             ) {
               assignedUserChangedNumber.value += 1;
+              const updatedAssigneeUserIds = users.value
+                .map((user) => {
+                  const isArray = csvAssignedUsers?.filter(
+                    (assignedUser) =>
+                      user.last_name + user.first_name === assignedUser
+                  );
+                  if (isArray) return user.uuid;
+                })
+                .filter(Boolean)
+                .join(',');
+              csvData.assignedUserIds = updatedAssigneeUserIds;
+
               !isAdded && changedCsvData.value.push(csvData);
               isAdded = true;
             }

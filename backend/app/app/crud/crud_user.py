@@ -35,7 +35,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
                 .filter(User.company_id == company_id)
                 .filter(User.deleted_at.is_(None))
                 .all()
-            )            
+            )
             return data
         except Exception as e:
             db.rollback()

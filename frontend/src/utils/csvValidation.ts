@@ -24,6 +24,7 @@ export interface csvItem {
   tag?: string;
   productCode?: string;
   assignedUser?: string;
+  assignedUserIds?: string;
 }
 
 // Helper function to compare two sets
