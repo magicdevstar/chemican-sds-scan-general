@@ -263,12 +263,14 @@
               deletable-chips
               multiple
               :placeholder="$t(sharedMessages.selectPlease)"
+              @blur="searchRecipientCc = undefined"
             >
               <template #selection></template>
               <template #prepend-item>
                 <v-list-item>
                   <v-list-item-content>
                     <v-text-field
+                      v-model="searchRecipientCc"
                       label=""
                       placeholder="受信者を検索"
                       prepend-inner-icon="mdi-magnify"
@@ -433,6 +435,7 @@ const exportTime = ref('0:00');
 const exportFrequency = ref<ExportFrequency>(frequencies[0]);
 const exportDayOfWeek = ref<ExportDayOfWeek>();
 const exportDatePattern = ref<ExportDatePattern>();
+const searchRecipientCc = ref<string>();
 const recipientCc = ref<string[]>([]);
 const selectableCharacterCode = ref(false);
 const sendableUsersList = ref<GetSendableCompanyUser[]>([]);
@@ -453,6 +456,7 @@ const resetForm = () => {
   exportDayOfWeek.value = undefined;
   exportDatePattern.value = undefined;
   selectableCharacterCode.value = false;
+  searchRecipientCc.value = undefined;
   recipientCc.value = [];
 };
 
