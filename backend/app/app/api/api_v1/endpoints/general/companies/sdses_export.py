@@ -54,6 +54,11 @@ def request_sds_export_api(
     company_id: str,
     cc_emails: Optional[List[str]],
 ):
+    logger = CloudLogger()
+    logger.log(
+        "info",
+        f"request_sds_export_api: {url}, sds_uuid_list: {sds_uuid_list} user_id: {user_id} company_id: {company_id} cc_emails: {cc_emails}",
+    )
     try:
         requests.post(
             url,
@@ -66,7 +71,7 @@ def request_sds_export_api(
             },
         )
     except Exception as e:
-        print(f"Excel export request failed: {e}")
+        logger.log("error", f"Excel export request failed: {e}")
 
 
 # TODO: 現状この処理で発生したエラーはユーザに通知されず、ユーザ側は成功したように見えるため、対応が必要
@@ -102,6 +107,11 @@ def request_create_simple_api(
         character_code (str): エクスポート文字コード
         cc_emails (Optional[List[str]]): エクスポート結果を送信するCCのアドレス
     """
+    logger = CloudLogger()
+    logger.log(
+        "info",
+        f"request_create_simple_api: {url}, user_first_name: {user_first_name}, user_last_name: {user_last_name}, user_email: {user_email}, company_id: {company_id}, company_name: {company_name}, company_plan: {company_plan}, sds_uuid_list: {sds_uuid_list}, export_format: {export_format}, custom_format_key: {custom_format_key}, character_code: {character_code}, cc_emails: {cc_emails}",
+    )
     try:
         requests.post(
             url,
@@ -121,7 +131,7 @@ def request_create_simple_api(
             },
         )
     except Exception as e:
-        print(f"CSV export request failed: {e}")
+        logger.log("error", f"CSV export request failed: {e}")
 
 
 def export_sds(
@@ -130,7 +140,10 @@ def export_sds(
     company_id: str,
     company_name: str,
     company_plan: str,
-    export_user: User,
+    export_user_id: str,
+    export_user_first_name: str,
+    export_user_last_name: str,
+    export_user_email: str,
     sds_uuid_list: list[str],
     export_type: str,
     export_file_format: str,
@@ -158,9 +171,9 @@ def export_sds(
             if export_file_format == "Excel":
                 background_tasks.add_task(
                     request_sds_export_api,
-                    f"{settings.SDS_GOLANG_API}/companies/{company_id}/users/{export_user.uuid}/export",
+                    f"{settings.SDS_GOLANG_API}/companies/{company_id}/users/{export_user_id}/export",
                     sds_uuid_list,
-                    export_user.uuid,
+                    export_user_id,
                     company_id,
                     cc_emails,
                 )
@@ -172,14 +185,14 @@ def export_sds(
                 background_tasks.add_task(
                     request_create_simple_api,
                     f"{settings.SDS_EXPORT_CREATE_SIMPLE_API}/api/export/{endpoint}",
-                    export_user.first_name,
-                    export_user.last_name,
-                    export_user.email,
+                    export_user_first_name,
+                    export_user_last_name,
+                    export_user_email,
                     company_id,
                     company_name,
                     company_plan,
                     sds_uuid_list,
-                    None,
+                    export_format,
                     None,
                     character_code,
                     cc_emails,
@@ -197,9 +210,9 @@ def export_sds(
             background_tasks.add_task(
                 request_create_simple_api,
                 f"{settings.SDS_EXPORT_CREATE_SIMPLE_API}/api/export/{endpoint}",
-                export_user.first_name,
-                export_user.last_name,
-                export_user.email,
+                export_user_first_name,
+                export_user_last_name,
+                export_user_email,
                 company_id,
                 company_name,
                 company_plan,
@@ -210,7 +223,6 @@ def export_sds(
                 cc_emails,
             )
     except Exception as e:
-        print(f"Export failed: {e}")
         return f"Export failed: {e}"
 
 
@@ -219,8 +231,12 @@ def export_sdses_task(
     db: Session,
     sds_uuid_list: Optional[List[str]],
     company_id: str,
-    company: Company,
-    current_user: User,
+    company_name: str,
+    company_plan: str,
+    current_user_id: str,
+    current_user_first_name: str,
+    current_user_last_name: str,
+    current_user_email: str,
     body: ExportCompanySdsesBody,
 ):
     """エクスポート対象のSDSを検索し、SDSエクスポート処理を呼び出す
@@ -236,6 +252,7 @@ def export_sdses_task(
         current_user (User): 現在のユーザー情報
         body (ExportCompanySdsesBody): エクスポート設定の指定と絞り込み条件
     """
+    logger = CloudLogger()
     try:
         if sds_uuid_list is None or len(sds_uuid_list) == 0:
             sds_ids = crud.sds.get_sds_ids_for_export(
@@ -264,9 +281,12 @@ def export_sdses_task(
             background_tasks,
             db,
             company_id,
-            company.name,
-            PlanId(company.plan_id).to_string(),
-            current_user,
+            company_name,
+            company_plan,
+            current_user_id,
+            current_user_first_name,
+            current_user_last_name,
+            current_user_email,
             sds_uuid_list,
             body.export_type,
             body.file_format,
@@ -276,7 +296,7 @@ def export_sdses_task(
         )
     except Exception as e:
         db.rollback()
-        print(f"SDS export failed! company_id: {company_id}\n{e}")
+        logger.log("error", f"SDS export failed! company_id: {company_id}\n{e}")
 
 
 def check_export_sdses_params(body: ExportCompanySdsesBody) -> Optional[Any]:
@@ -355,7 +375,7 @@ async def export_sdses(
             status_code=400,
             content=error_content,
         )
-
+    cloud_logger.log("info", f"Export SDS Body: {body}")
     try:
         to_export_sds_uuid_list = []
         # Export selected SDS list
@@ -397,8 +417,12 @@ async def export_sdses(
             db,
             to_export_sds_uuid_list,
             company_id,
-            company,
-            current_user,
+            company.name,
+            PlanId(company.plan_id).to_string(),
+            current_user.uuid,
+            current_user.first_name,
+            current_user.last_name,
+            current_user.email,
             body,
         )
         return JSONResponse(status_code=200, content="Success")
