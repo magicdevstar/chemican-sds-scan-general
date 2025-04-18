@@ -1,5 +1,5 @@
 export type AssignedUser = {
-    uuid: string;
-    first_name: string;
-    last_name: string;
-  };
+  uuid: string;
+  first_name: string;
+  last_name: string;
+};
