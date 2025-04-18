@@ -1540,6 +1540,7 @@ export default defineComponent({
         console.log(error);
       } finally {
         isLoading.value = false;
+        fetchDownloadPdfCount({ companyId: readCompanyId(store) });
       }
     };
 
