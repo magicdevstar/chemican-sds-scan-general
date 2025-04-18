@@ -13,14 +13,12 @@ class CRUDUserSearchCriteria(CRUDBase[UserSearchCriteria, UserSearchCriteriaCrea
     def get_all_by_user_id(self, db: Session, *, user_id: str) -> UserSearchCriteria:
         return (db.query(UserSearchCriteria)
                 .filter(UserSearchCriteria.user_id == user_id)
-                .filter(UserSearchCriteria.deleted_at.is_(None))
                 .all())
 
     def get_by_name(self, db: Session, *, name: str, user_id: str) -> UserSearchCriteria:
         return (db.query(UserSearchCriteria)
                 .filter(UserSearchCriteria.name == name)
                 .filter(UserSearchCriteria.user_id == user_id)
-                .filter(UserSearchCriteria.deleted_at.is_(None))
                 .first())
 
 
@@ -40,7 +38,6 @@ class CRUDUserSearchCriteria(CRUDBase[UserSearchCriteria, UserSearchCriteriaCrea
     def update_name(self, db: Session, *, id: str, name: str) -> UserSearchCriteria:
         db_obj = (db.query(UserSearchCriteria)
                   .filter(UserSearchCriteria.uuid == id)
-                  .filter(UserSearchCriteria.deleted_at.is_(None))
                   .first())
         if db_obj:
             db_obj.name = name
@@ -51,10 +48,9 @@ class CRUDUserSearchCriteria(CRUDBase[UserSearchCriteria, UserSearchCriteriaCrea
     def delete(self, db: Session, *, id: str) -> None:
         db_obj = (db.query(UserSearchCriteria)
                   .filter(UserSearchCriteria.uuid == id)
-                  .filter(UserSearchCriteria.deleted_at.is_(None))
                   .first())
         if db_obj:
-            db_obj.deleted_at = datetime.now()
+            db.delete(db_obj)
             db.flush()
 
 

@@ -58,6 +58,8 @@
           elevation="0"
           color="primary"
           class="ml-3"
+          :disabled="isUploading"
+          :loading="isUploading"
           @click="
             resetProductIndex(),
               updatePdf(''),
@@ -147,6 +149,7 @@
                       :name="name"
                       :created-at="createdAt"
                       :last-updated-at="lastUpdatedAt"
+                      :upload-user="uploadUser"
                       :assignee-users="assigneeUsers"
                       :company-users="companyUsers"
                       :supplier-confirmed-at="supplierConfirmedAt"
@@ -183,6 +186,7 @@
                       @update:departments="updateFileDepartments"
                       @exportCreateSimple="exportCreateSimple"
                       @exportCreateSimpleV3="exportCreateSimpleV3"
+                      @update:isUploading="isUploading = $event"
                     />
                   </template>
                 </SdsTableSectionAccordionDefault>
@@ -965,6 +969,10 @@ const props = defineProps({
     type: String,
     required: true,
   },
+  uploadUser: {
+    type: Object as PropType<User | null>,
+    default: null,
+  },
   assigneeUsers: {
     type: Array as PropType<Array<User>>,
     default: () => [],
@@ -1154,6 +1162,7 @@ const fileTags = ref<TagResponse[]>([
 const productIndex = ref<number>(0);
 const textToCopy = ref<string>('');
 const tooltipMessage = ref<string>($t(m.copyUrl));
+const isUploading = ref<boolean>(false);
 
 const generateUrl = (uuid): string => {
   const protocol = window.location.protocol;

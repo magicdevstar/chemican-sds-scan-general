@@ -77,7 +77,6 @@ https://opentelemetry.io/docs/languages/python/
     + opentelemetry-instrumentation-psycopg2: postgresqlの自動計装ライブラリ。
     + opentelemetry-instrumentation-requests: requets(HTTP Client)の自動計装ライブラリ。
     + opentelemetry-instrumentation-urllib3: HTTP Clientの自動計装ライブラリ。
-    + opentelemetry-instrumentation-httpx: HTTPX(Clerk内部で使用しているHTTP Client)の自動計装ライブラリ。
 
 
 ### リリース手順

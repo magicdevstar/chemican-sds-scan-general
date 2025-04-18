@@ -197,7 +197,7 @@ def create_company_user(
         send_email(
             toList=[body.email],
             subject=Translator.t('messages.user_invitation_message').format(current_user.last_name),
-            mime_type="plain",
+            mime_type="html",
             content=generate_create_user_mail_body(body.last_name, password, activation_token),
         )
 
@@ -603,7 +603,7 @@ def send_activation_mail_bulk(
         to_list = [email]
         activation_link = f"{settings.ORIGIN_URL}/activate/{activation_token}"
         subject = Translator.t('messages.user_invitation_message').format(last_name)
-        mime_type = "plain"
+        mime_type = "html"
         content=generate_create_user_mail_body(last_name, password, activation_token)
 
         send_email(
