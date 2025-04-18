@@ -3324,6 +3324,10 @@ async def get_sds_pdf_download(
             )
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
+
+        obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(company_id=company_id)
+        crud.bulk_download_log.create(db=db, obj_in=obj_in)
+        db.commit()
         
         background_tasks.add_task(
             request_bulk_pdf_download_api,
@@ -3493,10 +3497,6 @@ def request_bulk_pdf_download_api(
         if is_upload:
             download_link = crud.crud_storage.get_signed_url(destination_blob_name, bucket_name, expiration=72 * 60)
             send_email_with_pdf_download_link(user_first_name, user_last_name, user_email, download_link)
-
-            obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(company_id=company_id)
-            crud.bulk_download_log.create(db=db, obj_in=obj_in)
-            db.commit()
 
     except Exception as e:
         cloud_logger.log_exception(e)
