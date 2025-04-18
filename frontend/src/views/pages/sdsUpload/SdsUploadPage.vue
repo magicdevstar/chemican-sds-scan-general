@@ -723,7 +723,9 @@ const createFiles = async () => {
   isUploading.value = true;
   try {
     // Calculate hashes for all files
-    const hashPromises = files.value.map((file) => calculateFileHash(file, window));
+    const hashPromises = files.value.map((file) =>
+      calculateFileHash(file, window)
+    );
     const fileHashes = await Promise.all(hashPromises);
 
     // Add hash values to file metadata
