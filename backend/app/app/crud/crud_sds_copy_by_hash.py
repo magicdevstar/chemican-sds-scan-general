@@ -1209,31 +1209,31 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
         if not source_sds:
             raise ValueError(f"Source SDS with ID {source_sds.uuid} not found or has no data")
         
-        assert len(source_sds.sds_products) > 0, f"No products found for SDS {source_sds.uuid} in database called from perform_deep_copy" 
-
         new_products = self.copy_products(db, target_sds, source_sds.sds_products)
         
         db.flush()
         db.refresh(target_sds)
-    
-        self.copy_section1_manufacturers(db, target_sds, source_sds.sds_products, new_products)
-        self.copy_section1_importers(db, target_sds, source_sds.sds_products, new_products)
+
+        if len(new_products) > 0:
+            self.copy_section1_manufacturers(db, target_sds, source_sds.sds_products, new_products)
+            self.copy_section1_importers(db, target_sds, source_sds.sds_products, new_products)
+            
+            self.copy_section2_data(db, target_sds, source_sds.sds_products, new_products)
+            self.copy_section2_labels(db, target_sds, source_sds.sds_products, new_products)
         
-        self.copy_section2_data(db, target_sds, source_sds.sds_products, new_products)
-        self.copy_section2_labels(db, target_sds, source_sds.sds_products, new_products)
+            self.copy_section3_data(db, target_sds, source_sds.sds_products, new_products)
         
-        self.copy_section3_data(db, target_sds, source_sds.sds_products, new_products)
+            self.copy_section8_acgih(db, target_sds, source_sds.sds_products, new_products)
+            self.copy_section8_jsoh(db, target_sds, source_sds.sds_products, new_products)
+            self.copy_section8_dnel_dmel(db, target_sds, source_sds.sds_products, new_products)
         
+            self.copy_section9_data(db, target_sds, source_sds.sds_products, new_products)
+        
+            self.copy_section15_data(db, target_sds, source_sds.sds_products, new_products)
+
         self.copy_section8_base(db, target_sds, source_sds)
-        self.copy_section8_acgih(db, target_sds, source_sds.sds_products, new_products)
-        self.copy_section8_jsoh(db, target_sds, source_sds.sds_products, new_products)
-        self.copy_section8_dnel_dmel(db, target_sds, source_sds.sds_products, new_products)
-        
-        self.copy_section9_data(db, target_sds, source_sds.sds_products, new_products)
-        
+
         self.copy_section14_data(db, target_sds, source_sds)
-        
-        self.copy_section15_data(db, target_sds, source_sds.sds_products, new_products)
         
         self.copy_product_codes(db, target_sds, source_sds)
         

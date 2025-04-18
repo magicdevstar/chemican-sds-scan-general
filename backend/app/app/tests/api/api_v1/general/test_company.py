@@ -3280,6 +3280,7 @@ def test_post_sdses_hash_matching_and_deep_copy(
     for s in new_sds_data:
         sds = crud.sds.get(db, uuid=s["sds_uuid"])
         assert sds is not None
+        assert sds.hash_value == s["hash_value"], f"Expected hash_value {s['hash_value']} but got {sds.hash_value} for SDS {s['sds_uuid']}"
         products = db.query(SdsProduct).filter(SdsProduct.sds_id == s["sds_uuid"]).all()
         if s["hash_value"] in existing_hashes:
             idx = existing_hashes.index(s["hash_value"])

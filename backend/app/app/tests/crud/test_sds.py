@@ -1,6 +1,9 @@
 from datetime import datetime, timedelta, timezone
+import uuid, time
 from typing import Optional
+from fastapi.testclient import TestClient
 
+from app.tests.utils.company import create_company_v2, create_user_v2
 import pytest
 from app import crud
 from app.constant.enum import Section2GHSCategoryId, Section2GHSItemId, StatusId
@@ -10,6 +13,20 @@ from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3,
                         SdsSection8DNELDMELMaterial, SdsSection8JSOH,
                         SdsSection8JSOHMaterial, SdsSection15,
                         SdsSection15Material, SdsSection1Manufacturer)
+from app.schemas.sds import (
+    SdsCreate,
+    SdsProductCreate,
+    SdsSection8Create,
+    SdsSection14Create,
+)
+from app.schemas.sds_section1 import SdsSection1ManufacturerCreate
+from app.schemas.sds_section2_label import SdsSection2LabelCreate
+from app.schemas.sds_section2 import SdsSection2Create
+from app.schemas.sds_section3 import (
+    SdsSection3Create,
+    SdsSection3MaterialCreate,
+    SdsSection3CasCreate,
+)
 from sqlalchemy.orm import Session, subqueryload
 
 
@@ -298,14 +315,12 @@ def test_delete_company_sds(
                         assert cas.deleted_at is not None
 
 
-def test_get_by_hash(db: Session, teardown_before_test, create_company, create_user, teardown):
+def test_get_by_hash(db: Session, client: TestClient):
     # Arrange: create an SDS with a known hash_value
-    import uuid
-    from app.models import Sds
-    from app import crud
-    
-    company = create_company
-    user = create_user
+    company = create_company_v2(db, name=str(uuid.uuid4()))
+    email = f"{uuid.uuid4()}@{uuid.uuid4()}.com"
+    user_obj = create_user_v2(client, db, company_id=company.uuid, user_id=str(uuid.uuid4()), email=email)
+    user = user_obj["user"]
     sds_uuid = str(uuid.uuid4())
     hash_value = "testhash1234567890abcdef"
     sds = Sds(
@@ -334,3 +349,483 @@ def test_get_by_hash(db: Session, teardown_before_test, create_company, create_u
     assert found is not None
     assert found.hash_value == hash_value
     assert found.uuid == sds_uuid
+
+
+def test_create_sds_with_hash_value(db: Session, client: TestClient):
+    """Test that hash_value is saved correctly when using crud.sds.create, and works with/without hash_value."""
+    company = create_company_v2(db, name=str(uuid.uuid4()))
+    email = f"{uuid.uuid4()}@{uuid.uuid4()}.com"
+    user_obj = create_user_v2(client, db, company_id=company.uuid, user_id=str(uuid.uuid4()), email=email)
+    user = user_obj["user"]
+    company_id = company.uuid
+    sds_id = str(uuid.uuid4())
+    sds_product_id = 1
+    valid_status_id = StatusId.UPLOADING
+    # With hash_value
+    hash_val = "test_hash_single_12345"
+    sds_in = SdsCreate(
+        uuid=sds_id,
+        company_id=company_id,
+        created_by=user.uuid,
+        name="SDS with hash",
+        replaced_name="sds_hash",
+        timestamp=int(time.time()),
+        status_id=valid_status_id,
+        note="test note",
+        admin_note="test admin note",
+        hash_value=hash_val,
+        sds_products=[
+            SdsProductCreate(
+                sds_id=sds_id,
+                name="Test Product",
+                note="note",
+                admin_note="admin note",
+                status_id=valid_status_id,
+                sds_section1_manufacturers=[
+                    SdsSection1ManufacturerCreate(
+                        sds_id=sds_id,
+                        name="Manufacturer",
+                        address="123 St",
+                        phone="555-0000",
+                        email="m@example.com"
+                    )
+                ],
+                sds_section1_importers=[],
+                sds_section2_label=SdsSection2LabelCreate(
+                    sds_id=sds_id,
+                    bomb=False,
+                    fire=False,
+                    fire_circle=False,
+                    gas=False,
+                    toxic=False,
+                    corrosion=False,
+                    exclamation=False,
+                    health=False,
+                    environment=False,
+                    signal_words="Warning"
+                ),
+                sds_section2_list=[
+                    SdsSection2Create(
+                        id=1,
+                        sds_id=sds_id,
+                        sds_product_id=sds_product_id,
+                        item_id=Section2GHSItemId.FLAMMABLE_LIQUIDS,
+                        category_id=Section2GHSCategoryId.FLAMMABLE_LIQUIDS_CATEGORY_1,
+                        sds_section2_hazard_list=[]
+                    )
+                ],
+                sds_section3=SdsSection3Create(
+                    sds_id=sds_id,
+                    composition_id=0,
+                    material_list=[
+                        SdsSection3MaterialCreate(
+                            sds_id=sds_id,
+                            material_name="Water",
+                            concentration="100",
+                            encs_number="encs-1",
+                            ishl_number="ishl-1",
+                            is_stated=True,
+                            concentration_inequality_sign=0,
+                            concentration_unit="%",
+                            concentration_min=99.0,
+                            concentration_max=100.0,
+                            cas_list=[
+                                SdsSection3CasCreate(
+                                    sds_id=sds_id,
+                                    cas_number="7732-18-5"
+                                )
+                            ]
+                        )
+                    ]
+                ),
+                sds_section8_acgih_list=[],
+                sds_section8_dnel_dmel_list=[],
+                sds_section8_jsoh_list=[],
+                sds_section9_list=[],
+                sds_section9_flash_point_list=[],
+                sds_section9_boiling_point_list=[],
+                sds_section15_list=[]
+            )
+        ],
+        sds_section8_list=[SdsSection8Create(sds_id=sds_id, skin_protection="Required")],
+        sds_section14=SdsSection14Create(sds_id=sds_id, un_number="UN1234")
+    )
+    sds = crud.sds.create(db=db, obj_in=sds_in)
+    db.commit()
+    db.refresh(sds)
+    assert sds.hash_value == hash_val
+    # Without hash_value
+    sds_in_no_hash = SdsCreate(
+        uuid=str(uuid.uuid4()),
+        company_id=company_id,
+        created_by=user.uuid,
+        name="SDS without hash",
+        replaced_name="sds_no_hash",
+        timestamp=int(time.time()),
+        status_id=valid_status_id,
+        note="test note",
+        admin_note="test admin note",
+        sds_products=[
+            SdsProductCreate(
+                sds_id=sds_id,
+                name="Test Product",
+                note="note",
+                admin_note="admin note",
+                status_id=valid_status_id,
+                sds_section1_manufacturers=[
+                    SdsSection1ManufacturerCreate(
+                        sds_id=sds_id,
+                        name="Manufacturer",
+                        address="123 St",
+                        phone="555-0000",
+                        email="m@example.com"
+                    )
+                ],
+                sds_section1_importers=[],
+                sds_section2_label=SdsSection2LabelCreate(
+                    sds_id=sds_id,
+                    bomb=False,
+                    fire=False,
+                    fire_circle=False,
+                    gas=False,
+                    toxic=False,
+                    corrosion=False,
+                    exclamation=False,
+                    health=False,
+                    environment=False,
+                    signal_words="Warning"
+                ),
+                sds_section2_list=[
+                    SdsSection2Create(
+                        id=2,
+                        sds_id=sds_id,
+                        sds_product_id=sds_product_id,
+                        item_id=Section2GHSItemId.FLAMMABLE_LIQUIDS,
+                        category_id=Section2GHSCategoryId.FLAMMABLE_LIQUIDS_CATEGORY_1,
+                        sds_section2_hazard_list=[]
+                    )
+                ],
+                sds_section3=SdsSection3Create(
+                    sds_id=sds_id,
+                    composition_id=0,
+                    material_list=[
+                        SdsSection3MaterialCreate(
+                            sds_id=sds_id,
+                            material_name="Ethanol",
+                            concentration="100",
+                            encs_number="encs-2",
+                            ishl_number="ishl-2",
+                            is_stated=True,
+                            concentration_inequality_sign=0,
+                            concentration_unit="%",
+                            concentration_min=99.0,
+                            concentration_max=100.0,
+                            cas_list=[
+                                SdsSection3CasCreate(
+                                    sds_id=sds_id,
+                                    cas_number="64-17-5"
+                                )
+                            ]
+                        )
+                    ]
+                ),
+                sds_section8_acgih_list=[],
+                sds_section8_dnel_dmel_list=[],
+                sds_section8_jsoh_list=[],
+                sds_section9_list=[],
+                sds_section9_flash_point_list=[],
+                sds_section9_boiling_point_list=[],
+                sds_section15_list=[]
+            )
+        ],
+        sds_section8_list=[SdsSection8Create(sds_id=sds_id, skin_protection="Required")],
+        sds_section14=SdsSection14Create(sds_id=sds_id, un_number="UN5678")
+    )
+    sds_no_hash = crud.sds.create(db=db, obj_in=sds_in_no_hash)
+    db.commit()
+    db.refresh(sds_no_hash)
+    assert sds_no_hash.hash_value is None
+
+
+def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
+    """Test that hash_value is saved correctly when using create_bulk (multiple SDSes), and works with/without hash_value."""
+    company = create_company_v2(db, name=str(uuid.uuid4()))
+    email = f"{uuid.uuid4()}@{uuid.uuid4()}.com"
+    user_obj = create_user_v2(client, db, company_id=company.uuid, user_id=str(uuid.uuid4()), email=email)
+    user = user_obj["user"]
+    company_id = company.uuid
+    valid_status_id = StatusId.UPLOADING
+    hash_val1 = "test_hash_bulk_111"
+    hash_val2 = "test_hash_bulk_222"
+    sds_id1 = str(uuid.uuid4())
+    sds_id2 = str(uuid.uuid4())
+    sds_id3 = str(uuid.uuid4())
+    sds_product_id = 1
+    sds_data1 = SdsCreate(
+        uuid=sds_id1,
+        company_id=company_id,
+        created_by=user.uuid,
+        name="Bulk SDS 1",
+        replaced_name="bulk1",
+        timestamp=int(time.time()),
+        status_id=valid_status_id,
+        note="test note",
+        admin_note="test admin note",
+        hash_value=hash_val1,
+        sds_products=[
+            SdsProductCreate(
+                sds_id=sds_id1,
+                name="Bulk Product 1",
+                note="note",
+                admin_note="admin note",
+                status_id=valid_status_id,
+                sds_section1_manufacturers=[
+                    SdsSection1ManufacturerCreate(
+                        sds_id=sds_id1,
+                        name="Manufacturer1",
+                        address="123 St",
+                        phone="555-0000",
+                        email="m1@example.com"
+                    )
+                ],
+                sds_section1_importers=[],
+                sds_section2_label=SdsSection2LabelCreate(
+                    sds_id=sds_id1,
+                    bomb=False,
+                    fire=False,
+                    fire_circle=False,
+                    gas=False,
+                    toxic=False,
+                    corrosion=False,
+                    exclamation=False,
+                    health=False,
+                    environment=False,
+                    signal_words="Warning"
+                ),
+                sds_section2_list=[
+                    SdsSection2Create(
+                        id=1,
+                        sds_id=sds_id1,
+                        sds_product_id=sds_product_id,
+                        item_id=Section2GHSItemId.FLAMMABLE_LIQUIDS,
+                        category_id=Section2GHSCategoryId.FLAMMABLE_LIQUIDS_CATEGORY_1,
+                        sds_section2_hazard_list=[]
+                    )
+                ],
+                sds_section3=SdsSection3Create(
+                    sds_id=sds_id1,
+                    composition_id=0,
+                    material_list=[
+                        SdsSection3MaterialCreate(
+                            sds_id=sds_id1,
+                            material_name="Water",
+                            concentration="100",
+                            encs_number="encs-1",
+                            ishl_number="ishl-1",
+                            is_stated=True,
+                            concentration_inequality_sign=0,
+                            concentration_unit="%",
+                            concentration_min=99.0,
+                            concentration_max=100.0,
+                            cas_list=[
+                                SdsSection3CasCreate(
+                                    sds_id=sds_id1,
+                                    cas_number="7732-18-5"
+                                )
+                            ]
+                        )
+                    ]
+                ),
+                sds_section8_acgih_list=[],
+                sds_section8_dnel_dmel_list=[],
+                sds_section8_jsoh_list=[],
+                sds_section9_list=[],
+                sds_section9_flash_point_list=[],
+                sds_section9_boiling_point_list=[],
+                sds_section15_list=[]
+            )
+        ],
+        sds_section8_list=[SdsSection8Create(sds_id=sds_id1, skin_protection="Required")],
+        sds_section14=SdsSection14Create(sds_id=sds_id1, un_number="UN1111")
+    )
+    sds_data2 = SdsCreate(
+        uuid=sds_id2,
+        company_id=company_id,
+        created_by=user.uuid,
+        name="Bulk SDS 2",
+        replaced_name="bulk2",
+        timestamp=int(time.time()),
+        status_id=valid_status_id,
+        note="test note",
+        admin_note="test admin note",
+        hash_value=hash_val2,
+        sds_products=[
+            SdsProductCreate(
+                sds_id=sds_id2,
+                name="Bulk Product 2",
+                note="note",
+                admin_note="admin note",
+                status_id=valid_status_id,
+                sds_section1_manufacturers=[
+                    SdsSection1ManufacturerCreate(
+                        sds_id=sds_id2,
+                        name="Manufacturer2",
+                        address="456 Ave",
+                        phone="555-1111",
+                        email="m2@example.com"
+                    )
+                ],
+                sds_section1_importers=[],
+                sds_section2_label=SdsSection2LabelCreate(
+                    sds_id=sds_id2,
+                    bomb=False,
+                    fire=False,
+                    fire_circle=False,
+                    gas=False,
+                    toxic=False,
+                    corrosion=False,
+                    exclamation=False,
+                    health=False,
+                    environment=False,
+                    signal_words="Warning"
+                ),
+                sds_section2_list=[
+                    SdsSection2Create(
+                        id=2,
+                        sds_id=sds_id2,
+                        sds_product_id=sds_product_id,
+                        item_id=Section2GHSItemId.FLAMMABLE_LIQUIDS,
+                        category_id=Section2GHSCategoryId.FLAMMABLE_LIQUIDS_CATEGORY_1,
+                        sds_section2_hazard_list=[]
+                    )
+                ],
+                sds_section3=SdsSection3Create(
+                    sds_id=sds_id2,
+                    composition_id=0,
+                    material_list=[
+                        SdsSection3MaterialCreate(
+                            sds_id=sds_id2,
+                            material_name="Ethanol",
+                            concentration="100",
+                            encs_number="encs-2",
+                            ishl_number="ishl-2",
+                            is_stated=True,
+                            concentration_inequality_sign=0,
+                            concentration_unit="%",
+                            concentration_min=99.0,
+                            concentration_max=100.0,
+                            cas_list=[
+                                SdsSection3CasCreate(
+                                    sds_id=sds_id2,
+                                    cas_number="64-17-5"
+                                )
+                            ]
+                        )
+                    ]
+                ),
+                sds_section8_acgih_list=[],
+                sds_section8_dnel_dmel_list=[],
+                sds_section8_jsoh_list=[],
+                sds_section9_list=[],
+                sds_section9_flash_point_list=[],
+                sds_section9_boiling_point_list=[],
+                sds_section15_list=[]
+            )
+        ],
+        sds_section8_list=[SdsSection8Create(sds_id=sds_id2, skin_protection="Required")],
+        sds_section14=SdsSection14Create(sds_id=sds_id2, un_number="UN2222")
+    )
+    sds_data3 = SdsCreate(
+        uuid=sds_id3,
+        company_id=company_id,
+        created_by=user.uuid,
+        name="Bulk SDS 3",
+        replaced_name="bulk3",
+        timestamp=int(time.time()),
+        status_id=valid_status_id,
+        note="test note",
+        admin_note="test admin note",
+        sds_products=[
+            SdsProductCreate(
+                sds_id=sds_id3,
+                name="Bulk Product 3",
+                note="note",
+                admin_note="admin note",
+                status_id=valid_status_id,
+                sds_section1_manufacturers=[
+                    SdsSection1ManufacturerCreate(
+                        sds_id=sds_id3,
+                        name="Manufacturer3",
+                        address="789 Blvd",
+                        phone="555-2222",
+                        email="m3@example.com"
+                    )
+                ],
+                sds_section1_importers=[],
+                sds_section2_label=SdsSection2LabelCreate(
+                    sds_id=sds_id3,
+                    bomb=False,
+                    fire=False,
+                    fire_circle=False,
+                    gas=False,
+                    toxic=False,
+                    corrosion=False,
+                    exclamation=False,
+                    health=False,
+                    environment=False,
+                    signal_words="Warning"
+                ),
+                sds_section2_list=[
+                    SdsSection2Create(
+                        id=3,
+                        sds_id=sds_id3,
+                        sds_product_id=sds_product_id,
+                        item_id=Section2GHSItemId.FLAMMABLE_LIQUIDS,
+                        category_id=Section2GHSCategoryId.FLAMMABLE_LIQUIDS_CATEGORY_1,
+                        sds_section2_hazard_list=[]
+                    )
+                ],
+                sds_section3=SdsSection3Create(
+                    sds_id=sds_id3,
+                    composition_id=0,
+                    material_list=[
+                        SdsSection3MaterialCreate(
+                            sds_id=sds_id3,
+                            material_name="Acetone",
+                            concentration="100",
+                            encs_number="encs-3",
+                            ishl_number="ishl-3",
+                            is_stated=True,
+                            concentration_inequality_sign=0,
+                            concentration_unit="%",
+                            concentration_min=99.0,
+                            concentration_max=100.0,
+                            cas_list=[
+                                SdsSection3CasCreate(
+                                    sds_id=sds_id3,
+                                    cas_number="67-64-1"
+                                )
+                            ]
+                        )
+                    ]
+                ),
+                sds_section8_acgih_list=[],
+                sds_section8_dnel_dmel_list=[],
+                sds_section8_jsoh_list=[],
+                sds_section9_list=[],
+                sds_section9_flash_point_list=[],
+                sds_section9_boiling_point_list=[],
+                sds_section15_list=[]
+            )
+        ],
+        sds_section8_list=[SdsSection8Create(sds_id=sds_id3, skin_protection="Required")],
+        sds_section14=SdsSection14Create(sds_id=sds_id3, un_number="UN3333")
+    )
+    sds_bulk = crud.sds.create_bulk(db=db, list_obj_in=[sds_data1, sds_data2, sds_data3])
+    db.commit()
+    for idx, (sds, expected_hash) in enumerate(zip(sds_bulk, [hash_val1, hash_val2, None])):
+        db.refresh(sds)
+        if expected_hash is not None:
+            assert sds.hash_value == expected_hash
+        else:
+            assert sds.hash_value is None

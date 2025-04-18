@@ -94,6 +94,7 @@ class SdsCreate(SdsBase):
     sds_type: Optional[SdsTypeCreate] = None
     id: Optional[int] = None
     deleted_at: Optional[datetime] = None
+    hash_value: Optional[str] = None
     pass
 
 class SdsCreateWithOrWithoutProduct(SdsCreate):

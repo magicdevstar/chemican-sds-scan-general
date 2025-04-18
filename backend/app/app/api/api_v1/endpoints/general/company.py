@@ -677,6 +677,7 @@ async def post_sdses(
                 status_id=StatusId.ASSORT_DONE,
                 note=note,
                 admin_note="",
+                hash_value=sdsItem.hash_value,
                 sds_products=[],
                 sds_section8_list=[
                     SdsSection8Create(
