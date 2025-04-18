@@ -71,7 +71,7 @@
             <td>
               {{
                 exportSetting.last_execute_at &&
-                formatToDateTime(exportSetting.last_execute_at, { zone: 'UTC' })
+                formatToDateTime(exportSetting.last_execute_at)
               }}
             </td>
             <td>

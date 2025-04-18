@@ -191,7 +191,7 @@ def periodic_export_task(
             cc_emails=[user.email for user in cc_users],
         )
 
-        now = datetime.now()
+        now = datetime.now(timezone.utc)
         next_export_date = get_next_export_date(
             setting.export_time,
             setting.export_frequency,
