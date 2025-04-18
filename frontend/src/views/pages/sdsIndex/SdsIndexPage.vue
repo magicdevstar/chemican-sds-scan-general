@@ -1523,9 +1523,8 @@ export default defineComponent({
     };
 
     const doDownloadSelectedSdsesPDF = async (): Promise<void> => {
-      isVisiblePdfBulkDownloadProcessingDialog.value = true;
       try {
-        await downloadSelectedSdsesPDF({
+        const res = await downloadSelectedSdsesPDF({
           companyId: store.state.main.company.uuid,
           data: {
             ...convertFilterParamsToRequest(currentFilterParams.value),
@@ -1536,6 +1535,9 @@ export default defineComponent({
             keyword_list: keywordList.value,
           },
         });
+        if (res.message === 'success') {
+          isVisiblePdfBulkDownloadProcessingDialog.value = true;
+        }
       } catch (error) {
         console.log(error);
       } finally {
