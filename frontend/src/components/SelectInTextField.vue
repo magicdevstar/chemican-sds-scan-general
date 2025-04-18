@@ -97,12 +97,11 @@ const filteredOptions = computed(() =>
   )
 );
 
-const selectedItems = computed(() =>
-  // NOTES: If use include(), got type error "argument of type string | number is not assignable to parameter of type never"
-  props.options.filter((option) =>
-    props.selectedValues.some((v: string | number) => v === option.value)
-  )
-);
+const selectedItems = computed(() => {
+  return props.selectedValues.map((v: string | number) =>
+    props.options.find((option) => v === option.value)
+  );
+});
 
 const handleDeleteClick = (value: string | number) => {
   // NOTES: expected string[] | number[] type but filter method returns (string | number)[] type so cast it
