@@ -744,7 +744,7 @@ async def post_sdses(
         for sds_uuid, matching_sds in hash_matches.items():
             matching_sdses = [s for s in sdses if s.uuid == sds_uuid]
             for sds in matching_sdses:
-                crud.sds_copy_by_hash.perform_deep_copy(db=db, target_sds=sds, source_sds=matching_sds)
+                crud.sds_copy_by_hash.perform_deep_copy(db=db, target_sds=sds, source_sds=matching_sds, copy_sds_type_data=False)
 
         hubspot_url = "Error：詳細を確認してください"
         # HubSpot関連処理（業務エラーにしない）

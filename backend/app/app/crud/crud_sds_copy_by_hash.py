@@ -1185,18 +1185,49 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
         db.add(new_type)
         db.flush()
         
-    def perform_deep_copy(self, db: Session, target_sds: Sds, source_sds: Sds) -> List[SdsProduct]:
+    def perform_deep_copy(
+        self,
+        db: Session,
+        target_sds: Sds,
+        source_sds: Sds,
+        copy_products=True,
+        copy_section1_manufacturers=True,
+        copy_section1_importers=True,
+        copy_section2_data=True,
+        copy_section2_labels=True,
+        copy_section3_data=True,
+        copy_section8_base=True,
+        copy_section8_acgih=True,
+        copy_section8_jsoh=True,
+        copy_section8_dnel_dmel=True,
+        copy_section9_data=True,
+        copy_section14_data=True,
+        copy_section15_data=True,
+        copy_product_codes=True,
+        copy_sds_type_data=True,
+    ):
         """
-        Perform a deep copy of an SDS with all its associated data
-        
+        Deep copy SDS data from source_sds to target_sds, with configurable section copying.
+
         Args:
-            db: Database session
+            db: SQLAlchemy session
             target_sds: Target SDS object
             source_sds: Source SDS object
-            
-        Returns:
-            List[SdsProduct]: List of newly created product objects
-            
+            copy_products (bool): Whether to copy products, if false, will not copy nested objects such as manufacturers, importers, section1 even if their copy flags are true
+            copy_section1_manufacturers (bool): Whether to copy section 1 manufacturers
+            copy_section1_importers (bool): Whether to copy section 1 importers
+            copy_section2_data (bool): Whether to copy section 2 data
+            copy_section2_labels (bool): Whether to copy section 2 labels
+            copy_section3_data (bool): Whether to copy section 3 data
+            copy_section8_base (bool): Whether to copy section 8 base data
+            copy_section8_acgih (bool): Whether to copy section 8 ACGIH data
+            copy_section8_jsoh (bool): Whether to copy section 8 JSOH data
+            copy_section8_dnel_dmel (bool): Whether to copy section 8 DNEL/DMEL data
+            copy_section9_data (bool): Whether to copy section 9 data
+            copy_section14_data (bool): Whether to copy section 14 data
+            copy_section15_data (bool): Whether to copy section 15 data
+            copy_product_codes (bool): Whether to copy product codes
+            copy_sds_type_data (bool): Whether to copy SDS type data
         Raises:
             ValueError: If source or target SDS is not found
         """
@@ -1204,40 +1235,49 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
             raise ValueError("Source SDS is None")
         if not target_sds:
             raise ValueError("Target SDS is None")
-            
+        
         source_sds = self.get_sds_with_eager_loading(db, source_sds.uuid)
         if not source_sds:
             raise ValueError(f"Source SDS with ID {source_sds.uuid} not found or has no data")
-        
-        new_products = self.copy_products(db, target_sds, source_sds.sds_products)
-        
-        db.flush()
-        db.refresh(target_sds)
 
-        if len(new_products) > 0:
+        new_products = []
+        if copy_products:
+            new_products = self.copy_products(db, target_sds, source_sds.sds_products)
+            db.flush()
+            db.refresh(target_sds)
+
+        if copy_section1_manufacturers and new_products:
             self.copy_section1_manufacturers(db, target_sds, source_sds.sds_products, new_products)
+        if copy_section1_importers and new_products:
             self.copy_section1_importers(db, target_sds, source_sds.sds_products, new_products)
-            
+        if copy_section2_data and new_products:
             self.copy_section2_data(db, target_sds, source_sds.sds_products, new_products)
+        if copy_section2_labels and new_products:
             self.copy_section2_labels(db, target_sds, source_sds.sds_products, new_products)
-        
+        if copy_section3_data and new_products:
             self.copy_section3_data(db, target_sds, source_sds.sds_products, new_products)
-        
+        if copy_section8_acgih and new_products:
             self.copy_section8_acgih(db, target_sds, source_sds.sds_products, new_products)
+        if copy_section8_jsoh and new_products:
             self.copy_section8_jsoh(db, target_sds, source_sds.sds_products, new_products)
+        if copy_section8_dnel_dmel and new_products:
             self.copy_section8_dnel_dmel(db, target_sds, source_sds.sds_products, new_products)
-        
+        if copy_section9_data and new_products:
             self.copy_section9_data(db, target_sds, source_sds.sds_products, new_products)
-        
+        if copy_section15_data and new_products:
             self.copy_section15_data(db, target_sds, source_sds.sds_products, new_products)
 
-        self.copy_section8_base(db, target_sds, source_sds)
+        if copy_section8_base:
+            self.copy_section8_base(db, target_sds, source_sds)
 
-        self.copy_section14_data(db, target_sds, source_sds)
+        if copy_section14_data:
+            self.copy_section14_data(db, target_sds, source_sds)
         
-        self.copy_product_codes(db, target_sds, source_sds)
+        if copy_product_codes:
+            self.copy_product_codes(db, target_sds, source_sds)
         
-        self.copy_sds_type_data(db, target_sds, source_sds)
+        if copy_sds_type_data:
+            self.copy_sds_type_data(db, target_sds, source_sds)
         
         db.flush()
         db.commit()
