@@ -20,7 +20,10 @@ const synchronizeScroll = () => {
 
   if (!tableWrapper || !wrapper || !content) {
     // for log of eidth size
-    console.log('[synchronizeScroll] pseudo-content width =', content.style.width);
+    console.log(
+      '[synchronizeScroll] pseudo-content width =',
+      content.style.width
+    );
     return;
   }
 
