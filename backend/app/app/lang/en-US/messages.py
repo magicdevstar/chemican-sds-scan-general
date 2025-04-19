@@ -74,6 +74,33 @@ https://chemican.com/ja/contact <br/>
   'error_message': "{} line: {}.",
   'csv_upload_summary': "In Total {}. \nNew: {}. \nUpdate: {}. \nSkip {} for unchanged.",
   'csv_upload_result': "{} performed user CSV upload. {}.",
+  'pdf_download_plan_limit': "This function is only available to customers with a paid plan. If you would like to use this function, please contact us by clicking 'Contact Us' in the upper right corner of the Kemikan menu bar. ",
+  'pdf_download_count_limit': "You have exceeded your monthly download limit",
+  'pdf_download_file_limit': "You have exceeded the maximum number of SDS files that can be downloaded at one time, which is 3,000",
+  'pdf_download_subject': "You have completed the bulk download of SDS data",
+  'send_pdf_download_email':"""
+      Mx.{}<br>
+      <br>
+      Thank you for your support. This is Chemican.<br>
+      Bulk download of SDS has been completed.<br>
+      Click the link below to complete the download.<br>
+      ▼ Download link <a href='{}'>this link</a> to download. <br>
+      ※ The link expires in 72 hours. Please download as soon as possible. <br>
+      ※ This email is sent to customers who use Chemican.<br>
+      <br>
+      This is a send-only address, so we will not be able to reply to your reply.<br>
+      Thank you for your understanding.<br>
+      If you have any questions, please contact the following inquiry desk.<br>
+      ===================================================<br>
+      Chemican Co., Ltd.<br>
+      〒104-0045<br>
+      3-7-1 Tsukiji, Chuo-ku, Tokyo<br>
+      <br>
+      Company website: https://chemican.net/<br>
+      Chemican website: https://sdsocr.com/<br>
+      Inquiries: https://chemican.com/ja/contact<br>
+      ==================================================<br>
+    """,
   'registration_email': """
 Dear {}<br/>
 Thank you for your attention. This is Chemican System Operator. <br/>

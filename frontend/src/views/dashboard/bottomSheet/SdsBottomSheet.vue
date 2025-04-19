@@ -27,7 +27,6 @@
           >
             {{ $t(sharedMessages.bulkEdit) }}
           </v-btn>
-
           <v-btn
             elevation="0"
             class="ml-3"
@@ -38,6 +37,30 @@
             @click="isCsvUploadDownloadDialogVisible = true"
           >
             {{ $t(sharedMessages.bulkEditWithCsv) }}
+          </v-btn>
+          <v-tooltip v-if="!hasPermission(P.SDS_DOWNLOAD)" bottom color="error">
+            <template #activator="{ on, attrs }">
+              <v-btn
+                elevation="0"
+                class="ml-3"
+                :disabled="!hasPermission(P.SDS_DOWNLOAD)"
+                v-bind="attrs"
+                v-on="on"
+              >
+                {{ $t(m.bulkPDFDownload) }}
+              </v-btn>
+            </template>
+            <span>
+              {{ $t(sharedMessages.planNotAllow) }}
+            </span>
+          </v-tooltip>
+          <v-btn
+            v-else
+            elevation="0"
+            class="ml-3"
+            @click="isDownloadDialogVisible = true"
+          >
+            {{ $t(m.bulkPDFDownload) }}
           </v-btn>
         </div>
 
@@ -111,6 +134,11 @@
       :selected-sds-count="isSelectedWholeSdses ? total : selectedSdses.length"
       @delete="deleteSelectedSdses"
     />
+    <BulkDownloadDialog
+      v-model="isDownloadDialogVisible"
+      :pdf-download-count="pdfDownloadCount"
+      @download="downloadSelectedSdsesPDF"
+    />
   </div>
 </template>
 
@@ -121,6 +149,7 @@ import { Sds } from '@/interfaces/model/general/sds';
 import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
 import BulkDeleteDialog from '@/views/dashboard/bottomSheet/BulkDeleteDialog.vue';
 import BulkUpdateDialog from '@/views/dashboard/bottomSheet/BulkUpdateDialog.vue';
+import BulkDownloadDialog from '@/views/dashboard/bottomSheet/BulkDownloadDialog.vue';
 import SdsBulkOperationsDialog from '@/views/dashboard/bottomSheet/SdsBulkOperationsDialog.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { defineMessages } from '@/lib/i18n';
@@ -137,6 +166,7 @@ const m = defineMessages({
   selectedCount: '{count}件選択中',
   fileDelete: 'ファイル削除',
   allSelectSDS: '全SDS{total}件をすべて選択',
+  bulkPDFDownload: 'SDSダウンロード',
 });
 
 const props = defineProps({
@@ -153,6 +183,10 @@ const props = defineProps({
     default: '',
   },
   uploadProcessNumber: {
+    type: Number,
+    default: 0,
+  },
+  pdfDownloadCount: {
     type: Number,
     default: 0,
   },
@@ -213,6 +247,7 @@ const props = defineProps({
 });
 
 const emits = defineEmits<{
+  (e: 'downloadPDF'): void;
   (e: 'download'): void;
   (e: 'delete'): void;
   (
@@ -258,9 +293,14 @@ const updateSelectedSdses = (
   emits('update', form);
 };
 
+const downloadSelectedSdsesPDF = () => {
+  emits('downloadPDF');
+};
+
 const isDeleteDialogVisible = ref(false);
 const isBulkUpdateDialogVisible = ref(false);
 const isCsvUploadDownloadDialogVisible = ref(false);
+const isDownloadDialogVisible = ref(false);
 const isVisible = ref(false);
 
 watch(
