@@ -37,6 +37,7 @@ import {
   DownloadCompanySdsesPDFRequestQuery,
   GetCompanyExportOperationsResponse,
   UploadCompanySdsesCSVResponse,
+  CompanyWhiteListIpGetResponse,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -496,7 +497,7 @@ export const generalApi = {
   },
 
   async getCompanyWhitelistIp(token: string, companyId: string) {
-    return axios.get(
+    return axios.get<unknown, CompanyWhiteListIpGetResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/whitelist_ips`,
       authHeaders(token)
     );

@@ -346,6 +346,30 @@ export default new Router({
       ],
     },
     {
+      path: '/security',
+      name: 'security',
+      component: () =>
+        import('./views/layouts/securityLayout/SecurityLayout.vue'),
+      beforeEnter: async (to: Route, from: Route, next) => {
+        const isLoggedIn = await isLogin();
+        if (isLoggedIn) {
+          next();
+        } else {
+          next({ name: 'login', query: { redirect: to.fullPath } });
+        }
+      },
+      children: [
+        {
+          path: 'ip_address_restriction',
+          name: 'ipAddressRestriction',
+          component: () =>
+            import(
+              /* webpackChunkName: "ip-address-restriction" */ './views/pages/ipAddressRestriction/IpAddressRestrictionPage.vue'
+            ),
+        },
+      ]
+    },
+    {
       path: '/2fa/enroll/:mode(totp|sms)',
       name: 'twoFactorSetup',
       component: () =>
