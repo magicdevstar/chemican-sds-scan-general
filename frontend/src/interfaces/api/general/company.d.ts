@@ -137,13 +137,13 @@ export interface CompanyDepartmentUpdateResponse {
 
 export type CompanyWhiteListIpGetResponse = {
   data: {
-    id: string,
-    company_id: string
-    name: string,
-    ip_address: string,
-    created_at: string,
-    updated_at: string,
-  }[]
+    id: string;
+    company_id: string;
+    name: string;
+    ip_address: string;
+    created_at: string;
+    updated_at: string;
+  }[];
 };
 
 export interface CompanyWhitelistIpCreateRequestBody {

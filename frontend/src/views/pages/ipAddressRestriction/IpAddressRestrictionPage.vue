@@ -15,14 +15,13 @@
     </div>
     <div class="section">
       <div class="action-buttons">
-        <AddIpAddress
-          @refresh:ipAddressList="getCompanyWhitelistIp"
-        />
+        <AddIpAddress @refresh:ipAddressList="getCompanyWhitelistIp" />
       </div>
       <IpAddressTable
         class="d-flex flex-column"
         :ip-address-list="ipAddressList"
-        @refresh:ipAddressList="getCompanyWhitelistIp"/>
+        @refresh:ipAddressList="getCompanyWhitelistIp"
+      />
     </div>
   </div>
 </template>
@@ -32,9 +31,7 @@ import { computed, onMounted, ref } from 'vue';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 import { store } from '@/store/index';
-import {
-  dispatchGetCompanyWhitelistIp,
-} from '@/store/main/actionsMain';
+import { dispatchGetCompanyWhitelistIp } from '@/store/main/actionsMain';
 import { readCompanyId } from '@/store/main/getters';
 import AlertOctagonOutlineIcon from '@/views/icons/AlertOctagonOutlineIcon.vue';
 
@@ -60,12 +57,11 @@ const m = defineMessages({
 
 const ipAddressList = ref<CompanyWhiteListIpGetResponse['data']>([]);
 
-const { isFeatureActive, COMPANY_FEATURES } =
-  useCompanyFeatureComposable();
+const { isFeatureActive, COMPANY_FEATURES } = useCompanyFeatureComposable();
 
-const isIpAddressRestrictionActive = computed(() => (
+const isIpAddressRestrictionActive = computed(() =>
   isFeatureActive(COMPANY_FEATURES.MANAGE_IP_ADDRESS)
-));
+);
 
 const getCompanyWhitelistIp = async (): Promise<void> => {
   const response = await dispatchGetCompanyWhitelistIp(store, {
@@ -81,40 +77,39 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-  .cation {
-    padding: 25px;
-    border-radius: 4px;
-    border: 1px solid var(--chemican-green, #0F8277);
+.cation {
+  padding: 25px;
+  border-radius: 4px;
+  border: 1px solid var(--chemican-green, #0f8277);
 
-    .title {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      color: var(--chemican-green, #0F8277);
-      font-size: 15px;
-      font-weight: bold;
+  .title {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    color: var(--chemican-green, #0f8277);
+    font-size: 15px;
+    font-weight: bold;
 
-      .icon {
-        margin-right: 8px;
-      }
-    }
-
-    .notice {
-      li {
-        list-style: disc;
-      }
+    .icon {
+      margin-right: 8px;
     }
   }
 
-  .section {
-    margin-top: 30px;
-    padding: 50px;
-    border-radius: 8px;
-    background: #FFF;
+  .notice {
+    li {
+      list-style: disc;
+    }
   }
+}
 
-  .action-buttons {
-    margin-bottom: 30px;
-  }
+.section {
+  margin-top: 30px;
+  padding: 50px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.action-buttons {
+  margin-bottom: 30px;
+}
 </style>
-

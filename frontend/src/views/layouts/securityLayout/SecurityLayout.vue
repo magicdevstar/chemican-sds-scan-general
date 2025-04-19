@@ -26,9 +26,9 @@ const logout = (): void => {
 </script>
 
 <style lang="scss" scoped>
-  .section {
-    margin-top: 50px;
-    max-width: 1000px;
-    margin: auto;
-  }
+.section {
+  margin-top: 50px;
+  max-width: 1000px;
+  margin: auto;
+}
 </style>

@@ -1,8 +1,6 @@
 <template>
   <div>
-    <v-btn
-      color="primary"
-      @click="showDialog = true">
+    <v-btn color="primary" @click="showDialog = true">
       <v-icon left>mdi-plus</v-icon>
       {{ $t(m.addWhitelistIp) }}
     </v-btn>
@@ -37,8 +35,8 @@
               @input="updateName"
             />
           </v-form>
-        </v-card-text>  
-        <v-divider></v-divider> 
+        </v-card-text>
+        <v-divider></v-divider>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="showDialog = false">
@@ -50,93 +48,90 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-  </div>  
+  </div>
 </template>
 
 <script setup lang="ts">
-  import { onMounted, ref } from 'vue'; 
-  import { isIpAddress, required } from '@/lib/rule';
-  import { defineMessages } from '@/lib/i18n';
-  import sharedMessages from '@/lib/shared-messages';
-  import { store } from '@/store/index';
-  import {
-    dispatchCreateCompanyWhitelistIp,
-    dispatchGetClientIp,
-  } from '@/store/main/actionsMain';
-  import { readCompanyId } from '@/store/main/getters';
+import { onMounted, ref } from 'vue';
+import { isIpAddress, required } from '@/lib/rule';
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+import { store } from '@/store/index';
+import {
+  dispatchCreateCompanyWhitelistIp,
+  dispatchGetClientIp,
+} from '@/store/main/actionsMain';
+import { readCompanyId } from '@/store/main/getters';
 
-  type FormData = {
-    ipAddress: string;
-    name: string;
-    clientIp: string;
+type FormData = {
+  ipAddress: string;
+  name: string;
+  clientIp: string;
+};
+
+const emits = defineEmits<{
+  (e: 'refresh:ipAddressList'): void;
+}>();
+
+const showDialog = ref<boolean>(false);
+const formData = ref<Partial<FormData>>({});
+const isValidForm = ref<boolean>(false);
+const clientIp = ref<string>('');
+
+const m = defineMessages({
+  addWhitelistIp: 'ホワイトIPリストを追加',
+  addWhitelistIpTitle: 'ホワイトリストIPアドレスを追加',
+  currentIpAddress: '現在のIPアドレス',
+  ipAddress: 'IPアドレス',
+  clientIpFetching: 'IPアドレスを取得中です...',
+});
+
+const updateIsValidForm = (isValid: boolean) => {
+  isValidForm.value = isValid;
+};
+
+const updateIpAddress = (value: string) => {
+  formData.value = {
+    ...formData.value,
+    ipAddress: value,
   };
-
-  const emits = defineEmits<{
-    (e: 'refresh:ipAddressList'): void;
-  }>();
-
-  const showDialog = ref<boolean>(false);
-  const formData = ref<Partial<FormData>>({});
-  const isValidForm = ref<boolean>(false);
-  const clientIp = ref<string>('');
-
-  const m = defineMessages({
-    addWhitelistIp: 'ホワイトIPリストを追加',
-    addWhitelistIpTitle: 'ホワイトリストIPアドレスを追加',
-    currentIpAddress: '現在のIPアドレス',
-    ipAddress: 'IPアドレス',
-    clientIpFetching: 'IPアドレスを取得中です...',
-  });
-
-  
-  const updateIsValidForm = (isValid: boolean) => {
-    isValidForm.value = isValid;
+};
+const updateName = (value: string) => {
+  formData.value = {
+    ...formData.value,
+    name: value,
   };
+};
 
-  const updateIpAddress = (value: string) => {
-    formData.value = {
-      ...formData.value,
-      'ipAddress': value
-    };
-  };
-  const updateName = (value: string) => {
-    formData.value = {
-      ...formData.value,
-      'name': value
-    };
-  };
+const postAddWhitelistIpAddress = async (): Promise<void> => {
+  // the data already validated by v-form
+  const data = formData.value as FormData;
 
-  const postAddWhitelistIpAddress = async (): Promise<void> => {
+  try {
+    await dispatchCreateCompanyWhitelistIp(store, {
+      payload: {
+        ip_address: data.ipAddress,
+        name: data.name,
+      },
+      companyId: readCompanyId(store),
+    });
+  } finally {
+    showDialog.value = false;
+    emits('refresh:ipAddressList');
+  }
+};
 
-    // the data already validated by v-form
-    const data = formData.value as FormData;
+const getClientIp = async (): Promise<void> => {
+  const response = await dispatchGetClientIp(store);
 
-    try {
-      await dispatchCreateCompanyWhitelistIp(store, {
-          payload: {
-            ip_address: data.ipAddress,
-            name: data.name,
-          },
-          companyId: readCompanyId(store),
-        });
-    } finally {
-      showDialog.value = false;
-      emits('refresh:ipAddressList');
-    }      
-  };
+  if (!response) {
+    return;
+  }
 
-  const getClientIp = async (): Promise<void> => {
-    const response = await dispatchGetClientIp(store);
+  clientIp.value = response.data['ip_address'];
+};
 
-    if (!response) {
-      return;
-    }
-    
-    clientIp.value = response.data['ip_address'];
-  };
-
-  onMounted(async () => {
-    await getClientIp();
-  });
-
+onMounted(async () => {
+  await getClientIp();
+});
 </script>

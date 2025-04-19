@@ -27,9 +27,7 @@
                     ...tooltipActivator.attrs,
                   }"
                   v-on="{ ...tooltipActivator.on }"
-                  @click.stop="
-                    deleteTargetIpAddress = whitelistIp.ip_address;
-                  "
+                  @click.stop="deleteTargetIpAddress = whitelistIp.ip_address"
                 >
                   <v-icon>mdi-delete</v-icon>
                 </v-btn>
@@ -42,7 +40,8 @@
     </v-simple-table>
     <DeleteIpAddress
       :target-ip-address="deleteTargetIpAddress"
-      @reset:targetIpAddress="handleResetDeleteTargetIpAddress"/>
+      @reset:targetIpAddress="handleResetDeleteTargetIpAddress"
+    />
   </div>
 </template>
 
@@ -60,12 +59,12 @@ defineProps<{
 }>();
 
 const emits = defineEmits<{
- (e: 'refresh:ipAddressList'): void;
+  (e: 'refresh:ipAddressList'): void;
 }>();
 
 const m = defineMessages({
-    actions: 'アクション',
-  });
+  actions: 'アクション',
+});
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const deleteTargetIpAddress = ref<string>();

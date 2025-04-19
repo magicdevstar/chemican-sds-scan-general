@@ -367,7 +367,7 @@ export default new Router({
               /* webpackChunkName: "ip-address-restriction" */ './views/pages/ipAddressRestriction/IpAddressRestrictionPage.vue'
             ),
         },
-      ]
+      ],
     },
     {
       path: '/2fa/enroll/:mode(totp|sms)',
