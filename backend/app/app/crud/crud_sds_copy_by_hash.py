@@ -1242,6 +1242,10 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
 
         new_products = []
         if copy_products:
+            # First remove any existing products from the target SDS
+            db.query(SdsProduct).filter(SdsProduct.sds_id == target_sds.uuid).delete()
+            db.flush()
+            
             new_products = self.copy_products(db, target_sds, source_sds.sds_products)
             db.flush()
             db.refresh(target_sds)
@@ -1268,22 +1272,31 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
             self.copy_section15_data(db, target_sds, source_sds.sds_products, new_products)
 
         if copy_section8_base:
+            # Remove existing section8 base data
+            db.query(SdsSection8).filter(SdsSection8.sds_id == target_sds.uuid).delete()
+            db.flush()
             self.copy_section8_base(db, target_sds, source_sds)
 
         if copy_section14_data:
+            # Remove existing section14 data
+            db.query(SdsSection14).filter(SdsSection14.sds_id == target_sds.uuid).delete()
+            db.flush()
             self.copy_section14_data(db, target_sds, source_sds)
         
         if copy_product_codes:
+            # Remove existing product codes
+            db.query(SdsProductCode).filter(SdsProductCode.sds_id == target_sds.uuid).delete()
+            db.flush()
             self.copy_product_codes(db, target_sds, source_sds)
         
         if copy_sds_type_data:
+            # Remove existing SDS type data
+            db.query(SdsType).filter(SdsType.sds_id == target_sds.uuid).delete()
+            db.flush()
             self.copy_sds_type_data(db, target_sds, source_sds)
         
         db.flush()
         db.commit()
-        
-        return new_products
-
     
     def get_hash_matches(self, db: Session, sds_list: List[schemas.SdsFileWithTag]) -> Dict[str, Sds]:
         """

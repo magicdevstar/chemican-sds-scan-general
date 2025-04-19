@@ -23,6 +23,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, joinedload
 from app.models.sds import Sds
 from app.models.sds_product import SdsProduct
+from app.models import SdsSection8
 
 
 def test_get_company_sdses_success_with_keyword_from_name_column(
@@ -3210,6 +3211,7 @@ def test_post_sdses_hash_matching_and_deep_copy(
     db: Session,
     mocker,
 ) -> None:
+    # full copy is tested at the crud level. so this is testing just the sample
     mocker.patch("app.crud.sds.count_sdses", return_value=0)
     mocker.patch("app.api.api_v1.endpoints.general.company.api_search_contact_by_email", return_value=SimpleNamespace(total=1, results=[SimpleNamespace(id="000000")]))
     mocker.patch("app.api.api_v1.endpoints.general.company.create_new_contact", return_value=SimpleNamespace(id="000000"))
@@ -3218,7 +3220,8 @@ def test_post_sdses_hash_matching_and_deep_copy(
 
     company = create_company_v2(db=db)
     department = create_department_v2(db=db, company_id=company.uuid, name="開発部門")
-    user_info = create_user_v2(db=db, client=client, company_id=company.uuid, role_id=RoleId.USER_ADMIN, departments=[department])
+    email = f"{uuid.uuid4()}@{uuid.uuid4()}.com"
+    user_info = create_user_v2(db=db, client=client, company_id=company.uuid, role_id=RoleId.USER_ADMIN, departments=[department], email=email)
     user = user_info["user"]
     token_headers = user_info["token_headers"]
 
@@ -3228,8 +3231,13 @@ def test_post_sdses_hash_matching_and_deep_copy(
         ["ProductB1"],
         ["ProductC1", "ProductC2", "ProductC3"],
     ]
+    existing_section8_skin_protections = [
+        "Gloves required",
+        "Chemical resistant clothing",
+        "Face shield recommended",
+    ]
     existing_sds_uuids = []
-    for h, products in zip(existing_hashes, existing_products):
+    for h, products, skin_protection in zip(existing_hashes, existing_products, existing_section8_skin_protections):
         sds_uuid = str(uuid.uuid4())
         sds = Sds(
             uuid=sds_uuid,
@@ -3246,6 +3254,8 @@ def test_post_sdses_hash_matching_and_deep_copy(
         db.flush()
         for pname in products:
             db.add(SdsProduct(sds_id=sds_uuid, name=pname))
+        # Add section8 data
+        db.add(SdsSection8(sds_id=sds_uuid, skin_protection=skin_protection))
         existing_sds_uuids.append(sds_uuid)
     db.commit()
 
@@ -3281,6 +3291,8 @@ def test_post_sdses_hash_matching_and_deep_copy(
         sds = crud.sds.get(db, uuid=s["sds_uuid"])
         assert sds is not None
         assert sds.hash_value == s["hash_value"], f"Expected hash_value {s['hash_value']} but got {sds.hash_value} for SDS {s['sds_uuid']}"
+        
+        # Test products
         products = db.query(SdsProduct).filter(SdsProduct.sds_id == s["sds_uuid"]).all()
         if s["hash_value"] in existing_hashes:
             idx = existing_hashes.index(s["hash_value"])
@@ -3288,6 +3300,17 @@ def test_post_sdses_hash_matching_and_deep_copy(
             assert [p.name for p in products] == [p.name for p in src_products]  # Product names copied
         else:
             assert products == []  # No products copied for unmatched hash
+            
+        # Test section8
+        section8 = db.query(SdsSection8).filter(SdsSection8.sds_id == s["sds_uuid"]).first()
+        if s["hash_value"] in existing_hashes:
+            idx = existing_hashes.index(s["hash_value"])
+            src_section8 = db.query(SdsSection8).filter(SdsSection8.sds_id == existing_sds_uuids[idx]).first()
+            assert section8 is not None
+            assert section8.skin_protection == src_section8.skin_protection  # skin_protection copied
+        else:
+            pass  # All SDSes create via this api have default SdsSection8, so we can't check for None
+
 
 def test_get_company_sdses_latest_only(
     client: TestClient,
