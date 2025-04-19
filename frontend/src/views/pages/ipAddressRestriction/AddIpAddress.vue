@@ -2,7 +2,7 @@
   <div>
     <v-btn color="primary" @click="showDialog = true">
       <v-icon left>mdi-plus</v-icon>
-      {{ $t(m.addWhitelistIp) }}
+      {{ $t(sharedMessages.addWhitelistIp) }}
     </v-btn>
     <v-dialog v-model="showDialog" width="500" :retain-focus="false">
       <v-card>
@@ -79,11 +79,9 @@ const isValidForm = ref<boolean>(false);
 const clientIp = ref<string>('');
 
 const m = defineMessages({
-  addWhitelistIp: 'ホワイトIPリストを追加',
   addWhitelistIpTitle: 'ホワイトリストIPアドレスを追加',
   currentIpAddress: '現在のIPアドレス',
   ipAddress: 'IPアドレス',
-  clientIpFetching: 'IPアドレスを取得中です...',
 });
 
 const updateIsValidForm = (isValid: boolean) => {

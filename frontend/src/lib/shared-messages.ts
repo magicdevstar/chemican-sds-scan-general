@@ -16,6 +16,7 @@ export default defineMessages({
   addTagName: 'タグ名の追加',
   address: '住所',
   addressLong: '住所 / Address',
+  addWhitelistIp: 'ホワイトIPリストを追加',
   analyzing: '分析中',
   analysis_status: '分析ステータス',
   and: '及び',

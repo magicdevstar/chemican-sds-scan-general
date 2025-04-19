@@ -5,7 +5,7 @@
       <div class="action-buttons">
         <v-btn color="primary">
           <v-icon left>mdi-plus</v-icon>
-          {{ $t(m.addWhitelistIp) }}
+          {{ $t(sharedMessages.addWhitelistIp) }}
         </v-btn>
       </div>
       <IpAddressTable
@@ -23,11 +23,11 @@
 <script setup lang="ts">
 import { CompanyWhiteListIpGetResponse } from '@/interfaces/api/general/company';
 import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
 
 import IpAddressTable from '@/views/pages/ipAddressRestriction/IpAddressTable.vue';
 
 const m = defineMessages({
-  addWhitelistIp: 'ホワイトIPリストを追加',
   noticeItem:
     '「IPアドレス制限オプション」を追加購入いただいたお客様がご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
 });

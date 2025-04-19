@@ -320,14 +320,6 @@ export default new Router({
             ),
         },
         {
-          path: 'company/whitelist_ips',
-          name: 'companyWhitelistIps',
-          component: () =>
-            import(
-              /* webpackChunkName: "company-whitelist-ips" */ './views/pages/companyWhiteListIps/CompanyWhitelistIpsPage.vue'
-            ),
-        },
-        {
           path: 'company',
           name: 'company',
           component: () =>
