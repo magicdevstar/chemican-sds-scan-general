@@ -19,11 +19,6 @@ const synchronizeScroll = () => {
   const content = document.querySelector<HTMLElement>('.pseudo-content');
 
   if (!tableWrapper || !wrapper || !content) {
-    // for log of eidth size
-    console.log(
-      '[synchronizeScroll] pseudo-content width =',
-      content.style.width
-    );
     return;
   }
 
