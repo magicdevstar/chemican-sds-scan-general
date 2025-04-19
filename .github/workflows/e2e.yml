@@ -76,7 +76,7 @@ jobs:
           echo "VUE_APP_ENV=test" >> $GITHUB_ENV
 
           echo "VUE_APP_SERVICE_HELP_DOCUMENT=https://support.chemican.com/hc/ja" >> $GITHUB_ENV
-          echo "VUE_APP_CONTACT_PAGE=https://support.chemican.com/hc/ja/requests/new" >> $GITHUB_ENV
+          echo "VUE_APP_CONTACT_PAGE=https://chemican.com/ja/contact" >> $GITHUB_ENV
 
           # Secret Managerから取得
           VUE_APP_BACKEND_API_URL=$(gcloud secrets versions access latest --secret='DEV_BACKEND_API_URL')

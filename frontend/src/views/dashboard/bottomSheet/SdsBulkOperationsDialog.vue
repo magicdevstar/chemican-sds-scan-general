@@ -125,6 +125,22 @@
                   </v-btn>
                 </div>
               </v-card-text>
+              <v-card-text
+                v-if="showValidationProcess"
+                style="width: 100%; padding-left: 30px"
+              >
+                <div v-if="fetchSdsesProcessString === ''">
+                  {{
+                    $t(m.csvValidationProcess, {
+                      uploadCount: uploadProcessNumber,
+                      totalCount: totalChangedNumber,
+                    })
+                  }}
+                </div>
+                <div v-else>
+                  {{ $t(fetchSdsesProcessString) }}
+                </div>
+              </v-card-text>
             </v-card>
             <v-card-text
               v-if="!csvFile"
@@ -205,12 +221,16 @@ const m = defineMessages({
     '※一括編集できるSDSのファイル数は10,000件が上限です。',
   csvHandleFinish: 'アップロード完了',
   downloadCsvFile: '選択中のSDSから一括編集用のCSVファイルをダウンロードする',
+  csvValidationProcess: '検証中({uploadCount})/合計({totalCount})',
 });
 
 const props = defineProps<{
   value: boolean;
   isDownloadable: boolean;
   isUploadable: boolean;
+  totalChangedNumber: number;
+  uploadProcessNumber: number;
+  fetchSdsesProcessString: string;
 }>();
 
 const emit = defineEmits<{
@@ -233,6 +253,7 @@ const fileInputRef = ref<HTMLInputElement | null>(null);
 const isValidFile = ref<boolean>(true);
 const uploadProgress = ref<number>(0);
 const parseCSVData = ref<csvItem[]>([]);
+const showValidationProcess = ref<boolean>(false);
 
 watch(
   () => model.value,
@@ -246,6 +267,7 @@ watch(
 const closeDialog = () => {
   csvFile.value = null;
   model.value = false;
+  showValidationProcess.value = false;
 };
 
 const handleCancelClick = () => {
@@ -310,12 +332,14 @@ const handleFileUpload = async (e: Event | DragEvent) => {
 
 const handleExecuteClick = () => {
   if (parseCSVData.value) {
+    showValidationProcess.value = true;
     emit('csvFileValidate', parseCSVData.value, true);
   }
 };
 
 const removeCSVFile = () => {
   csvFile.value = null;
+  showValidationProcess.value = false;
   uploadProgress.value = 0;
 };
 </script>

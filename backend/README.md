@@ -56,6 +56,29 @@ npm run pytest
 > [!NOTE]
 > これは、テストを分離された Docker セットアップで実行します。これを実行する前に、他の実行中の Docker サービスやポートをブロックしているプロセスを停止する必要があるかもしれません。
 
+### OpenTelemetryによるパフォーマンス分析
+
+backendのAPIのパフォーマンス解析のために、OpenTelemetryによる分散トレーシングの実装を行います。
+
+NOTE! 現時点では分散トレーシングの用途でのみOpenTelemetryを使用します。ログ、メトリクスは想定していません。
+
+ライブラリはいくつかの種類に分かれています。
+https://opentelemetry.io/docs/languages/python/
+
++ 基本ライブラリ: OpenTelemetryの基礎、必須ライブラリ
+    + opentelemetry-api, opentelemetry-sdk
++ expoter: スパン情報を外部送信するためのライブラリ。expoterの製品ごとに分かれていて、どのexpoterを使うかを初期化時に指定する、以下の二つを利用
+    + opentelemetry-exporter-otlp-proto-http: OTLPはOtel標準プロトコル。OTLPをサポートするサーバーに対して使う。ローカルでの確認用で使用、OTLPサーバーはJaegerのdockerコンテナを使う。
+    + opentelemetry-exporter-gcp-trace: Google Cloud のCloud Trace用のexporter. Cloud Run上ではこちらを使う。
++ instrumentation: 自動計装ライブラリ。自動計装を使うと、自分でコードを書かなくても初期設定だけで自動的にSpan送信とトレースIDの伝播が組み込まれる。フレームワーク、ライブラリごと分かれているので必要なものを選択する。
+    + opentelemetry-instrumentation-fastapi: FastAPI用の自動計装ライブラリ。FastAPIのAPIコールのspanを作成する
+    + opentelemetry-instrumentation-asgi: Uvicornの自動計装ライブラリ
+    + opentelemetry-instrumentation-sqlalchemy: SQLAlchemyの自動計装ライブラリ。
+    + opentelemetry-instrumentation-psycopg2: postgresqlの自動計装ライブラリ。
+    + opentelemetry-instrumentation-requests: requets(HTTP Client)の自動計装ライブラリ。
+    + opentelemetry-instrumentation-urllib3: HTTP Clientの自動計装ライブラリ。
+
+
 ### リリース手順
 
 ルートディレクトリの[README.md](/README.md)を参照。
