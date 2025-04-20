@@ -203,7 +203,7 @@
   "lib.shared-messages.noLawRegulation": "No applicable laws",
   "lib.shared-messages.noMatch": "No Match",
   "lib.shared-messages.noTagsFound": "Tags not found",
-  "lib.shared-messages.noTagsRegisteredInfo": "No tags registered<br /> You can register tags from {registerLink}",
+  "lib.shared-messages.noTagsRegisteredInfo": "No tags registered {linebreak} You can register tags from {registerLink}",
   "lib.shared-messages.none": "None",
   "lib.shared-messages.nonenPublic": "Private",
   "lib.shared-messages.note": "Note",

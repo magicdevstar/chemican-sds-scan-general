@@ -203,7 +203,7 @@
   "lib.shared-messages.noLawRegulation": "該当法令なし",
   "lib.shared-messages.noMatch": "非該当",
   "lib.shared-messages.noTagsFound": "タグが見つかりませんでした",
-  "lib.shared-messages.noTagsRegisteredInfo": "登録されているタグがありません。<br /> タグの登録は、{registerLink} から行うことができます。",
+  "lib.shared-messages.noTagsRegisteredInfo": "登録されているタグがありません。{linebreak} タグの登録は、{registerLink} から行うことができます。",
   "lib.shared-messages.none": "なし",
   "lib.shared-messages.nonenPublic": "非公開",
   "lib.shared-messages.note": "メモ",
