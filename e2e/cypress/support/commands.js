@@ -178,3 +178,10 @@ Cypress.Commands.add('clearIndexedDB', async () => {
     )
   );
 });
+
+Cypress.Commands.add('runSqlAndGetResult', (query) => {
+  return cy.exec(
+    `PGPASSWORD=postgres psql -h localhost -p 5432 -U postgres -d app_e2e_tests -c "${query.replace(/"/g, '\\"')}"`
+  );
+});
+
