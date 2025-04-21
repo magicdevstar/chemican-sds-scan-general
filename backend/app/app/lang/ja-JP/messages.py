@@ -642,9 +642,9 @@ https://b-book.run/@chemican_aeall<br>
 〒104-0045<br>
 東京都中央区築地 3-7-1<br>
 <br>
-会社ウェブサイト： https://chemican.com/corporate<br>
-ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://chemican.com/contact<br>
+会社ウェブサイト： https://chemican.com/ja/corporate<br>
+ケミカンウェブサイト： https://chemican.com/ja<br>
+お問い合わせ： https://chemican.com/ja/contact<br>
 ===================================<br>
 """,
 }

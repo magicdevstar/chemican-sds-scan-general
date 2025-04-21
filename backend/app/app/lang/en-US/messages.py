@@ -549,9 +549,9 @@ Chemican Inc.<br>
 Zip Code: 104-0045<br>
 3-7-1 Tsukiji, Chuo-ku, Tokyo<br>
 <br>
-Company Website： https://chemican.com/corporate<br>
-Chemican Website： https://chemican.com<br>
-Contact us： https://chemican.com/contact<br>
+Company Website： https://chemican.com/en/corporate<br>
+Chemican Website： https://chemican.com/en<br>
+Contact us： https://chemican.com/en/contact<br>
 ===================================<br>
 """,
 }
