@@ -588,7 +588,8 @@ export const useSdsComposable = (): UseSdsComposable => {
     companyId: string;
     data: DownloadCompanySdsesPDFRequestQuery;
   }): Promise<void> => {
-    await dispatchDownloadCompanySdsesPDF(store, data);
+    const res = await dispatchDownloadCompanySdsesPDF(store, data);
+    return res.data;
   };
 
   return {
