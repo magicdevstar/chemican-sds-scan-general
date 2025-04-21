@@ -704,8 +704,9 @@
                         hide-details
                         return-object
                       >
-                        <!-- for valid space -->
-                        <template #selection></template>
+                        <template #selection>
+                          <!-- for valid space -->
+                        </template>
                         <template #prepend-item>
                           <v-text-field
                             v-model="searchUserText"
@@ -746,8 +747,9 @@
                         item-text="name"
                         return-object
                       >
-                        <!-- for valid space -->
-                        <template #selection></template>
+                        <template #selection>
+                          <!-- for valid space -->
+                        </template>
                         <template #prepend-item>
                           <v-text-field
                             v-model="searchTagText"
@@ -786,8 +788,9 @@
                         multiple
                         return-object
                       >
-                        <!-- for valid space -->
-                        <template #selection></template>
+                        <template #selection>
+                          <!-- for valid space -->
+                        </template>
                         <template #prepend-item>
                           <v-text-field
                             v-model="searchDepartmentText"
@@ -1515,7 +1518,6 @@ export default defineComponent({
       return note;
     };
 
-    // fetch dynamic list results by finding filter criteria
     const fetchDynamicListResults = async (): Promise<void> => {
       isLoadingSdses.value = true;
       companyFiles.value.splice(0);
@@ -1669,7 +1671,6 @@ export default defineComponent({
       applyFilters();
     };
 
-    // remove filter of newsds
     const removeIsNewSds = async (): Promise<void> => {
       filterCriteria.value.isNewSds = false;
       tempfilterCriteria.value.isNewSds = false;
@@ -2114,7 +2115,6 @@ export default defineComponent({
       formatToDate,
       exportDynamicListResults,
       uploadedTotal,
-      // filtered total count
       filteredItemCount,
       lastCount,
       companyFiles,
@@ -2156,7 +2156,6 @@ export default defineComponent({
       removeCreatedAtEndDate,
       removeUpdatedAtStartDate,
       removeUpdatedAtEndDate,
-      // add remove filter of newsds
       removeIsNewSds,
       removeIsNewChecklist,
       getFullName,
