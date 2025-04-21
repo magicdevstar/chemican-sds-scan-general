@@ -421,11 +421,11 @@
               </div>
             </div>
             <div v-if="canFoldItems() && !isEditing">
-              <div v-if="isAttachmentsFolded" class="d-flex accordian-btn" @click="toggleToFoldAttachments">
+              <div v-if="isAttachmentsFolded" class="d-flex accordion-btn" @click="toggleToFoldAttachments">
                 <v-icon size=20 color="primary">mdi-plus</v-icon>
                 <p class="ma-0">もっと見る</p>
               </div>
-              <div v-else class="d-flex accordian-btn" @click="toggleToFoldAttachments">
+              <div v-else class="d-flex accordion-btn" @click="toggleToFoldAttachments">
                 <v-icon size=20 color="primary">mdi-minus</v-icon>
                 <p class="ma-0">閉じる</p>
               </div>
@@ -686,12 +686,7 @@ const props = defineProps({
   },
 });
 
-/**
- * constant
- */
-
 const MIN_FOLDED_ATTACHMENTS_COUNT = 10;
-
 
 const { isOwnDepartment } = useDepartmentComposable();
 const selectedProductIndex = ref<number>(0);
@@ -1144,7 +1139,7 @@ const canEdit = computed((): boolean => {
   font-size: 12px;
 }
 
-.accordian-btn {
+.accordion-btn {
   cursor: pointer;
 }
 </style>
