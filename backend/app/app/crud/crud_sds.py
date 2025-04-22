@@ -866,8 +866,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             deleted_at=obj_in.deleted_at,
             assessed_at=obj_in.assessed_at,
             hash_value=obj_in.hash_value,
-            # revision_group_uuid implementation
-            # revision_group_uuid=obj_in.revision_group_uuid,
+            revision_group_uuid=obj_in.revision_group_uuid,
             sds_products=[
                 SdsProduct(
                     name=p.name,
