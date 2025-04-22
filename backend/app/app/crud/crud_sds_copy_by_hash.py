@@ -1324,47 +1324,7 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
                     is_updated_section15=False
                 )
                 db.add(sds_updated)
-            
-            # Update the fields based on which sections are being copied
-            if copy_products:
-                sds_updated.is_updated_product = True
-            
-            # Section 1 (Manufacturers and Importers)
-            if copy_section1_manufacturers or copy_section1_importers:
-                sds_updated.is_updated_section1 = True
-            
-            # Section 2 (GHS and Labels)
-            if copy_section2_data:
-                sds_updated.is_updated_section2_ghs = True
-            if copy_section2_labels:
-                sds_updated.is_updated_section2_label = True
-            
-            # Section 3
-            if copy_section3_data:
-                sds_updated.is_updated_section3 = True
-            
-            # Section 8
-            if copy_section8_base:
-                sds_updated.is_updated_section8 = True
-            if copy_section8_acgih:
-                sds_updated.is_updated_section8_acgih = True
-            if copy_section8_jsoh:
-                sds_updated.is_updated_section8_jsoh = True
-            if copy_section8_dnel_dmel:
-                sds_updated.is_updated_section8_dnel_dmel = True
-            
-            # Section 9
-            if copy_section9_data:
-                sds_updated.is_updated_section9 = True
-            
-            # Section 14
-            if copy_section14_data:
-                sds_updated.is_updated_section14 = True
-            
-            # Section 15
-            if copy_section15_data:
-                sds_updated.is_updated_section15 = True
-            
+            sds_updated.is_data_copied_via_sds_hash = True            
         db.flush()
         db.commit()
     

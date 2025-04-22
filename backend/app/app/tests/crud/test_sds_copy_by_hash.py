@@ -728,20 +728,19 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
     
     # Verify the record exists
     assert updated_by_ai_record is not None
+    assert updated_by_ai_record.is_data_copied_via_sds_hash is True
 
-    # Verify the fields that should be set to True based on what was copied
-    assert updated_by_ai_record.is_updated_product is True
-    assert updated_by_ai_record.is_updated_section1 is True
-    assert updated_by_ai_record.is_updated_section2_ghs is True
-    assert updated_by_ai_record.is_updated_section2_label is True
-    assert updated_by_ai_record.is_updated_section3 is True
-    assert updated_by_ai_record.is_updated_section8 is True
-    assert updated_by_ai_record.is_updated_section8_acgih is True
-    assert updated_by_ai_record.is_updated_section8_jsoh is True
-    assert updated_by_ai_record.is_updated_section8_dnel_dmel is True
-    assert updated_by_ai_record.is_updated_section9 is True
-    assert updated_by_ai_record.is_updated_section14 is True
-    assert updated_by_ai_record.is_updated_section15 is True
-
-    # Verify section0 is not set to true since it is not copied
+    # Verify the fields that should be set to False
+    assert updated_by_ai_record.is_updated_product is False
+    assert updated_by_ai_record.is_updated_section1 is False
+    assert updated_by_ai_record.is_updated_section2_ghs is False
+    assert updated_by_ai_record.is_updated_section2_label is False
+    assert updated_by_ai_record.is_updated_section3 is False
+    assert updated_by_ai_record.is_updated_section8 is False
+    assert updated_by_ai_record.is_updated_section8_acgih is False
+    assert updated_by_ai_record.is_updated_section8_jsoh is False
+    assert updated_by_ai_record.is_updated_section8_dnel_dmel is False
+    assert updated_by_ai_record.is_updated_section9 is False
+    assert updated_by_ai_record.is_updated_section14 is False
+    assert updated_by_ai_record.is_updated_section15 is False
     assert updated_by_ai_record.is_updated_section0 is False
