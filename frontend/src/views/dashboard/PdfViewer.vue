@@ -12,6 +12,8 @@
 import WebViewer from '@pdftron/pdfjs-express-viewer';
 import { onMounted, ref, watch } from 'vue';
 import { usePermissionComposable } from '@/composables/usePermission';
+import store from '@/store';
+import { readUserLocale } from '@/store/main/getters';
 // https://pdfjs.express/
 const props = defineProps({
   pdf: {
@@ -28,6 +30,27 @@ let instance: WebViewer | null = null;
 const loading = ref(true);
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+
+const mapLocaleToViewerLanguage = (locale: string): string => {
+  // Map application locales to PDFjs Express supported language codes
+  switch (locale) {
+    case 'ja-JP':
+      return 'ja';
+    case 'en-US':
+    default:
+      return 'en';
+  }
+};
+
+const updateViewerLanguage = () => {
+  if (!instance || !instance.UI || !instance.UI.setLanguage) return;
+
+  const locale = readUserLocale(store);
+  const language = mapLocaleToViewerLanguage(locale);
+
+  // Set language in PDFjs Express Viewer
+  instance.UI.setLanguage(language);
+};
 
 const base64ToBlob = (base64: string): Blob | null => {
   const bin = atob(base64.replace(/^.*,/, ''));
@@ -49,6 +72,9 @@ const pdfjsExpressViewerApiKey =
   process.env.VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY;
 
 const initPdfjsExpressInstance = async () => {
+  const locale = readUserLocale(store);
+  const language = mapLocaleToViewerLanguage(locale);
+
   instance = await WebViewer(
     {
       path: './pdfjsexpress',
@@ -56,7 +82,6 @@ const initPdfjsExpressInstance = async () => {
     },
     pdfview.value
   );
-
   // NOTES: Hide header items
   // @see https://pdfjs.express/documentation/ui-customization/customizing-header
 
@@ -70,6 +95,7 @@ const initPdfjsExpressInstance = async () => {
       })
     );
   }
+  instance.UI.setLanguage(language);
 };
 
 const renderPdf = async () => {
@@ -90,6 +116,14 @@ onMounted(async () => {
   pdfview.value;
   await initPdfjsExpressInstance();
   await renderPdf();
+
+  // Watch for language changes
+  store.watch(
+    () => readUserLocale(store),
+    () => {
+      updateViewerLanguage();
+    }
+  );
 });
 
 watch(
