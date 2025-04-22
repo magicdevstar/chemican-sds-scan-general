@@ -3217,6 +3217,8 @@ def test_post_sdses_hash_matching_and_deep_copy(
     mocker.patch("app.api.api_v1.endpoints.general.company.create_new_contact", return_value=SimpleNamespace(id="000000"))
     mocker.patch("app.api.api_v1.endpoints.general.company.api_update_contact_status", return_value=SimpleNamespace(id="000000"))
     mocker.patch("app.api.api_v1.endpoints.general.companies.users.api_update_contact_properties", return_value=SimpleNamespace(id="000000"))
+    mocker.patch("app.api.api_v1.endpoints.general.company.verify_permission", return_value=True)
+    mocker.patch("app.api.api_v1.endpoints.general.company.settings.SLACK_WEBHOOK_URL_SDS", "https://mocked.slack.com")
 
     company = create_company_v2(db=db)
     department = create_department_v2(db=db, company_id=company.uuid, name="開発部門")
@@ -3242,7 +3244,7 @@ def test_post_sdses_hash_matching_and_deep_copy(
         sds = Sds(
             uuid=sds_uuid,
             company_id=company.uuid,
-            status_id=StatusId.DEFAULT,
+            status_id=StatusId.SECOND_CHECK_DONE,
             hash_value=h,
             name=f"Existing SDS {h}",
             note="irrelevant",

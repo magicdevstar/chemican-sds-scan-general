@@ -1798,6 +1798,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         """
         return db.query(Sds).filter(
             Sds.hash_value == hash_value,
+            Sds.status_id == StatusId.SECOND_CHECK_DONE,
             Sds.deleted_at.is_(None)
         ).order_by(Sds.created_at.desc()).first()
 

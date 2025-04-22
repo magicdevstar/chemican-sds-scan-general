@@ -54,7 +54,7 @@ def test_get_hash_matches(db: Session):
     sds1 = Sds(
         uuid=sds_uuid1,
         company_id=company_uuid,
-        status_id=StatusId.DEFAULT,
+        status_id=StatusId.SECOND_CHECK_DONE,
         hash_value=test_hash,
         name="Test SDS 1",
         timestamp=int(time.time())
@@ -66,7 +66,7 @@ def test_get_hash_matches(db: Session):
     sds2 = Sds(
         uuid=sds_uuid2,
         company_id=company_uuid,
-        status_id=StatusId.DEFAULT,
+        status_id=StatusId.SECOND_CHECK_DONE,
         hash_value="different_hash",
         name="Test SDS 2",
         timestamp=int(time.time())
@@ -131,7 +131,7 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
         timestamp=int(time.time()),
         published_at=datetime(2015, 4, 14).date(),
         revised_at=datetime(2020, 4, 14).date(),
-        status_id=StatusId.DEFAULT,
+        status_id=StatusId.SECOND_CHECK_DONE,
         note="",
         admin_note="管理者用メモ",
         sds_products=[
@@ -423,7 +423,7 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
     target_sds = Sds(
         uuid=target_sds_uuid,
         company_id=company_uuid,
-        status_id=StatusId.DEFAULT,
+        status_id=StatusId.SECOND_CHECK_DONE,
         name="Target SDS",
         timestamp=int(time.time())
     )
@@ -720,3 +720,28 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
         assert src.language_id == tgt.language_id
         assert src.fee == tgt.fee
         assert src.is_embedded == tgt.is_embedded
+
+    # Verify that SdsSectionUpdatedByAi record was created for target SDS
+    updated_by_ai_record = db.query(models.SdsSectionUpdatedByAi).filter(
+        models.SdsSectionUpdatedByAi.sds_id == target_sds_uuid
+    ).first()
+    
+    # Verify the record exists
+    assert updated_by_ai_record is not None
+
+    # Verify the fields that should be set to True based on what was copied
+    assert updated_by_ai_record.is_updated_product is True
+    assert updated_by_ai_record.is_updated_section1 is True
+    assert updated_by_ai_record.is_updated_section2_ghs is True
+    assert updated_by_ai_record.is_updated_section2_label is True
+    assert updated_by_ai_record.is_updated_section3 is True
+    assert updated_by_ai_record.is_updated_section8 is True
+    assert updated_by_ai_record.is_updated_section8_acgih is True
+    assert updated_by_ai_record.is_updated_section8_jsoh is True
+    assert updated_by_ai_record.is_updated_section8_dnel_dmel is True
+    assert updated_by_ai_record.is_updated_section9 is True
+    assert updated_by_ai_record.is_updated_section14 is True
+    assert updated_by_ai_record.is_updated_section15 is True
+
+    # Verify section0 is not set to true since it is not copied
+    assert updated_by_ai_record.is_updated_section0 is False

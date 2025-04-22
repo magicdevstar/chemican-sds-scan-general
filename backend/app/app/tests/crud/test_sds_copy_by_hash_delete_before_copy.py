@@ -44,7 +44,7 @@ def test_deep_copy_deletes_existing_data(db: Session, client: TestClient):
     source_sds = Sds(
         uuid=source_sds_uuid,
         company_id=company_uuid,
-        status_id=StatusId.DEFAULT,
+        status_id=StatusId.SECOND_CHECK_DONE,
         name="Source SDS",
         created_by=user.uuid,
         updated_by=user.uuid,
@@ -57,7 +57,7 @@ def test_deep_copy_deletes_existing_data(db: Session, client: TestClient):
     target_sds = Sds(
         uuid=target_sds_uuid,
         company_id=company_uuid,
-        status_id=StatusId.DEFAULT,
+        status_id=StatusId.SECOND_CHECK_DONE,
         name="Target SDS",
         created_by=user.uuid,
         updated_by=user.uuid,

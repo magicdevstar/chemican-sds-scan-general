@@ -360,7 +360,7 @@ def test_create_sds_with_hash_value(db: Session, client: TestClient):
     company_id = company.uuid
     sds_id = str(uuid.uuid4())
     sds_product_id = 1
-    valid_status_id = StatusId.UPLOADING
+    valid_status_id = StatusId.SECOND_CHECK_DONE
     # With hash_value
     hash_val = "test_hash_single_12345"
     sds_in = SdsCreate(
@@ -378,9 +378,6 @@ def test_create_sds_with_hash_value(db: Session, client: TestClient):
             SdsProductCreate(
                 sds_id=sds_id,
                 name="Test Product",
-                note="note",
-                admin_note="admin note",
-                status_id=valid_status_id,
                 sds_section1_manufacturers=[
                     SdsSection1ManufacturerCreate(
                         sds_id=sds_id,
@@ -469,9 +466,6 @@ def test_create_sds_with_hash_value(db: Session, client: TestClient):
             SdsProductCreate(
                 sds_id=sds_id,
                 name="Test Product",
-                note="note",
-                admin_note="admin note",
-                status_id=valid_status_id,
                 sds_section1_manufacturers=[
                     SdsSection1ManufacturerCreate(
                         sds_id=sds_id,
@@ -554,7 +548,7 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
     user_obj = create_user_v2(client, db, company_id=company.uuid, user_id=str(uuid.uuid4()), email=email)
     user = user_obj["user"]
     company_id = company.uuid
-    valid_status_id = StatusId.UPLOADING
+    valid_status_id = StatusId.SECOND_CHECK_DONE
     hash_val1 = "test_hash_bulk_111"
     hash_val2 = "test_hash_bulk_222"
     sds_id1 = str(uuid.uuid4())
@@ -576,9 +570,6 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
             SdsProductCreate(
                 sds_id=sds_id1,
                 name="Bulk Product 1",
-                note="note",
-                admin_note="admin note",
-                status_id=valid_status_id,
                 sds_section1_manufacturers=[
                     SdsSection1ManufacturerCreate(
                         sds_id=sds_id1,
@@ -663,9 +654,6 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
             SdsProductCreate(
                 sds_id=sds_id2,
                 name="Bulk Product 2",
-                note="note",
-                admin_note="admin note",
-                status_id=valid_status_id,
                 sds_section1_manufacturers=[
                     SdsSection1ManufacturerCreate(
                         sds_id=sds_id2,
@@ -749,9 +737,6 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
             SdsProductCreate(
                 sds_id=sds_id3,
                 name="Bulk Product 3",
-                note="note",
-                admin_note="admin note",
-                status_id=valid_status_id,
                 sds_section1_manufacturers=[
                     SdsSection1ManufacturerCreate(
                         sds_id=sds_id3,

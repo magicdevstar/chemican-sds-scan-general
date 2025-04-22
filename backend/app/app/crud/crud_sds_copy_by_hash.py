@@ -17,6 +17,8 @@ from app.models import (
     SdsType, SdsProductCode
 )
 
+from app.models.sds_section_updated_by_ai import SdsSectionUpdatedByAi
+
 ModelType = TypeVar("ModelType", bound=Sds)
 
 class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
@@ -128,6 +130,7 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
             # Load Section 3 materials and CAS numbers
             if product.sds_section3:
                 product.sds_section3.material_list = db.query(SdsSection3Material).filter(
+                    SdsSection3Material.is_stated.is_(True),
                     SdsSection3Material.sds_id == sds_id,
                     SdsSection3Material.sds_section3_id == product.sds_section3.id,
                     SdsSection3Material.deleted_at.is_(None)
@@ -1205,6 +1208,7 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
         copy_section15_data=True,
         copy_product_codes=True,
         copy_sds_type_data=True,
+        set_sds_section_updated_by_ai=True,
     ):
         """
         Deep copy SDS data from source_sds to target_sds, with configurable section copying.
@@ -1294,7 +1298,73 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
             db.query(SdsType).filter(SdsType.sds_id == target_sds.uuid).delete()
             db.flush()
             self.copy_sds_type_data(db, target_sds, source_sds)
+
         
+        if set_sds_section_updated_by_ai:
+            # Get or create SdsSectionUpdatedByAi record for this SDS
+            sds_updated = db.query(SdsSectionUpdatedByAi).filter(
+                SdsSectionUpdatedByAi.sds_id == target_sds.uuid
+            ).first()
+            
+            if not sds_updated:
+                sds_updated = SdsSectionUpdatedByAi(
+                    sds_id=target_sds.uuid,
+                    is_updated_product=False,
+                    is_updated_section0=False,
+                    is_updated_section1=False,
+                    is_updated_section2_ghs=False,
+                    is_updated_section2_label=False,
+                    is_updated_section3=False,
+                    is_updated_section8=False,
+                    is_updated_section8_acgih=False,
+                    is_updated_section8_jsoh=False,
+                    is_updated_section8_dnel_dmel=False,
+                    is_updated_section9=False,
+                    is_updated_section14=False,
+                    is_updated_section15=False
+                )
+                db.add(sds_updated)
+            
+            # Update the fields based on which sections are being copied
+            if copy_products:
+                sds_updated.is_updated_product = True
+            
+            # Section 1 (Manufacturers and Importers)
+            if copy_section1_manufacturers or copy_section1_importers:
+                sds_updated.is_updated_section1 = True
+            
+            # Section 2 (GHS and Labels)
+            if copy_section2_data:
+                sds_updated.is_updated_section2_ghs = True
+            if copy_section2_labels:
+                sds_updated.is_updated_section2_label = True
+            
+            # Section 3
+            if copy_section3_data:
+                sds_updated.is_updated_section3 = True
+            
+            # Section 8
+            if copy_section8_base:
+                sds_updated.is_updated_section8 = True
+            if copy_section8_acgih:
+                sds_updated.is_updated_section8_acgih = True
+            if copy_section8_jsoh:
+                sds_updated.is_updated_section8_jsoh = True
+            if copy_section8_dnel_dmel:
+                sds_updated.is_updated_section8_dnel_dmel = True
+            
+            # Section 9
+            if copy_section9_data:
+                sds_updated.is_updated_section9 = True
+            
+            # Section 14
+            if copy_section14_data:
+                sds_updated.is_updated_section14 = True
+            
+            # Section 15
+            if copy_section15_data:
+                sds_updated.is_updated_section15 = True
+            
         db.flush()
         db.commit()
     
