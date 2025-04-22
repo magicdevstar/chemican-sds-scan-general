@@ -29,7 +29,7 @@
             <span style="font-weight: bold">
               {{ $t(m.pdfDownloadProcessModalBodyLText) }}<br />
             </span>
-            <span style="color: green">{{ pdfDownloadCount }}</span> / 10
+            <span style="color: green">{{ donwloadableCount }}</span> / {{ MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT }}
             {{ $t(m.pdfDownloadProcessStatus) }}
           </div>
         </v-card-text>
@@ -63,13 +63,14 @@ import { computed } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import sharedMessages from '@/lib/shared-messages';
 import { defineMessages } from '@/lib/i18n';
+import { MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT } from '@/lib/constant';
 
 const m = defineMessages({
   pdfDownloadModalHeader: '選択中のSDSをダウンロードしますか？',
   pdfDownloadProcessModalBodyFText:
     '「実行する」をクリックすると、ご自身のメールアドレスにファイルダウンロードURLが記載されたメールが送信されます。',
   pdfDownloadProcessModalBodySText:
-    '※SDS一括ダウンロード機能は、1テナント内で月に10回までとなります。',
+    `※SDS一括ダウンロード機能は、1テナント内で月に${MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT}回までとなります。`,
   pdfDownloadProcessModalBodyTText:
     '※一度の操作でダウンロードできるファイル数は最大3000件です。',
   pdfDownloadProcessModalBodyLText: 'ダウンロード残数',
