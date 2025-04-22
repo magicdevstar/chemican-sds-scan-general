@@ -1232,17 +1232,16 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
             copy_section15_data (bool): Whether to copy section 15 data
             copy_product_codes (bool): Whether to copy product codes
             copy_sds_type_data (bool): Whether to copy SDS type data
-        Raises:
-            ValueError: If source or target SDS is not found
+            set_sds_section_updated_by_ai (bool): Whether to set sds_section_updated_by_ai
         """
         if not source_sds:
-            raise ValueError("Source SDS is None")
+            return
         if not target_sds:
-            raise ValueError("Target SDS is None")
+            return
         
         source_sds = self.get_sds_with_eager_loading(db, source_sds.uuid)
         if not source_sds:
-            raise ValueError(f"Source SDS with ID {source_sds.uuid} not found or has no data")
+            return
 
         new_products = []
         if copy_products:
