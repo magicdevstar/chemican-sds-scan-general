@@ -29,7 +29,8 @@
             <span style="font-weight: bold">
               {{ $t(m.pdfDownloadProcessModalBodyLText) }}<br />
             </span>
-            <span style="color: green">{{ donwloadableCount }}</span> / {{ MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT }}
+            <span style="color: green">{{ donwloadableCount }}</span> /
+            {{ MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT }}
             {{ $t(m.pdfDownloadProcessStatus) }}
           </div>
         </v-card-text>
