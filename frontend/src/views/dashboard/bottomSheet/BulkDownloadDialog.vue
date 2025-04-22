@@ -29,7 +29,7 @@
             <span style="font-weight: bold">
               {{ $t(m.pdfDownloadProcessModalBodyLText) }}<br />
             </span>
-            <span style="color: green">{{ donwloadableCount }}</span> /
+            <span style="color: green">{{ downloadableCount }}</span> /
             {{ MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT }}
             {{ $t(m.pdfDownloadProcessStatus) }}
           </div>
@@ -93,7 +93,7 @@ const model = computed({
   set: (value) => emit('input', value),
 });
 
-const donwloadableCount = computed((): number => {
+const downloadableCount = computed((): number => {
   return MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT - props.pdfDownloadCount;
 });
 
