@@ -370,9 +370,14 @@ async def inquiry_contact(
     """,
 )
 
-        attachment_message = (
-            Translator.t('messages.contact_inquiry_confirmation_email_attachment_title').format(len(files)) if files else Translator.t('messages.contact_inquiry_confirmation_email_attachment_title_none')
-        )
+        if files:
+            attachment_message = Translator.t(
+                'messages.contact_inquiry_confirmation_email_attachment'
+            ).format(len(files))
+        else:
+            attachment_message = Translator.t(
+                'messages.contact_inquiry_confirmation_email_attachment_none'
+            )
 
         email_content = Translator.t('messages.contact_inquiry_confirmation_email_body').format(
             body.last_name,
