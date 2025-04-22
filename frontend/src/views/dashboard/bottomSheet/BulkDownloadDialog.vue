@@ -92,6 +92,10 @@ const model = computed({
   set: (value) => emit('input', value),
 });
 
+const donwloadableCount = computed((): number => {
+  return MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT - props.pdfDownloadCount;
+});
+
 const closeDialog = () => {
   model.value = false;
 };
