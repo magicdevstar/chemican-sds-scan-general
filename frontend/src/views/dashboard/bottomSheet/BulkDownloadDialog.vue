@@ -29,7 +29,8 @@
             <span style="font-weight: bold">
               {{ $t(m.pdfDownloadProcessModalBodyLText) }}<br />
             </span>
-            <span style="color: green">{{ donwloadableCount }}</span> / {{ MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT }}
+            <span style="color: green">{{ donwloadableCount }}</span> /
+            {{ MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT }}
             {{ $t(m.pdfDownloadProcessStatus) }}
           </div>
         </v-card-text>
@@ -69,8 +70,7 @@ const m = defineMessages({
   pdfDownloadModalHeader: '選択中のSDSをダウンロードしますか？',
   pdfDownloadProcessModalBodyFText:
     '「実行する」をクリックすると、ご自身のメールアドレスにファイルダウンロードURLが記載されたメールが送信されます。',
-  pdfDownloadProcessModalBodySText:
-    `※SDS一括ダウンロード機能は、1テナント内で月に${MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT}回までとなります。`,
+  pdfDownloadProcessModalBodySText: `※SDS一括ダウンロード機能は、1テナント内で月に${MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT}回までとなります。`,
   pdfDownloadProcessModalBodyTText:
     '※一度の操作でダウンロードできるファイル数は最大3000件です。',
   pdfDownloadProcessModalBodyLText: 'ダウンロード残数',
