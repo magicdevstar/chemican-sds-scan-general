@@ -1325,7 +1325,6 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
                 db.add(sds_updated)
             sds_updated.is_data_copied_via_sds_hash = True            
         db.flush()
-        db.commit()
     
     def get_hash_matches(self, db: Session, sds_list: List[schemas.SdsFileWithTag]) -> Dict[str, Sds]:
         """

@@ -210,7 +210,7 @@ def test_deep_copy_deletes_existing_data(db: Session, client: TestClient):
         copy_product_codes=True,
         copy_sds_type_data=True
     )
-    
+    db.commit()
     db.refresh(target_sds)
 
     # Verify products were replaced, not added to
