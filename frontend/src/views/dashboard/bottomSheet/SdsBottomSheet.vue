@@ -38,30 +38,36 @@
           >
             {{ $t(sharedMessages.bulkEditWithCsv) }}
           </v-btn>
-          <v-tooltip v-if="!hasPermission(P.SDS_DOWNLOAD)" bottom color="error">
-            <template #activator="{ on, attrs }">
-              <v-btn
-                elevation="0"
-                class="ml-3"
-                :disabled="!hasPermission(P.SDS_DOWNLOAD)"
-                v-bind="attrs"
-                v-on="on"
-              >
-                {{ $t(m.bulkPDFDownload) }}
-              </v-btn>
-            </template>
-            <span>
-              {{ $t(sharedMessages.planNotAllow) }}
-            </span>
-          </v-tooltip>
-          <v-btn
-            v-else
-            elevation="0"
-            class="ml-3"
-            @click="isDownloadDialogVisible = true"
-          >
-            {{ $t(m.bulkPDFDownload) }}
-          </v-btn>
+          <templete v-if="false">
+            <v-tooltip
+              v-if="!hasPermission(P.SDS_DOWNLOAD)"
+              bottom
+              color="error"
+            >
+              <template #activator="{ on, attrs }">
+                <v-btn
+                  elevation="0"
+                  class="ml-3"
+                  :disabled="!hasPermission(P.SDS_DOWNLOAD)"
+                  v-bind="attrs"
+                  v-on="on"
+                >
+                  {{ $t(m.bulkPDFDownload) }}
+                </v-btn>
+              </template>
+              <span>
+                {{ $t(sharedMessages.planNotAllow) }}
+              </span>
+            </v-tooltip>
+            <v-btn
+              v-else
+              elevation="0"
+              class="ml-3"
+              @click="isDownloadDialogVisible = true"
+            >
+              {{ $t(m.bulkPDFDownload) }}
+            </v-btn>
+          </templete>
         </div>
 
         <div class="sds-selected-bottom-sheet-message text-button">
