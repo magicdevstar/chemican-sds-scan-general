@@ -2,8 +2,10 @@ import base64
 import datetime
 import os
 import traceback
-from typing import Any, List, Optional, Set, Dict
+from typing import Any, List, Optional, Set, Dict, Tuple
 import csv
+import shutil
+import asyncio
 from tempfile import mkdtemp, gettempdir
 import json
 import uuid as uuid_lib
@@ -16,8 +18,8 @@ from app import crud, schemas
 from app.libs.date_utils import format_date, parse_date
 from app.api import deps
 from app.api.api_v1.endpoints.general.companies import users
+from app.api.api_v1.endpoints.general.bulk_pdf_download import (send_email_with_pdf_download_link, delay)
 from app.api.api_v1.endpoints.general.companies import tags
-from app.constant.constant import LIMIT
 from app.constant.enum import LanguageId, Permission, PlanId, StatusId, RoleId
 from app.core.config import settings
 from app.models.company import Company
@@ -54,6 +56,7 @@ from sqlalchemy.orm import Session
 from typing_extensions import TypedDict
 
 from app.utils.translator import Translator
+from app.constant.constant import LIMIT, BULK_PDF_DOWNLOAD_MONTHLY_LIMIT, MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER
 from app.utils.convert_character import normalize_for_comparison
 
 router = APIRouter()
@@ -61,71 +64,6 @@ cloud_logger = CloudLogger()
 
 router.include_router(users.router, prefix="/{company_id}/users", tags=["company_users"])
 router.include_router(tags.router, prefix="/{company_id}/tags", tags=["company_tags"])
-
-
-class GetPaymentMethodsDataUnitCardChecks(BaseModel):
-    address_line1_check: Any = None
-    address_postal_code_check: Any = None
-    cvc_check: str
-
-
-class GetPaymentMethodsDataUnitCardNetworks(BaseModel):
-    available: List[str]
-    preferred: Any = None
-
-
-class GetPaymentMethodsDataUnitCardThreeDSecureUsage(BaseModel):
-    supported: bool
-
-
-class GetPaymentMethodsDataUnitCard(BaseModel):
-    brand: str
-    checks: GetPaymentMethodsDataUnitCardChecks
-    country: str
-    exp_month: int
-    exp_year: int
-    fingerprint: str
-    funding: str
-    generated_from: Any = None
-    last4: str
-    networks: GetPaymentMethodsDataUnitCardNetworks
-    three_d_secure_usage: GetPaymentMethodsDataUnitCardThreeDSecureUsage
-    wallet: Any = None
-
-
-class GetPaymentMethodsDataUnitBillingDetailsAddress(BaseModel):
-    city: str
-    country: str
-    line1: str
-    line2: str
-    postal_code: str
-    state: str
-
-
-class GetPaymentMethodsDataUnitBillingDetails(BaseModel):
-    address: GetPaymentMethodsDataUnitBillingDetailsAddress
-    email: str
-    name: str
-    phone: str
-
-
-class GetPaymentMethodsDataUnit(BaseModel):
-    id: str
-    object: str
-    billing_details: GetPaymentMethodsDataUnitBillingDetails
-    card: GetPaymentMethodsDataUnitCard
-    created: int
-    customer: str
-    livemode: bool
-    metadata: Any = None
-    type: str
-
-
-class GetPaymentMethods(BaseModel):
-    object: str
-    data: List
-    has_more: bool
-    url: str
 
 
 class ExportOperation(TypedDict):
@@ -3218,3 +3156,284 @@ def send_notification_email(current_user: User, success_num: int, failed_num: in
         mime_type="html",
         content=email_content
     )
+
+@router.get("/{company_id}/sdses/download/pdf_count")
+async def get_downloaded_count(
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+) -> Any:
+    try:
+        count = crud.bulk_download_log.count_log(db=db, company_id=company_id)
+        return {
+            "download_count": count,
+            "monthly_limit": BULK_PDF_DOWNLOAD_MONTHLY_LIMIT,
+            "remaining": BULK_PDF_DOWNLOAD_MONTHLY_LIMIT - count
+        }
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        raise HTTPException(status_code=400, detail="Could not retrieve count")
+
+@router.get("/{company_id}/sdses/download/pdf")
+async def get_sds_pdf_download(
+    *,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    keyword: Optional[list[str]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
+    status_id_list: Optional[List[int]] = Query(default=[StatusId.SECOND_CHECK_DONE]),
+    company: Company = Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_sds_download_permission),
+    sds_uuid_list: Optional[List[str]] = Query(default=None),
+    # filter
+    is_selected_whole_sdses: bool = Query(default=False),
+    keyword_list: List[str] = Query(default=[]),
+    order_by_created_at: str = Query(default=""),
+    order_by_revised_at: str = Query(default=""),
+    order_by_name: str = Query(default=""),
+    order_by_status: str = Query(default=""),
+    user_id_list: List[str] = Query(default=[]),
+    tag_id_list: List[int] = Query(default=[]),
+    department_id_list: List[str] = Query(default=[]),
+    sds_name: str = Query(default=""),
+    product_name: str = Query(default=""),
+    dynamic_list_id_list: List[int] = Query(default=[]),
+    revised_at_start_date: str = Query(default=""),
+    revised_at_end_date: str = Query(default=""),
+    created_at_start_date: str = Query(default=""),
+    created_at_end_date: str = Query(default=""),
+    has_product: bool = Query(default=False),
+    has_section1: bool = Query(default=False),
+    has_section2: bool = Query(default=False),
+    has_section3: bool = Query(default=False),
+    has_section8: bool = Query(default=False),
+    has_section8_acgih: bool = Query(default=False),
+    has_section8_jsoh: bool = Query(default=False),
+    has_section8_dnel_dmel: bool = Query(default=False),
+    has_section9: bool = Query(default=False),
+    has_section14: bool = Query(default=False),
+    has_section15: bool = Query(default=False),
+    has_assistant_log_cannot_analysis: bool = Query(default=False),
+    has_assistant_log_reconfirmation: bool = Query(default=False),
+    is_latest_only: bool = Query(default=False),
+)-> Any:
+    try:
+        if crud.bulk_download_log.count_log(db=db, company_id=company_id) >= BULK_PDF_DOWNLOAD_MONTHLY_LIMIT:
+            return JSONResponse(
+                status_code=402,
+                content={'detail':Translator.t('messages.pdf_download_count_limit')}
+            )
+
+        if not is_selected_whole_sdses and not sds_uuid_list:
+            return JSONResponse(status_code=400, content="Bad Request")
+
+        if not is_selected_whole_sdses:
+            sdses_count = len(sds_uuid_list)
+        else:
+            if status_id_list is None or len(status_id_list) == 0:
+                status_id_list = StatusId.to_list()
+            sdses_count = crud.sds.count_sdses(
+                db,
+                company_id=company_id,
+                status_id_list=status_id_list,
+                user_id_list=user_id_list,
+                department_id_list=department_id_list,
+                tag_id_list=tag_id_list,
+                keyword_list=keyword_list,
+                sds_name=sds_name,
+                product_name=product_name,
+                dynamic_list_id_list=dynamic_list_id_list,
+                revised_at_start_date=revised_at_start_date,
+                revised_at_end_date=revised_at_end_date,
+                created_at_start_date=created_at_start_date,
+                created_at_end_date=created_at_end_date,
+                is_latest_only=is_latest_only,
+            )
+
+        if sdses_count > MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER:
+            return JSONResponse(
+                status_code=402,
+                content={'detail':Translator.t('messages.pdf_download_file_limit')}
+            )
+
+        company = crud.company.get_by_uuid(db=db, uuid=company_id)
+
+        obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(company_id=company_id)
+        crud.bulk_download_log.create(db=db, obj_in=obj_in)
+        db.commit()
+        
+        background_tasks.add_task(
+            request_bulk_pdf_download_api,
+            db,
+            current_user.first_name,
+            current_user.last_name,
+            current_user.email,
+            current_user.company.name,
+            is_selected_whole_sdses,
+            company_id,
+            sds_uuid_list,
+            status_id_list,
+            user_id_list,
+            department_id_list,
+            tag_id_list,
+            order_by_created_at,
+            order_by_revised_at,
+            order_by_name,
+            order_by_status,
+            keyword_list,
+            sds_name,
+            product_name,
+            dynamic_list_id_list,
+            revised_at_start_date,
+            revised_at_end_date,
+            created_at_start_date,
+            created_at_end_date,
+            has_product,
+            has_section1,
+            has_section2,
+            has_section3,
+            has_section8,
+            has_section8_acgih,
+            has_section8_jsoh,
+            has_section8_dnel_dmel,
+            has_section9,
+            has_section14,
+            has_section15,
+            has_assistant_log_cannot_analysis,
+            has_assistant_log_reconfirmation,
+            is_latest_only,
+        )
+
+        return JSONResponse(status_code=200, content={'message':'success','sds_count': sdses_count})
+        
+        
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
+
+def request_bulk_pdf_download_api(
+    db: Session,
+    user_first_name: str,
+    user_last_name: str,
+    user_email: str,
+    company_name: str,
+    is_selected_whole_sdses: bool,
+    company_id: str,
+    sds_uuid_list: List[str],
+    status_id_list: List[int],
+    user_id_list: List[str],
+    department_id_list: List[str],
+    tag_id_list: List[int],
+    order_by_created_at: str,
+    order_by_revised_at: str,
+    order_by_name: str,
+    order_by_status: str,
+    keyword_list: List[str],
+    sds_name: str,
+    product_name: str,
+    dynamic_list_id_list: List[int],
+    revised_at_start_date: str,
+    revised_at_end_date: str,
+    created_at_start_date: str,
+    created_at_end_date: str,
+    has_product: bool,
+    has_section1: bool,
+    has_section2: bool,
+    has_section3: bool,
+    has_section8: bool,
+    has_section8_acgih: bool,
+    has_section8_jsoh: bool,
+    has_section8_dnel_dmel: bool,
+    has_section9: bool,
+    has_section14: bool,
+    has_section15: bool,
+    has_assistant_log_cannot_analysis: bool,
+    has_assistant_log_reconfirmation: bool,
+    is_latest_only: bool
+):
+    try:
+        if not is_selected_whole_sdses:
+            sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list)
+        else:
+            if status_id_list is None or len(status_id_list) == 0:
+                status_id_list = StatusId.to_list()
+            sdses = crud.sds.get_sdses(
+                db,
+                company_id=company_id,
+                status_id_list=status_id_list,
+                user_id_list=user_id_list,
+                department_id_list=department_id_list,
+                tag_id_list=tag_id_list,
+                order_by_created_at=order_by_created_at,
+                order_by_revised_at=order_by_revised_at,
+                order_by_name=order_by_name,
+                order_by_status=order_by_status,
+                keyword_list=keyword_list,
+                sds_name=sds_name,
+                product_name=product_name,
+                dynamic_list_id_list=dynamic_list_id_list,
+                revised_at_start_date=revised_at_start_date,
+                revised_at_end_date=revised_at_end_date,
+                created_at_start_date=created_at_start_date,
+                created_at_end_date=created_at_end_date,
+                has_product=has_product,
+                has_section1=has_section1,
+                has_section2=has_section2,
+                has_section3=has_section3,
+                has_section8=has_section8,
+                has_section8_acgih=has_section8_acgih,
+                has_section8_jsoh=has_section8_jsoh,
+                has_section8_dnel_dmel=has_section8_dnel_dmel,
+                has_section9=has_section9,
+                has_section14=has_section14,
+                has_section15=has_section15,
+                has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis,
+                has_assistant_log_reconfirmation=has_assistant_log_reconfirmation,
+                is_latest_only=is_latest_only,
+                is_order_by_desc=True,
+                limit=None,
+            )
+
+        sds_data = [(sds.timestamp, sds.replaced_name) for sds in sdses]
+
+        pdf_downlaod_temp_dir = mkdtemp(dir=gettempdir())
+        os.makedirs(pdf_downlaod_temp_dir, exist_ok=True)
+
+        # muliple pdf file download from google storage
+        # file_path_array = []
+        # for timestamp, replaced_name in sds_data:
+        #     filepath = f"sds/{company_id}/{timestamp}.{replaced_name}"
+        #     file_path_array.append(filepath)
+  
+        # cloud_pdf_download_result = crud.crud_storage.get_many_files(blob_names=file_path_array, destination_directory=pdf_downlaod_temp_dir)
+
+        for timestamp, replaced_name in sds_data:
+            filepath = f"sds/{company_id}/{timestamp}.{replaced_name}"
+            content = crud.crud_storage.get_file(filepath=filepath)
+            local_filepath = os.path.join(pdf_downlaod_temp_dir, replaced_name)
+            with open(local_filepath, "wb") as f:
+                f.write(content) 
+
+        zip_filename = "SDS一括ダウンロード.zip"
+        zip_path = os.path.join(pdf_downlaod_temp_dir, zip_filename)
+
+        crud.crud_storage.create_zip_file(pdf_downlaod_temp_dir, zip_path)
+
+        destination_blob_name = f"{company_id}/{zip_filename}"
+        bucket_name = settings.GOOGLE_STORAGE_BUCKET_BULK_PDF_DOWNLOAD
+
+        is_upload = crud.crud_storage.upload_to_bucket(bucket_name, zip_path, destination_blob_name)
+        if is_upload:
+            download_link = crud.crud_storage.get_signed_url(destination_blob_name, bucket_name, expiration=72 * 60)
+            send_email_with_pdf_download_link(user_first_name, user_last_name, user_email, download_link)
+
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        shutil.rmtree(pdf_downlaod_temp_dir, ignore_errors=True)

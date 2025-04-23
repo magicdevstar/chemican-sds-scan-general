@@ -98,6 +98,7 @@ class Settings(BaseSettings):
     GOOGLE_APPLICATION_CREDENTIALS: str
     GOOGLE_STORAGE_BUCKET: str
     GOOGLE_STORAGE_BUCKET_SDS_ATTACHMENT: str 
+    GOOGLE_STORAGE_BUCKET_BULK_PDF_DOWNLOAD: str
 
     FIREBASE_CREDENTIALS: str
 
@@ -117,6 +118,5 @@ class Settings(BaseSettings):
     
     # OpenTelemetry
     OTEL_EXPORTER_OTLP_ENDPOINT: Optional[str] = None
-    OTEL_EXPORTER_GCP_TRACE_PROJECT_ID: Optional[str] = None
 
 settings = Settings()
