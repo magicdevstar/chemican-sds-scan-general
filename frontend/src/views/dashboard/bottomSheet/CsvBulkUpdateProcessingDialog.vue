@@ -13,9 +13,9 @@
       <v-divider />
       <v-card-text class="mt-2">
         {{ $t(m.csvProcessModalBodyFText) }}<br />
-        {{ $t(m.csvProcessModalBodySText) }}<br />
-        {{ $t(m.csvProcessModalBodyTText) }}<br />
-        {{ $t(m.csvProcessModalBodyLText) }}
+        {{ $t(sharedMessages.bulkEditProcessModalBodySText) }}<br />
+        {{ $t(sharedMessages.bulkEditProcessModalBodyTText) }}<br />
+        {{ $t(sharedMessages.bulkEditProcessModalBodyLText) }}
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
@@ -37,11 +37,6 @@ const $t = i18n.t.bind(i18n);
 const m = defineMessages({
   csvProcessModalHeaderTitle: 'CSVファイルでのSDSの一括編集が進行中です。',
   csvProcessModalBodyFText: '現在CSVファイルによる一括更新を実行しています。',
-  csvProcessModalBodySText:
-    '処理が完了しましたら、メールにてお知らせいたしますので今しばらくお待ちください。',
-  csvProcessModalBodyTText:
-    '※大量のデータを処理する場合、完了までにお時間を要することがございます。',
-  csvProcessModalBodyLText: '※このウィンドウを閉じても処理は継続されます。',
 });
 
 const props = defineProps<{
