@@ -62,18 +62,20 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
         user_id = None
         company_id = None
         if request.headers.get("authorization"):
-            token = request.headers.get("authorization").split(" ")[1]
-            try:
-                payload = jwt.decode(
-                    token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
-                )
-                token_data = schemas.TokenPayload(**payload)
-                user_id = token_data.sub
-                company_id = token_data.cid
-            except jwt.ExpiredSignatureError as e:
-                print(e)
-            except (jwt.JWTError, ValidationError) as e:
-                print(e)
+            token_parts = request.headers.get("authorization").split(" ")
+            if len(token_parts) == 2 and token_parts[0] == "Bearer" and len(token_parts[1]) > 0:
+                token = token_parts[1]
+                try:
+                    payload = jwt.decode(
+                        token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
+                    )
+                    token_data = schemas.TokenPayload(**payload)
+                    user_id = token_data.sub
+                    company_id = token_data.cid
+                except jwt.ExpiredSignatureError as e:
+                    print(e)
+                except (jwt.JWTError, ValidationError) as e:
+                    print(e)
         
         response: Response = await call_next(request)
 
