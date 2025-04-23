@@ -382,11 +382,19 @@
               </v-btn>
             </div>
           </div>
-          <p v-if="hasFilterCriteria" style="color: #0f8277">
-            {{ $t(sharedMessages.searchResultsCount) }}
-            <span class="font-bold" style="color: #0f8277">{{
-              $t(sharedMessages.documentCounter, { count: filteredItemCount })
-            }}</span>
+          <p v-if="hasFilterCriteria" class="py-2 mr-2 mb-1 body-2" style="color: #0f8277">
+            <i18n :path="sharedMessages.searchResultsCount" style="color: #0f8277">
+              <template #count>
+                <span class="font-bold" style="font-size: 18px">
+                  {{filteredItemCount}}
+                </span>      
+              </template>
+              <template #items>
+                <span class="font-middle">
+                  {{$t(sharedMessages.searchItems)}}
+                </span>
+              </template>
+            </i18n>
           </p>
         </div>
         <div>
@@ -2200,6 +2208,10 @@ export default defineComponent({
 
 .font-bold {
   font-weight: 900;
+}
+
+.font-middle {
+  font-weight: 600;
 }
 
 .description-text {
