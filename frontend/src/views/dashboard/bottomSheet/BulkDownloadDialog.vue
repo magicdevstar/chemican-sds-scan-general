@@ -29,7 +29,8 @@
             <span style="font-weight: bold">
               {{ $t(m.pdfDownloadProcessModalBodyLText) }}<br />
             </span>
-            <span style="color: green">{{ pdfDownloadCount }}</span> / 10
+            <span style="color: green">{{ downloadableCount }}</span> /
+            {{ MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT }}
             {{ $t(m.pdfDownloadProcessStatus) }}
           </div>
         </v-card-text>
@@ -63,6 +64,7 @@ import { computed } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import sharedMessages from '@/lib/shared-messages';
 import { defineMessages } from '@/lib/i18n';
+import { MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT } from '@/lib/constant';
 
 const m = defineMessages({
   pdfDownloadModalHeader: '選択中のSDSをダウンロードしますか？',
@@ -89,6 +91,10 @@ const emit = defineEmits<{
 const model = computed({
   get: () => props.value,
   set: (value) => emit('input', value),
+});
+
+const downloadableCount = computed((): number => {
+  return MAX_MONTHLY_BULK_DOWNLOADABLE_COUNT - props.pdfDownloadCount;
 });
 
 const closeDialog = () => {

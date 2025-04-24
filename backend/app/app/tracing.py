@@ -45,7 +45,7 @@ def setup_tracing(app: FastAPI) -> None:
         logging.info("no tracing")
         return
 
-    if settings.OTEL_EXPORTER_OTLP_ENDPOINT.index(cloud_trace_host) >= 0:
+    if cloud_trace_host in settings.OTEL_EXPORTER_OTLP_ENDPOINT:
         logging.info("setup tracing with Cloud Trace via OTLP")
         exporter = init_for_cloudtrace()
     else:
