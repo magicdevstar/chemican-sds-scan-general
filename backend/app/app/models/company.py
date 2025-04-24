@@ -38,6 +38,6 @@ class Company(BaseModel):
         lazy="noload"
     )
     custom_export_formats = relationship("CompanyCustomExportFormat", back_populates="company")
-    periodic_export_logs = relationship("CompanyPeriodicExportLog", back_populates="company")
-    periodic_export_settings = relationship("CompanyPeriodicExportSetting", back_populates="company")
+    periodic_export_logs = relationship("CompanyPeriodicExportLog", back_populates="company", lazy="noload")
+    periodic_export_settings = relationship("CompanyPeriodicExportSetting", back_populates="company", lazy="noload")
     used_user_tokens = relationship("UsedUserToken", back_populates="company", uselist=True, lazy="noload")
