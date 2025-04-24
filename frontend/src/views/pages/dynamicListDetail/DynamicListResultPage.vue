@@ -87,12 +87,12 @@
         </div>
         <div class="d-flex flex-row mt-8">
           <div class="mr-2 text-center text-subtitle-1 py-3 mb-1">
-            {{ $t(sharedMessages.targetSDS) }} : 
-            <span style="color: #0f8277;" >
+            {{ $t(sharedMessages.targetSDS) }} :
+            <span style="color: #0f8277">
               <i18n :path="sharedMessages.totalItems">
-                <template #total >
+                <template #total>
                   <span class="font-bold" style="font-size: 24px">
-                    {{dynamicList.total}}
+                    {{ dynamicList.total }}
                   </span>
                 </template>
               </i18n>
@@ -388,16 +388,23 @@
               </v-btn>
             </div>
           </div>
-          <p v-if="hasFilterCriteria" class="py-3 mr-2 mb-1 body-2" style="color: #0f8277">
-            <i18n :path="sharedMessages.searchResultsCount" style="color: #0f8277">
+          <p
+            v-if="hasFilterCriteria"
+            class="py-3 mr-2 mb-1 body-2"
+            style="color: #0f8277"
+          >
+            <i18n
+              :path="sharedMessages.searchResultsCount"
+              style="color: #0f8277"
+            >
               <template #count>
                 <span class="font-bold" style="font-size: 20px">
-                  {{filteredItemCount}}
+                  {{ filteredItemCount }}
                 </span>
               </template>
               <template #items>
                 <span class="font-middle">
-                  {{$t(sharedMessages.searchItems)}}
+                  {{ $t(sharedMessages.searchItems) }}
                 </span>
               </template>
             </i18n>
