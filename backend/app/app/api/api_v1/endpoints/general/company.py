@@ -22,6 +22,7 @@ from app.api.api_v1.endpoints.general.companies import periodic_export, sdses_ex
 from app.constant.constant import LIMIT, BULK_PDF_DOWNLOAD_MONTHLY_LIMIT, MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER
 from app.constant.enum import LanguageId, Permission, PlanId, StatusId, RoleId
 from app.core.config import settings
+from app.models.company import Company
 from app.models.user import User
 from app.models.department import Department
 from app.models.tag import Tag
@@ -2812,7 +2813,7 @@ async def get_sds_pdf_download(
         obj_in = schemas.bulk_download_log.BulkDownloadLogCreate(company_id=company_id)
         crud.bulk_download_log.create(db=db, obj_in=obj_in)
         db.commit()
-        
+
         background_tasks.add_task(
             request_bulk_pdf_download_api,
             db,
@@ -2856,8 +2857,8 @@ async def get_sds_pdf_download(
         )
 
         return JSONResponse(status_code=200, content={'message':'success','sds_count': sdses_count})
-        
-        
+
+
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
@@ -2959,7 +2960,7 @@ def request_bulk_pdf_download_api(
         # for timestamp, replaced_name in sds_data:
         #     filepath = f"sds/{company_id}/{timestamp}.{replaced_name}"
         #     file_path_array.append(filepath)
-  
+
         # cloud_pdf_download_result = crud.crud_storage.get_many_files(blob_names=file_path_array, destination_directory=pdf_downlaod_temp_dir)
 
         for timestamp, replaced_name in sds_data:
@@ -2967,7 +2968,7 @@ def request_bulk_pdf_download_api(
             content = crud.crud_storage.get_file(filepath=filepath)
             local_filepath = os.path.join(pdf_downlaod_temp_dir, replaced_name)
             with open(local_filepath, "wb") as f:
-                f.write(content) 
+                f.write(content)
 
         zip_filename = "SDS一括ダウンロード.zip"
         zip_path = os.path.join(pdf_downlaod_temp_dir, zip_filename)
