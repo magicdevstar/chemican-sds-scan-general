@@ -59,7 +59,7 @@ def export_to_excel(
     headers = [
         "チェックリスト名", "PDFのファイル名", "製品名", "メモ", "要因",
         "SDS改訂日", "PDFアップロード日", "チェックリスト追加日",
-        "アップロードユーザー", "担当部署", "タグ", "URL"
+        "アップロードユーザー(部署)", "担当ユーザー（部署）", "担当部署", "タグ", "URL"
     ]
 
     for col_num, header in enumerate(headers):
@@ -76,9 +76,14 @@ def export_to_excel(
         worksheet.write(row_num, 6, str(utc_to_jst(item.sds.created_at)))
         worksheet.write(row_num, 7, str(utc_to_jst(item.updated_at)))
         worksheet.write(row_num, 8, f"{item.sds.created_user.last_name} {item.sds.created_user.middle_name} {item.sds.created_user.first_name} 部署: {', '.join([department.name for department in item.sds.created_user.departments])}" if item.sds.created_user else "")
-        worksheet.write(row_num, 9, ", ".join([department.name for department in item.sds.departments]) if item.sds.departments else "")
-        worksheet.write(row_num, 10, " , ".join([tag.name for tag in item.sds.tags]))
-        worksheet.write(row_num, 11, f"{os.getenv('ORIGIN_URL')}/#/dashboard/dynamic/list/{item.dynamic_list_id}?uuid={item.sds.uuid}")
+        assignees_info = " / ".join([
+            f"{a.user.last_name} {a.user.first_name}（{'、'.join([d.name for d in a.user.departments])}）"
+            for a in item.sds.sds_assignees if a.user
+        ])
+        worksheet.write(row_num, 9, assignees_info)
+        worksheet.write(row_num, 10, ", ".join([department.name for department in item.sds.departments]) if item.sds.departments else "")
+        worksheet.write(row_num, 11, " , ".join([tag.name for tag in item.sds.tags]))
+        worksheet.write(row_num, 12, f"{os.getenv('ORIGIN_URL')}/#/dashboard/dynamic/list/{item.dynamic_list_id}?uuid={item.sds.uuid}")
         row_num += 1
 
     workbook.close()
