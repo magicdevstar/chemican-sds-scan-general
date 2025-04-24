@@ -127,7 +127,7 @@ export default defineMessages({
   noMatch: '非該当',
   noTagsFound: 'タグが見つかりませんでした',
   noTagsRegisteredInfo:
-    '登録されているタグがありません。<br /> タグの登録は、{registerLink} から行うことができます。',
+    '登録されているタグがありません。{linebreak} タグの登録は、{registerLink} から行うことができます。',
   none: 'なし',
   nonenPublic: '非公開',
   note: 'メモ',
