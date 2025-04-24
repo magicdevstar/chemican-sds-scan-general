@@ -160,7 +160,7 @@ class CRUDCompanyPeriodicExportSetting(
     def delete_all_by_company_id(self, db: Session, *, company_id: str):
         """企業に紐づく定期エクスポート設定を削除する"""
         db.execute(
-            CompanyPeriodicExportSetting.__table__.delete()
+            CompanyPeriodicExportSetting.__table__.update()
             .where(
                 CompanyPeriodicExportSetting.company_id == company_id,
                 CompanyPeriodicExportSetting.deleted_at.is_(None),
