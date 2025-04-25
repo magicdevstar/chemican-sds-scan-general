@@ -415,14 +415,30 @@
                 height="4"
               ></v-progress-linear>
             </div>
-            <template>
-              <div>
-                <!-- Download Indicator -->
-                <div
-                  v-if="hasPermission(P.SDS_DOWNLOAD) && props.attachments.length > 0 && !isEditing"
-                  class="download-indicator"
-                >
-                  {{ $t(m.downloadInformationText) }}
+            <div style="padding: 12px">
+              <div v-for="(attachment, index) in attachments" :key="index">
+                <div v-if="!isEditing" style="margin: 5px">
+                  <template v-if="index < attachmentLimit">
+                    <span v-if="!hasPermission(P.SDS_DOWNLOAD)">
+                      {{ attachment.name }}
+                    </span>
+                    <a
+                      v-else
+                      href="#"
+                      target="_blank"
+                      class="file-link"
+                      @click.prevent="
+                        downloadFile(attachment.uuid, attachment.name)
+                      "
+                    >
+                      {{ attachment.name }}
+                    </a>
+                  </template>
+                  <template v-else>
+                    <span class="disabled-attachment">
+                      {{ attachment.name }}
+                    </span>
+                  </template>
                 </div>
                 
                 <!-- Attachments List -->
@@ -470,7 +486,7 @@
                   </div>
                 </div>
               </div>
-            </template>
+            </div>
           </td>
         </tr>
         <tr v-if="isEditing">
