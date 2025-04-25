@@ -253,7 +253,6 @@
   "lib.shared-messages.search": "Search",
   "lib.shared-messages.searchAssigneeUsers": "Search Person in Charge",
   "lib.shared-messages.searchDepartment": "Search Deployment",
-  "lib.shared-messages.searchItems": "items ",
   "lib.shared-messages.searchResultsCount": "Search Results : {count}{items}",
   "lib.shared-messages.searchTags": "Search by Tag",
   "lib.shared-messages.selectPlease": "Please Select",
