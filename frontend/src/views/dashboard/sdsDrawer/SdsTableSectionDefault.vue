@@ -415,66 +415,62 @@
                 height="4"
               ></v-progress-linear>
             </div>
-            <div
-              v-if="
-                hasPermission(P.SDS_DOWNLOAD) &&
-                props.attachments.length > 0 &&
-                !isEditing
-              "
-              class="download-indicator"
-            >
-              {{ $t(m.downloadInformationText) }}
-            </div>
-            <div
-              v-for="(attachment, index) in attachments.slice(
-                0,
-                calcCountOfDisplayedAttachments(isAttachmentsFolded, isEditing)
-              )"
-              :key="index"
-            >
-              <div v-if="!isEditing" style="margin: 5px">
-                <v-chip v-if="!hasPermission(P.SDS_DOWNLOAD)">
-                  <v-icon left> mdi-file-document-outline </v-icon>
-                  {{ attachment.name }}
-                </v-chip>
-                <v-chip
-                  v-else
-                  href="#"
-                  target="_blank"
-                  class="file-link"
-                  @click.prevent="
-                    downloadFile(attachment.uuid, attachment.name)
-                  "
+            <template>
+              <div>
+                <!-- Download Indicator -->
+                <div
+                  v-if="hasPermission(P.SDS_DOWNLOAD) && props.attachments.length > 0 && !isEditing"
+                  class="download-indicator"
                 >
-                  <v-icon left> mdi-file-document-outline </v-icon>
-                  {{ attachment.name }}
-                </v-chip>
+                  {{ $t(m.downloadInformationText) }}
+                </div>
+                
+                <!-- Attachments List -->
+                <div v-for="(attachment, index) in attachments.slice(0, calcCountOfDisplayedAttachments(isAttachmentsFolded, isEditing))" :key="index">
+                  <div v-if="!isEditing" style="margin: 5px">
+                    <template v-if="index < attachmentLimit">
+                      <v-chip v-if="!hasPermission(P.SDS_DOWNLOAD)">
+                        <v-icon left>mdi-file-document-outline</v-icon>
+                        {{ attachment.name }}
+                      </v-chip>
+                      <v-chip
+                        v-else
+                        href="#"
+                        target="_blank"
+                        class="file-link"
+                        @click.prevent="downloadFile(attachment.uuid, attachment.name)"
+                      >
+                        <v-icon left>mdi-file-document-outline</v-icon>
+                        {{ attachment.name }}
+                      </v-chip>
+                    </template>
+                    <template v-else>
+                      <span class="disabled-attachment">
+                        {{ attachment.name }}
+                      </span>
+                    </template>
+                  </div>
+                  <div v-else class="file-link" style="margin: 5px">
+                    <v-chip close @click:close="removeAttachment(index)">
+                      <v-icon left>mdi-file-document-outline</v-icon>
+                      {{ attachment.name }}
+                    </v-chip>
+                  </div>
+                </div>
+                
+                <!-- Attachment Folding Controls -->
+                <div v-if="canFoldItems() && !isEditing">
+                  <div v-if="isAttachmentsFolded" class="d-flex accordion-btn" @click="toggleToFoldAttachments">
+                    <v-icon size="20" color="primary">mdi-plus</v-icon>
+                    <p class="ma-0">もっと見る</p>
+                  </div>
+                  <div v-else class="d-flex accordion-btn" @click="toggleToFoldAttachments">
+                    <v-icon size="20" color="primary">mdi-minus</v-icon>
+                    <p class="ma-0">閉じる</p>
+                  </div>
+                </div>
               </div>
-              <div v-else class="file-link" style="margin: 5px">
-                <v-chip close @click:close="removeAttachment(index)">
-                  <v-icon left> mdi-file-document-outline </v-icon>
-                  {{ attachment.name }}
-                </v-chip>
-              </div>
-            </div>
-            <div v-if="canFoldItems() && !isEditing">
-              <div
-                v-if="isAttachmentsFolded"
-                class="d-flex accordion-btn"
-                @click="toggleToFoldAttachments"
-              >
-                <v-icon size="20" color="primary">mdi-plus</v-icon>
-                <p class="ma-0">もっと見る</p>
-              </div>
-              <div
-                v-else
-                class="d-flex accordion-btn"
-                @click="toggleToFoldAttachments"
-              >
-                <v-icon size="20" color="primary">mdi-minus</v-icon>
-                <p class="ma-0">閉じる</p>
-              </div>
-            </div>
+            </template>
           </td>
         </tr>
         <tr v-if="isEditing">
@@ -839,6 +835,7 @@ const calcName = computed({
   },
 });
 
+/* get the limit of upload pdf files */
 const attachmentLimit = computed((): number => {
   return AttachmentLimitId.fromAttachmentLimitId(
     store.state.main.company.attachment_limit_id
@@ -1194,6 +1191,7 @@ const canEdit = computed((): boolean => {
   margin-top: -16px;
 }
 
+<<<<<<< HEAD
 .download-indicator {
   color: rgba(0, 0, 0, 0.7);
   font-size: 12px;
@@ -1201,5 +1199,9 @@ const canEdit = computed((): boolean => {
 
 .accordion-btn {
   cursor: pointer;
+=======
+.disabled-attachment {
+  color: #aaa;
+>>>>>>> 639a7a4d9 (disable the pdf-import out of attachment limit)
 }
 </style>
