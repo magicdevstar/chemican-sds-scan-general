@@ -67,9 +67,8 @@ https://opentelemetry.io/docs/languages/python/
 
 + 基本ライブラリ: OpenTelemetryの基礎、必須ライブラリ
     + opentelemetry-api, opentelemetry-sdk
-+ expoter: スパン情報を外部送信するためのライブラリ。expoterの製品ごとに分かれていて、どのexpoterを使うかを初期化時に指定する、以下の二つを利用
-    + opentelemetry-exporter-otlp-proto-http: OTLPはOtel標準プロトコル。OTLPをサポートするサーバーに対して使う。ローカルでの確認用で使用、OTLPサーバーはJaegerのdockerコンテナを使う。
-    + opentelemetry-exporter-gcp-trace: Google Cloud のCloud Trace用のexporter. Cloud Run上ではこちらを使う。
++ expoter: スパン情報を外部送信するためのライブラリ。expoterの製品ごとに分かれているが、標準のOTLPを直接サポートする製品が増えてきたので原則OTLPを用いる
+    + opentelemetry-exporter-otlp-proto-grpc: OTLPはOtel標準プロトコル。OTLPをサポートするサーバーに対して使う。ローカルでの確認用で使用、OTLPサーバーはJaegerのdockerコンテナを使う。
 + instrumentation: 自動計装ライブラリ。自動計装を使うと、自分でコードを書かなくても初期設定だけで自動的にSpan送信とトレースIDの伝播が組み込まれる。フレームワーク、ライブラリごと分かれているので必要なものを選択する。
     + opentelemetry-instrumentation-fastapi: FastAPI用の自動計装ライブラリ。FastAPIのAPIコールのspanを作成する
     + opentelemetry-instrumentation-asgi: Uvicornの自動計装ライブラリ

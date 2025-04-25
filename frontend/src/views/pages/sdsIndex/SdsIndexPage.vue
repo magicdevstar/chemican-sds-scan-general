@@ -119,6 +119,7 @@
         :is-uploadable="isUploadable"
         :total-changed-number="totalChangedNumber"
         :upload-process-number="uploadProcessNumber"
+        :pdf-download-count="pdfDownloadCount"
         :fetch-sdses-process-string="fetchSdsesProcessString"
         :reset-selected-sdses="resetSelectedSdses"
         :is-selected-all-sdses="isSelectedAllSdses"
@@ -129,6 +130,7 @@
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
         @downloadCSV="doDownloadSelectedSdsesCSV"
+        @downloadPDF="doDownloadSelectedSdsesPDF"
         @csvFileValidate="csvFileValidate"
       />
 
@@ -150,6 +152,10 @@
 
       <CsvBulkUpdateProcessingDialog
         v-model="isVisibleCsvBulkUpdateProcessingDialog"
+      />
+
+      <PdfBulkDownloadProcessingDialog
+        v-model="isVisiblePdfBulkDownloadProcessingDialog"
       />
     </v-main>
     <SdsTableDrawer
@@ -242,6 +248,7 @@ import {
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
 import CsvValidationDialog from '@/views/dashboard/bottomSheet/CsvValidationDialog.vue';
 import CsvBulkUpdateProcessingDialog from '@/views/dashboard/bottomSheet/CsvBulkUpdateProcessingDialog.vue';
+import PdfBulkDownloadProcessingDialog from '@/views/dashboard/bottomSheet/PdfBulkDownloadProcessingDialog.vue';
 import CompanySdsTable from '@/views/dashboard/CompanySdsTable.vue';
 import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
@@ -348,6 +355,7 @@ export default defineComponent({
     SdsBottomSheet,
     CsvValidationDialog,
     CsvBulkUpdateProcessingDialog,
+    PdfBulkDownloadProcessingDialog,
     CompanySdsTable,
     SdsTableDrawer,
     SdsSearchForm,
@@ -395,6 +403,7 @@ export default defineComponent({
 
     const isVisibleCSVValidationDialog = ref<boolean>(false);
     const isVisibleCsvBulkUpdateProcessingDialog = ref<boolean>(false);
+    const isVisiblePdfBulkDownloadProcessingDialog = ref<boolean>(false);
     const totalChangedNumber = ref<number>(0);
     const uploadProcessNumber = ref<number>(0);
     const fetchSdsesProcessString = ref<string>('');
@@ -427,6 +436,7 @@ export default defineComponent({
       total,
       pdfBlob,
       wholeSds,
+      pdfDownloadCount,
       fetchCompanySds,
       fetchCompanySdses,
       fetchSdsPdf,
@@ -436,6 +446,8 @@ export default defineComponent({
       deleteCompanySdses,
       downloadSelectedSdsesCSV,
       uploadSelectedSdsesCSV,
+      fetchDownloadPdfCount,
+      downloadSelectedSdsesPDF,
     } = useSdsComposable();
     const { users, getCompanyUsers } = useUserComposable();
     const { getCompanyDepartments, companyDepartments } =
@@ -1532,6 +1544,30 @@ export default defineComponent({
       isDisableSdsBulkCsvDialog.value = false;
     };
 
+    const doDownloadSelectedSdsesPDF = async (): Promise<void> => {
+      try {
+        const res = await downloadSelectedSdsesPDF({
+          companyId: store.state.main.company.uuid,
+          data: {
+            ...convertFilterParamsToRequest(currentFilterParams.value),
+            sds_uuid_list: isSelectedWholeSdses.value
+              ? []
+              : selectedSdses.value.map((sds) => sds.uuid),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
+            keyword_list: keywordList.value,
+          },
+        });
+        if (res.message === 'success') {
+          isVisiblePdfBulkDownloadProcessingDialog.value = true;
+        }
+      } catch (error) {
+        console.log(error);
+      } finally {
+        isLoading.value = false;
+        fetchDownloadPdfCount({ companyId: readCompanyId(store) });
+      }
+    };
+
     const resetStatuses = () => {
       resetSelectedSdses();
       resetPagenation();
@@ -1578,6 +1614,7 @@ export default defineComponent({
             keyword_list: keywordList.value,
           },
         }),
+        fetchDownloadPdfCount({ companyId: readCompanyId(store) }),
       ]);
     };
 
@@ -1713,6 +1750,7 @@ export default defineComponent({
       isSelectedAllSdses,
       isSelectedIndeterminateSdses,
       isSelectedWholeSdses,
+      pdfDownloadCount,
       toggleSelectedSds,
       toggleAllSelectedSdses,
       toggleWholeSelectedSdses,
@@ -1724,6 +1762,7 @@ export default defineComponent({
       showSdsDetailView,
       isVisibleCSVValidationDialog,
       isVisibleCsvBulkUpdateProcessingDialog,
+      isVisiblePdfBulkDownloadProcessingDialog,
       totalChangedNumber,
       uploadProcessNumber,
       fetchSdsesProcessString,
@@ -1769,6 +1808,7 @@ export default defineComponent({
       toggleSdsFilter,
       isChange,
       updateSelectedSdses,
+      doDownloadSelectedSdsesPDF,
       closeBulkCsvUploadForm,
       doDownloadSelectedSdsesCSV,
       doUploadSelectedSdsesCSV,

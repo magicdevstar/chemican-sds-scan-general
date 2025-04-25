@@ -12,6 +12,21 @@ locale = {
   'bad_request': "リクエストが正常に完了しませんでした。",
   'encode_type_invalid': 'フィールド内の文字エンコードが無効です。',
   'wrong_department': "他部門のデータはダウンロードできません。",
+  'tag_name_invalid': "タグ名が無効です。",
+  'department_name_invalid':"部門名が無効です。",
+  'sds_id_is_not_null': "SDS ID を null にすることはできません。",
+  'sds_id_is_not_exist': "存在しないIDは不可",
+  'sds_name_is_not_null': "SDS Name を null にすることはできません。",
+  'sds_file_is_not_pdf': "拡張子が.pdfではありません",
+  'sds_risk_assess_date_type': "リスクアセスメント実施日「YYYY-MM-DD」形式である必要があります。",
+  'sds_supplier_confirmation_date_type': "サプライヤーへの確認日「YYYY-MM-DD」形式である必要があります。",
+  'sds_tag_name_is_not_over_45': "タグ: 文字数制限：45文字",
+  'sds_department_charator_issue': "部署名が無効です。部署名には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。",
+  'sds_department_edit_user': "入力された部署が存在していません:",
+  'pdf_download_plan_limit': "有償プラン契約のお客様のみご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。",
+  'pdf_download_count_limit': "月間のダウンロード上限回数を超えました",
+  'pdf_download_file_limit': "一度にダウンロード可能なSDSファイル数3,000件を超えています",
+  'pdf_download_subject': "SDSデータの一括ダウンロードが完了しました",
   'tag_name_invalid': "タグ名が無効です。",  
   'department_name_invalid': "部署名が無効です。",
   'sds_department_non_edit': "自分が所属していない部署のSDSは編集できません。",
@@ -74,6 +89,31 @@ https://chemican.com/ja/contact <br/>
   'error_message': "{}行目: {}",
   'csv_upload_summary': "全{}件中\n新規: {}件\n更新: {}件\n未変更のためスキップ{}件",
   'csv_upload_result': "{} がユーザーCSVアップロードを実行しました。{}",
+  'send_pdf_download_email': """
+    {}様<br>
+    <br>
+    お世話になります。ケミカンです。<br>
+    SDSの一括ダウンロードが完了いたしました。<br>
+    <br>
+    以下のリンクをクリックしてダウンロードを完了してください。<br>
+    <a href='{}'>こちらのリンク</a> をクリックして、ダウンロードをお願いいたします。<br>
+    ※リンクの有効期限は72時間です。お早めにダウンロードをお願いいたします。<br>
+    <br>
+    ※このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+    送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+    あらかじめご了承ください。<br>
+    <br>
+    ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+    ==========================================<br>
+    株式会社ケミカン<br>
+    〒104-0045<br>
+    東京都中央区築地3-7-1<br>
+    <br>
+    会社ウェブサイト：https://chemican.net/<br>
+    ケミカンウェブサイト：https://sdsocr.com/<br>
+    お問い合わせ：https://chemican.com/ja/contact<br>
+    =======================================<br>
+    """,
   'registration_email': """
 {}様<br/>
 <br/>

@@ -11,6 +11,7 @@ import {
   GetCompanySdsesAsExcelRequestQuery,
   GetCompanySdsesCountRequestQuery,
   DownloadCompanySdsesCSVRequestQuery,
+  DownloadCompanySdsesPDFRequestQuery,
   UploadCompanySdsesCSVRequestBody,
   CreateAttachmentRequestUnit,
 } from '@/interfaces/api/general/company';
@@ -137,6 +138,7 @@ const m = defineMessages({
     'アカウント登録完了URLの期限が切れております。再度登録手続きを行ってください。',
   saving: '保存中',
   resettingPassword: 'パスワードをリセットしています',
+  pdfDownloadSuccess: '選択されたSDSのダウンロードのリクエストを受け付けました',
 });
 
 export type MainContext = ActionContext<MainState, State>;
@@ -633,6 +635,14 @@ export const actionsMain = {
         }
         commitAddNotification(context, {
           messageKey: errorMessage,
+          messageValues: { details: errorDetail?.detail ?? '' },
+          color: 'error',
+        });
+        break;
+      }
+      case 402: {
+        commitAddNotification(context, {
+          messageKey: errorDetail?.detail ?? '',
           messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
@@ -1260,6 +1270,59 @@ export const actionsMain = {
     }
   },
 
+  async actionPdfDownloadCount(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }
+  ) {
+    try {
+      const { companyId } = payload;
+      const response = await generalApi.downloadPdfCount(
+        context.state.token,
+        companyId
+      );
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError<ApiErrorResponse>;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw axiosError;
+    }
+  },
+
+  async actionDownloadCompanySdsesPDF(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      data: DownloadCompanySdsesPDFRequestQuery;
+    }
+  ) {
+    try {
+      const { companyId, data } = payload;
+      const response = await generalApi.downloadCompanySdsesPDF(
+        context.state.token,
+        companyId,
+        data
+      );
+      commitAddNotification(context, {
+        messageKey: m.pdfDownloadSuccess,
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError<ApiErrorResponse>;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw axiosError;
+    }
+  },
+
   async actionDownloadCompanySdsesCSV(
     context: MainContext,
     payload: {
@@ -1721,6 +1784,12 @@ export const dispatchUploadCompanySdsesCSV = dispatch(
 );
 export const dispatchDownloadCompanySdsesCSV = dispatch(
   actionsMain.actionDownloadCompanySdsesCSV
+);
+export const dispatchGetPdfDownloadCount = dispatch(
+  actionsMain.actionPdfDownloadCount
+);
+export const dispatchDownloadCompanySdsesPDF = dispatch(
+  actionsMain.actionDownloadCompanySdsesPDF
 );
 export const dispatchUpdateReconfirmationSds = dispatch(
   actionsMain.actionUpdateReconfirmationSds

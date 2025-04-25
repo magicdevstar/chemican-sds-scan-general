@@ -178,6 +178,7 @@ export default defineMessages({
   sdsTotalRegistered:
     '登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。',
   search: '検索する',
+  searchResultsCount: '検索結果:',
   searchAssigneeUsers: '担当ユーザーを検索',
   searchDepartment: '部署を検索',
   searchTags: 'タグを検索',
@@ -226,5 +227,13 @@ export default defineMessages({
   ppm: 'ppm',
   materialName: '成分名',
   cause: '要因',
+  planNotAllow:
+    '有償プラン契約のお客様のみご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
   rowIndex: '{rowIndex} 行目',
+  bulkEditProcessModalBodySText:
+    '処理が完了しましたら、メールにてお知らせいたしますので今しばらくお待ちください。',
+  bulkEditProcessModalBodyTText:
+    '※大量のデータを処理する場合、完了までにお時間を要することがございます。',
+  bulkEditProcessModalBodyLText:
+    '※このウィンドウを閉じても処理は継続されます。',
 });

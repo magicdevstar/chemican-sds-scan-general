@@ -34,6 +34,7 @@ import {
   GetCompanySdsesAsExcelRequestQuery,
   GetCompanySdsesCountRequestQuery,
   UploadCompanySdsesCSVRequestBody,
+  DownloadCompanySdsesPDFRequestQuery,
   GetCompanyExportOperationsResponse,
   UploadCompanySdsesCSVResponse,
   GetUserSearchCriteriaResponse,
@@ -482,6 +483,26 @@ export const generalApi = {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/delete`,
       data,
+      authHeaders(token)
+    );
+  },
+
+  async downloadPdfCount(token: string, companyId: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/download/pdf_count`,
+      authHeaders(token)
+    );
+  },
+
+  async downloadCompanySdsesPDF(
+    token: string,
+    companyId: string,
+    data: DownloadCompanySdsesPDFRequestQuery
+  ) {
+    const query = qs.stringify(data, { indices: false });
+    // TODO: クエリーパラメータでは文字数限界が来そうなので、POSTに変更したい
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/download/pdf?${query}`,
       authHeaders(token)
     );
   },

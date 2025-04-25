@@ -1,6 +1,15 @@
-import datetime
 from io import BytesIO
 from typing import Any
+import os
+import random
+import datetime
+import urllib.parse
+import zipfile
+import re
+import shutil
+import tempfile
+import time
+import uuid
 
 from google.cloud import storage
 
@@ -25,22 +34,15 @@ def upload(
     return
 
 
-def get_signed_url(
-    filepath: str = "path/to/file.pdf",
-    filename: str = "timestamp.filename.pdf",
-    expiration=3,
-    bucket_name: str = settings.GOOGLE_STORAGE_BUCKET,
-) -> str:
+def get_signed_url(filepath, bucket_name, expiration):
     storage_client = storage.Client()
     bucket = storage_client.bucket(bucket_name)
-
-    # Cloud Storageから署名付きURLを取得
     blob = bucket.blob(filepath)
+    # Cloud Storageから署名付きURLを取得
     url = blob.generate_signed_url(
         version="v4",
         expiration=datetime.timedelta(minutes=expiration),
         method="GET",
-        response_type=f"content-disposition=inline;filename={filename}",
     )
     return url
 
@@ -79,3 +81,46 @@ def get_file(
 
     content = blob.download_as_bytes()
     return content
+
+
+def upload_to_bucket(bucket_name, source_file_name, destination_blob_name):  
+    storage_client = storage.Client()  
+    bucket = storage_client.bucket(bucket_name)  
+    blob = bucket.blob(destination_blob_name)  
+
+    blob.upload_from_filename(source_file_name)
+
+    return True
+
+def delete_blob(bucket_name, blob_name):  
+    storage_client = storage.Client()  
+    bucket = storage_client.bucket(bucket_name)  
+    blob = bucket.blob(blob_name)  
+    blob.delete()  
+
+def create_zip_file(directory, zip_filename):
+    with zipfile.ZipFile(zip_filename, 'w', zipfile.ZIP_DEFLATED, strict_timestamps=False) as zipf:
+        for root, _, files in os.walk(directory):
+            for file in files:
+                if file != os.path.basename(zip_filename):
+                    file_path = os.path.join(root, file)
+                    encoded_file_name = file.encode('utf-8', 'ignore').decode('utf-8')
+                    zipf.write(file_path, encoded_file_name)
+
+def test_create_zip_file(directory, zip_filename):
+    included_files = []
+    error_files = []
+    with zipfile.ZipFile(zip_filename, 'w', zipfile.ZIP_DEFLATED, strict_timestamps=False) as zipf:
+        for root, _, files in os.walk(directory):
+            for file in files:
+                if file != os.path.basename(zip_filename):
+                    try:
+                        file_path = os.path.join(root, file)
+                        encoded_file_name = file.encode('utf-8', 'ignore').decode('utf-8')
+                        zipf.write(file_path, encoded_file_name)
+                        included_files.append(file)
+                    except Exception as e:
+                        error_files.append((f'replaced_name:{file},error:{e}'))
+                else:
+                    error_files.append((f'replaced_name:{file},error:condition error'))
+    return included_files, error_files
