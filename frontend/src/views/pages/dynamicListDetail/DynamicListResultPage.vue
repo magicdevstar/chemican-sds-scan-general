@@ -91,7 +91,7 @@
             <i18n :path="sharedMessages.totalItems" style="color: #0f8277">
               <template #total>
                 <span class="font-bold" style="font-size: 24px">
-                  {{ dynamicList.total.replace(' ', '') }}
+                  {{ dynamicList.total }}
                 </span>
               </template>
             </i18n>
