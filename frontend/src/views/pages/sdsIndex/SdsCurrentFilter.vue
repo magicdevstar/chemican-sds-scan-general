@@ -250,10 +250,33 @@
           <v-icon>mdi-minus</v-icon>
           {{ $t(sharedMessages.clearFilters) }}
         </v-btn>
-        <v-btn outlined color="primary" @click="showSaveMyFilterDialog = true">
+        <v-btn
+          v-if="isFeatureActive(COMPANY_FEATURES.MANAGE_SEARCH_CRITERIA)"
+          outlined
+          color="primary"
+          @click="showSaveMyFilterDialog = true"
+        >
           <v-icon>mdi-plus</v-icon>
           {{ $t(m.saveToMyFilter) }}
         </v-btn>
+        <v-tooltip v-else bottom>
+          <template #activator="tooltipActivator">
+            <v-btn
+              outlined
+              color="primary"
+              class="button-disabled"
+              :ripple="false"
+              v-bind="{ ...tooltipActivator.attrs }"
+              v-on="{ ...tooltipActivator.on }"
+            >
+              <v-icon>mdi-plus</v-icon>
+              {{ $t(m.saveToMyFilter) }}
+            </v-btn>
+          </template>
+          <div class="text-pre-line">
+            {{ generateInactiveMessage($t(sharedMessages.myFilter)) }}
+          </div>
+        </v-tooltip>
         <SaveMyFilterDialog
           v-model="showSaveMyFilterDialog"
           @created="(value) => emits('created:myFilter', value)"
@@ -267,6 +290,7 @@
 import StateChip from '@/components/StateChip.vue';
 import TagChip from '@/components/TagChip.vue';
 import TextTruncatedChip from '@/components/TextTruncatedChip.vue';
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import {
   SdsesFilterParams,
   SdsesFilterParamsKeys,
@@ -306,6 +330,9 @@ const showSaveMyFilterDialog = ref(false);
 const m = defineMessages({
   saveToMyFilter: 'マイフィルターに保存する',
 });
+
+const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
+  useCompanyFeatureComposable();
 
 const handleDeleteFilterFromArrayParam = (
   key: SdsesFilterParamsKeys,
@@ -356,5 +383,10 @@ const getDynamicListName = (dynamicListId: number) =>
 }
 .item-gap {
   gap: 4px;
+}
+.button-disabled {
+  cursor: default;
+  pointer-events: auto;
+  color: rgba(0, 0, 0, 0.26) !important;
 }
 </style>
