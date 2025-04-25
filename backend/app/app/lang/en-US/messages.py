@@ -520,5 +520,38 @@ Chemican website: https://chemican.com<br>
 Support contact: https://chemican.com/contact<br>
 
 ===================================<br>
-  """
+  """,
+  'contact_inquiry_confirmation_email_attachment': "- Attachments: {} files received<br>",
+  'contact_inquiry_confirmation_email_attachment_none': "- Attachments: None<br>",
+  'contact_inquiry_confirmation_email_subject': "[Chemican] We have received your inquiry - Dear {}",
+  'contact_inquiry_confirmation_email_body': """
+{} {}<br>
+<br>
+Thank you for contacting us.<br>
+We have received your inquiry with the following information.<br>
+<br>
+- Name: {} {}<br>
+- Company Name: {}<br>
+- Email: {}<br>
+- Phone: {}<br>
+- Title: {}<br>
+- Detail: {}<br>
+{}
+<br>
+Thank you.<br>
+<br>
+※ This is a send-only address, so we will not be able to respond to your reply.<br>
+<br>
+If you have any questions, please contact our support desk below.<br>
+<br>
+===================================<br>
+Chemican Inc.<br>
+Zip Code: 104-0045<br>
+3-7-1 Tsukiji, Chuo-ku, Tokyo<br>
+<br>
+Company Website： https://chemican.com/en/corporate<br>
+Chemican Website： https://chemican.com/en<br>
+Contact us： https://chemican.com/en/contact<br>
+===================================<br>
+""",
 }

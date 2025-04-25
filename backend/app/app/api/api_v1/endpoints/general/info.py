@@ -370,46 +370,37 @@ async def inquiry_contact(
     """,
 )
 
-        attachment_message = (
-            f"- 添付ファイル: {len(files)}件を受け付けました<br>" if files else "- 添付ファイル: なし<br>"
+        if files:
+            attachment_message = Translator.t(
+                'messages.contact_inquiry_confirmation_email_attachment'
+            ).format(len(files))
+        else:
+            attachment_message = Translator.t(
+                'messages.contact_inquiry_confirmation_email_attachment_none'
+            )
+
+        email_content = Translator.t('messages.contact_inquiry_confirmation_email_body').format(
+            body.last_name,
+            body.first_name,
+            body.first_name,
+            body.last_name,
+            body.company_name,
+            body.email,
+            body.phone,
+            body.subject,
+            body.description,
+            attachment_message
         )
+
+        subject_message = Translator.t('messages.contact_inquiry_confirmation_email_subject').format(body.last_name)
 
         send_email(
             toList=[body.email],
-            subject=f"[ケミカン]お問い合わせを承りました -  {body.last_name}様",
+            subject=subject_message,
             files=[],
             mime_type="html",
-            content=f"""
-{body.last_name} {body.first_name}様
-<br>
-お世話になります。<br>
-以下の内容で問い合わせを承りました。<br>
-<br>
-- お名前: {body.last_name} {body.first_name}<br>
-- 会社名: {body.company_name or 'なし'}<br>
-- メールアドレス: {body.email}<br>
-- 電話番号: {body.phone or 'なし'}<br>
-- 件名: {body.subject or 'なし'}<br>
-- 問い合わせ内容: {body.description or 'なし'}<br>
-{attachment_message}
-<br>
-どうぞよろしくお願いいたします。<br>
-<br>
-※ 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-<br>
-ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
-<br>
-===================================<br>
-株式会社ケミカン<br>
-〒104-0045<br>
-東京都中央区築地 3-7-1<br>
-<br>
-会社ウェブサイト： https://chemican.com/corporate<br>
-ケミカンウェブサイト： https://chemican.com<br>
-お問い合わせ： https://chemican.com/contact<br>
-===================================<br>
-""",
-)
+            content=email_content
+        )
 
         res = jsonable_encoder({"message": "success"})
         return JSONResponse(content=res)
