@@ -851,7 +851,6 @@ const calcName = computed({
   },
 });
 
-/* get the limit of upload pdf files */
 const attachmentLimit = computed((): number => {
   return AttachmentLimitId.fromAttachmentLimitId(
     store.state.main.company.attachment_limit_id
