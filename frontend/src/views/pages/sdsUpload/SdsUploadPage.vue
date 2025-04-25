@@ -713,7 +713,6 @@ const selectFile = async (e: Event): Promise<void> => {
 interface Metadata {
   sds_uuid: string;
   timestamp: number;
-  hash_value?: string | null; // Allow null values for hash_value
 }
 
 const createFiles = async () => {
@@ -744,7 +743,6 @@ const createFiles = async () => {
           'x-goog-meta-sds_uuid': metadata.sds_uuid,
           'x-goog-meta-timestamp': metadata.timestamp,
           'x-goog-meta-company_id': readCompanyId(store),
-          'x-goog-meta-hash_value': metadata.hash_value || '', // Handle null hash values
         },
         method: 'PUT',
         body: file,
