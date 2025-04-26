@@ -264,6 +264,10 @@ onBeforeUnmount(() => {
       font-weight: bold;
       cursor: default;
     }
+    &:hover {
+      color: #0f8277;
+      font-weight: bold;
+    }
   }
 }
 .v-btn.custom-form-item {
