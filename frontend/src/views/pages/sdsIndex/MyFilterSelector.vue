@@ -297,7 +297,8 @@ onBeforeUnmount(() => {
     opacity: 1;
     box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2),
       0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);
-
+    max-height: 300px;
+    overflow-y: auto;
     > div {
       padding: 20px 30px;
     }
