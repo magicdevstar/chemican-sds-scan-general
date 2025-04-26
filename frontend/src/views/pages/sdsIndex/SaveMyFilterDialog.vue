@@ -107,7 +107,8 @@ const closeDialog = () => {
 };
 
 const sanitize = (value: string) => {
-  name.value = value.replace(/\r?\n/g, '');
+  // Remove line breaks and spaces
+  name.value = value.replace(/\r?\n/g, '').replace(/\s/g, '');
 };
 
 const handleSaveClick = async () => {
