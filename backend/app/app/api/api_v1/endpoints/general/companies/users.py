@@ -952,8 +952,8 @@ def create_user_search_criteria(
         # assignee_users に含まれるユーザーが企業に所属しているか確認
         company_users = crud.company.get_company_users(db=db, company_id=company_id)
         company_user_id_set = {u.uuid for u in company_users}
-        for user_id in body.criteria.assignee_users:
-            if user_id not in company_user_id_set:
+        for assignee_user_id in body.criteria.assignee_users:
+            if assignee_user_id not in company_user_id_set:
                 return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
 
         # department_uuids に含まれる部署が企業に所属しているか確認
