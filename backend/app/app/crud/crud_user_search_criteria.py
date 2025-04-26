@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from typing import List
 
 from sqlalchemy.orm import Session
 
@@ -10,7 +10,7 @@ from app.schemas.user_search_criteria import UserSearchCriteriaCreate, UserSearc
 
 class CRUDUserSearchCriteria(CRUDBase[UserSearchCriteria, UserSearchCriteriaCreate, UserSearchCriteriaUpdate]):
 
-    def get_all_by_user_id(self, db: Session, *, user_id: str) -> UserSearchCriteria:
+    def get_all_by_user_id(self, db: Session, *, user_id: str) -> List[UserSearchCriteria]:
         return (db.query(UserSearchCriteria)
                 .filter(UserSearchCriteria.user_id == user_id)
                 .all())
