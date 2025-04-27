@@ -598,9 +598,9 @@ describe('Smoke Tests', () => {
     cy.visit('/#/security/ip_address_restriction');
 
     // Verify the whitelist IPs Page
-    cy.findByText(/ホワイトリストIPアドレスを追加する/).should('be.visible');
+    cy.findByText(/ホワイトリストIPアドレスを追加/).should('be.visible');
     cy.findByRole('button', {
-      name: /ホワイトリストIPアドレスを追加する/,
+      name: /ホワイトリストIPアドレスを追加/,
     }).click();
     let ip = '';
     cy.findByRole('dialog')
