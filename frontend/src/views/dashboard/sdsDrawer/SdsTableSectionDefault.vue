@@ -39,6 +39,18 @@
           </td>
         </tr>
         <tr>
+          <td class="content-item-title col-4">
+            {{ $t(sharedMessages.uploadUser) }}
+          </td>
+          <td>
+            <div>
+              {{ uploadUser?.last_name }}
+              {{ uploadUser?.middle_name }}
+              {{ uploadUser?.first_name }}
+            </div>
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">{{ $t(m.lastUpdatedAt) }}</td>
           <td>
             <div>{{ lastUpdatedAt }}</div>
@@ -389,6 +401,16 @@
             <div class="content-item-title ">
               {{ $t(m.attachments) }}
             </div>
+            <div
+              v-if="isUploading"
+              style="position: absolute; top: 0; left: 0%; width: 100%"
+            >
+              <v-progress-linear
+                indeterminate
+                color="#057857"
+                height="4"
+              ></v-progress-linear>
+            </div>
             <div v-if="hasPermission(P.SDS_DOWNLOAD) && props.attachments.length > 0 && !isEditing" class="download-indicator">
               {{  $t(m.downloadInformationText) }}
             </div>
@@ -603,6 +625,10 @@ const props = defineProps({
     type: String,
     default: null,
   },
+  uploadUser: {
+    type: Object as PropType<User | null>,
+    default: null,
+  },
   assigneeUsers: {
     type: Array as PropType<User[]>,
     default: () => [],
@@ -702,6 +728,7 @@ const localAttachments = ref<Attachment[]>([]);
 const isAttachmentsFolded = ref<boolean>(true);
 const productCode = ref<string>('');
 const localProductCodes = ref<ProductCode[]>([]);
+const isUploading = ref<boolean>(false);
 
 const clearProductCode = () => {
   productCode.value = '';
@@ -751,6 +778,7 @@ const emits = defineEmits<{
   (e: 'update:attachments', data: Array<Attachment>): void;
   (e: 'exportCreateSimple', data: string): void;
   (e: 'exportCreateSimpleV3', data: string): void;
+  (e: 'update:isUploading', data: boolean): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -993,6 +1021,8 @@ const handleFileUpload = async (e: Event) => {
 
   try {
     if (tmp.length > 0) {
+      isUploading.value = true;
+      emits('update:isUploading', true);
       files.value = [...files.value, ...tmp];
       const res = await dispatchGetAttachmentGcsSignedUrl(store, {
         companyId: store.state.main.company.uuid,
@@ -1032,9 +1062,13 @@ const handleFileUpload = async (e: Event) => {
           }
         }
       }
+      isUploading.value = false;
+      emits('update:isUploading', false);
     }
   } catch (error) {
     console.error(error);
+    isUploading.value = false;
+    emits('update:isUploading', false);
   }
 };
 

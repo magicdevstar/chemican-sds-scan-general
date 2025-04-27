@@ -298,7 +298,7 @@
                     class="mr-2"
                     @click:close="removeAssigneeUserId(userId)"
                   >
-                    {{ getFullName(userId) }}
+                    {{ getFullName(userId.uuid) }}
                   </v-chip>
                 </div>
                 <div
@@ -336,6 +336,37 @@
                     {{ department.name }}
                   </v-chip>
                 </div>
+
+                <v-divider class="mb-1"></v-divider>
+
+                <div
+                  v-if="
+                    filterCriteria.isNewSds || filterCriteria.isNewChecklist
+                  "
+                  class="d-flex align-center justify-content-start mb-1"
+                >
+                  <v-chip
+                    v-if="filterCriteria.isNewSds"
+                    close
+                    small
+                    color="primary"
+                    class="mr-2"
+                    @click:close="removeIsNewSds()"
+                  >
+                    {{ $t(sharedMessages.newSds) }}
+                  </v-chip>
+                  <v-chip
+                    v-if="filterCriteria.isNewChecklist"
+                    close
+                    small
+                    color="#cf3916"
+                    text-color="white"
+                    class="mr-2"
+                    @click:close="removeIsNewChecklist()"
+                  >
+                    {{ $t(sharedMessages.newAddition) }}
+                  </v-chip>
+                </div>
               </div>
 
               <v-spacer></v-spacer>
@@ -351,6 +382,12 @@
               </v-btn>
             </div>
           </div>
+          <p v-if="hasFilterCriteria" style="color: #0f8277">
+            {{ $t(sharedMessages.searchResultsCount) }}
+            <span class="font-bold" style="color: #0f8277">{{
+              $t(sharedMessages.documentCounter, { count: filteredItemCount })
+            }}</span>
+          </p>
         </div>
         <div>
           <v-expand-transition>
@@ -660,12 +697,16 @@
                       <v-select
                         v-model="tempfilterCriteria.assigneeUsers"
                         :items="filteredUsers"
-                        :label="assigneeUsersLabel"
+                        :label="$t(sharedMessages.selectPlease)"
                         item-value="uuid"
                         item-text="full_name"
                         multiple
                         hide-details
+                        return-object
                       >
+                        <template #selection>
+                          <!-- for valid space -->
+                        </template>
                         <template #prepend-item>
                           <v-text-field
                             v-model="searchUserText"
@@ -677,6 +718,20 @@
                           ></v-text-field>
                         </template>
                       </v-select>
+                      <div class="mt-2 d-flex flex-wrap">
+                        <v-chip
+                          v-for="(
+                            userId, index
+                          ) in tempfilterCriteria.assigneeUsers"
+                          :key="`user-${index}`"
+                          close
+                          small
+                          class="mr-2 mb-2"
+                          @click:close="removeAssigneeUserId(userId)"
+                        >
+                          {{ getFullName(userId.uuid) }}
+                        </v-chip>
+                      </div>
                     </v-col>
                     <v-col cols="4">
                       <span class="subtitle-2">{{
@@ -685,13 +740,16 @@
                       <v-select
                         v-model="tempfilterCriteria.tags"
                         :items="filteredTags"
-                        :label="tagsLabel"
+                        :label="$t(sharedMessages.selectPlease)"
                         multiple
+                        hide-details
                         item-value="uuid"
                         item-text="name"
-                        hide-details
                         return-object
                       >
+                        <template #selection>
+                          <!-- for valid space -->
+                        </template>
                         <template #prepend-item>
                           <v-text-field
                             v-model="searchTagText"
@@ -703,6 +761,18 @@
                           ></v-text-field>
                         </template>
                       </v-select>
+                      <div class="mt-2 d-flex flex-wrap">
+                        <v-chip
+                          v-for="(tag, index) in tempfilterCriteria.tags"
+                          :key="index"
+                          close
+                          small
+                          class="mr-2 mb-2"
+                          @click:close="removeTagsId(tag.id)"
+                        >
+                          {{ tag.name }}
+                        </v-chip>
+                      </div>
                     </v-col>
                     <v-col cols="4">
                       <span class="subtitle-2">{{
@@ -713,10 +783,14 @@
                         :items="filteredDepartments"
                         item-value="uuid"
                         item-text="name"
-                        :label="departmentsLabel"
+                        :label="$t(sharedMessages.selectPlease)"
+                        hide-details
                         multiple
                         return-object
                       >
+                        <template #selection>
+                          <!-- for valid space -->
+                        </template>
                         <template #prepend-item>
                           <v-text-field
                             v-model="searchDepartmentText"
@@ -728,6 +802,20 @@
                           ></v-text-field>
                         </template>
                       </v-select>
+                      <div class="mt-2 d-flex flex-wrap">
+                        <v-chip
+                          v-for="(
+                            department, index
+                          ) in tempfilterCriteria.departments"
+                          :key="index"
+                          close
+                          small
+                          class="mr-2 mb-2"
+                          @click:close="removeDepartmentId(department.uuid)"
+                        >
+                          {{ department.name }}
+                        </v-chip>
+                      </div>
                     </v-col>
                   </v-row>
                   <v-row class="d-flex align-center">
@@ -823,6 +911,7 @@
       :departments.sync="sds.departments"
       :company-departments="companyDepartments"
       :active-sds.sync="sds"
+      :upload-user="sds.created_user"
       :assignee-users.sync="sds.assignee_users"
       :company-users="users"
       @showPrevSds="showPrevSds"
@@ -995,6 +1084,7 @@ export default defineComponent({
     const statusIdList = ref<Array<number>>([...StatusId.values()]);
     const dynamicList = ref<DynamicList>({ ...NewDynamicList });
     const uploadedTotal = ref<number>(0);
+    const filteredItemCount = ref<number>(0);
     const lastCount = ref<number>(0);
     const companyFiles = ref<Sds[]>([]);
     const canExportCreateSimpleCount = ref<number>(0);
@@ -1076,7 +1166,9 @@ export default defineComponent({
         filterCriteria.value.createdAtStartDate ||
         filterCriteria.value.createdAtEndDate ||
         filterCriteria.value.updatedAtStartDate ||
-        filterCriteria.value.updatedAtEndDate
+        filterCriteria.value.updatedAtEndDate ||
+        filterCriteria.value.isNewSds ||
+        filterCriteria.value.isNewChecklist
       );
     });
 
@@ -1094,6 +1186,8 @@ export default defineComponent({
       filterCriteria.value.createdAtEndDate = '';
       filterCriteria.value.updatedAtStartDate = '';
       filterCriteria.value.updatedAtEndDate = '';
+      filterCriteria.value.isNewSds = false;
+      filterCriteria.value.isNewChecklist = false;
       tempfilterCriteria.value = { ...filterCriteria.value };
       applyFilters();
     };
@@ -1458,6 +1552,7 @@ export default defineComponent({
       });
       if (res) {
         total.value = res.data.total;
+        filteredItemCount.value = res.data.length;
         companyFiles.value.splice(0);
         companyFiles.value.push(
           ...res.data.map((x) => {
@@ -1576,14 +1671,26 @@ export default defineComponent({
       applyFilters();
     };
 
+    const removeIsNewSds = async (): Promise<void> => {
+      filterCriteria.value.isNewSds = false;
+      tempfilterCriteria.value.isNewSds = false;
+      applyFilters();
+    };
+
+    const removeIsNewChecklist = async (): Promise<void> => {
+      filterCriteria.value.isNewChecklist = false;
+      tempfilterCriteria.value.isNewChecklist = false;
+      applyFilters();
+    };
+
     const applyFilters = async (): Promise<void> => {
       resetPagenation();
       fetchDynamicListResults();
-      cancelFilters();
     };
 
     const setFilters = async (): Promise<void> => {
       filterCriteria.value = { ...tempfilterCriteria.value };
+      toggleFilterPane();
       applyFilters();
     };
 
@@ -2008,6 +2115,7 @@ export default defineComponent({
       formatToDate,
       exportDynamicListResults,
       uploadedTotal,
+      filteredItemCount,
       lastCount,
       companyFiles,
       nextUpdateDate,
@@ -2048,6 +2156,8 @@ export default defineComponent({
       removeCreatedAtEndDate,
       removeUpdatedAtStartDate,
       removeUpdatedAtEndDate,
+      removeIsNewSds,
+      removeIsNewChecklist,
       getFullName,
       searchUserText,
       searchTagText,
@@ -2148,5 +2258,11 @@ ul.checklist-info {
   word-break: break-word;
   line-height: 1.6;
   margin-bottom: 0;
+}
+
+.v-text-field__details {
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 </style>

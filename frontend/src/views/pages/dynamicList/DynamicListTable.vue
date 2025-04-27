@@ -6,7 +6,7 @@
       @update:filteredDynamicLists="updateFilteredDynamicLists"
       @cancelFilters="handleCancelFilters"
     />
-    <SdsTablePseudoScrollBar />
+    <SdsTablePseudoScrollBar :is-loading="isLoading" />
     <v-data-table
       class="shades transparent"
       :headers="headers"

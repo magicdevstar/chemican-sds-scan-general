@@ -651,3 +651,4 @@ def is_active_create_checklist_feature(
     )
     active_feature_ids = [feature.id for feature in company.active_features]
     return CompanyFeatureId.CREATE_CHECKLIST.value in active_feature_ids
+
