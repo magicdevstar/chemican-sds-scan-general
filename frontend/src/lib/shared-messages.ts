@@ -16,7 +16,6 @@ export default defineMessages({
   addTagName: 'タグ名の追加',
   address: '住所',
   addressLong: '住所 / Address',
-  addWhitelistIp: 'ホワイトIPリストを追加',
   analyzing: '分析中',
   analysis_status: '分析ステータス',
   and: '及び',
@@ -221,6 +220,7 @@ export default defineMessages({
   valuesBetweenExclusiveExclusive:
     '{minValue}{unit}より大きい(>), {maxValue}{unit}未満(<)',
   whitelistIpAddress: 'ホワイトリストIPアドレス',
+  addWhitelistIpAddress: 'ホワイトリストIPアドレスを追加',
   categoryDustRespirable: '吸引性区分',
   mgPerM3: 'mg/m³',
   ppm: 'ppm',

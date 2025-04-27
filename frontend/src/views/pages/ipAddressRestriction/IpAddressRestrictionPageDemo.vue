@@ -5,7 +5,7 @@
       <div class="action-buttons">
         <v-btn color="primary">
           <v-icon left>mdi-plus</v-icon>
-          {{ $t(sharedMessages.addWhitelistIp) }}
+          {{ $t(sharedMessages.addWhitelistIpAddress) }}
         </v-btn>
       </div>
       <IpAddressTable
