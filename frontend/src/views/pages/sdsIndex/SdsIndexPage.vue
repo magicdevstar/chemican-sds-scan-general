@@ -82,6 +82,7 @@
           :on-click-manufacturer-name="handleClickManufacturerName"
           :on-click-tag="handleClickTag"
           :on-click-status="handleClickStatus"
+          :on-click-assignee-users="handleClickAssigneeUsers"
           :items-per-page.sync="limit"
           :page.sync="page"
           :total="total"
@@ -513,6 +514,15 @@ export default defineComponent({
         new Set([...formFilterParams.value.statusGroupId, statusGroupId])
       );
       updateFormFilterParam('statusGroupId', newParams);
+
+      applyFilterParams();
+    };
+
+    const handleClickAssigneeUsers = (assigneeUserId: string): void => {
+      const newParams = Array.from(
+        new Set([...formFilterParams.value.assigneeUsers, assigneeUserId])
+      );
+      updateFormFilterParam('assigneeUsers', newParams);
 
       applyFilterParams();
     };
@@ -1771,6 +1781,7 @@ export default defineComponent({
       handleClickTag,
       handleClickDepartment,
       handleClickStatus,
+      handleClickAssigneeUsers,
       exportOperations,
       sharedMessages,
       m,
