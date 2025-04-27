@@ -39,6 +39,14 @@ export class PlanId {
     }
   }
 
+  static adminPlans = (formatText: (x :PlanId) => string) => PlanId.values().map((x: PlanId) => {
+    return {
+      value: x.value,
+      text: formatText(x),
+    };
+  });
+  
+
   static values(): PlanId[] {
     return PlanId._values;
   }

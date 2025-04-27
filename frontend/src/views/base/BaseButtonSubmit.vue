@@ -7,6 +7,7 @@
     :disabled="disabled"
     :data-cy="dataCy"
     @click="$emit('click')"
+    class="submit-btn"
   >
     {{ text }}
   </v-btn>
@@ -28,7 +29,7 @@ defineProps({
   },
   width: {
     type: String,
-    default: '100%',
+    default: 'fit-content',
   },
   dataCy: {
     type: String,
@@ -37,3 +38,9 @@ defineProps({
   },
 });
 </script>
+
+<style lang="scss" scoped>
+.submit-btn{
+  font-weight: bold;
+}
+</style>
