@@ -63,10 +63,13 @@
               </template>
               <template v-else>
                 <div class="flex criteria-name">
-                  <span
+                  <v-btn
                     v-if="!isActiveMyFilter(criteria.uuid)"
+                    text
+                    :ripple="false"
+                    class="apply-filter-button"
                     @click="handleNameClick(criteria)"
-                    >{{ criteria.name }}</span
+                    >{{ criteria.name }}</v-btn
                   >
                   <span v-else class="active">{{ criteria.name }}</span>
                 </div>
@@ -257,16 +260,19 @@ onBeforeUnmount(() => {
 }
 .criteria-name {
   margin-right: 10px;
+  button {
+    text-transform: none !important;
+    &:hover {
+      color: #0f8277;
+      font-weight: bold;
+      opacity: 1;
+    }
+  }
   span {
-    cursor: pointer;
     &.active {
       color: #0f8277;
       font-weight: bold;
       cursor: default;
-    }
-    &:hover {
-      color: #0f8277;
-      font-weight: bold;
     }
   }
 }
@@ -302,6 +308,25 @@ onBeforeUnmount(() => {
     > div {
       padding: 20px 30px;
     }
+  }
+}
+
+.apply-filter-button {
+  background-color: #fff !important;
+  padding: 0 !important;
+  width: 100%;
+  font-weight: normal;
+  &::before {
+    background-color: transparent !important;
+  }
+  :hover {
+    background-color: transparent !important;
+    ::before {
+      opacity: 0 !important;
+    }
+  }
+  :deep(.v-btn__content) {
+    justify-content: start !important;
   }
 }
 </style>
