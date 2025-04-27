@@ -397,7 +397,7 @@
           </td>
         </tr>
         <tr>
-          <td class="col-4" colspan="2" style="padding: 8px 16px">
+          <td class="col-4" colspan="2" style="position:relative; padding: 8px 16px">
             <div class="content-item-title ">
               {{ $t(m.attachments) }}
             </div>
