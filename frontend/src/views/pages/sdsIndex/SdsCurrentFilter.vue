@@ -246,7 +246,7 @@
         </div>
       </div>
       <div class="mt-2">
-        <v-btn class="mr-2" outlined color="cancel" @click="resetFilters">
+        <v-btn class="mr-2 clear-button" outlined @click="resetFilters">
           <v-icon>mdi-minus</v-icon>
           {{ $t(sharedMessages.clearFilters) }}
         </v-btn>
@@ -388,5 +388,12 @@ const getDynamicListName = (dynamicListId: number) =>
   cursor: default;
   pointer-events: auto;
   color: rgba(0, 0, 0, 0.26) !important;
+}
+.clear-button {
+  border-color: #bdbdbd;
+  color: rgba(0, 0, 0, 0.6);
+  i {
+    color: rgba(0, 0, 0, 0.6) !important;
+  }
 }
 </style>
