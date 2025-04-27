@@ -13,6 +13,7 @@ class CRUDUserSearchCriteria(CRUDBase[UserSearchCriteria, UserSearchCriteriaCrea
     def get_all_by_user_id(self, db: Session, *, user_id: str) -> List[UserSearchCriteria]:
         return (db.query(UserSearchCriteria)
                 .filter(UserSearchCriteria.user_id == user_id)
+                .order_by(UserSearchCriteria.created_at.desc())
                 .all())
 
     def get_by_name(self, db: Session, *, name: str, user_id: str) -> UserSearchCriteria:
