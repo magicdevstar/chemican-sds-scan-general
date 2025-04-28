@@ -166,6 +166,7 @@ import {
   dispatchGetSendableCompanyUsers,
 } from '@/store/main/actionsMain';
 import { datePatterns, dayOfWeeks } from './constants';
+import { commitAddNotification } from '@/store/main/mutations';
 
 const m = defineMessages({
   disabledMessage:
@@ -301,15 +302,22 @@ const deleleExportSetting = async (
 const showUpdateModal = async (
   exportSetting: GetCompanyPeriodicExportSetting
 ) => {
-  isOpenUpdateModal.value = true;
-
-  const response: AxiosResponse<GetCompanyPeriodicExportSettingDetail> =
-    await dispatchGetCompanyPeriodicExportSettingDetail(store, {
-      companyId,
-      settingId: exportSetting.id,
+  try {
+    const response: AxiosResponse<GetCompanyPeriodicExportSettingDetail> =
+      await dispatchGetCompanyPeriodicExportSettingDetail(store, {
+        companyId,
+        settingId: exportSetting.id,
+      });
+    if (response?.data) {
+      editTarget.value = response.data;
+    }
+    isOpenUpdateModal.value = true;
+  } catch (e) {
+    console.error(e);
+    commitAddNotification(store, {
+      messageKey: sharedMessages.genericError,
+      color: 'error',
     });
-  if (response?.data) {
-    editTarget.value = response.data;
   }
 };
 
