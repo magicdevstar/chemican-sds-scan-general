@@ -103,25 +103,11 @@ class CRUDCompanyPeriodicExportSetting(
             .all()
         )
 
-    def find_ready_schedules(
+    def find_ready_schedule_ids(
         self, db: Session, *, next_execute_at: datetime
-    ) -> List[CompanyPeriodicExportSetting]:
-        return (
-            db.query(CompanyPeriodicExportSetting)
-            .outerjoin(
-                Company,
-                and_(
-                    Company.uuid == CompanyPeriodicExportSetting.company_id,
-                    Company.deleted_at.is_(None),
-                ),
-            )
-            .outerjoin(
-                User,
-                and_(
-                    User.uuid == CompanyPeriodicExportSetting.user_id,
-                    User.deleted_at.is_(None),
-                ),
-            )
+    ) -> List[int]:
+        results = (
+            db.query(CompanyPeriodicExportSetting.id)
             .filter(
                 CompanyPeriodicExportSetting.next_execute_at.isnot(None),
                 CompanyPeriodicExportSetting.next_execute_at <= next_execute_at,
@@ -130,6 +116,7 @@ class CRUDCompanyPeriodicExportSetting(
             .order_by(CompanyPeriodicExportSetting.created_at.asc())
             .all()
         )
+        return [result.id for result in results]
 
     def delete_by_company_id(
         self, db: Session, *, id: int, company_id: str
