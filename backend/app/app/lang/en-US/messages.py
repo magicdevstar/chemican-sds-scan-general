@@ -525,7 +525,7 @@ Support contact: https://chemican.com/contact<br>
   'contact_inquiry_confirmation_email_attachment_none': "- Attachments: None<br>",
   'contact_inquiry_confirmation_email_subject': "[Chemican] We have received your inquiry - Dear {}",
   'contact_inquiry_confirmation_email_body': """
-{} {}<br>
+Dear {} {}<br>
 <br>
 Thank you for contacting us.<br>
 We have received your inquiry with the following information.<br>
