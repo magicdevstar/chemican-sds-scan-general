@@ -397,8 +397,12 @@
           </td>
         </tr>
         <tr>
-          <td class="col-4" colspan="2" style="position:relative; padding: 8px 16px">
-            <div class="content-item-title ">
+          <td
+            class="col-4"
+            colspan="2"
+            style="position: relative; padding: 8px 16px"
+          >
+            <div class="content-item-title">
               {{ $t(m.attachments) }}
             </div>
             <div
@@ -411,25 +415,36 @@
                 height="4"
               ></v-progress-linear>
             </div>
-            <div v-if="hasPermission(P.SDS_DOWNLOAD) && props.attachments.length > 0 && !isEditing" class="download-indicator">
-              {{  $t(m.downloadInformationText) }}
+            <div
+              v-if="
+                hasPermission(P.SDS_DOWNLOAD) &&
+                props.attachments.length > 0 &&
+                !isEditing
+              "
+              class="download-indicator"
+            >
+              {{ $t(m.downloadInformationText) }}
             </div>
-            <div v-for="(attachment, index) in attachments.slice(0, calcCountOfDisplayedAttachments(isAttachmentsFolded, isEditing))" :key="index">
+            <div
+              v-for="(attachment, index) in attachments.slice(
+                0,
+                calcCountOfDisplayedAttachments(isAttachmentsFolded, isEditing)
+              )"
+              :key="index"
+            >
               <div v-if="!isEditing" style="margin: 5px">
-                <v-chip 
-                  v-if="!hasPermission(P.SDS_DOWNLOAD)"
-                >
+                <v-chip v-if="!hasPermission(P.SDS_DOWNLOAD)">
                   <v-icon left> mdi-file-document-outline </v-icon>
                   {{ attachment.name }}
                 </v-chip>
-                <v-chip 
+                <v-chip
                   v-else
                   href="#"
                   target="_blank"
                   class="file-link"
                   @click.prevent="
                     downloadFile(attachment.uuid, attachment.name)
-                  "  
+                  "
                 >
                   <v-icon left> mdi-file-document-outline </v-icon>
                   {{ attachment.name }}
@@ -443,12 +458,20 @@
               </div>
             </div>
             <div v-if="canFoldItems() && !isEditing">
-              <div v-if="isAttachmentsFolded" class="d-flex accordion-btn" @click="toggleToFoldAttachments">
-                <v-icon size=20 color="primary">mdi-plus</v-icon>
+              <div
+                v-if="isAttachmentsFolded"
+                class="d-flex accordion-btn"
+                @click="toggleToFoldAttachments"
+              >
+                <v-icon size="20" color="primary">mdi-plus</v-icon>
                 <p class="ma-0">もっと見る</p>
               </div>
-              <div v-else class="d-flex accordion-btn" @click="toggleToFoldAttachments">
-                <v-icon size=20 color="primary">mdi-minus</v-icon>
+              <div
+                v-else
+                class="d-flex accordion-btn"
+                @click="toggleToFoldAttachments"
+              >
+                <v-icon size="20" color="primary">mdi-minus</v-icon>
                 <p class="ma-0">閉じる</p>
               </div>
             </div>
@@ -796,9 +819,12 @@ const canFoldItems = (): boolean => {
   return props.attachments.length > MIN_FOLDED_ATTACHMENTS_COUNT;
 };
 
-const calcCountOfDisplayedAttachments = (isFolded: boolean, featureDisabled: boolean): number => {
+const calcCountOfDisplayedAttachments = (
+  isFolded: boolean,
+  featureDisabled: boolean
+): number => {
   return isFolded && !featureDisabled
-    ? Math.min(props.attachments.length, MIN_FOLDED_ATTACHMENTS_COUNT) 
+    ? Math.min(props.attachments.length, MIN_FOLDED_ATTACHMENTS_COUNT)
     : props.attachments.length;
 };
 
@@ -1169,7 +1195,7 @@ const canEdit = computed((): boolean => {
 }
 
 .download-indicator {
-  color: rgba(0,0,0, 0.7);
+  color: rgba(0, 0, 0, 0.7);
   font-size: 12px;
 }
 
