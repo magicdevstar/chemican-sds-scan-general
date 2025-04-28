@@ -12,16 +12,28 @@
           @create="createExportSetting"
           @onClose="closeCreateDialog"
         />
-        <v-btn
-          class="create-button"
-          outlined
-          color="primary"
-          :disabled="isLimitSettings(exportSettings)"
-          @click="showCreateDialog"
-        >
-          <v-icon left>mdi-plus</v-icon>
-          {{ $t(m.createLabel) }}
-        </v-btn>
+        <v-tooltip bottom nudge-top="20" max-width="530">
+          <template #activator="{ on, attrs }">
+            <div
+              v-bind="isLimitSettings(exportSettings) && { ...attrs }"
+              v-on="isLimitSettings(exportSettings) && { ...on }"
+            >
+              <v-btn
+                class="create-button"
+                outlined
+                color="primary"
+                :disabled="isLimitSettings(exportSettings)"
+                @click="showCreateDialog"
+              >
+                <v-icon left>mdi-plus</v-icon>
+                {{ $t(m.createLabel) }}
+              </v-btn>
+            </div>
+          </template>
+          <span>
+            {{ $t(m.settingsLimitError, { count: MAX_SETTINGS }) }}
+          </span>
+        </v-tooltip>
         <v-spacer />
       </div>
 
@@ -71,6 +83,8 @@ const m = defineMessages({
   createLabel: '定期エクスポートを新規作成する',
   createSuccess: '定期エクスポート設定を追加しました',
   pageViewPermission: '管理者でないため、このページを表示できません',
+  settingsLimitError:
+    '現在ご契約のプランでは、定期エクスポート設定ができるのは{count}件までです。{count}件を超える設定が必要な場合は、ケミカンメニューバー右上の「お問い合わせ」から追加オプションの購入をリクエストしてください。',
 });
 
 const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
