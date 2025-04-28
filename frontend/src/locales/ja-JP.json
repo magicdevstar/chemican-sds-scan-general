@@ -672,6 +672,7 @@
   "views.pages.companyDepartments.CompanyDepartmentsTable.editDepartmentNameTitle": "部署名を編集",
   "views.pages.companyPeriodicExport.PeriodicExportDeleteDialog.deletePeriodicExportSetting": "定期エクスポートを削除しますか？",
   "views.pages.companyPeriodicExport.PeriodicExportFormDialog.createTitle": "定期エクスポート設定の新規作成",
+  "views.pages.companyPeriodicExport.PeriodicExportFormDialog.maxLengthWithItem": "{target}は{length}文字以内で入力してください",
   "views.pages.companyPeriodicExport.PeriodicExportFormDialog.maxLimitMessageWithItem": "{target}は{count}件以内にしてください",
   "views.pages.companyPeriodicExport.PeriodicExportFormDialog.requiredMessage": "{target}を指定してください",
   "views.pages.companyPeriodicExport.PeriodicExportPage.createLabel": "定期エクスポートを新規作成する",

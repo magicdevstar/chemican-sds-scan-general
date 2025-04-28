@@ -672,6 +672,7 @@
   "views.pages.companyDepartments.CompanyDepartmentsTable.editDepartmentNameTitle": "Edit Department Name",
   "views.pages.companyPeriodicExport.PeriodicExportDeleteDialog.deletePeriodicExportSetting": "Do you want to delete the scheduled export?",
   "views.pages.companyPeriodicExport.PeriodicExportFormDialog.createTitle": "Create a new Scheduled Export",
+  "views.pages.companyPeriodicExport.PeriodicExportFormDialog.maxLengthWithItem": "Please enter {target} within {length} characters",
   "views.pages.companyPeriodicExport.PeriodicExportFormDialog.maxLimitMessageWithItem": "Please limit {target} to {count}",
   "views.pages.companyPeriodicExport.PeriodicExportFormDialog.requiredMessage": "Please enter {target}",
   "views.pages.companyPeriodicExport.PeriodicExportPage.createLabel": "Create a new Scheduled Export",
