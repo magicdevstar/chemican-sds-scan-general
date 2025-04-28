@@ -382,8 +382,8 @@ async def inquiry_contact(
         email_content = Translator.t('messages.contact_inquiry_confirmation_email_body').format(
             body.last_name,
             body.first_name,
-            body.first_name,
             body.last_name,
+            body.first_name,
             body.company_name,
             body.email,
             body.phone,
