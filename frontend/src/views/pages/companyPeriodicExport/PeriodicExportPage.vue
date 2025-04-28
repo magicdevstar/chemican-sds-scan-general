@@ -15,8 +15,10 @@
         <v-tooltip bottom nudge-top="20" max-width="530">
           <template #activator="{ on, attrs }">
             <div
-              v-bind="isLimitSettings(exportSettings) && { ...attrs }"
-              v-on="isLimitSettings(exportSettings) && { ...on }"
+              v-bind="
+                isLimitSettings(exportSettings) ? { ...attrs } : undefined
+              "
+              v-on="isLimitSettings(exportSettings) ? { ...on } : undefined"
             >
               <v-btn
                 class="create-button"
