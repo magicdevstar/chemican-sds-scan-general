@@ -170,7 +170,7 @@ import { commitAddNotification } from '@/store/main/mutations';
 
 const m = defineMessages({
   disabledMessage:
-    '作成者が削除されたため、この定期エクスポートは無効化されています。',
+    '受信者に変更があったため、この定期エクスポートは無効化されています。',
 });
 
 defineProps({

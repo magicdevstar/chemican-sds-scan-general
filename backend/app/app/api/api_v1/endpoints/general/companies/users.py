@@ -412,6 +412,11 @@ def update_company_user(
             user_id=user_id
         ) for d in body.department_id_list])
 
+        if (body.role_id not in RoleId.get_user_admin()):
+            crud.company_periodic_export_setting.disable_all_related_user_id(
+                db, company_id=company_id, user_id=user_id
+            )
+
         db.commit()
         return user
 
@@ -447,7 +452,7 @@ def delete_company_user(
             return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
         user = crud.user.delete(db, email=email)
-        crud.company_periodic_export_setting.disable_all_by_user_id(
+        crud.company_periodic_export_setting.disable_all_related_user_id(
             db=db, company_id=company_id, user_id=user.uuid
         )
 
