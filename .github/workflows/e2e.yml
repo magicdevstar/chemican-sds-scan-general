@@ -3,8 +3,8 @@ name: Run end-to-end tests
 on:
   pull_request:
     paths:
-      - frontend/**  # frontendディレクトリ以下のファイルに変更があった時に実行
-      - backend/**  # backendディレクトリ以下のファイルに変更があった時に実行
+      - frontend/** # frontendディレクトリ以下のファイルに変更があった時に実行
+      - backend/** # backendディレクトリ以下のファイルに変更があった時に実行
       - e2e/** # e2eディレクトリ以下のファイルに変更があった時に実行
   push:
     branches:
@@ -27,7 +27,7 @@ jobs:
       # Checkout with submodules
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # fetch all history so we can access tags
+          fetch-depth: 0 # fetch all history so we can access tags
 
       # Set up Docker Buildx
       - name: Set up Docker Buildx
@@ -77,6 +77,7 @@ jobs:
 
           echo "VUE_APP_SERVICE_HELP_DOCUMENT=https://support.chemican.com/hc/ja" >> $GITHUB_ENV
           echo "VUE_APP_CONTACT_PAGE=https://chemican.com/ja/contact" >> $GITHUB_ENV
+          echo "VUE_APP_CONTACT_PAGE_EN=https://chemican.com/en/contact" >> $GITHUB_ENV
 
           # Secret Managerから取得
           VUE_APP_BACKEND_API_URL=$(gcloud secrets versions access latest --secret='DEV_BACKEND_API_URL')
@@ -174,4 +175,3 @@ jobs:
         with:
           name: cypress-screenshots
           path: e2e/cypress/screenshots
-
