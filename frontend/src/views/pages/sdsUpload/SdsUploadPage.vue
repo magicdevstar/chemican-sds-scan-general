@@ -197,6 +197,9 @@
             'col-8': selectedPdfDisplayOption === 'max',
           }"
         >
+          <button @click="selectedPdfDisplayOption = 'none'">
+            <v-icon>mdi-arrow-expand-right</v-icon>
+          </button>
           <PdfViewer
             v-if="selectedPdfDisplayOption != 'none'"
             :pdf="pdfBlob"
