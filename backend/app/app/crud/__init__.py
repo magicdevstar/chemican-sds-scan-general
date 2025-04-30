@@ -8,6 +8,8 @@ from .crud_blocked_user import blocked_user
 from .crud_company import company
 from .crud_company_active_feature import company_active_feature
 from .crud_company_custom_export_format import company_custom_export_format
+from .crud_company_periodic_export_log import company_periodic_export_log
+from .crud_company_periodic_export_setting import company_periodic_export_setting
 from .crud_department import department
 from .crud_department_user import department_user
 from .crud_dynamic_list import dynamic_list

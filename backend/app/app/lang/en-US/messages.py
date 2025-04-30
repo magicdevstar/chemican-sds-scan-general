@@ -63,13 +63,22 @@ https://chemican.com/ja/contact <br/>
   'invalid_role': "{} line: invalid role.",
   'invalid_department_name': "{} line: contains a nonexistent department name.",
   'unchanged_user_skipped': "{} line: skipped because the user information to be updated has not changed.",
+  'description': "Description",
   'email_address': "Email Address.",
+  'export_type': "Export Type",
   'family_name': "Family Name.",
   'first_name': "First Name.",
+  'frequency': "Frequency",
   'middle_name': "Middle Name.",
+  'name': "Name",
   'position': "Post/Position.",
   'phone_number': "Phone Number.",
   'role': "Authorization.",
+  'not_set_value': "{} is not set.",
+  'over_length': "{} is greater than {} characters.",
+  'over_cc_users': "Recipient to be Added in CC is greater than {}.",
+  'over_max_create_export_settings': "The maximum number of scheduled export settings has been exceeded.",
+  'invalid_parameter': "{} is invalid.",
   'invalid_properties': "{} line: {} is invalid.",
   'error_message': "{} line: {}.",
   'csv_upload_summary': "In Total {}. \nNew: {}. \nUpdate: {}. \nSkip {} for unchanged.",
@@ -520,5 +529,38 @@ Chemican website: https://chemican.com<br>
 Support contact: https://chemican.com/contact<br>
 
 ===================================<br>
-  """
+  """,
+  'contact_inquiry_confirmation_email_attachment': "- Attachments: {} files received<br>",
+  'contact_inquiry_confirmation_email_attachment_none': "- Attachments: None<br>",
+  'contact_inquiry_confirmation_email_subject': "[Chemican] We have received your inquiry - Dear {}",
+  'contact_inquiry_confirmation_email_body': """
+Dear {} {}<br>
+<br>
+Thank you for contacting us.<br>
+We have received your inquiry with the following information.<br>
+<br>
+- Name: {} {}<br>
+- Company Name: {}<br>
+- Email: {}<br>
+- Phone: {}<br>
+- Title: {}<br>
+- Detail: {}<br>
+{}
+<br>
+Thank you.<br>
+<br>
+※ This is a send-only address, so we will not be able to respond to your reply.<br>
+<br>
+If you have any questions, please contact our support desk below.<br>
+<br>
+===================================<br>
+Chemican Inc.<br>
+Zip Code: 104-0045<br>
+3-7-1 Tsukiji, Chuo-ku, Tokyo<br>
+<br>
+Company Website： https://chemican.com/en/corporate<br>
+Chemican Website： https://chemican.com/en<br>
+Contact us： https://chemican.com/en/contact<br>
+===================================<br>
+""",
 }

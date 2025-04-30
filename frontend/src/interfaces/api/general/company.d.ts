@@ -681,6 +681,76 @@ export interface SdsFiltersAndIncludes
   extends SdsFilters,
     SdsAttributeIncludes {}
 
+// PeriodicExport
+export interface GetSendableCompanyUser {
+  user_id: string;
+  user_name: string;
+  disabled: boolean;
+}
+export interface GetCompanyPeriodicExportSetting {
+  id: number;
+  name: string;
+  description: string | undefined;
+  export_type: string;
+  export_file_format: string;
+  export_format: string | undefined;
+  export_character_code: string | undefined;
+  export_time: string;
+  export_frequency: string;
+  export_date_pattern: string | undefined;
+  export_day_of_week: string | undefined;
+  last_execute_at: string | null;
+  next_execute_at: string | null;
+  created_by: string;
+  created_user_id: string;
+  created_at: string;
+  enabled: boolean;
+}
+export interface GetCompanyPeriodicExportSettingDetail {
+  id: number;
+  name: string;
+  description: string | undefined;
+  export_type: string;
+  export_file_format: string;
+  export_format: string | undefined;
+  export_character_code: string | undefined;
+  export_time: string;
+  export_frequency: string;
+  export_date_pattern: string | undefined;
+  export_day_of_week: string | undefined;
+  created_by: string;
+  cc_user_ids: string[] | undefined;
+}
+export interface GetCompanyPeriodicExportSettingsResponse {
+  exportSettings: GetCompanyPeriodicExportSetting[];
+}
+export interface CreateCompanyPeriodicExportSettingRequest {
+  name: string;
+  description: string | undefined;
+  export_type: string;
+  export_file_format: string;
+  export_format: string | undefined;
+  export_character_code: string | undefined;
+  export_time: string;
+  export_frequency: string;
+  export_date_pattern: string | undefined;
+  export_day_of_week: string | undefined;
+  cc_user_ids: string[] | undefined;
+}
+export interface UpdateCompanyPeriodicExportSettingRequest {
+  name: string;
+  description: string | undefined;
+  export_type: string;
+  export_file_format: string;
+  export_format: string | undefined;
+  export_character_code: string | undefined;
+  export_time: string;
+  export_frequency: string;
+  export_date_pattern: string | undefined;
+  export_day_of_week: string | undefined;
+  cc_user_ids: string[] | undefined;
+}
+
 type UserSearchCriteria = {
   uuid: string;
   name: string;

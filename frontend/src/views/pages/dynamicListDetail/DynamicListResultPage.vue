@@ -86,11 +86,15 @@
           </ul>
         </div>
         <div class="d-flex flex-row mt-8">
-          <div class="mr-2 text-center">
-            {{ $t(sharedMessages.targetSDS) }}
-            <div class="font-bold" style="color: #0f8277; font-size: 30px">
-              {{ dynamicList.total }}
-            </div>
+          <div class="mr-2 text-center text-subtitle-1 py-3 mb-1">
+            {{ $t(sharedMessages.targetSDS) }} :
+            <i18n :path="sharedMessages.totalItems" style="color: #0f8277">
+              <template #total>
+                <span class="font-bold" style="font-size: 24px">
+                  {{ dynamicList.total }}
+                </span>
+              </template>
+            </i18n>
           </div>
           <v-spacer></v-spacer>
         </div>
@@ -382,11 +386,27 @@
               </v-btn>
             </div>
           </div>
-          <p v-if="hasFilterCriteria" style="color: #0f8277">
-            {{ $t(sharedMessages.searchResultsCount) }}
-            <span class="font-bold" style="color: #0f8277">{{
-              $t(sharedMessages.documentCounter, { count: filteredItemCount })
-            }}</span>
+          <p
+            v-if="hasFilterCriteria"
+            class="py-3 mr-2 mb-1 body-2"
+            style="color: #0f8277"
+          >
+            <i18n
+              :path="sharedMessages.searchResultsCount"
+              style="color: #0f8277"
+            >
+              <template #items>
+                <span class="font-middle">
+                  <i18n :path="sharedMessages.documentCounter">
+                    <template #count>
+                      <span style="font-size: 20px">{{
+                        filteredItemCount
+                      }}</span>
+                    </template>
+                  </i18n>
+                </span>
+              </template>
+            </i18n>
           </p>
         </div>
         <div>
@@ -2200,6 +2220,10 @@ export default defineComponent({
 
 .font-bold {
   font-weight: 900;
+}
+
+.font-middle {
+  font-weight: 600;
 }
 
 .description-text {

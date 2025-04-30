@@ -47,4 +47,5 @@ class User(BaseModel):
     blocked = relationship("BlockedUser", back_populates="users", uselist=False, lazy="noload")
     used_user_tokens = relationship("UsedUserToken", back_populates="user", uselist=True, lazy="noload")
     assigned_sdses = relationship("Sds", secondary="sds_assignee", back_populates="assignee_users", lazy="noload")
+    company_periodic_export_settings = relationship("CompanyPeriodicExportSetting", back_populates="user")
     search_criteria = relationship("UserSearchCriteria", back_populates="user", uselist=True, lazy="noload")
