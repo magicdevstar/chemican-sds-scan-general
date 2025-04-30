@@ -208,34 +208,39 @@ function insertTestData(sdsUuid) {
           { failOnNonZeroExit: false }
         ).then(() => {
           cy.runSqlAndGetResult(
-            `INSERT INTO sds_section3_material (id, sds_id, sds_section3_id, material_name) VALUES 
-              (nextval('sds_section3_id_seq'), 
-              '${sdsUuid}', 
-              (SELECT id FROM sds_section3 WHERE sds_id='${sdsUuid}' LIMIT 1), 
-              'Material 3-1');`,
+            `SELECT setval('sds_section3_material_id_seq', COALESCE((SELECT MAX(id) FROM sds_section3_material), 1), true);`,
             { failOnNonZeroExit: false }
-          ).then((insertResult) => {
-            cy.log(
-              'Inserted sds_section3_material:',
-              JSON.stringify(insertResult.stdout)
-            );
-
+          ).then(() => {
             cy.runSqlAndGetResult(
-              `SELECT setval('sds_section3_cas_id_seq', COALESCE((SELECT MAX(id) FROM sds_section3_cas), 1), true);`,
+              `INSERT INTO sds_section3_material (id, sds_id, sds_section3_id, material_name) VALUES 
+                (nextval('sds_section3_material_id_seq'), 
+                '${sdsUuid}', 
+                (SELECT id FROM sds_section3 WHERE sds_id='${sdsUuid}' LIMIT 1), 
+                'Material 3-1');`,
               { failOnNonZeroExit: false }
-            ).then(() => {
+            ).then((insertResult) => {
+              cy.log(
+                'Inserted sds_section3_material:',
+                JSON.stringify(insertResult.stdout)
+              );
+
               cy.runSqlAndGetResult(
-                `INSERT INTO sds_section3_cas (id, sds_id, sds_section3_material_id, cas_number) VALUES 
-                  (nextval('sds_section3_cas_id_seq'),
-                  '${sdsUuid}', 
-                  (SELECT id FROM sds_section3_material WHERE sds_id='${sdsUuid}' LIMIT 1), 
-                  '64-17-5');`,
+                `SELECT setval('sds_section3_cas_id_seq', COALESCE((SELECT MAX(id) FROM sds_section3_cas), 1), true);`,
                 { failOnNonZeroExit: false }
-              ).then((insertResult) => {
-                cy.log(
-                  'Inserted sds_section3_cas:',
-                  JSON.stringify(insertResult.stdout)
-                );
+              ).then(() => {
+                cy.runSqlAndGetResult(
+                  `INSERT INTO sds_section3_cas (id, sds_id, sds_section3_material_id, cas_number) VALUES 
+                    (nextval('sds_section3_cas_id_seq'),
+                    '${sdsUuid}', 
+                    (SELECT id FROM sds_section3_material WHERE sds_id='${sdsUuid}' LIMIT 1), 
+                    '64-17-5');`,
+                  { failOnNonZeroExit: false }
+                ).then((insertResult) => {
+                  cy.log(
+                    'Inserted sds_section3_cas:',
+                    JSON.stringify(insertResult.stdout)
+                  );
+                });
               });
             });
           });
