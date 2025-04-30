@@ -147,16 +147,14 @@ Cypress.Commands.add('findNotificationByText', (text) => {
   return cy.findByRole('status', { name: text });
 });
 
-// Custom command to run an SQL query via `psql`
+// Custom command to run an SQL query via `psql` and return the result
 Cypress.Commands.add('runSql', (query) => {
   cy.exec(
     `PGPASSWORD=postgres psql -h localhost -p 5432 -U postgres -d app_e2e_tests -c "${query.replace(
       /"/g,
       '\\"'
     )}"`
-  ).then((response) => {
-    cy.log('SQL query executed successfully', query, response);
-  });
+  );
 });
 
 Cypress.Commands.add('clearIndexedDB', async () => {
@@ -178,10 +176,3 @@ Cypress.Commands.add('clearIndexedDB', async () => {
     )
   );
 });
-
-Cypress.Commands.add('runSqlAndGetResult', (query) => {
-  return cy.exec(
-    `PGPASSWORD=postgres psql -h localhost -p 5432 -U postgres -d app_e2e_tests -c "${query.replace(/"/g, '\\"')}"`
-  );
-});
-

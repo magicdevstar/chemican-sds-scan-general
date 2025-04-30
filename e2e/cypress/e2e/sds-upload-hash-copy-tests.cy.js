@@ -35,26 +35,19 @@ describe('SDS Hash Copy Tests', () => {
     }).as('uploadRequest');
 
     // Intercept PDF retrieval for viewing
-    cy.readFile(
-      'cypress/fixtures/files/hash_copy_test_init.pdf',
-      'base64'
-    ).then((pdf) => {
-      cy.intercept(
-        'GET',
-        'http://localhost:8000/api/v1/companies/*/sds/*/pdf',
-        {
-          body: {
-            data: pdf,
-          },
-        }
-      ).as('pdfRequest');
-    });
+    cy.intercept(
+      'GET',
+      'http://localhost:8000/api/v1/companies/*/sds/*/pdf',
+      {
+        fixture: 'files/hash_copy_test_init.pdf',
+      }
+    ).as('pdfRequest');
 
     // Login and upload PDF file
     cy.login();
     uploadAndNavigate('hash_copy_test_init.pdf');
 
-    cy.runSqlAndGetResult(
+    cy.runSql(
       "SELECT uuid FROM sds WHERE name = 'hash_copy_test_init.pdf' AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1;"
     ).then((result) => {
       const stdout = result.stdout;
@@ -152,14 +145,14 @@ function assertData() {
 }
 
 function insertTestData(sdsUuid) {
-  cy.runSqlAndGetResult(
+  cy.runSql(
     `INSERT INTO sds_product (sds_id, name) VALUES ('${sdsUuid}', '製品1');`,
     { failOnNonZeroExit: false }
   ).then((insertResult) => {
     cy.log('Inserted product:', JSON.stringify(insertResult.stdout));
 
     // Get product id
-    cy.runSqlAndGetResult(
+    cy.runSql(
       `SELECT id FROM sds_product WHERE sds_id = '${sdsUuid}' AND name = '製品1' ORDER BY id DESC LIMIT 1;`,
       { failOnNonZeroExit: false }
     ).then((result) => {
@@ -174,7 +167,7 @@ function insertTestData(sdsUuid) {
       const validCategoryId = 2005000; // Section2GHSCategoryId.FLAMMABLE_LIQUIDS_CATEGORY_1
       const validCompositionId = 0; // COMPOSITION_ID as used in Python tests and model default
       // Insert a Section2 for the product, letting DB autoincrement the id and using valid FKs
-      cy.runSqlAndGetResult(
+      cy.runSql(
         `INSERT INTO sds_section2 (sds_id, sds_product_id, item_id, category_id)
            VALUES ('${sdsUuid}', ${productId}, ${validItemId}, ${validCategoryId});`,
         { failOnNonZeroExit: false }
@@ -183,7 +176,7 @@ function insertTestData(sdsUuid) {
       });
 
       // Insert sds_section2_label for the product
-      cy.runSqlAndGetResult(
+      cy.runSql(
         `INSERT INTO sds_section2_label (sds_id, sds_product_id, bomb, fire, fire_circle, gas, toxic, corrosion, exclamation, health, environment, signal_words)
            VALUES ('${sdsUuid}', ${productId}, false, false, false, false, false, false, false, false, false, '');`,
         { failOnNonZeroExit: false }
@@ -195,7 +188,7 @@ function insertTestData(sdsUuid) {
       });
 
       // Insert sds_section3 for the product using valid composition_id
-      cy.runSqlAndGetResult(
+      cy.runSql(
         `INSERT INTO sds_section3 (sds_id, sds_product_id, composition_id)
            VALUES ('${sdsUuid}', ${productId}, ${validCompositionId});`,
         { failOnNonZeroExit: false }
@@ -203,15 +196,15 @@ function insertTestData(sdsUuid) {
         cy.log('Inserted sds_section3:', JSON.stringify(insertResult.stdout));
 
         // Reset Section 3 sequence before insert
-        cy.runSqlAndGetResult(
+        cy.runSql(
           `SELECT setval('sds_section3_id_seq', COALESCE(GREATEST((SELECT MAX(id) FROM sds_section3), (SELECT MAX(id) FROM sds_section3_material)), 1), true);`,
           { failOnNonZeroExit: false }
         ).then(() => {
-          cy.runSqlAndGetResult(
+          cy.runSql(
             `SELECT setval('sds_section3_material_id_seq', COALESCE((SELECT MAX(id) FROM sds_section3_material), 1), true);`,
             { failOnNonZeroExit: false }
           ).then(() => {
-            cy.runSqlAndGetResult(
+            cy.runSql(
               `INSERT INTO sds_section3_material (id, sds_id, sds_section3_id, material_name) VALUES 
                 (nextval('sds_section3_material_id_seq'), 
                 '${sdsUuid}', 
@@ -224,11 +217,11 @@ function insertTestData(sdsUuid) {
                 JSON.stringify(insertResult.stdout)
               );
 
-              cy.runSqlAndGetResult(
+              cy.runSql(
                 `SELECT setval('sds_section3_cas_id_seq', COALESCE((SELECT MAX(id) FROM sds_section3_cas), 1), true);`,
                 { failOnNonZeroExit: false }
               ).then(() => {
-                cy.runSqlAndGetResult(
+                cy.runSql(
                   `INSERT INTO sds_section3_cas (id, sds_id, sds_section3_material_id, cas_number) VALUES 
                     (nextval('sds_section3_cas_id_seq'),
                     '${sdsUuid}', 
@@ -248,7 +241,7 @@ function insertTestData(sdsUuid) {
       });
 
       // Insert sds_section8 for the SDS
-      cy.runSqlAndGetResult(
+      cy.runSql(
         `INSERT INTO sds_section8 (sds_id, skin_protection)
            VALUES ('${sdsUuid}', 'Skin Protection 1');`,
         { failOnNonZeroExit: false }
@@ -256,11 +249,11 @@ function insertTestData(sdsUuid) {
         cy.log('Inserted sds_section8:', JSON.stringify(insertResult.stdout));
 
         // Insert ACGIH for Section 8
-        cy.runSqlAndGetResult(
+        cy.runSql(
           `SELECT setval('sds_section8_acgih_id_seq', COALESCE((SELECT MAX(id) FROM sds_section8_acgih), 1), true);`,
           { failOnNonZeroExit: false }
         ).then(() => {
-          cy.runSqlAndGetResult(
+          cy.runSql(
             `INSERT INTO sds_section8_acgih (id, sds_id, sds_product_id, category_id, concentration, concentration_note, concentration_unit, amount, amount_note, amount_unit, other) 
                VALUES (
                 nextval('sds_section8_acgih_id_seq'),
@@ -273,11 +266,11 @@ function insertTestData(sdsUuid) {
             );
 
             // Insert ACGIH material
-            cy.runSqlAndGetResult(
+            cy.runSql(
               `SELECT setval('sds_section8_acgih_material_id_seq', COALESCE((SELECT MAX(id) FROM sds_section8_acgih_material), 1), true);`,
               { failOnNonZeroExit: false }
             ).then(() => {
-              cy.runSqlAndGetResult(
+              cy.runSql(
                 `INSERT INTO sds_section8_acgih_material (id, sds_id, sds_section8_acgih_id, material_name) 
                    VALUES (
                     nextval('sds_section8_acgih_material_id_seq'),
@@ -290,11 +283,11 @@ function insertTestData(sdsUuid) {
                 );
 
                 // Insert ACGIH CAS
-                cy.runSqlAndGetResult(
+                cy.runSql(
                   `SELECT setval('sds_section8_acgih_cas_id_seq', COALESCE((SELECT MAX(id) FROM sds_section8_acgih_cas), 1), true);`,
                   { failOnNonZeroExit: false }
                 ).then(() => {
-                  cy.runSqlAndGetResult(
+                  cy.runSql(
                     `INSERT INTO sds_section8_acgih_cas (id, sds_id, sds_section8_acgih_material_id, cas_number) 
                        VALUES (
                         nextval('sds_section8_acgih_cas_id_seq'),
@@ -313,11 +306,11 @@ function insertTestData(sdsUuid) {
         });
 
         // Insert JSOH for Section 8
-        cy.runSqlAndGetResult(
+        cy.runSql(
           `SELECT setval('sds_section8_jsoh_id_seq', COALESCE((SELECT MAX(id) FROM sds_section8_jsoh), 1), true);`,
           { failOnNonZeroExit: false }
         ).then(() => {
-          cy.runSqlAndGetResult(
+          cy.runSql(
             `INSERT INTO sds_section8_jsoh (id, sds_id, sds_product_id, category_concentration_id, category_dust_id, category_dust_respirable_id, concentration, concentration_note, concentration_unit, amount, amount_note, amount_unit, other) 
                VALUES (
                 nextval('sds_section8_jsoh_id_seq'),
@@ -330,11 +323,11 @@ function insertTestData(sdsUuid) {
             );
 
             // Insert JSOH material
-            cy.runSqlAndGetResult(
+            cy.runSql(
               `SELECT setval('sds_section8_jsoh_material_id_seq', COALESCE((SELECT MAX(id) FROM sds_section8_jsoh_material), 1), true);`,
               { failOnNonZeroExit: false }
             ).then(() => {
-              cy.runSqlAndGetResult(
+              cy.runSql(
                 `INSERT INTO sds_section8_jsoh_material (id, sds_id, sds_section8_jsoh_id, material_name) 
                    VALUES (
                     nextval('sds_section8_jsoh_material_id_seq'),
@@ -347,11 +340,11 @@ function insertTestData(sdsUuid) {
                 );
 
                 // Insert JSOH CAS
-                cy.runSqlAndGetResult(
+                cy.runSql(
                   `SELECT setval('sds_section8_jsoh_cas_id_seq', COALESCE((SELECT MAX(id) FROM sds_section8_jsoh_cas), 1), true);`,
                   { failOnNonZeroExit: false }
                 ).then(() => {
-                  cy.runSqlAndGetResult(
+                  cy.runSql(
                     `INSERT INTO sds_section8_jsoh_cas (id, sds_id, sds_section8_jsoh_material_id, cas_number) 
                        VALUES (
                         nextval('sds_section8_jsoh_cas_id_seq'),
@@ -370,11 +363,11 @@ function insertTestData(sdsUuid) {
         });
 
         // Insert DNEL/DMEL for Section 8
-        cy.runSqlAndGetResult(
+        cy.runSql(
           `SELECT setval('sds_section8_dnel_dmel_id_seq', COALESCE((SELECT MAX(id) FROM sds_section8_dnel_dmel), 1), true);`,
           { failOnNonZeroExit: false }
         ).then(() => {
-          cy.runSqlAndGetResult(
+          cy.runSql(
             `INSERT INTO sds_section8_dnel_dmel (id, sds_id, sds_product_id, category_user_id, category_term_id, category_dust_route_id, category_measurement_id, concentration, concentration_note, concentration_unit, amount, amount_note, amount_unit, other) 
                VALUES (
                 nextval('sds_section8_dnel_dmel_id_seq'),
@@ -387,11 +380,11 @@ function insertTestData(sdsUuid) {
             );
 
             // Insert DNEL/DMEL material
-            cy.runSqlAndGetResult(
+            cy.runSql(
               `SELECT setval('sds_section8_dnel_dmel_material_id_seq', COALESCE((SELECT MAX(id) FROM sds_section8_dnel_dmel_material), 1), true);`,
               { failOnNonZeroExit: false }
             ).then(() => {
-              cy.runSqlAndGetResult(
+              cy.runSql(
                 `INSERT INTO sds_section8_dnel_dmel_material (id, sds_id, sds_section8_dnel_dmel_id, material_name) 
                    VALUES (
                     nextval('sds_section8_dnel_dmel_material_id_seq'),
@@ -404,11 +397,11 @@ function insertTestData(sdsUuid) {
                 );
 
                 // Insert DNEL/DMEL CAS
-                cy.runSqlAndGetResult(
+                cy.runSql(
                   `SELECT setval('sds_section8_dnel_dmel_cas_id_seq', COALESCE((SELECT MAX(id) FROM sds_section8_dnel_dmel_cas), 1), true);`,
                   { failOnNonZeroExit: false }
                 ).then(() => {
-                  cy.runSqlAndGetResult(
+                  cy.runSql(
                     `INSERT INTO sds_section8_dnel_dmel_cas (id, sds_id, sds_section8_dnel_dmel_material_id, cas_number) 
                        VALUES (
                         nextval('sds_section8_dnel_dmel_cas_id_seq'),
@@ -427,7 +420,7 @@ function insertTestData(sdsUuid) {
         });
 
         // Insert sds_section9 for the product
-        cy.runSqlAndGetResult(
+        cy.runSql(
           `INSERT INTO sds_section9 (sds_id, sds_product_id, condition, physical_condition, form)
              VALUES ('${sdsUuid}', ${productId}, 'Condition 1', 'Physical 1', 'Form 1');`,
           { failOnNonZeroExit: false }
@@ -436,7 +429,7 @@ function insertTestData(sdsUuid) {
         });
 
         // Insert sds_section14 for the SDS
-        cy.runSqlAndGetResult(
+        cy.runSql(
           `INSERT INTO sds_section14 (sds_id, un_number)
              VALUES ('${sdsUuid}', '1294');`,
           { failOnNonZeroExit: false }
@@ -450,7 +443,7 @@ function insertTestData(sdsUuid) {
         // Insert sds_section15 for the product using valid law_id and regulation ids
         const validLawId = 0; // LAW_ID as used in Python tests
         const validRegulationId = 0; // REGULATION_ID as used in Python tests
-        cy.runSqlAndGetResult(
+        cy.runSql(
           `INSERT INTO sds_section15 (id, sds_id, sds_product_id, law_id, regulation1_id, regulation2_id, regulation3_id, regulation4_id, regulation5_id, applicable, text)
              VALUES (
               nextval('sds_section15_id_seq'),
@@ -463,11 +456,11 @@ function insertTestData(sdsUuid) {
           );
 
           // Reset Section 15 material sequence before insert
-          cy.runSqlAndGetResult(
+          cy.runSql(
             `SELECT setval('sds_section15_material_id_seq', COALESCE((SELECT MAX(id) FROM sds_section15_material), 1), true);`,
             { failOnNonZeroExit: false }
           ).then(() => {
-            cy.runSqlAndGetResult(
+            cy.runSql(
               `INSERT INTO sds_section15_material (id, sds_id, sds_section15_id, material_name) VALUES (
                   nextval('sds_section15_material_id_seq'),
                   '${sdsUuid}', 
@@ -480,11 +473,11 @@ function insertTestData(sdsUuid) {
                 JSON.stringify(insertResult.stdout)
               );
 
-              cy.runSqlAndGetResult(
+              cy.runSql(
                 `SELECT setval('sds_section15_cas_id_seq', COALESCE((SELECT MAX(id) FROM sds_section15_cas), 1), true);`,
                 { failOnNonZeroExit: false }
               ).then(() => {
-                cy.runSqlAndGetResult(
+                cy.runSql(
                   `INSERT INTO sds_section15_cas (id, sds_id, sds_section15_material_id, cas_number) VALUES (
                       nextval('sds_section15_cas_id_seq'),
                       '${sdsUuid}', 
@@ -504,7 +497,7 @@ function insertTestData(sdsUuid) {
 
         // Insert importers for the product, omitting id so DB autoincrements
         for (let im = 1; im <= 3; im++) {
-          cy.runSqlAndGetResult(
+          cy.runSql(
             `INSERT INTO sds_section1_importer (sds_id, sds_product_id, name, address, phone, email)
                VALUES ('${sdsUuid}', ${productId}, 'Importer 1-${im}', 'Importer Address 1-${im}', '012-333-331${im}', 'importer1${im}@example.com');`,
             { failOnNonZeroExit: false }
@@ -517,12 +510,12 @@ function insertTestData(sdsUuid) {
         }
 
         // Reset manufacturer sequence to avoid PK conflict before insert (use true for is_called)
-        cy.runSqlAndGetResult(
+        cy.runSql(
           `SELECT setval('sds_section1_manufacturer_id_seq', COALESCE((SELECT MAX(id) FROM sds_section1_manufacturer), 1), true);`,
           { failOnNonZeroExit: false }
         ).then(() => {
           // Insert a single manufacturer for the product (one-to-one relationship)
-          cy.runSqlAndGetResult(
+          cy.runSql(
             `INSERT INTO sds_section1_manufacturer (id, sds_id, sds_product_id, name, address, phone, email)
                VALUES (nextval('sds_section1_manufacturer_id_seq'), '${sdsUuid}', ${productId}, 'Manufacturer 1-1', 'Manufacturer Address 1-1', '084-587-82011', 'manufacturer11@example.com');`,
             { failOnNonZeroExit: false }
@@ -535,14 +528,14 @@ function insertTestData(sdsUuid) {
         });
 
         // Insert a product code
-        cy.runSqlAndGetResult(
+        cy.runSql(
           `INSERT INTO sds_product_code (uuid, sds_id, product_code) VALUES (gen_random_uuid(), '${sdsUuid}', 'CODE1-A');`,
           { failOnNonZeroExit: false }
         ).then((insertResult) => {
           cy.log('Inserted product code:', JSON.stringify(insertResult.stdout));
 
           // Update the SDS status_id to 60000 to change from pre-analysis state
-          cy.runSqlAndGetResult(
+          cy.runSql(
             `UPDATE sds SET status_id = 60000 WHERE uuid = '${sdsUuid}';`,
             { failOnNonZeroExit: false }
           ).then((updateResult) => {
