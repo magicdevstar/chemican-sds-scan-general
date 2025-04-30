@@ -54,8 +54,8 @@
                   <v-row>
                     <v-col cols="12">
                       <SelectTags 
-                        @updateTags="updateSelectTags($event)" 
                         :disabled="!hasEditPermission"
+                        @updateTags="updateSelectTags($event)" 
                       />
                     </v-col>
                   </v-row>

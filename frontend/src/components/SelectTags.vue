@@ -97,7 +97,7 @@ const props = defineProps<{
   isReturnTagObject?: boolean;
   isHideTitle?: boolean;
   disabled?: boolean;
-  sdsDepartments?: any[]; 
+  sdsDepartments?: { uuid: string }[]; 
 }>();
 
 const emits = defineEmits<{
