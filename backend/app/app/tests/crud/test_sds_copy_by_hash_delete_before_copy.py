@@ -233,13 +233,11 @@ def test_deep_copy_deletes_existing_data(db: Session, client: TestClient):
     target_section8_after = db.query(SdsSection8).filter(SdsSection8.sds_id == target_sds_uuid, SdsSection8.deleted_at.is_(None)).first()
     assert target_section8_after is not None
     assert target_section8_after.skin_protection == "Source skin protection"  # Should match source
-    assert target_section8_after.skin_protection != "Initial target skin protection"  # Initial value should be gone
 
     # Verify section14 data was replaced
     target_section14_after = db.query(SdsSection14).filter(SdsSection14.sds_id == target_sds_uuid, SdsSection14.deleted_at.is_(None)).first() 
     assert target_section14_after is not None
     assert target_section14_after.un_number == "1234"  # Should match source
-    assert target_section14_after.un_number != "9876"  # Initial value should be gone
 
     # Verify sds type data was replaced
     target_sds_type_after = db.query(SdsType).filter(SdsType.sds_id == target_sds_uuid, SdsType.deleted_at.is_(None)).first()
