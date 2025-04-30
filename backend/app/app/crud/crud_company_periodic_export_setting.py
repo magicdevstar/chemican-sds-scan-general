@@ -72,30 +72,17 @@ class CRUDCompanyPeriodicExportSetting(
                 CompanyPeriodicExportSetting.company_id == company_id,
                 CompanyPeriodicExportSetting.deleted_at.is_(None),
             )
-            .order_by(CompanyPeriodicExportSetting.created_at.asc())
             .first()
         )
 
-    def find_enabled_schedules(
-        self, db: Session, *, next_execute_at: datetime
+    def find_enabled_settings(
+        self, db: Session, *, company_id: str
     ) -> List[CompanyPeriodicExportSetting]:
+        """企業において有効な定期エクスポート設定を取得する"""
         return (
             db.query(CompanyPeriodicExportSetting)
-            .outerjoin(
-                Company,
-                and_(
-                    Company.uuid == CompanyPeriodicExportSetting.company_id,
-                    Company.deleted_at.is_(None),
-                ),
-            )
-            .outerjoin(
-                User,
-                and_(
-                    User.uuid == CompanyPeriodicExportSetting.user_id,
-                    User.deleted_at.is_(None),
-                ),
-            )
             .filter(
+                CompanyPeriodicExportSetting.company_id == company_id,
                 CompanyPeriodicExportSetting.next_execute_at.isnot(None),
                 CompanyPeriodicExportSetting.deleted_at.is_(None),
             )
