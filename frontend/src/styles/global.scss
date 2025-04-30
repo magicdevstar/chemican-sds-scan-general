@@ -25,6 +25,7 @@
 .top-bar {
   background-color: $color-primary-bg-color !important;
   border-bottom: 1px solid $color-divide-line !important;
+  z-index: 20 !important;
 
   .bell-dot .primary {
     border-color: $color-primary !important;
