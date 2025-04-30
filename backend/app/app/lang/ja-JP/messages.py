@@ -613,5 +613,38 @@ https://b-book.run/@chemican_aeall<br>
  
  ===================================<br>
  
-  """
+  """,
+  'contact_inquiry_confirmation_email_attachment': "- 添付ファイル: {}件を受け付けました<br>",
+  'contact_inquiry_confirmation_email_attachment_none': "- 添付ファイル: なし<br>",
+  'contact_inquiry_confirmation_email_subject': "[ケミカン]お問い合わせを承りました - {}様",
+  'contact_inquiry_confirmation_email_body': """
+{} {}様
+<br>
+お世話になります。<br>
+以下の内容で問い合わせを承りました。<br>
+<br>
+- お名前: {} {}<br>
+- 会社名: {}<br>
+- メールアドレス: {}<br>
+- 電話番号: {}<br>
+- 件名: {}<br>
+- 問い合わせ内容: {}<br>
+{}
+<br>
+どうぞよろしくお願いいたします。<br>
+<br>
+※ 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+<br>
+===================================<br>
+株式会社ケミカン<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://chemican.com/ja/corporate<br>
+ケミカンウェブサイト： https://chemican.com/ja<br>
+お問い合わせ： https://chemican.com/ja/contact<br>
+===================================<br>
+""",
 }
