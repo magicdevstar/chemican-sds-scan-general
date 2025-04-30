@@ -46,3 +46,4 @@ class User(BaseModel):
     used_user_tokens = relationship("UsedUserToken", back_populates="user", uselist=True, lazy="noload")
     locale = Column(String, nullable=False, default="ja-JP")
     assigned_sdses = relationship("Sds", secondary="sds_assignee", back_populates="assignee_users", lazy="noload")
+    company_periodic_export_settings = relationship("CompanyPeriodicExportSetting", back_populates="user")

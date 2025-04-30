@@ -37,6 +37,11 @@ import {
   DownloadCompanySdsesPDFRequestQuery,
   GetCompanyExportOperationsResponse,
   UploadCompanySdsesCSVResponse,
+  GetCompanyPeriodicExportSetting,
+  GetCompanyPeriodicExportSettingDetail,
+  CreateCompanyPeriodicExportSettingRequest,
+  UpdateCompanyPeriodicExportSettingRequest,
+  GetSendableCompanyUser,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -344,7 +349,7 @@ export const generalApi = {
 
   async getCompanyExportOperations(token: string, companyId: string) {
     return axios.get<GetCompanyExportOperationsResponse>(
-      `${apiUrl}/api/v1/companies/${companyId}/sdses/export_operations`,
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/export/operations`,
       authHeaders(token)
     );
   },
@@ -521,6 +526,67 @@ export const generalApi = {
   ) {
     return axios.delete(
       `${apiUrl}/api/v1/companies/${companyId}/whitelist_ips/${ipAddress}`,
+      authHeaders(token)
+    );
+  },
+
+  async getSendableCompanyUsers(token: string, companyId: string) {
+    return axios.get<GetSendableCompanyUser[]>(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/sendable-users`,
+      authHeaders(token)
+    );
+  },
+
+  async getCompanyPeriodicExportSettings(token: string, companyId: string) {
+    return axios.get<GetCompanyPeriodicExportSetting[]>(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings`,
+      authHeaders(token)
+    );
+  },
+
+  async getCompanyPeriodicExportSettingDetail(
+    token: string,
+    companyId: string,
+    settingId: number
+  ) {
+    return axios.get<GetCompanyPeriodicExportSettingDetail>(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings/${settingId}`,
+      authHeaders(token)
+    );
+  },
+
+  async createCompanyPeriodicExportSetting(
+    token: string,
+    companyId: string,
+    body: CreateCompanyPeriodicExportSettingRequest
+  ) {
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings`,
+      body,
+      authHeaders(token)
+    );
+  },
+
+  async updateCompanyPeriodicExportSetting(
+    token: string,
+    companyId: string,
+    settingId: number,
+    body: UpdateCompanyPeriodicExportSettingRequest
+  ) {
+    return axios.patch(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings/${settingId}`,
+      body,
+      authHeaders(token)
+    );
+  },
+
+  async deleteCompanyPeriodicExportSetting(
+    token: string,
+    companyId: string,
+    settingId: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings/${settingId}`,
       authHeaders(token)
     );
   },

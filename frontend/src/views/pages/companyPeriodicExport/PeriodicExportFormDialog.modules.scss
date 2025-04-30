@@ -1,0 +1,137 @@
+.dialogContainer {
+  --font-color: #1a3b31;
+}
+
+.header {
+  padding: 16px 24px 10px !important;
+  display: flex;
+  justify-content: space-between;
+  background: #e0e0e0;
+  border-bottom: 1px solid #e4e7e6;
+  box-shadow: 0px 1px 8px 0px rgba(11, 78, 62, 0.16);
+}
+.headerTitle {
+  font-size: 24px;
+}
+.header-close {
+  cursor: pointer;
+}
+
+.contents {
+  height: 450px;
+  padding: 20px 12px 20px 24px !important;
+  color: #1a3b31 !important;
+  background-color: #fff;
+  scrollbar-color: #667a74 #fff;
+}
+
+.exportForm {
+  margin-top: 8px !important;
+  scroll-margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.exportSettings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.selectableCard {
+  padding: 16px 20px 0;
+  border-radius: 4px;
+  border: 1px solid #e4e7e6;
+  background: #fff;
+  p {
+    font-size: 1rem;
+    font-weight: bold;
+  }
+}
+
+.itemLabel {
+  font-size: 1rem;
+  font-weight: bold;
+  margin-bottom: 8px !important;
+}
+
+.selected {
+  font-weight: bold;
+}
+
+.exportCustom {
+  display: inline-flex;
+  gap: 8px;
+  > .v-radio {
+    margin-bottom: 0 !important;
+  }
+  .helpIcon {
+    width: 16px;
+    height: 16px;
+    margin-top: 3px;
+    cursor: pointer;
+  }
+}
+.tooltipMessage {
+  white-space: pre-line;
+}
+.caution {
+  color: #667a74;
+  font-size: 14px;
+  line-height: 20px;
+  margin-top: 0px !important;
+}
+.cautionCc {
+  color: #667a74;
+  font-size: 14px;
+  line-height: 20px;
+  margin-top: -8px !important;
+}
+
+.exportTime {
+  width: 75%;
+  margin-top: 28px !important;
+}
+
+.cancelButton {
+  > span {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.125px;
+  }
+}
+
+.executeButton {
+  > span {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.125px;
+  }
+}
+
+// Vuetify設定の上書き
+.v-input--radio-group--column .v-radio:not(:last-child):not(:only-child) {
+  margin-bottom: 20px;
+}
+.v-radio--is-disabled {
+  .v-icon::before {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border: 2px solid #a4acaa;
+    border-radius: 50%;
+    background-color: #c7cccb;
+  }
+}
+
+.sendableUsersList {
+  padding: 0 !important;
+  margin-bottom: 20px !important;
+
+  input[type="text"] {
+    display: none;
+  }
+  div[role="combobox"] {
+    padding: 0 !important;
+  }
+}
