@@ -53,9 +53,9 @@
 
                   <v-row>
                     <v-col cols="12">
-                      <SelectTags 
+                      <SelectTags
                         :disabled="!hasEditPermission"
-                        @updateTags="updateSelectTags($event)" 
+                        @updateTags="updateSelectTags($event)"
                       />
                     </v-col>
                   </v-row>
@@ -431,25 +431,27 @@ const hasEditPermission = computed(() => {
   if (hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)) {
     return true;
   }
-  
+
   if (!hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)) {
     return false;
   }
-  
-  const userDepartmentIds = readUserProfile(store).departments.map(d => d.uuid);
-  
+
+  const userDepartmentIds = readUserProfile(store).departments.map(
+    (d) => d.uuid
+  );
+
   for (const sds of props.selectedSdses) {
     if (!sds.departments || sds.departments.length === 0) {
       continue;
     }
-    
-    const sdsDepartmentIds = sds.departments.map(d => d.uuid);
-    
-    if (!sdsDepartmentIds.some(id => userDepartmentIds.includes(id))) {
+
+    const sdsDepartmentIds = sds.departments.map((d) => d.uuid);
+
+    if (!sdsDepartmentIds.some((id) => userDepartmentIds.includes(id))) {
       return false;
     }
   }
-  
+
   return true;
 });
 

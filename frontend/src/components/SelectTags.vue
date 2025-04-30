@@ -46,7 +46,7 @@
         </p>
       </template>
       <template #item="data">
-        <v-list-item 
+        <v-list-item
           :class="{ 'grey lighten-3': !canEditSds }"
           @click="canEditSds && updateTags(data.item)"
         >
@@ -97,7 +97,7 @@ const props = defineProps<{
   isReturnTagObject?: boolean;
   isHideTitle?: boolean;
   disabled?: boolean;
-  sdsDepartments?: { uuid: string }[]; 
+  sdsDepartments?: { uuid: string }[];
 }>();
 
 const emits = defineEmits<{
@@ -120,16 +120,19 @@ const newPath = '#/dashboard/company/tags';
 const tagListUrl = `${baseUrl}${newPath}`;
 
 const { tags, getCompanyTag } = useTagComposable();
-const { hasPermission, hasSdsEditPermission, PERMISSIONS } = usePermissionComposable();
+const { hasPermission, hasSdsEditPermission, PERMISSIONS } =
+  usePermissionComposable();
 
 const canEditSds = computed(() => {
   if (props.disabled) return false;
-  
+
   if (!props.sdsDepartments) {
-    return hasPermission(PERMISSIONS.SDS_EDIT_OWN_DEPARTMENT) ||
-           hasPermission(PERMISSIONS.SDS_EDIT_OTHER_DEPARTMENT);
+    return (
+      hasPermission(PERMISSIONS.SDS_EDIT_OWN_DEPARTMENT) ||
+      hasPermission(PERMISSIONS.SDS_EDIT_OTHER_DEPARTMENT)
+    );
   }
-  
+
   return hasSdsEditPermission(props.sdsDepartments);
 });
 
@@ -142,7 +145,7 @@ const filteredTags = computed(() => {
 
 const updateTags = (tag: Tag) => {
   if (!canEditSds.value) return;
-  
+
   if (selectedTags.value.some((selectedTag) => selectedTag.id === tag.id)) {
     selectedTags.value = selectedTags.value.filter(
       (selectTag) => selectTag.id !== tag.id
