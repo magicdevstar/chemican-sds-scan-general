@@ -197,14 +197,12 @@
             'col-8': selectedPdfDisplayOption === 'max',
           }"
         >
-          <button @click="selectedPdfDisplayOption = 'none'">
-            <v-icon>mdi-arrow-expand-right</v-icon>
-          </button>
           <PdfViewer
             v-if="selectedPdfDisplayOption != 'none'"
             :pdf="pdfBlob"
             :file-name="pdfFile.name"
             :pdpage-scalef-app="pdpageScalefApp"
+            @delete="selectedPdfDisplayOption = 'none'"
           >
           </PdfViewer>
         </div>
