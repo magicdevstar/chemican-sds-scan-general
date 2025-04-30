@@ -30,7 +30,7 @@
           <div class="mb-n6">
             <v-text-field
               v-model="name"
-              :rules="[required, isValidLength(20)]"
+              :rules="[required, isValidLength(MAX_NAME_LENGTH)]"
               :label="$t(sharedMessages.name)"
               name="name"
               type="text"
@@ -38,7 +38,7 @@
             />
             <v-text-field
               v-model="description"
-              :rules="[isValidLength(100)]"
+              :rules="[isValidLength(MAX_DESCRIPTION_LENGTH)]"
               :label="$t(sharedMessages.description)"
               name="description"
               type="text"
@@ -263,12 +263,14 @@
               deletable-chips
               multiple
               :placeholder="$t(sharedMessages.selectPlease)"
+              @blur="searchRecipientCc = undefined"
             >
               <template #selection></template>
               <template #prepend-item>
                 <v-list-item>
                   <v-list-item-content>
                     <v-text-field
+                      v-model="searchRecipientCc"
                       label=""
                       placeholder="受信者を検索"
                       prepend-inner-icon="mdi-magnify"
@@ -390,6 +392,7 @@ const emits = defineEmits<{
 const m = defineMessages({
   createTitle: '定期エクスポート設定の新規作成',
   requiredMessage: '{target}を指定してください',
+  maxLengthWithItem: '{target}は{length}文字以内で入力してください',
   maxLimitMessageWithItem: '{target}は{count}件以内にしてください',
 });
 const $t = i18n.t.bind(i18n);
@@ -418,6 +421,9 @@ const datePatternOptions = $t(sharedMessages.exportDatePatternList)
   }));
 datePatternOptions.splice(datePatterns.length - 1, 1); // 末日はまだ使わないので削除
 
+const MAX_NAME_LENGTH = 20;
+const MAX_DESCRIPTION_LENGTH = 100;
+const MAX_RECIPIENT_CC = 10;
 const SELECTABLE_TIME = [...Array(24)].map((_, i) => ({
   text: `${i}:00`,
   value: `${i}:00`,
@@ -433,6 +439,7 @@ const exportTime = ref('0:00');
 const exportFrequency = ref<ExportFrequency>(frequencies[0]);
 const exportDayOfWeek = ref<ExportDayOfWeek>();
 const exportDatePattern = ref<ExportDatePattern>();
+const searchRecipientCc = ref<string>();
 const recipientCc = ref<string[]>([]);
 const selectableCharacterCode = ref(false);
 const sendableUsersList = ref<GetSendableCompanyUser[]>([]);
@@ -453,6 +460,7 @@ const resetForm = () => {
   exportDayOfWeek.value = undefined;
   exportDatePattern.value = undefined;
   selectableCharacterCode.value = false;
+  searchRecipientCc.value = undefined;
   recipientCc.value = [];
 };
 
@@ -484,6 +492,18 @@ const validateForm = (): string | null => {
     return $t(m.requiredMessage, {
       target: $t(sharedMessages.name),
     }).toString();
+  } else if (name.value.length > MAX_NAME_LENGTH) {
+    return $t(m.maxLengthWithItem, {
+      target: $t(sharedMessages.name),
+      length: MAX_NAME_LENGTH,
+    }).toString();
+  }
+
+  if (description.value && description.value.length > MAX_DESCRIPTION_LENGTH) {
+    return $t(m.maxLengthWithItem, {
+      target: $t(sharedMessages.description),
+      length: MAX_DESCRIPTION_LENGTH,
+    }).toString();
   }
 
   if (!exportType.value) {
@@ -512,10 +532,10 @@ const validateForm = (): string | null => {
     }).toString();
   }
 
-  if (recipientCc.value.length > 10) {
+  if (recipientCc.value.length > MAX_RECIPIENT_CC) {
     return $t(m.maxLimitMessageWithItem, {
       target: $t(sharedMessages.recipientCc),
-      count: 10,
+      count: MAX_RECIPIENT_CC,
     }).toString();
   }
 

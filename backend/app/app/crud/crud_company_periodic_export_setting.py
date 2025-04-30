@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import and_
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from app.crud.base import CRUDBase
@@ -72,30 +72,17 @@ class CRUDCompanyPeriodicExportSetting(
                 CompanyPeriodicExportSetting.company_id == company_id,
                 CompanyPeriodicExportSetting.deleted_at.is_(None),
             )
-            .order_by(CompanyPeriodicExportSetting.created_at.asc())
             .first()
         )
 
-    def find_enabled_schedules(
-        self, db: Session, *, next_execute_at: datetime
+    def find_enabled_settings(
+        self, db: Session, *, company_id: str
     ) -> List[CompanyPeriodicExportSetting]:
+        """企業において有効な定期エクスポート設定を取得する"""
         return (
             db.query(CompanyPeriodicExportSetting)
-            .outerjoin(
-                Company,
-                and_(
-                    Company.uuid == CompanyPeriodicExportSetting.company_id,
-                    Company.deleted_at.is_(None),
-                ),
-            )
-            .outerjoin(
-                User,
-                and_(
-                    User.uuid == CompanyPeriodicExportSetting.user_id,
-                    User.deleted_at.is_(None),
-                ),
-            )
             .filter(
+                CompanyPeriodicExportSetting.company_id == company_id,
                 CompanyPeriodicExportSetting.next_execute_at.isnot(None),
                 CompanyPeriodicExportSetting.deleted_at.is_(None),
             )
@@ -103,25 +90,11 @@ class CRUDCompanyPeriodicExportSetting(
             .all()
         )
 
-    def find_ready_schedules(
+    def find_ready_schedule_ids(
         self, db: Session, *, next_execute_at: datetime
-    ) -> List[CompanyPeriodicExportSetting]:
-        return (
-            db.query(CompanyPeriodicExportSetting)
-            .outerjoin(
-                Company,
-                and_(
-                    Company.uuid == CompanyPeriodicExportSetting.company_id,
-                    Company.deleted_at.is_(None),
-                ),
-            )
-            .outerjoin(
-                User,
-                and_(
-                    User.uuid == CompanyPeriodicExportSetting.user_id,
-                    User.deleted_at.is_(None),
-                ),
-            )
+    ) -> List[int]:
+        results = (
+            db.query(CompanyPeriodicExportSetting.id)
             .filter(
                 CompanyPeriodicExportSetting.next_execute_at.isnot(None),
                 CompanyPeriodicExportSetting.next_execute_at <= next_execute_at,
@@ -130,6 +103,7 @@ class CRUDCompanyPeriodicExportSetting(
             .order_by(CompanyPeriodicExportSetting.created_at.asc())
             .all()
         )
+        return [result.id for result in results]
 
     def delete_by_company_id(
         self, db: Session, *, id: int, company_id: str
@@ -197,13 +171,16 @@ class CRUDCompanyPeriodicExportSetting(
 
         return setting
 
-    def disable_all_by_user_id(self, db: Session, *, company_id: str, user_id: str):
-        """ユーザーに紐づく定期エクスポート設定をすべて無効にする"""
+    def disable_all_related_user_id(self, db: Session, *, company_id: str, user_id: str):
+        """ユーザーが含まれる定期エクスポート設定をすべて無効にする"""
         db.execute(
             CompanyPeriodicExportSetting.__table__.update()
             .where(
+                or_(
+                    CompanyPeriodicExportSetting.user_id == user_id,
+                    CompanyPeriodicExportSetting.cc_user_ids.like(f"%{user_id}%"),
+                ),
                 CompanyPeriodicExportSetting.company_id == company_id,
-                CompanyPeriodicExportSetting.user_id == user_id,
                 CompanyPeriodicExportSetting.deleted_at.is_(None),
             )
             .values(next_execute_at=None)

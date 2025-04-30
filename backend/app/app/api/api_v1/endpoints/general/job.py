@@ -58,26 +58,28 @@ async def execute_periodic_export(
         # チェック対象カラムがタイムゾーン情報なしのJST時刻なため、nowもそれに合わせる
         now = datetime.now(timezone(timedelta(hours=+9), "JST")).replace(tzinfo=None)
 
-        settings = crud.company_periodic_export_setting.find_ready_schedules(
+        setting_ids = crud.company_periodic_export_setting.find_ready_schedule_ids(
             db=db,
             next_execute_at=now,
         )
-        if len(settings) == 0:
+        cloud_logger.log("info", f"target periodic export setting ids: {setting_ids}")
+        if len(setting_ids) == 0:
+            cloud_logger.log("info", "result: No target data")
             return JSONResponse(
                 status_code=200,
                 content="No target data",
             )
 
-        for setting in settings:
-            background_tasks.add_task(periodic_export, db, background_tasks, setting.id)
-
-        return JSONResponse(
-            content=jsonable_encoder(
-                {
-                    "result": f"{now.strftime('%Y-%m-%d %H:%M:%S')} target count: {len(settings)}"
-                }
+        for setting_id in setting_ids:
+            background_tasks.add_task(
+                periodic_export_task, db, background_tasks, setting_id
             )
+
+        result_message = (
+            f"{now.strftime('%Y-%m-%d %H:%M:%S')} target count: {len(setting_ids)}"
         )
+        cloud_logger.log("info", "result: " + result_message)
+        return JSONResponse(content=jsonable_encoder({"result": result_message}))
 
     except Exception as e:
         cloud_logger.log_exception(e)
@@ -86,7 +88,7 @@ async def execute_periodic_export(
         )
 
 
-def periodic_export(
+def periodic_export_task(
     db: Session,
     background_tasks: BackgroundTasks,
     setting_id: int,
@@ -102,10 +104,14 @@ def periodic_export(
 
     エクスポート処理が正常に呼び出せた場合、ログを保存する
     """
+    logger = CloudLogger()
     try:
         setting = crud.company_periodic_export_setting.get_by_id(db=db, id=setting_id)
         if setting is None:
-            print(f"error! periodic export setting not found. setting_id: {setting_id}")
+            logger.log(
+                "error",
+                f"error! periodic export setting not found. setting_id: {setting_id}",
+            )
             return
         company_id = setting.company_id
 
@@ -120,8 +126,9 @@ def periodic_export(
                 db=db, id=setting.id, company_id=company_id
             )
             db.commit()
-            print(
-                f"invalid user: periodic export setting disabled. setting_id: {setting_id}"
+            logger.log(
+                "info",
+                f"invalid user: periodic export setting disabled. setting_id: {setting_id}",
             )
             return
 
@@ -143,8 +150,9 @@ def periodic_export(
                     db=db, id=setting.id, company_id=company_id
                 )
                 db.commit()
-                print(
-                    f"cc_user mismatch: periodic export setting disabled. setting_id: {setting_id}"
+                logger.log(
+                    "info",
+                    f"cc_user mismatch: periodic export setting disabled. setting_id: {setting_id}",
                 )
                 return
             is_invalid_cc_user = False
@@ -160,28 +168,30 @@ def periodic_export(
                     db=db, id=setting.id, company_id=company_id
                 )
                 db.commit()
-                print(
-                    f"invalid cc_user: periodic export setting disabled. setting_id: {setting_id}"
+                logger.log(
+                    "info",
+                    f"invalid cc_user: periodic export setting disabled. setting_id: {setting_id}",
                 )
                 return
 
         # エクスポート処理の呼び出し
-        status_id_list = [StatusId.SECOND_CHECK_DONE]
-        sdses = crud.sds.get_sdses(  # TODO: Too slow
+        sds_ids = crud.sds.get_sds_ids_for_export(
             db,
             company_id=company_id,
-            status_id_list=status_id_list,
+            status_id_list=[StatusId.SECOND_CHECK_DONE],
             is_order_by_desc=True,
-            limit=None,
         )
-        sds_uuid_list = [to_export_sds.uuid for to_export_sds in sdses]
-        response = export_sds(
+        sds_uuid_list = [sds_id for sds_id in sds_ids]
+        error_message = export_sds(
             background_tasks,
             db,
             company_id,
             setting.company.name,
             PlanId(setting.company.plan_id).to_string(),
-            setting.user,
+            setting.user.uuid,
+            setting.user.first_name,
+            setting.user.last_name,
+            setting.user.email,
             sds_uuid_list,
             setting.export_type,
             setting.export_file_format,
@@ -190,11 +200,7 @@ def periodic_export(
             cc_emails=[user.email for user in cc_users],
         )
 
-        error_message = None
-        if response.status_code != 200:
-            error_message = response.body
-
-        now = datetime.now()
+        now = datetime.now(timezone.utc)
         next_export_date = get_next_export_date(
             setting.export_time,
             setting.export_frequency,
@@ -219,4 +225,4 @@ def periodic_export(
         db.commit()
     except Exception as e:
         db.rollback()
-        print(f"Periodic export failed! setting_id: {setting_id}\n{e}")
+        logger.log("error", f"Periodic export failed! setting_id: {setting_id}\n{e}")
