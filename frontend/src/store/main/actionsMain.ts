@@ -60,6 +60,12 @@ import {
   actionSuspendDynamicLists,
 } from '@/store/main/actions/actionDynamicList';
 import { actionSignUp } from '@/store/main/actions/actionSignUp';
+import {
+  actionCreateUserSearchCriteria,
+  actionDeleteUserSearchCriteria,
+  actionGetUserSearchCriteria,
+  actionUpdateUserSearchCriteria,
+} from '@/store/main/actions/actionUserSearchCriteria';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
 import axios, { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
@@ -384,6 +390,11 @@ export const actionsMain = {
   actionGetCompanyUserCsv,
   actionPostCompanyUserCsv,
 
+  actionGetUserSearchCriteria,
+  actionCreateUserSearchCriteria,
+  actionUpdateUserSearchCriteria,
+  actionDeleteUserSearchCriteria,
+
   async actionGetCurrentUser(context: MainContext) {
     try {
       const response = await generalApi.getMe(context.state.token);
@@ -666,6 +677,14 @@ export const actionsMain = {
       case 415: {
         commitAddNotification(context, {
           messageKey: m.invalidFileFormat,
+          messageValues: { details: errorDetail?.detail ?? '' },
+          color: 'error',
+        });
+        break;
+      }
+      case 422: {
+        commitAddNotification(context, {
+          messageKey: m.errorUpdatingData,
           messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
@@ -2025,4 +2044,17 @@ export const dispatchDeleteCompanyTag = dispatch(
 
 export const dispatchUpdateCompanyTag = dispatch(
   actionsMain.actionUpdateCompanyTag
+);
+
+export const dispatchGetUserSearchCriteria = dispatch(
+  actionsMain.actionGetUserSearchCriteria
+);
+export const dispatchCreateUserSearchCriteria = dispatch(
+  actionsMain.actionCreateUserSearchCriteria
+);
+export const dispatchUpdateUserSearchCriteria = dispatch(
+  actionsMain.actionUpdateUserSearchCriteria
+);
+export const dispatchDeleteUserSearchCriteria = dispatch(
+  actionsMain.actionDeleteUserSearchCriteria
 );

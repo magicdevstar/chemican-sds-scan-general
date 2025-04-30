@@ -53,6 +53,7 @@ from .sds_department import SdsDepartment  # noqa
 from .sds_type import SdsType  # noqa
 from .used_user_token import UsedUserToken  # noqa
 from .user import User  # noqa
+from .user_search_criteria import UserSearchCriteria # noqa
 from .admin_user import AdminUser  # noqa
 from .user_reanalysis_comment import UserReanalysisComment  # noqa
 from .whitelist_ip import WhitelistIp  # noqa

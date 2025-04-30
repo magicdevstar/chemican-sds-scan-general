@@ -657,4 +657,5 @@ https://b-book.run/@chemican_aeall<br>
 お問い合わせ： https://chemican.com/ja/contact<br>
 ===================================<br>
 """,
+  'search_criteria_already_exists': "同名のマイフィルターがすでに存在します。",
 }

@@ -5,6 +5,7 @@ import { ProductCode } from '@/interfaces/model/general/product_code';
 import { ActiveFeature } from '@/interfaces/vuex/company';
 import { SdsResponse } from './sds';
 import { SortState } from '@/composables/useSds';
+import { SdsesFilterParams } from '@/composables/useSdsFilter';
 
 export interface CompanyShowResponse {
   uuid: string;
@@ -746,3 +747,13 @@ export interface UpdateCompanyPeriodicExportSettingRequest {
   export_day_of_week: string | undefined;
   cc_user_ids: string[] | undefined;
 }
+
+type UserSearchCriteria = {
+  uuid: string;
+  name: string;
+  criteria: SdsesFilterParams;
+};
+
+export type GetUserSearchCriteriaResponse = UserSearchCriteria[];
+export type PostUserSearchCriteriaResponse = UserSearchCriteria;
+export type PutUserSearchCriteriaResponse = UserSearchCriteria;

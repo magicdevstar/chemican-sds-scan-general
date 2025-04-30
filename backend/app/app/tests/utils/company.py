@@ -2,7 +2,7 @@ import copy
 import time
 import uuid
 from datetime import datetime
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Any
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
@@ -16,7 +16,7 @@ from app.models.tag import Tag
 from app.models.sds_product_code import SdsProductCode
 from app.models.user import User
 from app.schemas import CompanyCreate, DepartmentCreate, DepartmentUserCreate, SdsCreate, SdsSection14Create, \
-    WhitelistIpCreate
+    WhitelistIpCreate, DynamicListCreate
 from app.schemas.sds_department import SdsDepartmentCreate
 from app.schemas.user import UserCreate, UserUpdate
 from app.schemas.tag import TagCreate
@@ -315,3 +315,32 @@ def create_tag_v2(
     db.expunge(tag)
 
     return tag
+
+
+def create_dynamic_list_v2(
+    db: Session,
+    company_id: str,
+    created_by: str,
+    name: Optional[str] = None,
+    description: Optional[str] = None,
+    query: Optional[str] = None,
+    is_query_ready: Optional[bool] = True,
+    suspended_at: Optional[datetime] = None,
+    highlight: Optional[Dict[str, Any]] = {},
+    last_count: Optional[int] = 0
+):
+    dynamic_list = crud.dynamic_list.create(db=db, obj_in=DynamicListCreate(
+        name=name if name else random_lower_string(),
+        description=description if description else random_lower_string(),
+        created_by=created_by,
+        query=query if query else random_lower_string(),
+        is_query_ready=is_query_ready,
+        suspended_at=suspended_at,
+        highlight=highlight,
+        company_id=company_id,
+        last_count=last_count,
+    ))
+    db.commit()
+    db.refresh(dynamic_list)
+    db.expunge(dynamic_list)
+    return dynamic_list
