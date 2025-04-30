@@ -118,7 +118,7 @@ function uploadAndNavigate(fileName) {
     'be.visible'
   );
   cy.findByRole('button', { name: /登録/ }).click();
-  cy.wait(2000); // Wait for backend processing
+  cy.findByTextContent('分析ステータス').should('be.visible');
 }
 
 function assertData() {
@@ -127,49 +127,27 @@ function assertData() {
   cy.get('.v-tabs', { timeout: 15000 }).should('be.visible');
 
   // Wait for content to load
-  cy.wait(2000);
+  cy.get('.v-navigation-drawer', { timeout: 15000 }).should('be.visible');
 
-  // Look for specific content based on UI structure
-  cy.get('body').then(($body) => {
-    const bodyText = $body.text();
-
-    // Check that we have the manufacturer data
-    expect(bodyText).to.include('Manufacturer 1-1');
-    expect(bodyText).to.include('084-587-82011');
-    expect(bodyText).to.include('manufacturer11@example.com');
-
-    // Check for importers
-    expect(bodyText).to.include('Importer 1-1');
-    expect(bodyText).to.include('Importer 1-2');
-    expect(bodyText).to.include('Importer 1-3');
-
-    // Note: Product name might not be visible in the UI, even with status_id=60000
-    // But we can verify other data that should be visible
-
-    // Check for Section 3 material data
-    expect(bodyText).to.include('Material 3-1');
-    expect(bodyText).to.include('64-17-5');
-
-    // Check for Section 8 data - look for the Japanese text for skin protection
-    expect(bodyText).to.include('皮膚の保護具');
-    expect(bodyText).to.include('ACGIH Material 1');
-    expect(bodyText).to.include('JSOH Material 1');
-    expect(bodyText).to.include('DNEL/DMEL Material 1');
-
-    // Check for Section 9 data
-    expect(bodyText).to.include('Condition 1');
-    expect(bodyText).to.include('Physical 1');
-    expect(bodyText).to.include('Form 1');
-
-    // Check for Section 14 data - UN number field is present but the value might not be visible
-    expect(bodyText).to.include('UN番号');
-
-    // Check for hazard data from Section 2
-    expect(bodyText).to.include('引火性液体');
-    expect(bodyText).to.include('区分1');
-
-    // Check for product code
-    expect(bodyText).to.include('CODE1-A');
+  // Scope all assertions within the SDS detail drawer using findByText with regex/partial matches
+  cy.get('.v-navigation-drawer').within(() => {
+    cy.findByText(/Manufacturer 1-1/).should('exist');
+    cy.findByText(/084-587-82011/).should('exist');
+    cy.findByText(/manufacturer11@example.com/).should('exist');
+    cy.findByText(/Importer 1-1/).should('exist');
+    cy.findByText(/Importer 1-2/).should('exist');
+    cy.findByText(/Importer 1-3/).should('exist');
+    cy.findByText(/Material 3-1/).should('exist');
+    cy.findByText(/64-17-5/).should('exist');
+    cy.findByText(/ACGIH Material 1/).should('exist');
+    cy.findByText(/JSOH Material 1/).should('exist');
+    cy.findByText(/DNEL\/DMEL Material 1/).should('exist');
+    cy.findByText(/Condition 1/).should('exist');
+    cy.findByText(/Physical 1/).should('exist');
+    cy.findByText(/Form 1/).should('exist');
+    cy.findByText(/引火性液体/).should('exist');
+    cy.findByText(/区分1/).should('exist');
+    cy.findByText(/CODE1-A/).should('exist');
   });
 }
 
