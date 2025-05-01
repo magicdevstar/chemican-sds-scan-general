@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from app.models.base_model import BaseModel
 from app.models.dynamic_list_result import DynamicListResult
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Sequence, String, ARRAY, case, func, select, and_
+from sqlalchemy import ARRAY, Boolean, Column, DateTime, ForeignKey, Integer, Sequence, String, case, func, select, and_
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
