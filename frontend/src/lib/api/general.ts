@@ -31,11 +31,20 @@ import {
   UpdateMe2FaRequestBody,
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestQuery,
-  GetCompanySdsesAsExcelRequestQuery,
+  ExportCompanySdsesRequest,
   GetCompanySdsesCountRequestQuery,
   UploadCompanySdsesCSVRequestBody,
+  DownloadCompanySdsesPDFRequestQuery,
   GetCompanyExportOperationsResponse,
   UploadCompanySdsesCSVResponse,
+  GetCompanyPeriodicExportSetting,
+  GetCompanyPeriodicExportSettingDetail,
+  CreateCompanyPeriodicExportSettingRequest,
+  UpdateCompanyPeriodicExportSettingRequest,
+  GetSendableCompanyUser,
+  GetUserSearchCriteriaResponse,
+  PostUserSearchCriteriaResponse,
+  PutUserSearchCriteriaResponse,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -64,6 +73,7 @@ import {
   UserLanguageUpdate,
   UserLanguageResponse,
 } from '@/interfaces/api/general/language';
+import { SdsesFilterParams } from '@/composables/useSdsFilter';
 
 let cancelTokenSource: CancelTokenSource | null = null;
 
@@ -283,6 +293,66 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+
+  async getUserSearchCriteria(
+    token: string,
+    companyId: string,
+    userId: string
+  ) {
+    return axios.get<GetUserSearchCriteriaResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/users/${userId}/search-criteria`,
+      authHeaders(token)
+    );
+  },
+  async postUserSearchCriteria(
+    token: string,
+    data: {
+      userId: string;
+      companyId: string;
+      name: string;
+      criteria: SdsesFilterParams;
+    }
+  ) {
+    return axios.post<PostUserSearchCriteriaResponse>(
+      `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria`,
+      {
+        name: data.name,
+        criteria: data.criteria,
+      },
+      authHeaders(token)
+    );
+  },
+  async putUserSearchCriteria(
+    token: string,
+    data: {
+      companyId: string;
+      userId: string;
+      searchCriteriaId: string;
+      name: string;
+    }
+  ) {
+    return axios.put<PutUserSearchCriteriaResponse>(
+      `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria/${data.searchCriteriaId}`,
+      {
+        name: data.name,
+      },
+      authHeaders(token)
+    );
+  },
+  async deleteUserSearchCriteria(
+    token: string,
+    data: {
+      companyId: string;
+      userId: string;
+      searchCriteriaId: string;
+    }
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria/${data.searchCriteriaId}`,
+      authHeaders(token)
+    );
+  },
+
   async getCompanySdses(
     token: string,
     companyId: string,
@@ -343,7 +413,7 @@ export const generalApi = {
 
   async getCompanyExportOperations(token: string, companyId: string) {
     return axios.get<GetCompanyExportOperationsResponse>(
-      `${apiUrl}/api/v1/companies/${companyId}/sdses/export_operations`,
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/export/operations`,
       authHeaders(token)
     );
   },
@@ -351,12 +421,11 @@ export const generalApi = {
   async exportCompanySdses(
     token: string,
     companyId: string,
-    data: GetCompanySdsesAsExcelRequestQuery
+    data: ExportCompanySdsesRequest
   ) {
-    const query = qs.stringify(data, { indices: false });
-    // TODO: クエリーパラメータでは文字数限界が来そうなので、POSTに変更したい
-    return axios.get(
-      `${apiUrl}/api/v1/companies/${companyId}/sdses/export?${query}`,
+    return axios.post<string>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/export`,
+      data,
       authHeaders(token)
     );
   },
@@ -418,6 +487,26 @@ export const generalApi = {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/delete`,
       data,
+      authHeaders(token)
+    );
+  },
+
+  async downloadPdfCount(token: string, companyId: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/download/pdf_count`,
+      authHeaders(token)
+    );
+  },
+
+  async downloadCompanySdsesPDF(
+    token: string,
+    companyId: string,
+    data: DownloadCompanySdsesPDFRequestQuery
+  ) {
+    const query = qs.stringify(data, { indices: false });
+    // TODO: クエリーパラメータでは文字数限界が来そうなので、POSTに変更したい
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/download/pdf?${query}`,
       authHeaders(token)
     );
   },
@@ -500,6 +589,67 @@ export const generalApi = {
   ) {
     return axios.delete(
       `${apiUrl}/api/v1/companies/${companyId}/whitelist_ips/${ipAddress}`,
+      authHeaders(token)
+    );
+  },
+
+  async getSendableCompanyUsers(token: string, companyId: string) {
+    return axios.get<GetSendableCompanyUser[]>(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/sendable-users`,
+      authHeaders(token)
+    );
+  },
+
+  async getCompanyPeriodicExportSettings(token: string, companyId: string) {
+    return axios.get<GetCompanyPeriodicExportSetting[]>(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings`,
+      authHeaders(token)
+    );
+  },
+
+  async getCompanyPeriodicExportSettingDetail(
+    token: string,
+    companyId: string,
+    settingId: number
+  ) {
+    return axios.get<GetCompanyPeriodicExportSettingDetail>(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings/${settingId}`,
+      authHeaders(token)
+    );
+  },
+
+  async createCompanyPeriodicExportSetting(
+    token: string,
+    companyId: string,
+    body: CreateCompanyPeriodicExportSettingRequest
+  ) {
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings`,
+      body,
+      authHeaders(token)
+    );
+  },
+
+  async updateCompanyPeriodicExportSetting(
+    token: string,
+    companyId: string,
+    settingId: number,
+    body: UpdateCompanyPeriodicExportSettingRequest
+  ) {
+    return axios.patch(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings/${settingId}`,
+      body,
+      authHeaders(token)
+    );
+  },
+
+  async deleteCompanyPeriodicExportSetting(
+    token: string,
+    companyId: string,
+    settingId: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings/${settingId}`,
       authHeaders(token)
     );
   },

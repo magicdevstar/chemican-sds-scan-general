@@ -8,6 +8,8 @@ from .crud_blocked_user import blocked_user
 from .crud_company import company
 from .crud_company_active_feature import company_active_feature
 from .crud_company_custom_export_format import company_custom_export_format
+from .crud_company_periodic_export_log import company_periodic_export_log
+from .crud_company_periodic_export_setting import company_periodic_export_setting
 from .crud_department import department
 from .crud_department_user import department_user
 from .crud_dynamic_list import dynamic_list
@@ -25,10 +27,12 @@ from .crud_admin_user import admin_user
 from .crud_used_user_token import used_user_token
 from .crud_user import user
 from .crud_user_reanalysis_comment import user_reanalysis_comment
+from .crud_user_search_criteria import user_search_criteria
 from .crud_whitelist_ip import whitelist_ip
 from .crud_sds_tag import sdsTag
 from .crud_sds_product_code import sds_product_code
 from .crud_sds_attachment import sds_attachment #noqa
+from .crud_bulk_download_log import bulk_download_log
 
 # For a new basic set of CRUD operations you could just do
 

@@ -39,6 +39,18 @@
           </td>
         </tr>
         <tr>
+          <td class="content-item-title col-4">
+            {{ $t(sharedMessages.uploadUser) }}
+          </td>
+          <td>
+            <div>
+              {{ uploadUser?.last_name }}
+              {{ uploadUser?.middle_name }}
+              {{ uploadUser?.first_name }}
+            </div>
+          </td>
+        </tr>
+        <tr>
           <td class="content-item-title col-4">{{ $t(m.lastUpdatedAt) }}</td>
           <td>
             <div>{{ lastUpdatedAt }}</div>
@@ -385,14 +397,47 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">{{ $t(m.attachments) }}</td>
-          <td>
-            <div v-for="(attachment, index) in attachments" :key="index">
+          <td
+            class="col-4"
+            colspan="2"
+            style="position: relative; padding: 8px 16px"
+          >
+            <div class="content-item-title">
+              {{ $t(m.attachments) }}
+            </div>
+            <div
+              v-if="isUploading"
+              style="position: absolute; top: 0; left: 0%; width: 100%"
+            >
+              <v-progress-linear
+                indeterminate
+                color="#057857"
+                height="4"
+              ></v-progress-linear>
+            </div>
+            <div
+              v-if="
+                hasPermission(P.SDS_DOWNLOAD) &&
+                props.attachments.length > 0 &&
+                !isEditing
+              "
+              class="download-indicator"
+            >
+              {{ $t(m.downloadInformationText) }}
+            </div>
+            <div
+              v-for="(attachment, index) in attachments.slice(
+                0,
+                calcCountOfDisplayedAttachments(isAttachmentsFolded, isEditing)
+              )"
+              :key="index"
+            >
               <div v-if="!isEditing" style="margin: 5px">
-                <span v-if="!hasPermission(P.SDS_DOWNLOAD)">
+                <v-chip v-if="!hasPermission(P.SDS_DOWNLOAD)">
+                  <v-icon left> mdi-file-document-outline </v-icon>
                   {{ attachment.name }}
-                </span>
-                <a
+                </v-chip>
+                <v-chip
                   v-else
                   href="#"
                   target="_blank"
@@ -401,14 +446,33 @@
                     downloadFile(attachment.uuid, attachment.name)
                   "
                 >
+                  <v-icon left> mdi-file-document-outline </v-icon>
                   {{ attachment.name }}
-                </a>
+                </v-chip>
               </div>
-              <div v-else class="file-link">
+              <div v-else class="file-link" style="margin: 5px">
                 <v-chip close @click:close="removeAttachment(index)">
                   <v-icon left> mdi-file-document-outline </v-icon>
                   {{ attachment.name }}
                 </v-chip>
+              </div>
+            </div>
+            <div v-if="canFoldItems() && !isEditing">
+              <div
+                v-if="isAttachmentsFolded"
+                class="d-flex accordion-btn"
+                @click="toggleToFoldAttachments"
+              >
+                <v-icon size="20" color="primary">mdi-plus</v-icon>
+                <p class="ma-0">もっと見る</p>
+              </div>
+              <div
+                v-else
+                class="d-flex accordion-btn"
+                @click="toggleToFoldAttachments"
+              >
+                <v-icon size="20" color="primary">mdi-minus</v-icon>
+                <p class="ma-0">閉じる</p>
               </div>
             </div>
           </td>
@@ -551,6 +615,7 @@ const m = defineMessages({
   uploadFileTypeError: 'ファイルタイプが無効です。',
   fileUploadPrompt: 'ここにファイルをドロップまたはファイルを選択',
   attachments: '添付ファイル',
+  downloadInformationText: '各ファイルをクリックするとダウンロードいただけます',
 });
 
 const props = defineProps({
@@ -581,6 +646,10 @@ const props = defineProps({
   },
   lastUpdatedAt: {
     type: String,
+    default: null,
+  },
+  uploadUser: {
+    type: Object as PropType<User | null>,
     default: null,
   },
   assigneeUsers: {
@@ -666,6 +735,8 @@ const props = defineProps({
   },
 });
 
+const MIN_FOLDED_ATTACHMENTS_COUNT = 10;
+
 const { isOwnDepartment } = useDepartmentComposable();
 const selectedProductIndex = ref<number>(0);
 const isValid = ref<boolean>(false);
@@ -677,8 +748,10 @@ const modalAssessedAt = ref<boolean>(false);
 const isAttachmentLimitErrorVisible = ref<boolean>(false);
 const files = ref<File[]>([]);
 const localAttachments = ref<Attachment[]>([]);
+const isAttachmentsFolded = ref<boolean>(true);
 const productCode = ref<string>('');
 const localProductCodes = ref<ProductCode[]>([]);
+const isUploading = ref<boolean>(false);
 
 const clearProductCode = () => {
   productCode.value = '';
@@ -728,6 +801,7 @@ const emits = defineEmits<{
   (e: 'update:attachments', data: Array<Attachment>): void;
   (e: 'exportCreateSimple', data: string): void;
   (e: 'exportCreateSimpleV3', data: string): void;
+  (e: 'update:isUploading', data: boolean): void;
 }>();
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -735,6 +809,23 @@ const { tags, getCompanyTag } = useTagComposable();
 
 const closeDeleteProductModal = (): void => {
   modalDeleteProduct.value = false;
+};
+
+const toggleToFoldAttachments = (): void => {
+  isAttachmentsFolded.value = !isAttachmentsFolded.value;
+};
+
+const canFoldItems = (): boolean => {
+  return props.attachments.length > MIN_FOLDED_ATTACHMENTS_COUNT;
+};
+
+const calcCountOfDisplayedAttachments = (
+  isFolded: boolean,
+  featureDisabled: boolean
+): number => {
+  return isFolded && !featureDisabled
+    ? Math.min(props.attachments.length, MIN_FOLDED_ATTACHMENTS_COUNT)
+    : props.attachments.length;
 };
 
 const calcName = computed({
@@ -956,6 +1047,8 @@ const handleFileUpload = async (e: Event) => {
 
   try {
     if (tmp.length > 0) {
+      isUploading.value = true;
+      emits('update:isUploading', true);
       files.value = [...files.value, ...tmp];
       const res = await dispatchGetAttachmentGcsSignedUrl(store, {
         companyId: store.state.main.company.uuid,
@@ -995,9 +1088,13 @@ const handleFileUpload = async (e: Event) => {
           }
         }
       }
+      isUploading.value = false;
+      emits('update:isUploading', false);
     }
   } catch (error) {
     console.error(error);
+    isUploading.value = false;
+    emits('update:isUploading', false);
   }
 };
 
@@ -1095,5 +1192,14 @@ const canEdit = computed((): boolean => {
 
 .select-component {
   margin-top: -16px;
+}
+
+.download-indicator {
+  color: rgba(0, 0, 0, 0.7);
+  font-size: 12px;
+}
+
+.accordion-btn {
+  cursor: pointer;
 }
 </style>

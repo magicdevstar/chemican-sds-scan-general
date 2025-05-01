@@ -12,17 +12,32 @@ locale = {
   'bad_request': "リクエストが正常に完了しませんでした。",
   'encode_type_invalid': 'フィールド内の文字エンコードが無効です。',
   'wrong_department': "他部門のデータはダウンロードできません。",
+  'tag_name_invalid': "タグ名が無効です。",
+  'department_name_invalid':"部門名が無効です。",
+  'sds_id_is_not_null': "SDS ID を null にすることはできません。",
+  'sds_id_is_not_exist': "存在しないIDは不可",
+  'sds_name_is_not_null': "SDS Name を null にすることはできません。",
+  'sds_file_is_not_pdf': "拡張子が.pdfではありません",
+  'sds_risk_assess_date_type': "リスクアセスメント実施日「YYYY-MM-DD」形式である必要があります。",
+  'sds_supplier_confirmation_date_type': "サプライヤーへの確認日「YYYY-MM-DD」形式である必要があります。",
+  'sds_tag_name_is_not_over_45': "タグ: 文字数制限：45文字",
+  'sds_department_charator_issue': "部署名が無効です。部署名には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。",
+  'sds_department_edit_user': "入力された部署が存在していません:",
+  'pdf_download_plan_limit': "有償プラン契約のお客様のみご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。",
+  'pdf_download_count_limit': "月間のダウンロード上限回数を超えました",
+  'pdf_download_file_limit': "一度にダウンロード可能なSDSファイル数3,000件を超えています",
+  'pdf_download_subject': "SDSデータの一括ダウンロードが完了しました",
   'tag_name_invalid': "タグ名が無効です。",  
   'department_name_invalid': "部署名が無効です。",
   'sds_department_non_edit': "自分が所属していない部署のSDSは編集できません。",
-  'sds_id_is_not_null': "SDS IDは空にできません。",  
-  'sds_id_is_not_exist': "SDS IDに該当するSDSが存在しません。",  
-  'sds_name_is_not_null': "SDS名は空にできません。",  
-  'sds_file_is_not_pdf': "ファイルがpdfではありません。",  
-  'sds_tag_name_is_not_over_45': "タグ名は45文字以内で入力してください。",  
-  'sds_risk_assess_date_type': "リスクアセスメント実施日は'YYYY-MM-DD'形式である必要があります。",  
-  'sds_supplier_confirmation_date_type': "サプライヤーへの確認日は'YYYY-MM-DD'形式である必要があります。",  
-  'sds_department_charator_issue': "部署名には日本語、アルファベット、数字などを使用してください（文頭には特殊文字は使用できません）。",  
+  'sds_id_is_not_null': "SDS IDは空にできません。",
+  'sds_id_is_not_exist': "SDS IDに該当するSDSが存在しません。",
+  'sds_name_is_not_null': "SDS名は空にできません。",
+  'sds_file_is_not_pdf': "ファイルがpdfではありません。",
+  'sds_tag_name_is_not_over_45': "タグ名は45文字以内で入力してください。",
+  'sds_risk_assess_date_type': "リスクアセスメント実施日は'YYYY-MM-DD'形式である必要があります。",
+  'sds_supplier_confirmation_date_type': "サプライヤーへの確認日は'YYYY-MM-DD'形式である必要があります。",
+  'sds_department_charator_issue': "部署名には日本語、アルファベット、数字などを使用してください（文頭には特殊文字は使用できません）。",
   'sds_department_non_exist': "部署名が無効です。",
   'sds_department_edit_permison': "管理者以外は、他部署のSDSを編集することはできません。",
   'send_csv_download_email_subject': "[ケミカン]CSVファイルでのSDS一括編集が完了いたしました。",
@@ -63,69 +78,101 @@ https://chemican.com/ja/contact <br/>
   'invalid_role': "{}行目: 不正な権限です。",
   'invalid_department_name': "{}行目: 存在しない部署名が含まれています。",
   'unchanged_user_skipped': "{}行目: 更新対象のユーザー情報が変更されていないためスキップされました。",
+  'description': "説明",
   'email_address': "メールアドレス",
+  'export_type': "エクスポート種別",
   'family_name': "姓",
   'first_name': "名",
+  'frequency': "頻度",
   'middle_name': "ミドルネーム",
+  'name': "名前",
   'position': "役職",
   'phone_number': "電話番号",
   'role': "権限",
+  'not_set_value': "{}が設定されていません。",
+  'over_length': "{}の文字数が{}文字を超えています。",
+  'over_cc_users': "CCに追加する受信者の数が{}件を超えています。",
+  'over_max_create_export_settings': "作成可能な定期エクスポート設定数を超えています。",
+  'invalid_parameter': "不正な{}です。",
   'invalid_properties': "{}行目: {}が不正です。",
   'error_message': "{}行目: {}",
   'csv_upload_summary': "全{}件中\n新規: {}件\n更新: {}件\n未変更のためスキップ{}件",
   'csv_upload_result': "{} がユーザーCSVアップロードを実行しました。{}",
+  'send_pdf_download_email': """
+    {}様<br>
+    <br>
+    お世話になります。ケミカンです。<br>
+    SDSの一括ダウンロードが完了いたしました。<br>
+    <br>
+    以下のリンクをクリックしてダウンロードを完了してください。<br>
+    <a href='{}'>こちらのリンク</a> をクリックして、ダウンロードをお願いいたします。<br>
+    ※リンクの有効期限は72時間です。お早めにダウンロードをお願いいたします。<br>
+    <br>
+    ※このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+    送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+    あらかじめご了承ください。<br>
+    <br>
+    ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+    ==========================================<br>
+    株式会社ケミカン<br>
+    〒104-0045<br>
+    東京都中央区築地3-7-1<br>
+    <br>
+    会社ウェブサイト：https://chemican.net/<br>
+    ケミカンウェブサイト：https://sdsocr.com/<br>
+    お問い合わせ：https://chemican.com/ja/contact<br>
+    =======================================<br>
+    """,
   'registration_email': """
-{}様
-
-お世話になります。ケミカンです。
-ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
-
-以下のURLをクリックして、登録の完了をお願いいたします。
-
-{}/#/signup/activation?token={}
-
-初期パスワード: {}
-
-URLの有効期限は24時間です。
-
-ぜひご利用くださいませ。
-
-
-
-
-
------
-SDSのデータ化は簡単２ステップです。
-1. {}/#/login にログイン
-2. データ化したいSDSをアップロード（無料プランは上限10件）
-
-ケミカンの詳しい使い方については、以下のリンクをご参照ください。
-https://support.chemican.com/hc/ja
-
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
-
-ケミカンについて、オンラインで詳しくご説明することも可能です。
-以下の日程調整ツールでご都合の良い日時を1つお選びください。
-
-https://b-book.run/@chemican_aeall
-
-どうぞよろしくお願いいたします。
-
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。
-送信専用アドレスのため、ご返信いただいてもお返事ができません。
-
-ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。
-
-===================================
-株式会社ケミカン
-〒104-0045
-東京都中央区築地 3-7-1
-
-会社ウェブサイト： https://chemican.com/corporate
-ケミカンウェブサイト： https://chemican.com
-お問い合わせ： https://chemican.com/contact
-===================================
+{}様<br/>
+<br/>
+お世話になります。ケミカンです。<br/>
+ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。<br/>
+<br/>
+<a href='{}/#/signup/activation?token={}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br/>
+<br/>
+初期パスワード: {}<br/>
+<br/>
+URLの有効期限は24時間です。<br/>
+<br/>
+ぜひご利用くださいませ。<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+<br/>
+-----<br/>
+SDSのデータ化は簡単２ステップです。<br/>
+1. {}/#/login にログイン<br/>
+2. データ化したいSDSをアップロード（無料プランは上限10件）<br/>
+<br/>
+ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br/>
+https://support.chemican.com/hc/ja<br/>
+<br/>
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br/>
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br/>
+<br/>
+ケミカンについて、オンラインで詳しくご説明することも可能です。<br/>
+以下の日程調整ツールでご都合の良い日時を1つお選びください。<br/>
+<br/>
+https://b-book.run/@chemican_aeall<br/>
+<br/>
+どうぞよろしくお願いいたします。<br/>
+<br/>
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br/>
+送信専用アドレスのため、ご返信いただいてもお返事ができません。<br/>
+<br/>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br/>
+<br/>
+===================================<br/>
+株式会社ケミカン<br/>
+〒104-0045<br/>
+東京都中央区築地 3-7-1<br/>
+<br/>
+会社ウェブサイト： https://chemican.com/corporate<br/>
+ケミカンウェブサイト： https://chemican.com<br/>
+お問い合わせ： https://chemican.com/contact<br/>
+===================================<br/>
   """,
   'duplicate_department': "同名の部署がすでに存在します",
   'department_delete_error': "部署に紐づくユーザーまたはSDSがあるため削除できません",
@@ -138,10 +185,11 @@ https://b-book.run/@chemican_aeall
   'success_message': "成功",
   'processing_error': "処理中にエラーが発生しました。時間を置いて再度実行してください。",
   'incomplete_analysis_export_error': "分析完了していないデータはエクスポートできません",
-  'export_format_required': "書き出し形式は、通常のcsv書き出しタイプである必要があります。",
+  'analysis_complete_not_included_error': "フィルターに分析完了が含まれていません",
+  'invalid_file_format': "無効なファイル形式です。",
   'character_code_required_csv': "通常のcsvエクスポートタイプでは文字コードが必要です。",
   'character_code_required_simple_export': "簡易エクスポートタイプの場合は文字コードが必要です。",
-  'invalid_export_type': "無効なエクスポートタイプです。",
+  'invalid_export_type': "無効なエクスポート種別です。",
   'long_tag_name_error': "タグ名が長すぎます。最大文字数は45文字です。",
   'existing_tag_error': "このタグ名のタグはすでにシステムに存在しています。",
   'internal_server_error': "内部サーバーエラー。",
@@ -295,9 +343,7 @@ t-shimizu@chemican.com<br>
 <br>
 お世話になります。ケミカンです。<br>
 <br>
-下記URLよりパスワードの変更を行ってください。<br>
-パスワード変更画面はこちらです。<br>
-{}/#/reset-password?token={}<br>
+<a href='{}/#/reset-password?token={}'>こちらのリンク</a>よりパスワードの変更を行ってください。<br>
 <br>
 URLの有効期限は24時間です。<br>
 <br>
@@ -347,11 +393,7 @@ https://b-book.run/@chemican_aeall<br>
  
  この度はケミカンにご登録いただきありがとうございます。<br>
  
- 以下のURLをクリックして、登録の完了をお願いいたします。<br>
- 
- <br>
- 
- {}/#/signup/activation?token={}<br>
+ <a href='{}/#/signup/activation?token={}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br>
  
  <br>
  
@@ -449,51 +491,27 @@ https://b-book.run/@chemican_aeall<br>
   'account_registration_reminder': "[ケミカン]アカウントの登録完了をお願いします - {}様",
   'account_registration_reminder_email': """
  {}様<br>
- 
  <br>
- 
  お世話になります。<br>
- 
  この度はケミカンにご登録いただきありがとうございます。<br>
- 
- 以下のURLをクリックして、登録の完了をお願いいたします。<br>
- 
+ <a href='{}/#/signup/activation?token={}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br>
  <br>
- 
- {}/#/signup/activation?token={}<br>
- 
  <br>
- 
  URLの有効期限は24時間です。<br>
- 
  <br>
- 
  ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
- 
  送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
- 
  <br>
- 
  ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
- 
  <br>
- 
  ===================================<br>
- 
  株式会社ケミカン<br>
- 
  〒104-0045<br>
- 
  東京都中央区築地 3-7-1<br>
- 
  <br>
- 
  会社ウェブサイト： https://chemican.com/corporate<br>
- 
  ケミカンウェブサイト： https://chemican.com<br>
- 
- お問い合わせ： https://chemican.com/contact<br>
- 
+ お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
  ===================================<br>
   """,
   'incorrect_token': "不正なトークンです",
@@ -605,5 +623,39 @@ https://b-book.run/@chemican_aeall<br>
  
  ===================================<br>
  
-  """
+  """,
+  'contact_inquiry_confirmation_email_attachment': "- 添付ファイル: {}件を受け付けました<br>",
+  'contact_inquiry_confirmation_email_attachment_none': "- 添付ファイル: なし<br>",
+  'contact_inquiry_confirmation_email_subject': "[ケミカン]お問い合わせを承りました - {}様",
+  'contact_inquiry_confirmation_email_body': """
+{} {}様
+<br>
+お世話になります。<br>
+以下の内容で問い合わせを承りました。<br>
+<br>
+- お名前: {} {}<br>
+- 会社名: {}<br>
+- メールアドレス: {}<br>
+- 電話番号: {}<br>
+- 件名: {}<br>
+- 問い合わせ内容: {}<br>
+{}
+<br>
+どうぞよろしくお願いいたします。<br>
+<br>
+※ 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+<br>
+===================================<br>
+株式会社ケミカン<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://chemican.com/ja/corporate<br>
+ケミカンウェブサイト： https://chemican.com/ja<br>
+お問い合わせ： https://chemican.com/ja/contact<br>
+===================================<br>
+""",
+  'search_criteria_already_exists': "同名のマイフィルターがすでに存在します。",
 }
