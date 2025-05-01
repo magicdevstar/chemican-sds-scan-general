@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from app.models.base_model import BaseModel
 from app.models.dynamic_list_result import DynamicListResult
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Sequence, String, case, func, select, and_
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Sequence, String, ARRAY, case, func, select, and_
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
@@ -44,6 +44,10 @@ class DynamicList(BaseModel):
     suspended_at = Column(DateTime, nullable=True)
     highlight = Column(JSONB, nullable=True)
     last_count = Column(Integer, default=0)
+    law_id = Column(ARRAY(Integer), nullable=True)
+    regulation_id = Column(ARRAY(Integer), nullable=True)
+    dbt_id = Column(String, nullable=True)
+    link = Column(String, nullable=True)
     company_id = Column(
         String, ForeignKey("company.uuid", ondelete="CASCADE"), nullable=False
     )
