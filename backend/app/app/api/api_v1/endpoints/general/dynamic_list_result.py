@@ -75,7 +75,7 @@ def export_to_excel(
         worksheet.write(row_num, 5, str(item.sds.revised_at))
         worksheet.write(row_num, 6, str(utc_to_jst(item.sds.created_at)))
         worksheet.write(row_num, 7, str(utc_to_jst(item.updated_at)))
-        worksheet.write(row_num, 8, f"{item.sds.created_user.last_name} {item.sds.created_user.middle_name} {item.sds.created_user.first_name} 部署: {', '.join([department.name for department in item.sds.created_user.departments])}" if item.sds.created_user else "")
+        worksheet.write(row_num, 8, f"{item.sds.created_user.last_name} {item.sds.created_user.middle_name} {item.sds.created_user.first_name} （{', '.join([department.name for department in item.sds.created_user.departments])})" if item.sds.created_user else "")
         assignees_info = " / ".join([
             f"{a.user.last_name} {a.user.first_name}（{'、'.join([d.name for d in a.user.departments])}）"
             for a in item.sds.sds_assignees if a.user
