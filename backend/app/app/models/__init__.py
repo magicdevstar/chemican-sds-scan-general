@@ -8,6 +8,8 @@ from .assistant_log_reconfirmation import AssistantLogReconfirmation  # noqa
 from .blocked_user import BlockedUser  # noqa
 from .company import Company  # noqa
 from .company_active_feature import CompanyActiveFeature  # noqa
+from .company_periodic_export_log import CompanyPeriodicExportLog # noqa
+from .company_periodic_export_setting import CompanyPeriodicExportSetting  # noqa
 from .department import Department  # noqa
 from .department_user import DepartmentUser  # noqa
 from .dynamic_list import DynamicList  # noqa
@@ -51,6 +53,7 @@ from .sds_department import SdsDepartment  # noqa
 from .sds_type import SdsType  # noqa
 from .used_user_token import UsedUserToken  # noqa
 from .user import User  # noqa
+from .user_search_criteria import UserSearchCriteria # noqa
 from .admin_user import AdminUser  # noqa
 from .user_reanalysis_comment import UserReanalysisComment  # noqa
 from .whitelist_ip import WhitelistIp  # noqa

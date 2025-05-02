@@ -328,6 +328,14 @@ export default new Router({
             ),
         },
         {
+          path: 'company/periodic_export',
+          name: 'companyPeriodicExport',
+          component: () =>
+            import(
+              /* webpackChunkName: "company-periodic-export" */ './views/pages/companyPeriodicExport/PeriodicExportPage.vue'
+            ),
+        },
+        {
           path: 'company',
           name: 'company',
           component: () =>

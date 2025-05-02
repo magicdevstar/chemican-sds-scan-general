@@ -28,7 +28,7 @@
     <div class="right-menu">
       <v-menu offset-y absolute>
         <template #activator="{ attrs, on }">
-          <v-btn icon data-cy="user-menu-button" v-bind="attrs" v-on="on">
+          <v-btn icon v-bind="attrs" data-cy="user-menu-button" v-on="on">
             <v-icon>mdi-cog-outline</v-icon>
           </v-btn>
         </template>
@@ -51,7 +51,12 @@
             >
               <v-list-item-title>{{ $t(page.title) }}</v-list-item-title>
             </v-list-item>
-            <v-tooltip v-else :key="page.to.name" bottom close-delay="1000">
+            <v-tooltip
+              v-else-if="page.paidPlanName"
+              :key="page.to.name"
+              bottom
+              close-delay="1000"
+            >
               <template #activator="tooltipActivator">
                 <span
                   v-bind="{ ...tooltipActivator.attrs }"
@@ -63,7 +68,7 @@
                 </span>
               </template>
               <div class="text-pre-line">
-                {{ generateInactiveMessage($t(m.enhancedSecurity)) }}
+                {{ generateInactiveMessage($tc(page.paidPlanName)) }}
               </div>
             </v-tooltip>
           </template>
@@ -96,7 +101,9 @@ const m = defineMessages({
   departments: '部署一覧',
   users: 'ユーザー一覧',
   userPage: 'ユーザーページ',
+  periodicExport: '定期エクスポート設定',
   enhancedSecurity: 'セキュリティ強化',
+  exportOption: '定期エクスポートオプション',
 });
 
 const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
@@ -116,6 +123,7 @@ type Page = {
   exact: boolean;
   disabled: boolean;
   requiredActiveFeature?: (typeof COMPANY_FEATURES)[keyof typeof COMPANY_FEATURES];
+  paidPlanName?: string;
 };
 const pages: Page[] = [
   {
@@ -130,6 +138,7 @@ const pages: Page[] = [
     exact: true,
     disabled: false,
     requiredActiveFeature: COMPANY_FEATURES.MANAGE_IP_ADDRESS,
+    paidPlanName: m.enhancedSecurity,
   },
   {
     title: m.departments,
@@ -154,6 +163,14 @@ const pages: Page[] = [
     to: { name: 'companyTags' },
     exact: true,
     disabled: false,
+  },
+  {
+    title: m.periodicExport,
+    to: { name: 'companyPeriodicExport' },
+    exact: true,
+    disabled: false,
+    requiredActiveFeature: COMPANY_FEATURES.MANAGE_PERIODIC_EXPORT,
+    paidPlanName: m.exportOption,
   },
 ];
 </script>

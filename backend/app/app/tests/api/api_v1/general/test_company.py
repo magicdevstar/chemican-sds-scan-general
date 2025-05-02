@@ -3018,9 +3018,14 @@ def test_get_company_sds_export(
     )
     db.commit()
 
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses/export?export_type=normal&file_format=Excel&character_code=shift-jis",
+    body = {
+        "export_type": "normal",
+        "file_format": "Excel",
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses/export",
         headers=user_info["token_headers"],
+        json=body,
     )
     assert r.status_code == expected_status
 
@@ -3059,9 +3064,15 @@ def test_get_company_sds_create_simple_export(
 
     db.commit()
 
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses/export?export_type=normal&file_format=標準CREATE SIMPLE 製品DB CSV&character_code=utf-8",
+    body = {
+        "export_type": "normal",
+        "file_format": "標準CREATE SIMPLE 製品DB CSV",
+        "character_code": "utf-8",
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses/export",
         headers=user_info["token_headers"],
+        json=body,
     )
     assert r.status_code == expected_status
 

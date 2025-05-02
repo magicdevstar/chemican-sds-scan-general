@@ -430,7 +430,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             order_conditions.append(Sds.status_id.asc())
         elif order_by_status == 'desc':
             order_conditions.append(Sds.status_id.desc())
-            
+
         if order_by_assessed_at == 'asc':
             order_conditions.append(Sds.assessed_at.asc())
         elif order_by_assessed_at == 'desc':
@@ -599,17 +599,26 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return sdses
 
     def get_sdses_by_uuid(
-        self, db: Session, *, uuid_list: List[str] = [], with_departments: bool = False, with_tags: bool = False
+        self,
+        db: Session,
+        *,
+        uuid_list: List[str] = [],
+        with_departments: bool = False,
+        with_tags: bool = False,
+        query=None,
     ) -> List[Sds]:
-        query = (db.query(Sds)
-                 .filter(Sds.deleted_at.is_(None))
-                 .filter(Sds.uuid.in_(uuid_list))
-                 .options(noload(Sds.assistant_logs))
-                 .options(noload(Sds.assistant_log_cross_checks))
-                 .options(noload(Sds.sds_products))
-                 .options(noload(Sds.sds_section8_list))
-                 .options(noload(Sds.sds_section14))
-                 .order_by(Sds.created_at.desc(), Sds.id.asc()))
+        if query is None:
+            query = (
+                db.query(Sds)
+                .filter(Sds.deleted_at.is_(None))
+                .filter(Sds.uuid.in_(uuid_list))
+                .options(noload(Sds.assistant_logs))
+                .options(noload(Sds.assistant_log_cross_checks))
+                .options(noload(Sds.sds_products))
+                .options(noload(Sds.sds_section8_list))
+                .options(noload(Sds.sds_section14))
+                .order_by(Sds.created_at.desc(), Sds.id.asc())
+            )
 
         if with_departments:
             query = query.options(joinedload(Sds.departments))
@@ -622,6 +631,238 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         res = copy.deepcopy(sdses)
         db.commit()
         return res
+
+
+    def get_sds_ids_for_export(
+        self,
+        db: Session,
+        *,
+        company_id: str = "",
+        keyword_list: List[str] = [],
+        status_id_list: list[int] = StatusId.to_list(),
+        manufacturer_name: str = "",
+        sds_name: str = "",
+        product_name: str = "",
+        product_code: str = "",
+        revised_at_start_date: str = "",
+        revised_at_end_date: str = "",
+        created_at_start_date: str = "",
+        created_at_end_date: str = "",
+        user_id_list: list[str] = [],
+        department_id_list: list[str] = [],
+        tag_id_list: list[int] = [],
+        dynamic_list_id_list: list[int] = [],
+        is_order_by_desc: bool = False,
+        is_latest_only: bool = False,
+    ) -> List[str]:
+        """SDSエクスポート対象のUUIDを取得する
+
+        Args:
+            db (Session): DBセッション
+            company_id (str, optional): company UUID. Defaults to "".
+            keyword_list (List[str], optional): 検索キーワードリスト. Defaults to [].
+            status_id_list (list[int], optional): 分析ステータスIDリスト. Defaults to StatusId.to_list().
+            manufacturer_name (str, optional): 製造者. Defaults to "".
+            sds_name (str, optional): SDS名. Defaults to "".
+            product_name (str, optional): 製品名. Defaults to "".
+            product_code (str, optional): 製品コード. Defaults to "".
+            revised_at_start_date (str, optional): 改訂日開始日. Defaults to "".
+            revised_at_end_date (str, optional): 改訂日終了日. Defaults to "".
+            created_at_start_date (str, optional): PDFアップロード日開始日. Defaults to "".
+            created_at_end_date (str, optional): PDFアップロード日終了日. Defaults to "".
+            user_id_list (list[str], optional): 担当ユーザーUUIDリスト. Defaults to [].
+            department_id_list (list[str], optional): 部署UUIDリスト. Defaults to [].
+            tag_id_list (list[int], optional): タグUUIDリスト. Defaults to [].
+            dynamic_list_id_list (list[int], optional): チェックリストIDリスト. Defaults to [].
+            is_order_by_desc (bool, optional): 降順フラグ. Defaults to False.
+            is_latest_only (bool, optional): 同一判定SDSは最新のみ取得するフラグ. Defaults to False.
+        
+        Returns:
+            List[str]: SDS UUIDリスト
+        """
+        subquery = (
+            db.query(Sds.uuid)
+            .join(Sds.company)
+            .filter(Sds.status_id.in_(status_id_list))
+        )
+
+        if is_latest_only:
+            no_same_name_ids = get_latest_only_sds_ids(db, company_id)
+            subquery = subquery.filter(Sds.id.in_(no_same_name_ids))
+
+        if len(user_id_list) > 0:
+            subquery = subquery.filter(
+                exists()
+                .where(SdsAssignee.sds_id == Sds.uuid)
+                .where(SdsAssignee.user_id.in_(user_id_list))
+            )
+
+        if len(keyword_list) > 0:
+            for keyword in keyword_list:
+                escaped_keyword = re.escape(keyword.lower())
+                law_id_row_list = (
+                    db.query(MLaw.id)
+                    .filter(
+                        func.lower(MLaw.name).regexp_match(
+                            generateRegex(escaped_keyword)
+                        )
+                    )
+                    .all()
+                )
+                law_ids = set(x.id for x in law_id_row_list)
+                if len(law_ids) == 0:
+                    law_ids = [999999999]
+                regulation_id_row_list = (
+                    db.query(MRegulation.id)
+                    .filter(
+                        func.lower(MRegulation.name).regexp_match(
+                            generateRegex(escaped_keyword)
+                        )
+                    )
+                    .all()
+                )
+                regulation_ids = set(x.id for x in regulation_id_row_list)
+                if len(regulation_ids) == 0:
+                    regulation_ids = [999999999]
+                inner_sds = aliased(Sds)
+
+                section15_list = db.query(SdsSection15).filter(
+                    or_(
+                        SdsSection15.law_id.in_(law_ids),
+                        SdsSection15.regulation1_id.in_(regulation_ids),
+                        SdsSection15.regulation2_id.in_(regulation_ids),
+                        SdsSection15.regulation3_id.in_(regulation_ids),
+                        SdsSection15.regulation4_id.in_(regulation_ids),
+                    ),
+                    exists()
+                    .where(Sds.uuid == SdsSection15.sds_id)
+                    .where(Sds.company_id == company_id)
+                    .where(SdsSection15.deleted_at.is_(None)),
+                )
+                section15_id_list = [x.sds_id for x in section15_list]
+                subquery = subquery.filter(
+                    or_(
+                        exists()
+                        .where(inner_sds.uuid == Sds.uuid)
+                        .where(
+                            (func.lower(inner_sds.name)).regexp_match(
+                                generateRegex(escaped_keyword)
+                            )
+                        )
+                        .where(inner_sds.deleted_at.is_(None)),
+                        exists()
+                        .where(SdsProduct.sds_id == Sds.uuid)
+                        .where(
+                            (func.lower(SdsProduct.name)).regexp_match(
+                                generateRegex(escaped_keyword)
+                            )
+                        )
+                        .where(SdsProduct.deleted_at.is_(None)),
+                        exists()
+                        .where(SdsSection3Material.sds_id == Sds.uuid)
+                        .where(
+                            (
+                                func.lower(SdsSection3Material.material_name)
+                            ).regexp_match(generateRegex(escaped_keyword))
+                        )
+                        .where(SdsSection3Material.deleted_at.is_(None)),
+                        exists()
+                        .where(SdsSection3Cas.sds_id == Sds.uuid)
+                        .where(
+                            (func.lower(SdsSection3Cas.cas_number)).regexp_match(
+                                generateRegex(escaped_keyword)
+                            )
+                        )
+                        .where(SdsSection3Cas.deleted_at.is_(None)),
+                        Sds.uuid.in_(section15_id_list),
+                        Sds.uuid == keyword,
+                    )
+                )
+
+        if sds_name:
+            subquery = subquery.filter(Sds.name.ilike(f"%{sds_name}%"))
+        if product_name:
+            product_query = db.query(SdsProduct).filter(SdsProduct.sds_id == Sds.uuid)
+            product_query = product_query.filter(
+                SdsProduct.name.ilike(f"%{product_name}%")
+            )
+            subquery = subquery.filter(product_query.exists())
+        if manufacturer_name:
+            manufacturer_query = db.query(SdsSection1Manufacturer).filter(
+                SdsSection1Manufacturer.sds_id == Sds.uuid
+            )
+            manufacturer_query = manufacturer_query.filter(
+                SdsSection1Manufacturer.name.ilike(f"%{manufacturer_name}%")
+            )
+            subquery = subquery.filter(manufacturer_query.exists())
+        if product_code:
+            product_code_query = db.query(SdsProductCode).filter(
+                SdsProductCode.sds_id == Sds.uuid
+            )
+            product_code_query = product_code_query.filter(
+                SdsProductCode.product_code.ilike(f"%{product_code}%")
+            )
+            subquery = subquery.filter(product_code_query.exists())
+        if revised_at_start_date:
+            revised_at_start_date = datetime.datetime.strptime(
+                revised_at_start_date, "%Y-%m-%d"
+            )
+            subquery = subquery.filter(Sds.revised_at >= revised_at_start_date)
+        if revised_at_end_date:
+            revised_at_end_date = datetime.datetime.strptime(
+                revised_at_end_date, "%Y-%m-%d"
+            )
+            subquery = subquery.filter(Sds.revised_at <= revised_at_end_date)
+        if created_at_start_date:
+            created_at_start_date_utc = jst_to_utc(created_at_start_date, "%Y-%m-%d")
+            subquery = subquery.filter(Sds.created_at >= created_at_start_date_utc)
+        if created_at_end_date:
+            created_at_end_date_utc = jst_to_utc(
+                created_at_end_date, "%Y-%m-%d"
+            ) + datetime.timedelta(days=1)
+            subquery = subquery.filter(Sds.created_at < created_at_end_date_utc)
+
+        if tag_id_list:
+            subquery = subquery.filter(
+                exists()
+                .where(SdsTag.sds_id == Sds.uuid)
+                .where(SdsTag.tag_id.in_(tag_id_list))
+            )
+
+        if dynamic_list_id_list:
+            subquery = subquery.filter(
+                exists()
+                .where(DynamicListResult.sds_id == Sds.uuid)
+                .where(DynamicListResult.dynamic_list_id.in_(dynamic_list_id_list))
+                .where(DynamicListResult.deleted_at.is_(None))
+            )
+
+        if company_id != "":
+            subquery = subquery.filter(Sds.company_id == company_id)
+
+        if len(department_id_list) > 0:
+            subquery = subquery.filter(
+                exists()
+                .where(SdsDepartment.sds_id == Sds.uuid)
+                .where(SdsDepartment.department_id.in_(department_id_list))
+            )
+
+        order_conditions = []
+        order_conditions.append(
+            case(
+                (Company.plan_id == 0, 1),
+                else_=2,
+            )
+        )
+        order_conditions.append(
+            Sds.created_at.asc() if is_order_by_desc is False else Sds.created_at.desc()
+        )
+        order_conditions.append(Sds.id.asc())
+
+        subquery = subquery.order_by(*order_conditions).all()
+        id_list = [x.uuid for x in subquery]
+        return id_list
+
 
     def get_sds_by_timestamp_and_replaced_name(
         self, db: Session, *, timestamp: int = 0, replaced_name: str = "",
@@ -1502,7 +1743,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.assessed_at = obj_in.assessed_at
 
         db.flush()
-        
+
         return sds
 
     def update_sds_supplier_confirmed_date (
