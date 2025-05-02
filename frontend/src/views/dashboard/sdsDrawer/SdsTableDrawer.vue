@@ -5,6 +5,7 @@
     right
     :width="width"
     permanent
+    class="sds-detail-view"
   >
     <v-progress-linear
       v-if="isLoadingSds"
@@ -1714,6 +1715,9 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.sds-detail-view {
+  z-index: 30 !important;
+}
 .height-auto {
   height: auto;
 }

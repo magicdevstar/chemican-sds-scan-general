@@ -47,6 +47,9 @@
                 $t(sharedMessages.tagListLink)
               }}</a>
             </template>
+            <template #linebreak>
+              <br />
+            </template>
           </i18n>
         </p>
       </template>

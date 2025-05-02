@@ -5,8 +5,12 @@ from types import SimpleNamespace
 
 import pandas
 import pytest
+
+from app import crud
 from app.constant.enum import (CompanyFeatureId, PlanId, RoleId)
 from app.core.config import settings
+from app.models import UserSearchCriteria
+from app.schemas.user_search_criteria import UserSearchCriteriaCreate
 from app.tests.constant.regex import pattern_uuid
 from app.tests.constant.seed import (customer_company_other_user_email,
                                      customer_company_other_user_name,
@@ -15,7 +19,8 @@ from app.tests.constant.seed import (customer_company_other_user_email,
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from fastapi import status
-from app.tests.utils.company import create_company_v2, create_department_v2, create_user_v2
+from app.tests.utils.company import create_company_v2, create_department_v2, create_user_v2, create_tag_v2, \
+    create_dynamic_list_v2
 
 
 def test_get_company_user_success(
@@ -555,3 +560,288 @@ def test_post_company_user_csv(
         files=files,
     )
     assert r.status_code == expected_status
+
+
+@pytest.mark.parametrize(
+    ["active_features", "override_key", "override_value", "expected_status"],
+    [
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "", "", status.HTTP_200_OK, id="success"),
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "departmentUuids", ["xxx"], status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "departmentUuids", [0], status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "dynamicListIds", ["xxx"], status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "dynamicListIds", [0], status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "tagIds", ["xxx"], status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "tagIds", [0], status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "assigneeUsers", ["xxx"], status.HTTP_400_BAD_REQUEST, id="fail"),
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "assigneeUsers", [0], status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+      pytest.param([], "", "", status.HTTP_403_FORBIDDEN, id="fail"),
+    ],
+)
+def test_create_search_criteria(
+    client: TestClient,
+    teardown_before_test,
+    teardown,
+    db: Session,
+    active_features,
+    expected_status,
+    override_key,
+    override_value
+) -> None:
+    company = create_company_v2(
+        db=db,
+        plan_id=PlanId.PAID_UNLIMITED,
+        active_features=active_features,
+    )
+    department = create_department_v2(db=db, company_id=company.uuid, name="開発部")
+    tag = create_tag_v2(db=db, company_id=company.uuid, name="test")
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+    )
+    dynamic_list = create_dynamic_list_v2(db=db, company_id=company.uuid, created_by=user_info["user"].uuid)
+    db.commit()
+
+    data = {
+        "name": "test",
+        "criteria": {
+            "createdAtStartDate": "2025-03-01",
+            "createdAtEndDate": "2025-03-02",
+            "departmentUuids": [department.uuid],
+            "dynamicListIds": [dynamic_list.id],
+            "isLatestOnly": "false",
+            "manufacturerName": "manufacturerName",
+            "productCode": "productCode",
+            "productName": "productName",
+            "revisedAtStartDate": "2025-04-01",
+            "revisedAtEndDate": "2025-04-02",
+            "sdsName": "sdsName",
+            "statusGroupId": ["test"],
+            "tagIds": [tag.id],
+            "assigneeUsers": [user_info["user"].uuid],
+        }
+    }
+
+    if override_key:
+        data["criteria"][override_key] = override_value
+
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users/{user_info['user'].uuid}/search-criteria",
+        headers=user_info["token_headers"],
+        json=data,
+    )
+    response = r.json()
+
+    assert r.status_code == expected_status
+    if r.status_code == status.HTTP_200_OK:
+        assert response["uuid"] is not None
+        assert response["name"] == data["name"]
+        assert response["criteria"]["createdAtStartDate"] == data["criteria"]["createdAtStartDate"]
+        assert response["criteria"]["createdAtEndDate"] == data["criteria"]["createdAtEndDate"]
+        assert response["criteria"]["departmentUuids"][0] == department.uuid
+        assert response["criteria"]["dynamicListIds"][0] == dynamic_list.id
+        assert response["criteria"]["isLatestOnly"] is False
+        assert response["criteria"]["manufacturerName"] == data["criteria"]["manufacturerName"]
+        assert response["criteria"]["productCode"] == data["criteria"]["productCode"]
+        assert response["criteria"]["productName"] == data["criteria"]["productName"]
+        assert response["criteria"]["revisedAtStartDate"] == data["criteria"]["revisedAtStartDate"]
+        assert response["criteria"]["revisedAtEndDate"] == data["criteria"]["revisedAtEndDate"]
+        assert response["criteria"]["sdsName"] == data["criteria"]["sdsName"]
+        assert response["criteria"]["statusGroupId"][0] == "test"
+        assert response["criteria"]["tagIds"][0] == tag.id
+        assert response["criteria"]["assigneeUsers"][0] == user_info["user"].uuid
+
+
+@pytest.mark.parametrize(
+    ["name", "expected_status"],
+    [
+      pytest.param("123456789012345678901234567890123456789012345678", status.HTTP_200_OK, id="success"),
+      pytest.param("1234567890123456789012345678901234567890123456789", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+      pytest.param("", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+      pytest.param("same name", status.HTTP_400_BAD_REQUEST, id="fail"),
+    ],
+)
+def test_create_search_criteria_name(
+    client: TestClient,
+    teardown_before_test,
+    teardown,
+    db: Session,
+    name,
+    expected_status
+):
+    company = create_company_v2(
+        db=db,
+        plan_id=PlanId.PAID_UNLIMITED,
+        active_features=[CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value],
+    )
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+    )
+    crud.user_search_criteria.create(db=db, obj_in=UserSearchCriteriaCreate(
+        company_id=company.uuid,
+        user_id=user_info["user"].uuid,
+        name="same name",
+        criteria={},
+    ))
+    db.commit()
+
+    data = {
+        "name": name,
+        "criteria": {}
+    }
+
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users/{user_info['user'].uuid}/search-criteria",
+        headers=user_info["token_headers"],
+        json=data,
+    )
+    assert r.status_code == expected_status
+
+
+@pytest.mark.parametrize(
+    ["active_features", "name", "expected_status"],
+    [
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "test", status.HTTP_200_OK, id="success"),
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "123456789012345678901234567890123456789012345678", status.HTTP_200_OK, id="success"),
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "1234567890123456789012345678901234567890123456789", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail_too_long"),
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "same name", status.HTTP_400_BAD_REQUEST, id="fail_name_exists"),
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail_empty"),
+      pytest.param([], "test", status.HTTP_403_FORBIDDEN, id="fail_no_active_feature"),
+    ],
+)
+def test_update_search_criteria_name(
+    client: TestClient,
+    teardown_before_test,
+    teardown,
+    db: Session,
+    active_features,
+    name,
+    expected_status,
+):
+    company = create_company_v2(
+        db=db,
+        plan_id=PlanId.PAID_UNLIMITED,
+        active_features=active_features,
+    )
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+    )
+    # create other search criteria with the same name
+    crud.user_search_criteria.create(db=db, obj_in=UserSearchCriteriaCreate(
+        company_id=company.uuid,
+        user_id=user_info["user"].uuid,
+        name="same name",
+        criteria={},
+    ))
+    # create search criteria to be updated
+    criteria = crud.user_search_criteria.create(db=db, obj_in=UserSearchCriteriaCreate(
+        company_id=company.uuid,
+        user_id=user_info["user"].uuid,
+        name="xxx",
+        criteria={},
+    ))
+    db.commit()
+
+    data = {
+        "name": name,
+        "criteria": {}
+    }
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users/{user_info['user'].uuid}/search-criteria/{criteria.uuid}",
+        headers=user_info["token_headers"],
+        json=data,
+    )
+    assert r.status_code == expected_status
+
+
+@pytest.mark.parametrize(
+    ["active_features", "expected_status"],
+    [
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], status.HTTP_200_OK, id="success"),
+      pytest.param([], status.HTTP_403_FORBIDDEN, "", id="fail"),
+    ],
+)
+def delete_user_search_criteria(
+    client: TestClient,
+    teardown_before_test,
+    db: Session,
+    teardown,
+    active_features,
+    expected_status
+):
+    company = create_company_v2(
+        db=db,
+        plan_id=PlanId.PAID_UNLIMITED,
+        active_features=active_features,
+    )
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+    )
+    criteria = crud.user_search_criteria.create(db=db, obj_in=UserSearchCriteriaCreate(
+        company_id=company.uuid,
+        user_id=user_info["user"].uuid,
+        name="test",
+        criteria={},
+    ))
+    db.commit()
+
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users/{user_info['user'].uuid}/search-criteria/{criteria.uuid}",
+        headers=user_info["token_headers"],
+    )
+    assert r.status_code == expected_status
+
+
+@pytest.mark.parametrize(
+    ["active_features", "expected_status"],
+    [
+      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], status.HTTP_200_OK, id="success"),
+      pytest.param([], status.HTTP_403_FORBIDDEN, "", id="fail"),
+    ],
+)
+def get_user_search_criteria(
+    client: TestClient,
+    teardown_before_test,
+    db: Session,
+    teardown,
+    active_features,
+    expected_status
+):
+    company = create_company_v2(
+        db=db,
+        plan_id=PlanId.PAID_UNLIMITED,
+        active_features=active_features,
+    )
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+    )
+    criteria = crud.user_search_criteria.create(db=db, obj_in=UserSearchCriteriaCreate(
+        company_id=company.uuid,
+        user_id=user_info["user"].uuid,
+        name="test",
+        criteria={},
+    ))
+    db.commit()
+
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/users/{user_info['user'].uuid}/search-criteria",
+        headers=user_info["token_headers"],
+    )
+    assert r.status_code == expected_status
+    if expected_status == status.HTTP_200_OK:
+        response = r.json()
+        assert response["uuid"] == criteria.uuid
+        assert response["name"] == criteria.name
+        assert response["criteria"] == criteria.criteria
+        assert response["created_at"] is not None
+        assert response["updated_at"] is not None
+        assert response["deleted_at"] is None

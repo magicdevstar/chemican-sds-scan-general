@@ -5,6 +5,7 @@ import { ProductCode } from '@/interfaces/model/general/product_code';
 import { ActiveFeature } from '@/interfaces/vuex/company';
 import { SdsResponse } from './sds';
 import { SortState } from '@/composables/useSds';
+import { SdsesFilterParams } from '@/composables/useSdsFilter';
 
 export interface CompanyShowResponse {
   uuid: string;
@@ -662,16 +663,13 @@ export interface GetCompanySdsesRequestQuery
   sortState: SortState | null;
 }
 
-export interface GetCompanySdsesAsExcelRequestQuery
-  extends SdsFilters,
-    SdsAttributeIncludes {
+export interface ExportCompanySdsesRequest extends SdsFilters {
   is_whole_sdses?: boolean;
   is_selected_whole_sdses?: boolean;
   export_type: 'normal' | 'custom';
   file_format: string;
   export_format: string | undefined;
-  character_code: 'utf-8' | 'shift-jis';
-  status_id_list: Array<number>;
+  character_code: 'utf-8' | 'shift-jis' | undefined;
   sds_uuid_list?: Array<string>;
 }
 export interface GetCompanySdsesCountRequestQuery extends SdsFilters {}
@@ -679,3 +677,83 @@ export interface GetCompanySdsesCountRequestQuery extends SdsFilters {}
 export interface SdsFiltersAndIncludes
   extends SdsFilters,
     SdsAttributeIncludes {}
+
+// PeriodicExport
+export interface GetSendableCompanyUser {
+  user_id: string;
+  user_name: string;
+  disabled: boolean;
+}
+export interface GetCompanyPeriodicExportSetting {
+  id: number;
+  name: string;
+  description: string | undefined;
+  export_type: string;
+  export_file_format: string;
+  export_format: string | undefined;
+  export_character_code: string | undefined;
+  export_time: string;
+  export_frequency: string;
+  export_date_pattern: string | undefined;
+  export_day_of_week: string | undefined;
+  last_execute_at: string | null;
+  next_execute_at: string | null;
+  created_by: string;
+  created_user_id: string;
+  created_at: string;
+  enabled: boolean;
+}
+export interface GetCompanyPeriodicExportSettingDetail {
+  id: number;
+  name: string;
+  description: string | undefined;
+  export_type: string;
+  export_file_format: string;
+  export_format: string | undefined;
+  export_character_code: string | undefined;
+  export_time: string;
+  export_frequency: string;
+  export_date_pattern: string | undefined;
+  export_day_of_week: string | undefined;
+  created_by: string;
+  cc_user_ids: string[] | undefined;
+}
+export interface GetCompanyPeriodicExportSettingsResponse {
+  exportSettings: GetCompanyPeriodicExportSetting[];
+}
+export interface CreateCompanyPeriodicExportSettingRequest {
+  name: string;
+  description: string | undefined;
+  export_type: string;
+  export_file_format: string;
+  export_format: string | undefined;
+  export_character_code: string | undefined;
+  export_time: string;
+  export_frequency: string;
+  export_date_pattern: string | undefined;
+  export_day_of_week: string | undefined;
+  cc_user_ids: string[] | undefined;
+}
+export interface UpdateCompanyPeriodicExportSettingRequest {
+  name: string;
+  description: string | undefined;
+  export_type: string;
+  export_file_format: string;
+  export_format: string | undefined;
+  export_character_code: string | undefined;
+  export_time: string;
+  export_frequency: string;
+  export_date_pattern: string | undefined;
+  export_day_of_week: string | undefined;
+  cc_user_ids: string[] | undefined;
+}
+
+type UserSearchCriteria = {
+  uuid: string;
+  name: string;
+  criteria: SdsesFilterParams;
+};
+
+export type GetUserSearchCriteriaResponse = UserSearchCriteria[];
+export type PostUserSearchCriteriaResponse = UserSearchCriteria;
+export type PutUserSearchCriteriaResponse = UserSearchCriteria;

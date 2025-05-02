@@ -37,6 +37,17 @@ npm run serve
 ./scripts/serve.dev.sh
 ```
 
+
+### 多言語対応(i18n)
+
+日本語と英語の表記を実装する必要があります。
+
+1. defineMessages()で日本語メッセージを定義する
+2. `npm run serve`で起動、または`npm run build:dev`でビルドする
+3. localesディレクトリの`ja-JP.json`と`en-US.json`のファイルが更新される
+4. `en-US.json`の追加行に対応する英語を設定する
+
+
 ### リリース
 
 ルートディレクトリの[README.md](/README.md)を参照。

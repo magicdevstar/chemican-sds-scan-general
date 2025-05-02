@@ -17,7 +17,7 @@ from app.constant.enum import (LanguageId, PlanId, RoleId,
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
-from app.models import CompanyActiveFeature, UsedUserToken, SdsAssignee
+from app.models import CompanyActiveFeature, UsedUserToken, SdsAssignee, UserSearchCriteria
 from app.models.admin_user import AdminUser
 from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_assort import AssistantLogAssort
@@ -3921,6 +3921,8 @@ def teardown_before_test(db: Session, worker_id):
 
     db.query(AdminUser).delete()
 
+    db.query(UserSearchCriteria).delete()
+
     db.query(UsedUserToken).delete()
 
     db.query(User).delete()
@@ -4035,6 +4037,8 @@ def teardown(db: Session, worker_id):
     db.query(WhitelistIp).delete()
 
     db.query(AdminUser).delete()
+
+    db.query(UserSearchCriteria).delete()
 
     db.query(UsedUserToken).delete()
 

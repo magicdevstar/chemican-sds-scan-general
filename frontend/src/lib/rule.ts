@@ -51,6 +51,7 @@ const m = defineMessages({
     '有効でないスペースが含まれています。手入力で再度入力してください。',
   numbersAndDecimalsOnly: '半角数字(小数を含む)のみ使用可能です',
   notLongerThan: '{length}文字以内で入力してください',
+  noLineBreak: '改行は使用できません',
 });
 
 export const required = (
@@ -195,9 +196,15 @@ export const isValidOtp = (value: string): boolean | string => {
 
 export const isValidLength =
   (length: number) =>
-  (value: string): boolean | string => {
+  (value: string | null): boolean | string => {
+    if (!value) {
+      return false;
+    }
     const count = countString(value);
     return (
       count <= length || $t(m.notLongerThan, 1, { length: length.toString() })
     );
   };
+
+export const noLineBreak = (value: string): boolean | string =>
+  !value || !value.match(/\r?\n/) || $t(m.noLineBreak);
