@@ -30,14 +30,14 @@ locale = {
   'tag_name_invalid': "タグ名が無効です。",  
   'department_name_invalid': "部署名が無効です。",
   'sds_department_non_edit': "自分が所属していない部署のSDSは編集できません。",
-  'sds_id_is_not_null': "SDS IDは空にできません。",  
-  'sds_id_is_not_exist': "SDS IDに該当するSDSが存在しません。",  
-  'sds_name_is_not_null': "SDS名は空にできません。",  
-  'sds_file_is_not_pdf': "ファイルがpdfではありません。",  
-  'sds_tag_name_is_not_over_45': "タグ名は45文字以内で入力してください。",  
-  'sds_risk_assess_date_type': "リスクアセスメント実施日は'YYYY-MM-DD'形式である必要があります。",  
-  'sds_supplier_confirmation_date_type': "サプライヤーへの確認日は'YYYY-MM-DD'形式である必要があります。",  
-  'sds_department_charator_issue': "部署名には日本語、アルファベット、数字などを使用してください（文頭には特殊文字は使用できません）。",  
+  'sds_id_is_not_null': "SDS IDは空にできません。",
+  'sds_id_is_not_exist': "SDS IDに該当するSDSが存在しません。",
+  'sds_name_is_not_null': "SDS名は空にできません。",
+  'sds_file_is_not_pdf': "ファイルがpdfではありません。",
+  'sds_tag_name_is_not_over_45': "タグ名は45文字以内で入力してください。",
+  'sds_risk_assess_date_type': "リスクアセスメント実施日は'YYYY-MM-DD'形式である必要があります。",
+  'sds_supplier_confirmation_date_type': "サプライヤーへの確認日は'YYYY-MM-DD'形式である必要があります。",
+  'sds_department_charator_issue': "部署名には日本語、アルファベット、数字などを使用してください（文頭には特殊文字は使用できません）。",
   'sds_department_non_exist': "部署名が無効です。",
   'sds_department_edit_permison': "管理者以外は、他部署のSDSを編集することはできません。",
   'send_csv_download_email_subject': "[ケミカン]CSVファイルでのSDS一括編集が完了いたしました。",
@@ -78,13 +78,22 @@ https://chemican.com/ja/contact <br/>
   'invalid_role': "{}行目: 不正な権限です。",
   'invalid_department_name': "{}行目: 存在しない部署名が含まれています。",
   'unchanged_user_skipped': "{}行目: 更新対象のユーザー情報が変更されていないためスキップされました。",
+  'description': "説明",
   'email_address': "メールアドレス",
+  'export_type': "エクスポート種別",
   'family_name': "姓",
   'first_name': "名",
+  'frequency': "頻度",
   'middle_name': "ミドルネーム",
+  'name': "名前",
   'position': "役職",
   'phone_number': "電話番号",
   'role': "権限",
+  'not_set_value': "{}が設定されていません。",
+  'over_length': "{}の文字数が{}文字を超えています。",
+  'over_cc_users': "CCに追加する受信者の数が{}件を超えています。",
+  'over_max_create_export_settings': "作成可能な定期エクスポート設定数を超えています。",
+  'invalid_parameter': "不正な{}です。",
   'invalid_properties': "{}行目: {}が不正です。",
   'error_message': "{}行目: {}",
   'csv_upload_summary': "全{}件中\n新規: {}件\n更新: {}件\n未変更のためスキップ{}件",
@@ -176,10 +185,11 @@ https://b-book.run/@chemican_aeall<br/>
   'success_message': "成功",
   'processing_error': "処理中にエラーが発生しました。時間を置いて再度実行してください。",
   'incomplete_analysis_export_error': "分析完了していないデータはエクスポートできません",
-  'export_format_required': "書き出し形式は、通常のcsv書き出しタイプである必要があります。",
+  'analysis_complete_not_included_error': "フィルターに分析完了が含まれていません",
+  'invalid_file_format': "無効なファイル形式です。",
   'character_code_required_csv': "通常のcsvエクスポートタイプでは文字コードが必要です。",
   'character_code_required_simple_export': "簡易エクスポートタイプの場合は文字コードが必要です。",
-  'invalid_export_type': "無効なエクスポートタイプです。",
+  'invalid_export_type': "無効なエクスポート種別です。",
   'long_tag_name_error': "タグ名が長すぎます。最大文字数は45文字です。",
   'existing_tag_error': "このタグ名のタグはすでにシステムに存在しています。",
   'internal_server_error': "内部サーバーエラー。",
@@ -613,5 +623,39 @@ https://b-book.run/@chemican_aeall<br>
  
  ===================================<br>
  
-  """
+  """,
+  'contact_inquiry_confirmation_email_attachment': "- 添付ファイル: {}件を受け付けました<br>",
+  'contact_inquiry_confirmation_email_attachment_none': "- 添付ファイル: なし<br>",
+  'contact_inquiry_confirmation_email_subject': "[ケミカン]お問い合わせを承りました - {}様",
+  'contact_inquiry_confirmation_email_body': """
+{} {}様
+<br>
+お世話になります。<br>
+以下の内容で問い合わせを承りました。<br>
+<br>
+- お名前: {} {}<br>
+- 会社名: {}<br>
+- メールアドレス: {}<br>
+- 電話番号: {}<br>
+- 件名: {}<br>
+- 問い合わせ内容: {}<br>
+{}
+<br>
+どうぞよろしくお願いいたします。<br>
+<br>
+※ 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+<br>
+===================================<br>
+株式会社ケミカン<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://chemican.com/ja/corporate<br>
+ケミカンウェブサイト： https://chemican.com/ja<br>
+お問い合わせ： https://chemican.com/ja/contact<br>
+===================================<br>
+""",
+  'search_criteria_already_exists': "同名のマイフィルターがすでに存在します。",
 }

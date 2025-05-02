@@ -28,7 +28,7 @@
     <div class="right-menu">
       <v-menu offset-y absolute>
         <template #activator="{ attrs, on }">
-          <v-btn icon data-cy="user-menu-button" v-bind="attrs" v-on="on">
+          <v-btn icon v-bind="attrs" data-cy="user-menu-button" v-on="on">
             <v-icon>mdi-cog-outline</v-icon>
           </v-btn>
         </template>
@@ -51,7 +51,12 @@
             >
               <v-list-item-title>{{ $t(page.title) }}</v-list-item-title>
             </v-list-item>
-            <v-tooltip v-else :key="page.to.name" bottom close-delay="1000">
+            <v-tooltip
+              v-else-if="page.paidPlanName"
+              :key="page.to.name"
+              bottom
+              close-delay="1000"
+            >
               <template #activator="tooltipActivator">
                 <span
                   v-bind="{ ...tooltipActivator.attrs }"
@@ -63,7 +68,7 @@
                 </span>
               </template>
               <div class="text-pre-line">
-                {{ generateInactiveMessage($t(m.enhancedSecurity)) }}
+                {{ generateInactiveMessage($tc(page.paidPlanName)) }}
               </div>
             </v-tooltip>
           </template>
@@ -82,6 +87,8 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { store } from '@/store/index';
 import { dispatchSetUserLocale } from '@/store/main/actionsMain';
+import { computed } from 'vue';
+import { i18n } from '@/plugins/vue-i18n';
 
 const changeLocale = (locale: string) => {
   dispatchSetUserLocale(store, locale);
@@ -94,11 +101,18 @@ const m = defineMessages({
   departments: '部署一覧',
   users: 'ユーザー一覧',
   userPage: 'ユーザーページ',
+  periodicExport: '定期エクスポート設定',
   enhancedSecurity: 'セキュリティ強化',
+  exportOption: '定期エクスポートオプション',
 });
 
 const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
-const contactPageUrl = process.env.VUE_APP_CONTACT_PAGE;
+// ロケールに基づいて問い合わせページURLを設定
+const contactPageUrl = computed(() => {
+  return i18n.locale === 'ja-JP'
+    ? process.env.VUE_APP_CONTACT_PAGE
+    : process.env.VUE_APP_CONTACT_PAGE_EN;
+});
 
 const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
   useCompanyFeatureComposable();
@@ -109,6 +123,7 @@ type Page = {
   exact: boolean;
   disabled: boolean;
   requiredActiveFeature?: (typeof COMPANY_FEATURES)[keyof typeof COMPANY_FEATURES];
+  paidPlanName?: string;
 };
 const pages: Page[] = [
   {
@@ -123,6 +138,7 @@ const pages: Page[] = [
     exact: true,
     disabled: false,
     requiredActiveFeature: COMPANY_FEATURES.MANAGE_IP_ADDRESS,
+    paidPlanName: m.enhancedSecurity,
   },
   {
     title: m.departments,
@@ -147,6 +163,14 @@ const pages: Page[] = [
     to: { name: 'companyTags' },
     exact: true,
     disabled: false,
+  },
+  {
+    title: m.periodicExport,
+    to: { name: 'companyPeriodicExport' },
+    exact: true,
+    disabled: false,
+    requiredActiveFeature: COMPANY_FEATURES.MANAGE_PERIODIC_EXPORT,
+    paidPlanName: m.exportOption,
   },
 ];
 </script>

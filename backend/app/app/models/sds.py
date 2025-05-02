@@ -182,7 +182,7 @@ class Sds(BaseModel):
         has_revision = self.revision_group_uuid is not None or len(revisions) > 1 # check more than one because self_include is true
 
         # treat sds that doesn't have revision to be latest
-        is_latest = not has_revision or self.uuid == revisions[0]["uuid"]
+        is_latest = not has_revision or self.revised_at >= revisions[0]["revised_at"]
         if not is_latest:
             return RevisionStatus.OLD
 
