@@ -80,12 +80,14 @@ interface CustomTag extends Tag {
 const props = defineProps<{
   fileName: string;
   selectedTagIds?: number[];
+  tags?: Tag[];
 }>();
 
 const emits = defineEmits<{
   (e: 'updateTags', tags: Tag[], fileName: string): void;
 }>();
 
+const { tags: tagsFromComposable, getCompanyTag } = useTagComposable();
 const isLoading = ref<boolean>(true);
 const isMenuOpen = ref<boolean>(false);
 const defaultTags = ref<CustomTag[]>([]);
@@ -98,7 +100,7 @@ const baseUrl = currentUrl.split('#')[0];
 const newPath = '#/dashboard/company/tags';
 const tagListUrl = `${baseUrl}${newPath}`;
 
-const { tags, getCompanyTag } = useTagComposable();
+const tags = computed(() => props.tags || tagsFromComposable.value);
 
 const filteredTags = computed(() => {
   const searchedTags = defaultTags.value.filter((tag) =>
@@ -154,7 +156,9 @@ watch(isMenuOpen, (isOpen) => {
 });
 
 onBeforeMount(async () => {
-  await getCompanyTag();
+  if (!props.tags) {
+    await getCompanyTag();
+  }
   defaultTags.value = tags.value.map((tag) => ({
     ...tag,
     selected: props.selectedTagIds?.includes(tag.id),
