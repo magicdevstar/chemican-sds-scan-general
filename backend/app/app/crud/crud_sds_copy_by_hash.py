@@ -1208,6 +1208,8 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
         copy_section15_data=True,
         copy_product_codes=True,
         copy_sds_type_data=True,
+        copy_sds_published_at = True,
+        copy_sds_revised_at = True,
         set_sds_section_updated_by_ai=True,
     ):
         """
@@ -1297,6 +1299,14 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
             db.query(SdsType).filter(SdsType.sds_id == target_sds.uuid).delete()
             db.flush()
             self.copy_sds_type_data(db, target_sds, source_sds)
+
+        if copy_sds_published_at:
+            target_sds.published_at = source_sds.published_at
+            db.flush()
+
+        if copy_sds_revised_at:
+            target_sds.revised_at = source_sds.revised_at
+            db.flush()
 
         
         if set_sds_section_updated_by_ai:

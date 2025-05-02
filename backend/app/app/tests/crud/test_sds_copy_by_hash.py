@@ -720,6 +720,16 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
         assert src.language_id == tgt.language_id
         assert src.fee == tgt.fee
         assert src.is_embedded == tgt.is_embedded
+    
+    # Assert Published At
+    src_published_at = db.query(models.Sds).filter(models.Sds.uuid == sds_uuid).first().published_at
+    tgt_published_at = db.query(models.Sds).filter(models.Sds.uuid == target_sds_uuid).first().published_at
+    assert src_published_at == tgt_published_at
+
+    # Assert Revised At
+    src_revised_at = db.query(models.Sds).filter(models.Sds.uuid == sds_uuid).first().revised_at
+    tgt_revised_at = db.query(models.Sds).filter(models.Sds.uuid == target_sds_uuid).first().revised_at
+    assert src_revised_at == tgt_revised_at
 
     # Verify that SdsSectionUpdatedByAi record was created for target SDS
     updated_by_ai_record = db.query(models.SdsSectionUpdatedByAi).filter(
