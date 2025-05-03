@@ -4,12 +4,15 @@ import { computed, ref, onMounted, Ref } from 'vue';
 import { StatusId } from '@/lib/enum';
 import { type useTagComposable } from '@/composables/useTag';
 import { useDepartmentComposable } from '@/composables/useDepartment';
-import { SdsFiltersAndIncludes } from '@/interfaces/api/general/company';
+import {
+  SdsFiltersAndIncludes,
+  UserSearchCriteria,
+} from '@/interfaces/api/general/company';
 import { i18n } from '@/plugins/vue-i18n';
 
 const $t = i18n.tc.bind(i18n);
 
-const LOCAL_STRAGE_KEY = 'sdsesFilterParams';
+export const SDS_FILTER_LOCAL_STORAGE_KEY = 'sdsesFilterParams';
 
 export type SdsesFilterParams = {
   statusGroupId: string[];
@@ -123,12 +126,31 @@ export const useSdsFilter = (
 
     try {
       localStorage.setItem(
-        LOCAL_STRAGE_KEY,
+        SDS_FILTER_LOCAL_STORAGE_KEY,
         JSON.stringify(formFilterParams.value)
       );
     } catch (e) {
       // do not anything
     }
+  };
+
+  const applyFromMyFilter = (criteria: UserSearchCriteria) => {
+    formFilterParams.value = {
+      statusGroupId: criteria.criteria.statusGroupId ?? [],
+      assigneeUsers: criteria.criteria.assigneeUsers ?? [],
+      tagIds: criteria.criteria.tagIds ?? [],
+      departmentUuids: criteria.criteria.departmentUuids ?? [],
+      dynamicListIds: criteria.criteria.dynamicListIds ?? [],
+      sdsName: criteria.criteria.sdsName ?? '',
+      productName: criteria.criteria.productName ?? '',
+      manufacturerName: criteria.criteria.manufacturerName ?? '',
+      productCode: criteria.criteria.productCode ?? '',
+      revisedAtStartDate: criteria.criteria.revisedAtStartDate ?? '',
+      revisedAtEndDate: criteria.criteria.revisedAtEndDate ?? '',
+      createdAtStartDate: criteria.criteria.createdAtStartDate ?? '',
+      createdAtEndDate: criteria.criteria.createdAtEndDate ?? '',
+      isLatestOnly: criteria.criteria.isLatestOnly ?? false,
+    };
   };
 
   const userOptions = computed(() =>
@@ -195,7 +217,9 @@ export const useSdsFilter = (
 
   onMounted(() => {
     try {
-      const savedFilterParams = localStorage.getItem(LOCAL_STRAGE_KEY);
+      const savedFilterParams = localStorage.getItem(
+        SDS_FILTER_LOCAL_STORAGE_KEY
+      );
 
       if (savedFilterParams) {
         const params = {
@@ -222,6 +246,7 @@ export const useSdsFilter = (
     statusOptions,
     dynamicListOptions,
     hasFilterParams,
+    applyFromMyFilter,
   };
 };
 

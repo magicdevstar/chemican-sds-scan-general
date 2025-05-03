@@ -185,10 +185,11 @@ https://b-book.run/@chemican_aeall<br/>
   'success_message': "成功",
   'processing_error': "処理中にエラーが発生しました。時間を置いて再度実行してください。",
   'incomplete_analysis_export_error': "分析完了していないデータはエクスポートできません",
-  'export_format_required': "書き出し形式は、通常のcsv書き出しタイプである必要があります。",
+  'analysis_complete_not_included_error': "フィルターに分析完了が含まれていません",
+  'invalid_file_format': "無効なファイル形式です。",
   'character_code_required_csv': "通常のcsvエクスポートタイプでは文字コードが必要です。",
   'character_code_required_simple_export': "簡易エクスポートタイプの場合は文字コードが必要です。",
-  'invalid_export_type': "無効なエクスポートタイプです。",
+  'invalid_export_type': "無効なエクスポート種別です。",
   'long_tag_name_error': "タグ名が長すぎます。最大文字数は45文字です。",
   'existing_tag_error': "このタグ名のタグはすでにシステムに存在しています。",
   'internal_server_error': "内部サーバーエラー。",
@@ -656,4 +657,5 @@ https://b-book.run/@chemican_aeall<br>
 お問い合わせ： https://chemican.com/ja/contact<br>
 ===================================<br>
 """,
+  'search_criteria_already_exists': "同名のマイフィルターがすでに存在します。",
 }

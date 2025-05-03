@@ -41,7 +41,11 @@
 
         <v-card-text class="contents py-5">
           {{ $t(m.exportInstructions) }}
-          <v-form ref="exportForm" class="mt-6 export-form">
+          <v-form
+            ref="exportForm"
+            class="mt-6 export-form"
+            :disabled="isExporting"
+          >
             <div class="selectable-card">
               <p class="mb-2">{{ $t(m.exportTarget) }}</p>
               <v-radio-group
@@ -240,6 +244,7 @@
             color="cancel"
             text
             outlined
+            :disabled="isExporting"
             @click="handleCloseDialog"
           >
             {{ $t(sharedMessages.cancel) }}
@@ -274,11 +279,9 @@ import {
   ExportOperations,
 } from '@/composables/useSdsesExport';
 import { commitAddNotification } from '@/store/main/mutations';
-import {
-  convertFilterParamsToRequest,
-  SdsesFilterParams,
-} from '@/composables/useSdsFilter';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
+import { SdsesFilterParams } from '@/composables/useSdsFilter';
+import { SdsFilters } from '@/interfaces/api/general/company';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
@@ -323,6 +326,7 @@ const {
   exportSdsesCharacterCode,
   resetExportSdsesForm,
   validateExportSdses,
+  convertFilterParamsToRequest,
   exportSdses,
 } = useSdsesExport();
 const { generateInactiveMessage } = useCompanyFeatureComposable();
@@ -384,7 +388,9 @@ const handleSubmitExport = async () => {
 
   isExporting.value = true;
   try {
-    let params = { ...convertFilterParamsToRequest(props.currentFilterParams) };
+    let params: SdsFilters = {
+      ...convertFilterParamsToRequest(props.currentFilterParams),
+    };
     params.keyword_list = props.keywordList;
     const response = await exportSdses(
       props.selectedSdses,

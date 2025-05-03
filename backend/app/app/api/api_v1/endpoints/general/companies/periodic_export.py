@@ -384,11 +384,10 @@ def create_setting(
         )
 
     try:
-        now = datetime.now()
         # 登録状態のチェック（有効な設定が10件を超えていたらエラーにする）
-        settings = crud.company_periodic_export_setting.find_enabled_schedules(
+        settings = crud.company_periodic_export_setting.find_enabled_settings(
             db=db,
-            next_execute_at=now,
+            company_id=company_id,
         )
         if len(settings) > 10:
             return JSONResponse(

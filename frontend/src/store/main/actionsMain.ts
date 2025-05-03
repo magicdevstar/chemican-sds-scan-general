@@ -8,7 +8,7 @@ import {
   UpdateCompanySdsesRequestBody,
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestQuery,
-  GetCompanySdsesAsExcelRequestQuery,
+  ExportCompanySdsesRequest,
   GetCompanySdsesCountRequestQuery,
   DownloadCompanySdsesCSVRequestQuery,
   DownloadCompanySdsesPDFRequestQuery,
@@ -60,6 +60,12 @@ import {
   actionSuspendDynamicLists,
 } from '@/store/main/actions/actionDynamicList';
 import { actionSignUp } from '@/store/main/actions/actionSignUp';
+import {
+  actionCreateUserSearchCriteria,
+  actionDeleteUserSearchCriteria,
+  actionGetUserSearchCriteria,
+  actionUpdateUserSearchCriteria,
+} from '@/store/main/actions/actionUserSearchCriteria';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
 import axios, { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
@@ -384,6 +390,11 @@ export const actionsMain = {
   actionGetCompanyUserCsv,
   actionPostCompanyUserCsv,
 
+  actionGetUserSearchCriteria,
+  actionCreateUserSearchCriteria,
+  actionUpdateUserSearchCriteria,
+  actionDeleteUserSearchCriteria,
+
   async actionGetCurrentUser(context: MainContext) {
     try {
       const response = await generalApi.getMe(context.state.token);
@@ -666,6 +677,14 @@ export const actionsMain = {
       case 415: {
         commitAddNotification(context, {
           messageKey: m.invalidFileFormat,
+          messageValues: { details: errorDetail?.detail ?? '' },
+          color: 'error',
+        });
+        break;
+      }
+      case 422: {
+        commitAddNotification(context, {
+          messageKey: m.errorUpdatingData,
           messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
@@ -1107,7 +1126,7 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-      data: GetCompanySdsesAsExcelRequestQuery;
+      data: ExportCompanySdsesRequest;
     }
   ) {
     try {
@@ -1125,13 +1144,19 @@ export const actionsMain = {
       } else {
         const { detail, denied_sds_list: deniedSdsList } = axiosError.response
           .data as ApiErrorResponse;
-        if (detail) {
+        if (detail && deniedSdsList) {
           commitAddNotification(context, {
             messageKey: m.pleaseCheck,
             messageValues: {
               detail: detail ?? '',
               issues: (deniedSdsList ?? []).map((s) => s.name).join(', '),
             },
+            color: 'error',
+          });
+        } else if (detail) {
+          commitAddNotification(context, {
+            messageKey: m.errorUpdatingData,
+            messageValues: { details: detail },
             color: 'error',
           });
         } else {
@@ -2019,4 +2044,17 @@ export const dispatchDeleteCompanyTag = dispatch(
 
 export const dispatchUpdateCompanyTag = dispatch(
   actionsMain.actionUpdateCompanyTag
+);
+
+export const dispatchGetUserSearchCriteria = dispatch(
+  actionsMain.actionGetUserSearchCriteria
+);
+export const dispatchCreateUserSearchCriteria = dispatch(
+  actionsMain.actionCreateUserSearchCriteria
+);
+export const dispatchUpdateUserSearchCriteria = dispatch(
+  actionsMain.actionUpdateUserSearchCriteria
+);
+export const dispatchDeleteUserSearchCriteria = dispatch(
+  actionsMain.actionDeleteUserSearchCriteria
 );

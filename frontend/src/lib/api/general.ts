@@ -31,7 +31,7 @@ import {
   UpdateMe2FaRequestBody,
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestQuery,
-  GetCompanySdsesAsExcelRequestQuery,
+  ExportCompanySdsesRequest,
   GetCompanySdsesCountRequestQuery,
   UploadCompanySdsesCSVRequestBody,
   DownloadCompanySdsesPDFRequestQuery,
@@ -42,6 +42,9 @@ import {
   CreateCompanyPeriodicExportSettingRequest,
   UpdateCompanyPeriodicExportSettingRequest,
   GetSendableCompanyUser,
+  GetUserSearchCriteriaResponse,
+  PostUserSearchCriteriaResponse,
+  PutUserSearchCriteriaResponse,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -70,6 +73,7 @@ import {
   UserLanguageUpdate,
   UserLanguageResponse,
 } from '@/interfaces/api/general/language';
+import { SdsesFilterParams } from '@/composables/useSdsFilter';
 
 let cancelTokenSource: CancelTokenSource | null = null;
 
@@ -289,6 +293,66 @@ export const generalApi = {
       authHeaders(token)
     );
   },
+
+  async getUserSearchCriteria(
+    token: string,
+    companyId: string,
+    userId: string
+  ) {
+    return axios.get<GetUserSearchCriteriaResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/users/${userId}/search-criteria`,
+      authHeaders(token)
+    );
+  },
+  async postUserSearchCriteria(
+    token: string,
+    data: {
+      userId: string;
+      companyId: string;
+      name: string;
+      criteria: SdsesFilterParams;
+    }
+  ) {
+    return axios.post<PostUserSearchCriteriaResponse>(
+      `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria`,
+      {
+        name: data.name,
+        criteria: data.criteria,
+      },
+      authHeaders(token)
+    );
+  },
+  async putUserSearchCriteria(
+    token: string,
+    data: {
+      companyId: string;
+      userId: string;
+      searchCriteriaId: string;
+      name: string;
+    }
+  ) {
+    return axios.put<PutUserSearchCriteriaResponse>(
+      `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria/${data.searchCriteriaId}`,
+      {
+        name: data.name,
+      },
+      authHeaders(token)
+    );
+  },
+  async deleteUserSearchCriteria(
+    token: string,
+    data: {
+      companyId: string;
+      userId: string;
+      searchCriteriaId: string;
+    }
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria/${data.searchCriteriaId}`,
+      authHeaders(token)
+    );
+  },
+
   async getCompanySdses(
     token: string,
     companyId: string,
@@ -357,12 +421,11 @@ export const generalApi = {
   async exportCompanySdses(
     token: string,
     companyId: string,
-    data: GetCompanySdsesAsExcelRequestQuery
+    data: ExportCompanySdsesRequest
   ) {
-    const query = qs.stringify(data, { indices: false });
-    // TODO: クエリーパラメータでは文字数限界が来そうなので、POSTに変更したい
-    return axios.get(
-      `${apiUrl}/api/v1/companies/${companyId}/sdses/export?${query}`,
+    return axios.post<string>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/export`,
+      data,
       authHeaders(token)
     );
   },

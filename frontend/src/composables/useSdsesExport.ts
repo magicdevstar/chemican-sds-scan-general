@@ -1,4 +1,5 @@
-import { SdsFiltersAndIncludes } from '@/interfaces/api/general/company';
+import { SdsesFilterParams } from '@/composables/useSdsFilter';
+import { SdsFilters } from '@/interfaces/api/general/company';
 import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import store from '@/store';
@@ -48,34 +49,59 @@ export const useSdsesExport = () => {
     }
   };
 
+  const selectableStatusList = StatusId.getDropdownOptions();
+  const convertFilterParamsToRequest = (
+    filterParams: SdsesFilterParams
+  ): SdsFilters => ({
+    sds_name: filterParams.sdsName,
+    product_name: filterParams.productName,
+    manufacturer_name: filterParams.manufacturerName,
+    product_code: filterParams.productCode,
+    revised_at_start_date: filterParams.revisedAtStartDate,
+    revised_at_end_date: filterParams.revisedAtEndDate,
+    created_at_start_date: filterParams.createdAtStartDate,
+    created_at_end_date: filterParams.createdAtEndDate,
+    status_id_list:
+      filterParams.statusGroupId.length > 0
+        ? selectableStatusList
+            .filter((statusId) =>
+              filterParams.statusGroupId.includes(statusId.groupId)
+            )
+            .map((statusId) => statusId.value)
+        : undefined,
+    user_id_list: filterParams.assigneeUsers,
+    department_id_list: filterParams.departmentUuids,
+    tag_id_list: filterParams.tagIds,
+    dynamic_list_id_list: filterParams.dynamicListIds,
+    is_latest_only: filterParams.isLatestOnly || false,
+  });
+
   const exportSdses = async (
     selectedSdses: Sds[],
-    params: SdsFiltersAndIncludes,
-    is_selected_whole_sdses?: boolean
+    params: SdsFilters
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ): Promise<AxiosResponse<any, any>> => {
+  ): Promise<AxiosResponse<string, any>> => {
     if (!exportFileType.value) {
       // MEMO: 事前にvalidateExportSdsesを必ず呼ぶので実際は到達しない
       throw new Error('ファイル形式を指定してください');
     }
     const selectedSdsesUuid = selectedSdses.map((sds) => sds.uuid);
-    const is_whole_sdses = exportSdsesTarget.value === 'all' ? true : false;
 
     return await dispatchExportSdses(store, {
       companyId: readCompanyId(store),
       data: {
         ...params,
-        is_selected_whole_sdses,
-        is_whole_sdses: is_whole_sdses,
         export_type: exportSdsesType.value,
         file_format: exportFileType.value,
         export_format: exportSdsesFormat.value,
-        character_code: exportSdsesCharacterCode.value,
+        character_code:
+          exportFileType.value !== 'Excel'
+            ? exportSdsesCharacterCode.value
+            : undefined,
         sds_uuid_list:
           exportSdsesTarget.value === 'selected'
             ? selectedSdsesUuid
             : undefined,
-        status_id_list: [StatusId.SECOND_CHECK_DONE.value],
       },
     });
   };
@@ -123,6 +149,7 @@ export const useSdsesExport = () => {
     fetchCompanyExportOperations,
     resetExportSdsesForm,
     validateExportSdses,
+    convertFilterParamsToRequest,
     exportSdses,
   };
 };

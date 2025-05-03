@@ -71,7 +71,7 @@
             <td>
               {{
                 exportSetting.last_execute_at &&
-                formatToDateTime(exportSetting.last_execute_at, { zone: 'UTC' })
+                formatToDateTime(exportSetting.last_execute_at)
               }}
             </td>
             <td>
@@ -166,10 +166,11 @@ import {
   dispatchGetSendableCompanyUsers,
 } from '@/store/main/actionsMain';
 import { datePatterns, dayOfWeeks } from './constants';
+import { commitAddNotification } from '@/store/main/mutations';
 
 const m = defineMessages({
   disabledMessage:
-    '作成者が削除されたため、この定期エクスポートは無効化されています。',
+    '受信者に変更があったため、この定期エクスポートは無効化されています。',
 });
 
 defineProps({
@@ -301,15 +302,22 @@ const deleleExportSetting = async (
 const showUpdateModal = async (
   exportSetting: GetCompanyPeriodicExportSetting
 ) => {
-  isOpenUpdateModal.value = true;
-
-  const response: AxiosResponse<GetCompanyPeriodicExportSettingDetail> =
-    await dispatchGetCompanyPeriodicExportSettingDetail(store, {
-      companyId,
-      settingId: exportSetting.id,
+  try {
+    const response: AxiosResponse<GetCompanyPeriodicExportSettingDetail> =
+      await dispatchGetCompanyPeriodicExportSettingDetail(store, {
+        companyId,
+        settingId: exportSetting.id,
+      });
+    if (response?.data) {
+      editTarget.value = response.data;
+    }
+    isOpenUpdateModal.value = true;
+  } catch (e) {
+    console.error(e);
+    commitAddNotification(store, {
+      messageKey: sharedMessages.genericError,
+      color: 'error',
     });
-  if (response?.data) {
-    editTarget.value = response.data;
   }
 };
 
