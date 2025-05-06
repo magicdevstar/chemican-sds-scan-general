@@ -9,7 +9,7 @@ from app import crud, schemas
 from app.api import deps
 from app.background.add_dynamic_list import task_add_dynamic_list
 from app.constant.enum import PlanId, RoleId, UsedTokenType
-from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL, PASSWORD_PATTERN,
+from app.constant.regex import (COMPETITOR_LIST_DOMAIN_EMAIL, NOT_FREE_DOMAIN_EMAIL,
                                 PHONE_NUMBER_PATTERN, POSITION_PATTERN)
 from app.core.config import settings
 from app.core.security import generate_jwt_token, verify_jwt_token
@@ -94,6 +94,9 @@ class CreateCompanyWithUserBody(BaseModel):
     @field_validator("email")
     def email_validator(cls, value):
         regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
+        if not regex.match(value):
+            raise ValueError("invalid email")
+        regex = re.compile(COMPETITOR_LIST_DOMAIN_EMAIL)
         if not regex.match(value):
             raise ValueError("invalid email")
         return escape_html(value)
