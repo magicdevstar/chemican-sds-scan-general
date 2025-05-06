@@ -97,7 +97,7 @@ class CreateCompanyWithUserBody(BaseModel):
         if not regex.match(value):
             raise ValueError("invalid email")
         regex = re.compile(COMPETITOR_LIST_DOMAIN_EMAIL)
-        if not regex.match(value):
+        if regex.match(value):
             raise ValueError("invalid email")
         return escape_html(value)
 
