@@ -92,15 +92,23 @@
       @input="updatePhone(formatPhoneNumber($event, 'JP'))"
     />
 
-    <p class="mb-1 text-caption">{{ $t(sharedMessages.newsletterPreference) }}</p>
+    <p class="mb-1 text-caption">
+      {{ $t(sharedMessages.newsletterPreference) }}
+    </p>
     <v-radio-group
       class="mt-0 mb-2"
       row
       :value="isSubscribe ? 'subscribe' : 'unsubscribe'"
       @change="updateIsSubscribe"
     >
-      <v-radio :label="$t(sharedMessages.subscribe)" value="subscribe"></v-radio>
-      <v-radio :label="$t(sharedMessages.unsubscribe)" value="unsubscribe"></v-radio>
+      <v-radio
+        :label="$t(sharedMessages.subscribe)"
+        value="subscribe"
+      ></v-radio>
+      <v-radio
+        :label="$t(sharedMessages.unsubscribe)"
+        value="unsubscribe"
+      ></v-radio>
     </v-radio-group>
 
     <v-text-field

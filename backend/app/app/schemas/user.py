@@ -120,7 +120,7 @@ class UserCreate(UserRequest):
     uuid: str
     password: str
     company_id: str
-    is_subscribe: bool
+    is_subscribe: bool = True
     is_active: bool
 
 

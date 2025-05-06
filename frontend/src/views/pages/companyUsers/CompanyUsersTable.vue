@@ -9,7 +9,9 @@
           <th class="text-left">{{ $t(sharedMessages.position) }}</th>
           <th class="text-left">{{ $t(sharedMessages.phoneNumber) }}</th>
           <th class="text-left">{{ $t(sharedMessages.role) }}</th>
-          <th class="text-left">{{ $t(sharedMessages.analaysisResultEmail) }}</th>
+          <th class="text-left">
+            {{ $t(sharedMessages.analaysisResultEmail) }}
+          </th>
           <th class="text-left">{{ $t(sharedMessages.creationDate) }}</th>
           <th v-if="hasPermission(P.USER_READ_2FA_INFO)" class="text-left">
             {{ $t(sharedMessages.twoFactorAuthentication) }}
@@ -274,10 +276,13 @@ const showUserUpdateDialog = (user: User) => {
   targetUser.value = { ...user };
 };
 
-const formatDeliveryRequestStatus = (isAnlaysisEmailDeliveryRequested: boolean) => {
-  return isAnlaysisEmailDeliveryRequested ? $t(sharedMessages.subscribe) : $t(sharedMessages.unsubscribe);
+const formatDeliveryRequestStatus = (
+  isAnlaysisEmailDeliveryRequested: boolean
+) => {
+  return isAnlaysisEmailDeliveryRequested
+    ? $t(sharedMessages.subscribe)
+    : $t(sharedMessages.unsubscribe);
 };
-
 </script>
 
 <style scoped lang="scss">

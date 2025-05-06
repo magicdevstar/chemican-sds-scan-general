@@ -87,7 +87,7 @@
     />
 
     <v-text>{{ $t(sharedMessages.newsletterPreference) }}</v-text>
-    <v-radio-group row v-model="localUserForm.isSubscribe" class="ma-0">
+    <v-radio-group v-model="localUserForm.isSubscribe" row class="ma-0">
       <v-radio :label="$t(sharedMessages.subscribe)" :value="true" />
       <v-radio :label="$t(sharedMessages.unsubscribe)" :value="false" />
     </v-radio-group>
