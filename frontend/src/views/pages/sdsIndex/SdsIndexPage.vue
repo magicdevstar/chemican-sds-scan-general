@@ -30,6 +30,14 @@
             {{ $t(sharedMessages.filter) }}
           </v-btn>
 
+          <MyFilterSelector
+            :user-search-criteria-list="userSearchCriteriaList"
+            :active-my-filter="activeMyFilter"
+            @updated="handleSetMyFilter"
+            @deleted="handleSetMyFilter"
+            @applyMyFilter="handleApplyMyFilter"
+          />
+
           <v-spacer></v-spacer>
           <ExportSdses
             :operations="exportOperations"
@@ -52,6 +60,7 @@
           :current-filter-params="currentFilterParams"
           :reset-filters="resetFilters"
           @update="removeFilterParams"
+          @created:myFilter="handleSetMyFilter"
         />
 
         <SdsFilterForm
@@ -110,6 +119,7 @@
         :is-uploadable="isUploadable"
         :total-changed-number="totalChangedNumber"
         :upload-process-number="uploadProcessNumber"
+        :pdf-download-count="pdfDownloadCount"
         :fetch-sdses-process-string="fetchSdsesProcessString"
         :reset-selected-sdses="resetSelectedSdses"
         :is-selected-all-sdses="isSelectedAllSdses"
@@ -120,6 +130,7 @@
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
         @downloadCSV="doDownloadSelectedSdsesCSV"
+        @downloadPDF="doDownloadSelectedSdsesPDF"
         @csvFileValidate="csvFileValidate"
       />
 
@@ -142,6 +153,10 @@
 
       <CsvBulkUpdateProcessingDialog
         v-model="isVisibleCsvBulkUpdateProcessingDialog"
+      />
+
+      <PdfBulkDownloadProcessingDialog
+        v-model="isVisiblePdfBulkDownloadProcessingDialog"
       />
     </v-main>
     <SdsTableDrawer
@@ -206,7 +221,7 @@
 </template>
 
 <script lang="ts">
-import { readCompanyId } from '@/store/main/getters';
+import { readCompanyId, readUserProfile } from '@/store/main/getters';
 import { commitAddNotification } from '@/store/main/mutations';
 import { computed, defineComponent, onMounted, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
@@ -229,10 +244,12 @@ import {
   dispatchPostDynamicListResult,
   dispatchPutDynamicListResult,
   dispatchUpdateCompanySdses,
+  dispatchGetUserSearchCriteria,
 } from '@/store/main/actionsMain';
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
 import CsvValidationDialog from '@/views/dashboard/bottomSheet/CsvValidationDialog.vue';
 import CsvBulkUpdateProcessingDialog from '@/views/dashboard/bottomSheet/CsvBulkUpdateProcessingDialog.vue';
+import PdfBulkDownloadProcessingDialog from '@/views/dashboard/bottomSheet/PdfBulkDownloadProcessingDialog.vue';
 import CompanySdsTable from '@/views/dashboard/CompanySdsTable.vue';
 import DownloadProgress from '@/views/dashboard/DownloadProgress.vue';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
@@ -246,7 +263,10 @@ import {
 } from '@/composables/useSds';
 import ExportSdses from '@/views/pages/sdsIndex/ExportSdses.vue';
 import { Tag, TagResponse } from '@/interfaces/model/general/tag';
-import { UpdateCompanySdsesRequestBody } from '@/interfaces/api/general/company';
+import {
+  UpdateCompanySdsesRequestBody,
+  UserSearchCriteria,
+} from '@/interfaces/api/general/company';
 import { useSelectedItemsComposable } from '@/composables/useSelectedItems';
 import { useUserComposable } from '@/composables/useUser';
 import { useDepartmentComposable } from '@/composables/useDepartment';
@@ -279,6 +299,8 @@ import {
 } from '@/utils/csvValidation';
 import { isValidDateFormat } from '@/utils/datetime';
 import { departmentNamePattern } from '@/lib/regex';
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
+import MyFilterSelector from '@/views/pages/sdsIndex/MyFilterSelector.vue';
 
 const locale = computed(() => readUserLocale(store));
 
@@ -338,6 +360,7 @@ export default defineComponent({
     SdsBottomSheet,
     CsvValidationDialog,
     CsvBulkUpdateProcessingDialog,
+    PdfBulkDownloadProcessingDialog,
     CompanySdsTable,
     SdsTableDrawer,
     SdsSearchForm,
@@ -345,6 +368,7 @@ export default defineComponent({
     SdsCurrentFilter,
     DownloadProgress,
     ExportSdses,
+    MyFilterSelector,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
@@ -384,6 +408,7 @@ export default defineComponent({
 
     const isVisibleCSVValidationDialog = ref<boolean>(false);
     const isVisibleCsvBulkUpdateProcessingDialog = ref<boolean>(false);
+    const isVisiblePdfBulkDownloadProcessingDialog = ref<boolean>(false);
     const totalChangedNumber = ref<number>(0);
     const uploadProcessNumber = ref<number>(0);
     const fetchSdsesProcessString = ref<string>('');
@@ -409,12 +434,16 @@ export default defineComponent({
       assignedUser: [],
     });
 
+    const userSearchCriteriaList = ref<UserSearchCriteria[]>([]);
+    const activeMyFilter = ref<UserSearchCriteria>();
+
     const {
       sds,
       sdses,
       total,
       pdfBlob,
       wholeSds,
+      pdfDownloadCount,
       fetchCompanySds,
       fetchCompanySdses,
       fetchSdsPdf,
@@ -424,6 +453,8 @@ export default defineComponent({
       deleteCompanySdses,
       downloadSelectedSdsesCSV,
       uploadSelectedSdsesCSV,
+      fetchDownloadPdfCount,
+      downloadSelectedSdsesPDF,
     } = useSdsComposable();
     const { users, getCompanyUsers } = useUserComposable();
     const { getCompanyDepartments, companyDepartments } =
@@ -454,7 +485,10 @@ export default defineComponent({
       dynamicListOptions,
       tagOptions,
       hasFilterParams,
+      applyFromMyFilter,
     } = useSdsFilter(users, tags, companyDepartments, dynamicLists);
+    const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
+      useCompanyFeatureComposable();
 
     const { downloadExportSdses } = useDownloadExportSdses();
     const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
@@ -1593,6 +1627,30 @@ export default defineComponent({
       isDisableSdsBulkCsvDialog.value = false;
     };
 
+    const doDownloadSelectedSdsesPDF = async (): Promise<void> => {
+      try {
+        const res = await downloadSelectedSdsesPDF({
+          companyId: store.state.main.company.uuid,
+          data: {
+            ...convertFilterParamsToRequest(currentFilterParams.value),
+            sds_uuid_list: isSelectedWholeSdses.value
+              ? []
+              : selectedSdses.value.map((sds) => sds.uuid),
+            is_selected_whole_sdses: isSelectedWholeSdses.value,
+            keyword_list: keywordList.value,
+          },
+        });
+        if (res.message === 'success') {
+          isVisiblePdfBulkDownloadProcessingDialog.value = true;
+        }
+      } catch (error) {
+        console.log(error);
+      } finally {
+        isLoading.value = false;
+        fetchDownloadPdfCount({ companyId: readCompanyId(store) });
+      }
+    };
+
     const resetStatuses = () => {
       resetSelectedSdses();
       resetPagenation();
@@ -1639,10 +1697,14 @@ export default defineComponent({
             keyword_list: keywordList.value,
           },
         }),
+        fetchDownloadPdfCount({ companyId: readCompanyId(store) }),
       ]);
     };
 
-    const applyFilterParams = async () => {
+    const applyFilterParams = async (resetMyFilter = true) => {
+      if (resetMyFilter) {
+        activeMyFilter.value = undefined;
+      }
       applyFormFilterParams();
       resetStatuses();
       isSdsFilterOpen.value = false;
@@ -1702,6 +1764,9 @@ export default defineComponent({
         await getCompanyUsers();
         await getCompanyTag();
         await fetchCompanyExportOperations(readCompanyId(store));
+        if (isFeatureActive(COMPANY_FEATURES.MANAGE_SEARCH_CRITERIA)) {
+          await fetchUserSearchCriteriaList();
+        }
 
         const uuid = router.currentRoute.query.uuid;
         if (uuid && typeof uuid === 'string') {
@@ -1713,6 +1778,28 @@ export default defineComponent({
         isLoading.value = false;
       }
     });
+
+    const fetchUserSearchCriteriaList = async () => {
+      const response = await dispatchGetUserSearchCriteria(store, {
+        companyId: readCompanyId(store),
+        userId: readUserProfile(store).uuid,
+      });
+      if (response?.data) {
+        userSearchCriteriaList.value = response.data;
+      }
+    };
+
+    const handleApplyMyFilter = (criteria: UserSearchCriteria) => {
+      activeMyFilter.value = criteria;
+      applyFromMyFilter(criteria);
+      applyFilterParams(false);
+    };
+
+    const handleSetMyFilter = async (criteria?: UserSearchCriteria) => {
+      // undefined is passed by delete action
+      activeMyFilter.value = criteria;
+      await fetchUserSearchCriteriaList();
+    };
 
     return {
       resetFilters,
@@ -1746,6 +1833,7 @@ export default defineComponent({
       isSelectedAllSdses,
       isSelectedIndeterminateSdses,
       isSelectedWholeSdses,
+      pdfDownloadCount,
       toggleSelectedSds,
       toggleAllSelectedSdses,
       toggleWholeSelectedSdses,
@@ -1757,6 +1845,7 @@ export default defineComponent({
       showSdsDetailView,
       isVisibleCSVValidationDialog,
       isVisibleCsvBulkUpdateProcessingDialog,
+      isVisiblePdfBulkDownloadProcessingDialog,
       totalChangedNumber,
       uploadProcessNumber,
       fetchSdsesProcessString,
@@ -1803,6 +1892,7 @@ export default defineComponent({
       toggleSdsFilter,
       isChange,
       updateSelectedSdses,
+      doDownloadSelectedSdsesPDF,
       closeBulkCsvUploadForm,
       doDownloadSelectedSdsesCSV,
       doUploadSelectedSdsesCSV,
@@ -1819,6 +1909,14 @@ export default defineComponent({
       sharedMessages,
       m,
       users,
+      isFeatureActive,
+      COMPANY_FEATURES,
+      generateInactiveMessage,
+      userSearchCriteriaList,
+      fetchUserSearchCriteriaList,
+      handleApplyMyFilter,
+      activeMyFilter,
+      handleSetMyFilter,
     };
   },
 });

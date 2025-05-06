@@ -51,6 +51,18 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .all()
         )
 
+    def get_active_company_users(self, db: Session, *, company_id: str) -> List[User]:
+        return (
+            db.query(User)
+            .options(joinedload(User.role).joinedload(MRole.permissions))
+            .order_by(desc(User.created_at))
+            .filter(User.company_id == company_id)
+            .filter(User.is_active == True)
+            .filter(User.deleted_at.is_(None))
+            .filter(User.created_at.isnot(None))
+            .all()
+        )
+
     def get_company_users_by_emails(self, db: Session, *, company_id: str, emails: List[str]) -> List[User]:
         return (
             db.query(User)
@@ -58,6 +70,18 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .filter(User.company_id == company_id)
             .filter(User.deleted_at.is_(None))
             .filter(User.email.in_(emails))
+            .all()
+        )
+
+    def get_company_users_by_user_ids(
+        self, db: Session, *, company_id: str, user_ids: List[str]
+    ) -> List[User]:
+        return (
+            db.query(User)
+            .options(joinedload(User.role).joinedload(MRole.permissions))
+            .filter(User.company_id == company_id)
+            .filter(User.uuid.in_(user_ids))
+            .filter(User.deleted_at.is_(None))
             .all()
         )
 

@@ -8,11 +8,14 @@ import {
   UpdateCompanySdsesRequestBody,
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestQuery,
-  GetCompanySdsesAsExcelRequestQuery,
+  ExportCompanySdsesRequest,
   GetCompanySdsesCountRequestQuery,
   DownloadCompanySdsesCSVRequestQuery,
+  DownloadCompanySdsesPDFRequestQuery,
   UploadCompanySdsesCSVRequestBody,
   CreateAttachmentRequestUnit,
+  CreateCompanyPeriodicExportSettingRequest,
+  UpdateCompanyPeriodicExportSettingRequest,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -57,6 +60,12 @@ import {
   actionSuspendDynamicLists,
 } from '@/store/main/actions/actionDynamicList';
 import { actionSignUp } from '@/store/main/actions/actionSignUp';
+import {
+  actionCreateUserSearchCriteria,
+  actionDeleteUserSearchCriteria,
+  actionGetUserSearchCriteria,
+  actionUpdateUserSearchCriteria,
+} from '@/store/main/actions/actionUserSearchCriteria';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
 import axios, { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
@@ -131,6 +140,7 @@ const m = defineMessages({
     'アカウント登録完了URLの期限が切れております。再度登録手続きを行ってください。',
   saving: '保存中',
   resettingPassword: 'パスワードをリセットしています',
+  pdfDownloadSuccess: '選択されたSDSのダウンロードのリクエストを受け付けました',
 });
 
 export type MainContext = ActionContext<MainState, State>;
@@ -380,6 +390,11 @@ export const actionsMain = {
   actionGetCompanyUserCsv,
   actionPostCompanyUserCsv,
 
+  actionGetUserSearchCriteria,
+  actionCreateUserSearchCriteria,
+  actionUpdateUserSearchCriteria,
+  actionDeleteUserSearchCriteria,
+
   async actionGetCurrentUser(context: MainContext) {
     try {
       const response = await generalApi.getMe(context.state.token);
@@ -627,6 +642,14 @@ export const actionsMain = {
         });
         break;
       }
+      case 402: {
+        commitAddNotification(context, {
+          messageKey: errorDetail?.detail ?? '',
+          messageValues: { details: errorDetail?.detail ?? '' },
+          color: 'error',
+        });
+        break;
+      }
       case 404: {
         commitAddNotification(context, {
           messageKey: m.resourceNotFound,
@@ -654,6 +677,14 @@ export const actionsMain = {
       case 415: {
         commitAddNotification(context, {
           messageKey: m.invalidFileFormat,
+          messageValues: { details: errorDetail?.detail ?? '' },
+          color: 'error',
+        });
+        break;
+      }
+      case 422: {
+        commitAddNotification(context, {
+          messageKey: m.errorUpdatingData,
           messageValues: { details: errorDetail?.detail ?? '' },
           color: 'error',
         });
@@ -904,6 +935,124 @@ export const actionsMain = {
     }
   },
 
+  async actionGetSendableCompanyUsers(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }
+  ) {
+    try {
+      const response = await generalApi.getSendableCompanyUsers(
+        context.state.token,
+        payload.companyId
+      );
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      throw axiosError;
+    }
+  },
+
+  async actionGetCompanyPeriodicExportSettings(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }
+  ) {
+    try {
+      const response = await generalApi.getCompanyPeriodicExportSettings(
+        context.state.token,
+        payload.companyId
+      );
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      throw axiosError;
+    }
+  },
+
+  async actionGetCompanyPeriodicExportSettingDetail(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      settingId: number;
+    }
+  ) {
+    try {
+      const response = await generalApi.getCompanyPeriodicExportSettingDetail(
+        context.state.token,
+        payload.companyId,
+        payload.settingId
+      );
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      throw axiosError;
+    }
+  },
+
+  async actionCreateCompanyPeriodicExportSetting(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      body: CreateCompanyPeriodicExportSettingRequest;
+    }
+  ) {
+    try {
+      const response = await generalApi.createCompanyPeriodicExportSetting(
+        context.state.token,
+        payload.companyId,
+        payload.body
+      );
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      throw axiosError;
+    }
+  },
+
+  async actionUpdateCompanyPeriodicExportSetting(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      settingId: number;
+      body: UpdateCompanyPeriodicExportSettingRequest;
+    }
+  ) {
+    try {
+      const response = await generalApi.updateCompanyPeriodicExportSetting(
+        context.state.token,
+        payload.companyId,
+        payload.settingId,
+        payload.body
+      );
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      throw axiosError;
+    }
+  },
+
+  async actionDeleteCompanyPeriodicExportSetting(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      settingId: number;
+    }
+  ) {
+    try {
+      const response = await generalApi.deleteCompanyPeriodicExportSetting(
+        context.state.token,
+        payload.companyId,
+        payload.settingId
+      );
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError;
+      throw axiosError;
+    }
+  },
+
   async actionGetCompanySds(
     context: MainContext,
     payload: {
@@ -977,7 +1126,7 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
-      data: GetCompanySdsesAsExcelRequestQuery;
+      data: ExportCompanySdsesRequest;
     }
   ) {
     try {
@@ -995,14 +1144,33 @@ export const actionsMain = {
       } else {
         const { detail, denied_sds_list: deniedSdsList } = axiosError.response
           .data as ApiErrorResponse;
-        commitAddNotification(context, {
-          messageKey: m.pleaseCheck,
-          messageValues: {
-            detail: detail ?? '',
-            issues: (deniedSdsList ?? []).map((s) => s.name).join(', '),
-          },
-          color: 'error',
-        });
+        if (detail && deniedSdsList) {
+          commitAddNotification(context, {
+            messageKey: m.pleaseCheck,
+            messageValues: {
+              detail: detail ?? '',
+              issues: (deniedSdsList ?? []).map((s) => s.name).join(', '),
+            },
+            color: 'error',
+          });
+        } else if (detail) {
+          commitAddNotification(context, {
+            messageKey: m.errorUpdatingData,
+            messageValues: { details: detail },
+            color: 'error',
+          });
+        } else {
+          const errorData = (error as AxiosError).response?.data;
+          const errorMessage =
+            typeof errorData === 'string'
+              ? errorData
+              : (error as AxiosError).message;
+          commitAddNotification(context, {
+            messageKey: m.unknownError,
+            messageValues: { details: errorMessage },
+            color: 'error',
+          });
+        }
       }
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
@@ -1223,17 +1391,83 @@ export const actionsMain = {
       } else {
         const { detail, denied_sds_list: deniedSdsList } = axiosError.response
           .data as ApiErrorResponse;
-        commitAddNotification(context, {
-          messageKey: m.pleaseCheck,
-          messageValues: {
-            detail: detail ?? '',
-            issues: (deniedSdsList ?? []) // Fallback to an empty array
-              .map((s) => s.name)
-              .join(', '),
-          },
-          color: 'error',
-        });
+        if (detail) {
+          commitAddNotification(context, {
+            messageKey: m.pleaseCheck,
+            messageValues: {
+              detail: detail ?? '',
+              issues: (deniedSdsList ?? []) // Fallback to an empty array
+                .map((s) => s.name)
+                .join(', '),
+            },
+            color: 'error',
+          });
+        } else {
+          const errorData = (error as AxiosError).response?.data;
+          const errorMessage =
+            typeof errorData === 'string'
+              ? errorData
+              : (error as AxiosError).message;
+          commitAddNotification(context, {
+            messageKey: m.unknownError,
+            messageValues: { details: errorMessage },
+            color: 'error',
+          });
+        }
       }
+      if (axiosError?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw axiosError;
+    }
+  },
+
+  async actionPdfDownloadCount(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }
+  ) {
+    try {
+      const { companyId } = payload;
+      const response = await generalApi.downloadPdfCount(
+        context.state.token,
+        companyId
+      );
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError<ApiErrorResponse>;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw axiosError;
+    }
+  },
+
+  async actionDownloadCompanySdsesPDF(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      data: DownloadCompanySdsesPDFRequestQuery;
+    }
+  ) {
+    try {
+      const { companyId, data } = payload;
+      const response = await generalApi.downloadCompanySdsesPDF(
+        context.state.token,
+        companyId,
+        data
+      );
+      commitAddNotification(context, {
+        messageKey: m.pdfDownloadSuccess,
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      const axiosError = error as AxiosError<ApiErrorResponse>;
+      await dispatchCheckApiError(context, axiosError);
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
@@ -1703,6 +1937,12 @@ export const dispatchUploadCompanySdsesCSV = dispatch(
 export const dispatchDownloadCompanySdsesCSV = dispatch(
   actionsMain.actionDownloadCompanySdsesCSV
 );
+export const dispatchGetPdfDownloadCount = dispatch(
+  actionsMain.actionPdfDownloadCount
+);
+export const dispatchDownloadCompanySdsesPDF = dispatch(
+  actionsMain.actionDownloadCompanySdsesPDF
+);
 export const dispatchUpdateReconfirmationSds = dispatch(
   actionsMain.actionUpdateReconfirmationSds
 );
@@ -1714,6 +1954,24 @@ export const dispatchCreateCompanyWhitelistIp = dispatch(
 );
 export const dispatchDeleteCompanyWhitelistIp = dispatch(
   actionsMain.actionDeleteCompanyWhitelistIp
+);
+export const dispatchGetSendableCompanyUsers = dispatch(
+  actionsMain.actionGetSendableCompanyUsers
+);
+export const dispatchGetCompanyPeriodicExportSettings = dispatch(
+  actionsMain.actionGetCompanyPeriodicExportSettings
+);
+export const dispatchGetCompanyPeriodicExportSettingDetail = dispatch(
+  actionsMain.actionGetCompanyPeriodicExportSettingDetail
+);
+export const dispatchCreateCompanyPeriodicExportSetting = dispatch(
+  actionsMain.actionCreateCompanyPeriodicExportSetting
+);
+export const dispatchUpdateCompanyPeriodicExportSetting = dispatch(
+  actionsMain.actionUpdateCompanyPeriodicExportSetting
+);
+export const dispatchDeleteCompanyPeriodicExportSetting = dispatch(
+  actionsMain.actionDeleteCompanyPeriodicExportSetting
 );
 export const dispatchGetGcsSignedUrl = dispatch(
   actionsMain.actionGetGcsSignedUrl
@@ -1786,4 +2044,17 @@ export const dispatchDeleteCompanyTag = dispatch(
 
 export const dispatchUpdateCompanyTag = dispatch(
   actionsMain.actionUpdateCompanyTag
+);
+
+export const dispatchGetUserSearchCriteria = dispatch(
+  actionsMain.actionGetUserSearchCriteria
+);
+export const dispatchCreateUserSearchCriteria = dispatch(
+  actionsMain.actionCreateUserSearchCriteria
+);
+export const dispatchUpdateUserSearchCriteria = dispatch(
+  actionsMain.actionUpdateUserSearchCriteria
+);
+export const dispatchDeleteUserSearchCriteria = dispatch(
+  actionsMain.actionDeleteUserSearchCriteria
 );
