@@ -351,17 +351,17 @@ def test_signup_validation_error(
 @pytest.mark.parametrize(
     ["email"],
     [
-        pytest.param("nagase.co.jp", id="Domain is nagase.co.jp"),
-        pytest.param("i-emori.co.jp", id="Domain is i-emori.co.jp"),
-        pytest.param("jcdb.co.jp", id="Domain is jcdb.co.jp"),
-        pytest.param("sotas.co.jp", id="Domain is sotas.co.jp"),
-        pytest.param("dynagon.jp", id="Domain is dynagon.jp"),
-        pytest.param("technohill.co.jp", id="Domain is technohill.co.jp"),
-        pytest.param("smartsds.jp", id="Domain is smartsds.jp"),
-        pytest.param("ttsystems.com", id="Domain is ttsystems.com"),
-        pytest.param("cbc.co.jp", id="Domain is cbc.co.jp"),
-        pytest.param("hearts-soul.co.jp", id="Domain is hearts-soul.co.jp"),
-        pytest.param("iboughs.com", id="Domain is iboughs.com"),
+        pytest.param("example@nagase.co.jp", id="Domain is nagase.co.jp"),
+        pytest.param("example@i-emori.co.jp", id="Domain is i-emori.co.jp"),
+        pytest.param("example@jcdb.co.jp", id="Domain is jcdb.co.jp"),
+        pytest.param("example@sotas.co.jp", id="Domain is sotas.co.jp"),
+        pytest.param("example@dynagon.jp", id="Domain is dynagon.jp"),
+        pytest.param("example@technohill.co.jp", id="Domain is technohill.co.jp"),
+        pytest.param("example@smartsds.jp", id="Domain is smartsds.jp"),
+        pytest.param("example@ttsystems.com", id="Domain is ttsystems.com"),
+        pytest.param("example@cbc.co.jp", id="Domain is cbc.co.jp"),
+        pytest.param("example@hearts-soul.co.jp", id="Domain is hearts-soul.co.jp"),
+        pytest.param("example@iboughs.com", id="Domain is iboughs.com"),
     ],
 )
 def test_signup_validation_error_blocked_email_domain(
