@@ -111,7 +111,7 @@ function setupSdsUploadMocks() {
     'GET',
     'http://localhost:8000/api/v1/companies/*/sds/*/pdf',
     {
-      fixture: 'files/hash_copy_test_init.pdf',
+      fixture: 'files/hash_copy_test_confirm.pdf',
     }
   ).as('pdfRequest');
 }
