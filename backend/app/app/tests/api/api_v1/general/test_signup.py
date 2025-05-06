@@ -1,4 +1,3 @@
-import re
 from datetime import datetime, timedelta
 
 import pytest
@@ -8,17 +7,16 @@ from sqlalchemy.orm import Session
 from unittest.mock import patch
 
 from app import crud
-from app.constant.enum import RoleId, UsedTokenType
+from app.constant.enum import UsedTokenType
 from app.core.config import settings
 from app.core.security import generate_jwt_token
-from app.tests.constant.regex import pattern_uuid
 from app.tests.constant.seed import (
     customer_company_user_department,
     customer_company_user_phone,
     customer_company_user_position,
     customer_company_user_recaptcha_token,
 )
-from app.tests.utils.utils import random_email, random_lower_string
+from app.tests.utils.utils import random_email
 
 
 def test_signup_success(
@@ -345,6 +343,44 @@ def test_signup_validation_error(
         "phone": phone,
         "position": position,
         "department": department_name,
+    }
+    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
+    assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+
+
+@pytest.mark.parametrize(
+    ["email"],
+    [
+        pytest.param("nagase.co.jp", id="Domain is nagase.co.jp"),
+        pytest.param("i-emori.co.jp", id="Domain is i-emori.co.jp"),
+        pytest.param("jcdb.co.jp", id="Domain is jcdb.co.jp"),
+        pytest.param("sotas.co.jp", id="Domain is sotas.co.jp"),
+        pytest.param("dynagon.jp", id="Domain is dynagon.jp"),
+        pytest.param("technohill.co.jp", id="Domain is technohill.co.jp"),
+        pytest.param("smartsds.jp", id="Domain is smartsds.jp"),
+        pytest.param("ttsystems.com", id="Domain is ttsystems.com"),
+        pytest.param("cbc.co.jp", id="Domain is cbc.co.jp"),
+        pytest.param("hearts-soul.co.jp", id="Domain is hearts-soul.co.jp"),
+        pytest.param("iboughs.com", id="Domain is iboughs.com"),
+    ],
+)
+def test_signup_validation_error_blocked_email_domain(
+    client: TestClient,
+    teardown_before_test,
+    db: Session,
+    teardown,
+    email,
+):
+    data = {
+        "first_name": "first_name",
+        "last_name": "last_name",
+        "middle_name": "middle_name",
+        "email": email,
+        "password": "11AAaa!!",
+        "company_name": "company_name",
+        "phone": "+819012345678",
+        "position": "position",
+        "department": "department",
     }
     r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
     assert r.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
