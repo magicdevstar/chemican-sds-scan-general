@@ -244,12 +244,43 @@
             </v-chip>
           </div>
         </div>
-
-        <v-spacer></v-spacer>
-
-        <v-btn text class="text-decoration-underline" @click="resetFilters">
+      </div>
+      <div class="mt-2">
+        <v-btn class="mr-2 clear-button" outlined @click="resetFilters">
+          <v-icon>mdi-minus</v-icon>
           {{ $t(sharedMessages.clearFilters) }}
         </v-btn>
+        <v-btn
+          v-if="isFeatureActive(COMPANY_FEATURES.MANAGE_SEARCH_CRITERIA)"
+          outlined
+          color="primary"
+          @click="showSaveMyFilterDialog = true"
+        >
+          <v-icon>mdi-plus</v-icon>
+          {{ $t(m.saveToMyFilter) }}
+        </v-btn>
+        <v-tooltip v-else bottom>
+          <template #activator="tooltipActivator">
+            <v-btn
+              outlined
+              color="primary"
+              class="button-disabled"
+              :ripple="false"
+              v-bind="{ ...tooltipActivator.attrs }"
+              v-on="{ ...tooltipActivator.on }"
+            >
+              <v-icon>mdi-plus</v-icon>
+              {{ $t(m.saveToMyFilter) }}
+            </v-btn>
+          </template>
+          <div class="text-pre-line">
+            {{ generateInactiveMessage($t(sharedMessages.myFilter)) }}
+          </div>
+        </v-tooltip>
+        <SaveMyFilterDialog
+          v-model="showSaveMyFilterDialog"
+          @created="(value) => emits('created:myFilter', value)"
+        />
       </div>
     </div>
   </div>
@@ -259,18 +290,22 @@
 import StateChip from '@/components/StateChip.vue';
 import TagChip from '@/components/TagChip.vue';
 import TextTruncatedChip from '@/components/TextTruncatedChip.vue';
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import {
   SdsesFilterParams,
   SdsesFilterParamsKeys,
   SdsesFilterParamsValue,
   UseSdsFilter,
 } from '@/composables/useSdsFilter';
+import { UserSearchCriteria } from '@/interfaces/api/general/company';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { Department } from '@/interfaces/model/general/department';
 import { Tag } from '@/interfaces/model/general/tag';
 import { User } from '@/interfaces/vuex/user';
+import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
-import { UnwrapRef } from 'vue';
+import SaveMyFilterDialog from '@/views/pages/sdsIndex/SaveMyFilterDialog.vue';
+import { ref, UnwrapRef } from 'vue';
 
 const props = defineProps<{
   companyUsers: User[];
@@ -288,7 +323,16 @@ const emits = defineEmits<{
     key: SdsesFilterParamsKeys,
     value: SdsesFilterParamsValue
   ): void;
+  (e: 'created:myFilter', value: UserSearchCriteria): void;
 }>();
+
+const showSaveMyFilterDialog = ref(false);
+const m = defineMessages({
+  saveToMyFilter: 'マイフィルターに保存する',
+});
+
+const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
+  useCompanyFeatureComposable();
 
 const handleDeleteFilterFromArrayParam = (
   key: SdsesFilterParamsKeys,
@@ -339,5 +383,17 @@ const getDynamicListName = (dynamicListId: number) =>
 }
 .item-gap {
   gap: 4px;
+}
+.button-disabled {
+  cursor: default;
+  pointer-events: auto;
+  color: rgba(0, 0, 0, 0.26) !important;
+}
+.clear-button {
+  border-color: #bdbdbd;
+  color: rgba(0, 0, 0, 0.6);
+  i {
+    color: rgba(0, 0, 0, 0.6) !important;
+  }
 }
 </style>

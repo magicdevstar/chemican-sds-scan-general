@@ -198,10 +198,16 @@ class CompanyFeatureId(Enum):
     MANAGE_IP_ADDRESS = "MANAGE_IP_ADDRESS"
     MANAGE_USER_PERMISSION = "MANAGE_USER_PERMISSION"
     CREATE_CHECKLIST = "CREATE_CHECKLIST"
+    MANAGE_SEARCH_CRITERIA = "MANAGE_SEARCH_CRITERIA"
 
     @classmethod
     def get_values(self) -> List[str]:
-        return [self.MANAGE_IP_ADDRESS.value, self.MANAGE_USER_PERMISSION.value, self.CREATE_CHECKLIST.value]
+        return [
+            self.MANAGE_IP_ADDRESS.value,
+            self.MANAGE_USER_PERMISSION.value,
+            self.CREATE_CHECKLIST.value,
+            self.MANAGE_SEARCH_CRITERIA.value,
+        ]
 
 
 class RoleId(IntEnum):

@@ -384,12 +384,13 @@ describe('Smoke Tests', () => {
 
     // Verify key elements on SDS List page
     cy.findByTextContent(/SDS一覧/).should('be.visible');
-    cy.findByRole('button', { name: /フィルター/ }).should('be.visible');
+    cy.findByRole('button', { name: 'フィルター' }).should('be.visible');
+    cy.findByRole('button', { name: 'マイフィルター' }).should('be.visible');
     cy.findByRole('button', { name: /エクスポート/ }).should('be.visible');
     cy.findByRole('button', { name: /検索する/ }).should('be.visible');
     cy.findByLabelText(/検索できます/).should('be.exist');
 
-    cy.findByRole('button', { name: /フィルター/ }).click();
+    cy.findByRole('button', { name: 'フィルター' }).click();
     cy.get('div[data-cy="filter-pane"]')
       .should('be.visible')
       .within(() => {
