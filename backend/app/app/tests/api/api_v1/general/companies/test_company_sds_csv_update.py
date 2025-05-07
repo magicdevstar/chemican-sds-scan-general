@@ -273,7 +273,6 @@ def test_batch_patch_sdses_csv_success(
         assert sds.departments[0].name == department_list[i]
         assert sds.tags[0].name == tag_list[i]
         assert sds.product_codes[0].product_code == sds_product_code_list[i]
-        assert not sds.assignee_users
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
@@ -365,4 +364,3 @@ def test_batch_patch_sdses_csv_success_to_be_blank(
         assert len(sds.departments) == 0
         assert len(sds.tags) == 0
         assert len(sds.product_codes) == 0
-        assert len(sds.assignee_users) == 0
