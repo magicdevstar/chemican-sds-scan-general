@@ -406,9 +406,9 @@ const m = defineMessages({
   confirmFilesToUpload: '下記ファイルをアップロードしてよろしいですか？',
   totalFiles: '全{count}件',
   departmentRestrictionNotice:
-    'SDSに登録できるのは、自分が所属している部署のみです。',
+    'SDSに登録できるのは、自分が所属している部署のみです。管理者権限をお持ちの方は、自分の所属部署以外の部署も含め、すべての部署を選択できます。',
   departmentSelectionGuide:
-    '登録したい部署が選択できない場合は、ユーザーページから、自分が所属している部署を追加してください。',
+    '編集者権限をお持ちの方は、自分が所属している部署のみ選択できます。登録したい部署が選択できない場合は、ユーザーページから自分の所属部署を追加してください。',
   register: '登録',
   uploadingFiles: '{uploaded} / {total}件のファイルアップロード中',
   errorCheckFiles: '（エラー）ファイルをご確認ください',
