@@ -68,13 +68,7 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
             SdsSection14.deleted_at.is_(None)
         ).first()
         sds.sds_section14 = sds_section14
-        
-        # Load product codes
-        product_codes = db.query(SdsProductCode).filter(
-            SdsProductCode.sds_id == sds_id
-        ).all()
-        sds.product_codes = product_codes
-        
+               
         # Load SDS products
         sds_products = db.query(SdsProduct).filter(
             SdsProduct.sds_id == sds_id,
@@ -1121,39 +1115,6 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
                 if cas_numbers_to_add:
                     db.add_all(cas_numbers_to_add)
                     db.flush()
-                
-    def copy_product_codes(
-        self, 
-        db: Session, 
-        target_sds: Sds, 
-        source_sds: Sds
-    ) -> None:
-        """
-        Copy product codes from source SDS to target SDS.
-        
-        Args:
-            db: Database session
-            target_sds: Destination SDS object
-            source_sds: Source SDS object with loaded relationships
-        """
-        if not source_sds:
-            return
-            
-        if not hasattr(source_sds, "product_codes") or not source_sds.product_codes:
-            return
-            
-        product_codes_to_add = [
-            SdsProductCode(
-                uuid=str(uuid.uuid4()),
-                sds_id=target_sds.uuid,
-                product_code=getattr(product_code, "product_code", "")
-            )
-            for product_code in source_sds.product_codes
-        ]
-        
-        if product_codes_to_add:
-            db.add_all(product_codes_to_add)
-            db.flush()
             
     def copy_sds_type_data(
         self, 
@@ -1206,7 +1167,6 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
         copy_section9_data=True,
         copy_section14_data=True,
         copy_section15_data=True,
-        copy_product_codes=True,
         copy_sds_type_data=True,
         copy_sds_published_at = True,
         copy_sds_revised_at = True,
@@ -1232,7 +1192,6 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
             copy_section9_data (bool): Whether to copy section 9 data
             copy_section14_data (bool): Whether to copy section 14 data
             copy_section15_data (bool): Whether to copy section 15 data
-            copy_product_codes (bool): Whether to copy product codes
             copy_sds_type_data (bool): Whether to copy SDS type data
             set_sds_section_updated_by_ai (bool): Whether to set sds_section_updated_by_ai
         """
@@ -1287,12 +1246,6 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
             db.query(SdsSection14).filter(SdsSection14.sds_id == target_sds.uuid).delete()
             db.flush()
             self.copy_section14_data(db, target_sds, source_sds)
-        
-        if copy_product_codes:
-            # Remove existing product codes
-            db.query(SdsProductCode).filter(SdsProductCode.sds_id == target_sds.uuid).delete()
-            db.flush()
-            self.copy_product_codes(db, target_sds, source_sds)
         
         if copy_sds_type_data:
             # Remove existing SDS type data

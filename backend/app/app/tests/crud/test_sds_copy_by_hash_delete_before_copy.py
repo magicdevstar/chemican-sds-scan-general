@@ -88,28 +88,6 @@ def test_deep_copy_deletes_existing_data(db: Session, client: TestClient):
     )
     db.add(target_product1)
 
-    # Add source product codes
-    source_product_code1 = SdsProductCode(
-        uuid=str(uuid.uuid4()),
-        sds_id=source_sds_uuid,
-        product_code="SRC-CODE-1"
-    )
-    source_product_code2 = SdsProductCode(
-        uuid=str(uuid.uuid4()),
-        sds_id=source_sds_uuid,
-        product_code="SRC-CODE-2"
-    )
-    db.add(source_product_code1)
-    db.add(source_product_code2)
-
-    # Add target product codes (these should be deleted during copy)
-    target_product_code1 = SdsProductCode(
-        uuid=str(uuid.uuid4()),
-        sds_id=target_sds_uuid,
-        product_code="TGT-INITIAL-CODE"
-    )
-    db.add(target_product_code1)
-
     # Add source section8 data
     source_section8 = SdsSection8(
         sds_id=source_sds_uuid,
@@ -207,7 +185,6 @@ def test_deep_copy_deletes_existing_data(db: Session, client: TestClient):
         copy_products=True,
         copy_section8_base=True,
         copy_section14_data=True,
-        copy_product_codes=True,
         copy_sds_type_data=True
     )
     db.commit()
@@ -220,14 +197,6 @@ def test_deep_copy_deletes_existing_data(db: Session, client: TestClient):
     assert "Source Product 1" in target_product_names
     assert "Source Product 2" in target_product_names
     assert "Initial Target Product 1" not in target_product_names  # Should be deleted
-
-    # Verify product codes were replaced, not added to
-    target_product_codes_after = db.query(SdsProductCode).filter(SdsProductCode.sds_id == target_sds_uuid).all()
-    assert len(target_product_codes_after) == 2  # Should match source count, not be 3 (1 existing + 2 new)
-    target_product_code_values = [pc.product_code for pc in target_product_codes_after]
-    assert "SRC-CODE-1" in target_product_code_values
-    assert "SRC-CODE-2" in target_product_code_values
-    assert "TGT-INITIAL-CODE" not in target_product_code_values  # Should be deleted
 
     # Verify section8 data was replaced
     target_section8_after = db.query(SdsSection8).filter(SdsSection8.sds_id == target_sds_uuid, SdsSection8.deleted_at.is_(None)).first()

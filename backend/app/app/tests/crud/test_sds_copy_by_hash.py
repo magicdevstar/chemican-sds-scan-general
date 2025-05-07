@@ -434,12 +434,9 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
     db.flush()
     db.commit()
 
-    # Assert SdsProductCode
-    product_code_src = db.query(models.SdsProductCode).filter(models.SdsProductCode.sds_id == sds_uuid).all()
+    # Assert SdsProductCode not copied (product code are company specific so they are not copied)
     product_code_tgt = db.query(models.SdsProductCode).filter(models.SdsProductCode.sds_id == target_sds_uuid).all()
-    assert len(product_code_tgt) == len(product_code_src)
-    for src, tgt in zip(sorted(product_code_src, key=lambda x: x.uuid), sorted(product_code_tgt, key=lambda x: x.uuid)):
-        assert src.product_code == tgt.product_code
+    assert len(product_code_tgt) == 0
 
     # Assert SdsProduct
     products_src = db.query(models.SdsProduct).filter(models.SdsProduct.sds_id == sds_uuid).all()
