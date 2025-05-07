@@ -3,7 +3,7 @@
   <div v-else>
     <div class="cation">
       <p class="title">
-        <AlertOctagonOutlineIcon class="icon" />
+        <v-icon>mdi-alert-octagon-outline</v-icon>
         {{ $t(m.whitelistIpNotice) }}
       </p>
       <ul class="notice">
@@ -33,7 +33,6 @@ import { i18n } from '@/plugins/vue-i18n';
 import { store } from '@/store/index';
 import { dispatchGetCompanyWhitelistIp } from '@/store/main/actionsMain';
 import { readCompanyId } from '@/store/main/getters';
-import AlertOctagonOutlineIcon from '@/views/icons/AlertOctagonOutlineIcon.vue';
 
 import IpAddressTable from '@/views/pages/ipAddressRestriction/IpAddressTable.vue';
 import AddIpAddress from '@/views/pages/ipAddressRestriction/AddIpAddress.vue';
@@ -90,8 +89,9 @@ onMounted(async () => {
     font-size: 15px;
     font-weight: bold;
 
-    .icon {
+    .v-icon {
       margin-right: 8px;
+      color: var(--chemican-green, #0f8277);
     }
   }
 
