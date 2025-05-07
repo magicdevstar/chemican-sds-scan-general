@@ -415,7 +415,6 @@
                 height="4"
               ></v-progress-linear>
             </div>
-            <!-- ここの文章は各ファイルをクリックいただくとダウンロードいただけますといった文言 -->
             <div
               v-if="
                 hasPermission(P.SDS_DOWNLOAD) &&
