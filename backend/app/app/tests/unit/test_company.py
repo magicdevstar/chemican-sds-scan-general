@@ -303,7 +303,7 @@ def test_process_sds_updates_pattern(
         "productCode": product_code_column,
         "tag": tag_column,
         "department": department_column,
-        "assignedUser": assigned_user_column,
+        "assignedUserIds": assigned_user_column,
     }
 
     process_sds_updates(db, request_body, company_id)
