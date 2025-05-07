@@ -2452,79 +2452,87 @@ async def batch_patch_sdses_csv(
 
 # Update SDS Datas With Uploaded CSV data
 def process_sds_updates(db: Session, update_data: dict, company_id: str):
-    uuid = update_data['sdsID']
-    pdf_name = update_data['pdfName']
-    risk_assess_date = update_data['riskAssessDate']
-    supplier_confirmation_date = update_data['supplierConfirmationDate']
-    department_names = update_data['department'].split(',')
-    tag_names = update_data['tag'].split(',')
-    product_codes = update_data['productCode'].split(',') or []
-    assignee_user_names = update_data['assignedUser'].split(',') or []
-    assignee_user_uuids = update_data['assignedUserIds'].split(',') or []
+    try:
+        uuid = update_data['sdsID']
+        pdf_name = update_data['pdfName']
+        risk_assess_date = update_data['riskAssessDate']
+        supplier_confirmation_date = update_data['supplierConfirmationDate']
+        department_names = update_data['department'].split(',')
+        tag_names = update_data['tag'].split(',')
+        product_codes = update_data['productCode'].split(',') or []
+        assignee_user_names = update_data['assignedUser'].split(',') or []
+        assignee_user_uuids = update_data['assignedUserIds'].split(',') or []
 
-    departments: List[Department] = []
-    tags: List[Tag] = []
+        departments: List[Department] = []
+        tags: List[Tag] = []
 
-    # Udate PDF Name
-    pdf_name_obj_in = SdsUpdateName(name=pdf_name)
-    crud.sds.update_sds_name(db=db, sds_id=uuid, obj_in=pdf_name_obj_in)
+        # Udate PDF Name
+        pdf_name_obj_in = SdsUpdateName(name=pdf_name)
+        crud.sds.update_sds_name(db=db, sds_id=uuid, obj_in=pdf_name_obj_in)
 
-    # Update the risk_assess_date
-    if risk_assess_date is not None:
-        risk_assess_date_obj_in = SdsUpdateAssessedDate(assessed_at=parse_date(risk_assess_date))
-    else:
-        risk_assess_date_obj_in = SdsUpdateAssessedDate(assessed_at=None)
-    crud.sds.update_sds_assessed_date(db=db, sds_id=uuid, obj_in=risk_assess_date_obj_in)
-
-    # Update the supplier confirmation date
-    if supplier_confirmation_date is not None:
-        supplier_confirmation_date_obj_in = SdsUpdateSupplierConfirmedDate(supplier_confirmed_at=parse_date(supplier_confirmation_date))
-    else:
-        supplier_confirmation_date_obj_in = SdsUpdateSupplierConfirmedDate(supplier_confirmed_at=None)
-    crud.sds.update_sds_supplier_confirmed_date(db=db, sds_id=uuid, obj_in=supplier_confirmation_date_obj_in)
-
-    # Update Department
-    for m_dept in department_names:
-        if m_dept:
-            department = crud.department.get_by_name(db=db, name=m_dept, company_id=company_id)
-            departments.append(department)
+        # Update the risk_assess_date
+        if risk_assess_date is not None:
+            risk_assess_date_obj_in = SdsUpdateAssessedDate(assessed_at=parse_date(risk_assess_date))
         else:
-            crud.sds_department.delete_by_sds_id(db=db, sds_id=uuid)
+            risk_assess_date_obj_in = SdsUpdateAssessedDate(assessed_at=None)
+        crud.sds.update_sds_assessed_date(db=db, sds_id=uuid, obj_in=risk_assess_date_obj_in)
 
-    department_in_list = [SdsDepartmentCreate(
-        sds_id=uuid,
-        department_id=d.uuid,
-    ) for d in departments]
-    crud.sds_department.update(db=db, sds_id=uuid, list_obj_in=department_in_list)
-
-    # Update Tag
-    for m_tag in tag_names:
-        if m_tag:
-            tag = crud.tag.get_by_name(db=db, name=m_tag, company_id=company_id)
-            tags.append(tag)
+        # Update the supplier confirmation date
+        if supplier_confirmation_date is not None:
+            supplier_confirmation_date_obj_in = SdsUpdateSupplierConfirmedDate(supplier_confirmed_at=parse_date(supplier_confirmation_date))
         else:
-            crud.sdsTag.delete_tag_by_sid_and_com_id(db=db, company_id=company_id, sds_id=uuid)
+            supplier_confirmation_date_obj_in = SdsUpdateSupplierConfirmedDate(supplier_confirmed_at=None)
+        crud.sds.update_sds_supplier_confirmed_date(db=db, sds_id=uuid, obj_in=supplier_confirmation_date_obj_in)
 
-    tag_obj_in = [SdsTagCreate(
-            company_id=company_id,
+        # Update Department
+        for m_dept in department_names:
+            if m_dept:
+                department = crud.department.get_by_name(db=db, name=m_dept, company_id=company_id)
+                departments.append(department)
+            else:
+                crud.sds_department.delete_by_sds_id(db=db, sds_id=uuid)
+
+        department_in_list = [SdsDepartmentCreate(
             sds_id=uuid,
-            tag_id=t.id,
-        ) for t in tags]
-    crud.sdsTag.update_tags(db=db, company_id=company_id, sds_id=uuid, obj_in=tag_obj_in)
+            department_id=d.uuid,
+        ) for d in departments]
+        crud.sds_department.update(db=db, sds_id=uuid, list_obj_in=department_in_list)
 
-    # Update Productcode
-    prod_objs_in = [
-        SdsProductCodeCreate(
-            uuid=str(uuid_lib.uuid4()),
-            sds_id=uuid,
-            product_code=product_code.strip(),
-        )
-        for product_code in product_codes if product_code
-    ]
-    crud.sds_product_code.update_bulk(db=db, sds_id=uuid, obj_in=prod_objs_in)
+        # Update Tag
+        for m_tag in tag_names:
+            if m_tag:
+                tag = crud.tag.get_by_name(db=db, name=m_tag, company_id=company_id)
+                tags.append(tag)
+            else:
+                crud.sdsTag.delete_tag_by_sid_and_com_id(db=db, company_id=company_id, sds_id=uuid)
 
-    # Update Assignee User
-    crud.sds_assignee.update_bulk(db=db, sds_id=uuid, assignee_user_uuids=assignee_user_uuids)
+        tag_obj_in = [SdsTagCreate(
+                company_id=company_id,
+                sds_id=uuid,
+                tag_id=t.id,
+            ) for t in tags]
+        crud.sdsTag.update_tags(db=db, company_id=company_id, sds_id=uuid, obj_in=tag_obj_in)
+
+        # Update Productcode
+        prod_objs_in = [
+            SdsProductCodeCreate(
+                uuid=str(uuid_lib.uuid4()),
+                sds_id=uuid,
+                product_code=product_code.strip(),
+            )
+            for product_code in product_codes if product_code
+        ]
+        crud.sds_product_code.update_bulk(db=db, sds_id=uuid, obj_in=prod_objs_in)
+
+        # Update Assignee User
+        if assignee_user_uuids:
+            crud.sds_assignee.update_bulk(db=db, sds_id=uuid, assignee_user_uuids=assignee_user_uuids)
+        
+        # Ensure transaction is committed
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        raise e
 
 # Helper functions for batch patch
 def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str, user_permissions: list, current_user: User):
@@ -2663,22 +2671,17 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
         for item in parsed_data:
             sds = next((s for s in sdses if s.uuid == item['sdsID']), None)
             if not sds:
-                # cloud_logger.warning(f"SDS not found for UUID: {item['sdsID']}")
                 failed_num += 1
                 continue
 
             try:
-                with db.begin_nested():
-                    process_sds_updates(db, item, company_id)
-                    success_num += 1
-                    # cloud_logger.info(f"Successfully updated SDS: {sds.uuid}")
-                db.commit()
+                process_sds_updates(db, item, company_id)
+                success_num += 1
             except Exception as e:
                 db.rollback()
-                # cloud_logger.error(f"Failed to update SDS: {sds.uuid}. Error: {str(e)}")
                 failed_num += 1
 
-        # cloud_logger.info(f"Batch update completed. Success: {success_num}, Failed: {failed_num}")
+        db.commit()
         send_notification_email(current_user, success_num, failed_num)
     except Exception as e:
         cloud_logger.log_exception(e)

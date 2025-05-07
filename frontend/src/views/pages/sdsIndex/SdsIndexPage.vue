@@ -1578,7 +1578,7 @@ export default defineComponent({
                     (assignedUser) =>
                       user.last_name + user.first_name === assignedUser
                   );
-                  if (isArray) return user.uuid;
+                  if (isArray.length > 0) return user.uuid;
                 })
                 .filter(Boolean)
                 .join(',');
