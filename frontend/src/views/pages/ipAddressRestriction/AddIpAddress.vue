@@ -9,7 +9,8 @@
       width="500"
       :retain-focus="false"
       @click:outside="showDialog = false"
-      @keydown:esc="showDialog = false">
+      @keydown:esc="showDialog = false"
+    >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           {{ $t(sharedMessages.addWhitelistIpAddress) }}
