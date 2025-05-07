@@ -303,7 +303,7 @@ def test_process_sds_updates_pattern(
         "productCode": product_code_column,
         "tag": tag_column,
         "department": department_column,
-        "assignedUser": assigned_user_column,
+        "assignedUserIds": assigned_user_column,
     }
 
     process_sds_updates(db, request_body, company_id)
@@ -311,6 +311,7 @@ def test_process_sds_updates_pattern(
     sds = (
         db.query(Sds)
         .filter(Sds.uuid == sds_uuid)
+        .options(joinedload(Sds.assignee_users))
         .options(joinedload(Sds.departments))
         .options(joinedload(Sds.tags))
         .options(joinedload(Sds.product_codes))
@@ -319,6 +320,7 @@ def test_process_sds_updates_pattern(
     sds.departments = sorted(sds.departments, key=lambda x: x.name)
     sds.tags = sorted(sds.tags, key=lambda x: x.name)
     sds.product_codes = sorted(sds.product_codes, key=lambda x: x.product_code)
+    sds.assignee_users = sorted(sds.assignee_users, key=lambda x: x.user.uuid)
     assert sds.name == filename_column
 
     if assessed_at_column:
@@ -342,3 +344,8 @@ def test_process_sds_updates_pattern(
     assert len(sds.product_codes) == len(result_product_code_list)
     for i in range(len(result_product_code_list)):
         assert sds.product_codes[i].product_code == result_product_code_list[i]
+    result_assignee_list = assigned_user_column.split(",") if assigned_user_column else []
+    assert len(sds.assignee_users) == len(result_assignee_list)
+    if result_assignee_list:
+        for i in range(len(result_assignee_list)):
+            assert sds.assignee_users[i].user.uuid == result_assignee_list[i]
