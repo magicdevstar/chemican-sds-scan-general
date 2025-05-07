@@ -2460,7 +2460,6 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
         department_names = update_data['department'].split(',')
         tag_names = update_data['tag'].split(',')
         product_codes = update_data['productCode'].split(',') or []
-        assignee_user_names = update_data['assignedUser'].split(',') or []
         assignee_user_uuids = update_data['assignedUserIds'].split(',') or []
 
         departments: List[Department] = []

@@ -222,24 +222,24 @@ def test_validate_update_success_pattern(
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 @pytest.mark.parametrize(
-    ["filename_column", "assessed_at_column", "supplier_confirmed_at_column", "department_column", "tag_column", "product_code_column"],
+    ["filename_column", "assessed_at_column", "supplier_confirmed_at_column", "department_column", "tag_column", "product_code_column", "assigned_user_column"],
     [
-      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0", id="no change"),
-      pytest.param("updated.pdf", "2024-09-01", "2024-09-01", "開発部門1", "タグ1", "1", id="all change"),
-      pytest.param("updated.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0", id="file name change"),
-      pytest.param("0.pdf", "2024-09-01", "2022-09-01", "開発部門0", "タグ0", "0", id="risk assess date change"),
-      pytest.param("0.pdf", "", "2022-09-01", "開発部門0", "タグ0", "0", id="risk assess date change as empty"),
-      pytest.param("0.pdf", "2022-09-01", "2024-09-01", "開発部門0", "タグ0", "0", id="supplier confirmation date change"),
-      pytest.param("0.pdf", "2022-09-01", "", "開発部門0", "タグ0", "0", id="supplier confirmation date change as empty"),
-      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門1", "タグ0", "0", id="department change"),
-      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "", "タグ0", "0", id="department change as empty"),
-      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0,開発部門1", "タグ0", "0", id="add department"),
-      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ1", "0", id="tag change"),
-      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "", "0", id="tag change as empty"),
-      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0,タグ1,タグ2", "0", id="add tag"),
-      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "1", id="product code change"),
-      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "", id="product code change as empty"),
-      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0,1,2", id="add product code"),
+      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0", "", id="no change"),
+      pytest.param("updated.pdf", "2024-09-01", "2024-09-01", "開発部門1", "タグ1", "1", "user1", id="all change"),
+      pytest.param("updated.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0", "", id="file name change"),
+      pytest.param("0.pdf", "2024-09-01", "2022-09-01", "開発部門0", "タグ0", "0", "", id="risk assess date change"),
+      pytest.param("0.pdf", "", "2022-09-01", "開発部門0", "タグ0", "0", "", id="risk assess date change as empty"),
+      pytest.param("0.pdf", "2022-09-01", "2024-09-01", "開発部門0", "タグ0", "0", "", id="supplier confirmation date change"),
+      pytest.param("0.pdf", "2022-09-01", "", "開発部門0", "タグ0", "0", "", id="supplier confirmation date change as empty"),
+      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門1", "タグ0", "0", "", id="department change"),
+      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "", "タグ0", "0", "", id="department change as empty"),
+      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0,開発部門1", "タグ0", "0", "", id="add department"),
+      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ1", "0", "", id="tag change"),
+      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "", "0", "", id="tag change as empty"),
+      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0,タグ1,タグ2", "0", "", id="add tag"),
+      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "1", "", id="product code change"),
+      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "", "", id="product code change as empty"),
+      pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0,1,2", "", id="add product code"),
     ],
 )
 def test_process_sds_updates_pattern(
@@ -253,6 +253,7 @@ def test_process_sds_updates_pattern(
     product_code_column,
     tag_column,
     department_column,
+    assigned_user_column,
 ):
     company_id = str(uuid.uuid4())
     user_id = str(uuid.uuid4())
@@ -302,6 +303,7 @@ def test_process_sds_updates_pattern(
         "productCode": product_code_column,
         "tag": tag_column,
         "department": department_column,
+        "assignedUser": assigned_user_column,
     }
 
     process_sds_updates(db, request_body, company_id)
