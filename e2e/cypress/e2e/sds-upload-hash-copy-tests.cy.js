@@ -1,4 +1,14 @@
 // Test for SDS hash copy functionality
+// This test is more of a sanity check to confirm the operation of whole flow of the hash copy functionality.
+// It is ment to check the frontend hash caluculation, backend hash compare with exsisting sds files, and if match is found
+// copy that data to the new sds file.
+// In the test we only check a few fields to confirm the data is copied correctly (full data copy is tested on the backend).
+// What this test does
+// 1. Reset the database to known state via seeding
+// 2. Update the SDS hash value for 都市ガス 13A.pdf before running the test (assume this data is created via seeding, the hash value is from hash_copy_test_confirm.pdf)
+// 3. Upload the file hash_copy_test_confirm.pdf
+// 4. Check if the data is copied correctly
+
 describe('SDS Hash Copy Tests', () => {
   beforeEach(() => {
     // Reset the database to known state
