@@ -37,6 +37,7 @@
             <SelectedTagsAutocomplete
               :file-name="file.name"
               :selected-tag-ids="file.tags?.map((tag) => tag.id)"
+              :tags="props.tags"
               @updateTags="updateTags"
             />
             <TagChip
@@ -68,7 +69,11 @@ const m = defineMessages({
   size: 'サイズ',
 });
 
-const props = defineProps<{ files: FileWithTag[]; isAllChecked: boolean }>();
+const props = defineProps<{
+  files: FileWithTag[];
+  isAllChecked: boolean;
+  tags: Tag[];
+}>();
 
 const emits = defineEmits<{
   (e: 'showPdf', file: File): void;
