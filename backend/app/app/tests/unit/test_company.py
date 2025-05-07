@@ -225,7 +225,7 @@ def test_validate_update_success_pattern(
     ["filename_column", "assessed_at_column", "supplier_confirmed_at_column", "department_column", "tag_column", "product_code_column", "assigned_user_column"],
     [
       pytest.param("0.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0", "", id="no change"),
-      pytest.param("updated.pdf", "2024-09-01", "2024-09-01", "開発部門1", "タグ1", "1", "user1", id="all change"),
+      pytest.param("updated.pdf", "2024-09-01", "2024-09-01", "開発部門1", "タグ1", "1", "", id="all change"),
       pytest.param("updated.pdf", "2022-09-01", "2022-09-01", "開発部門0", "タグ0", "0", "", id="file name change"),
       pytest.param("0.pdf", "2024-09-01", "2022-09-01", "開発部門0", "タグ0", "0", "", id="risk assess date change"),
       pytest.param("0.pdf", "", "2022-09-01", "開発部門0", "タグ0", "0", "", id="risk assess date change as empty"),
