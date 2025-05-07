@@ -320,6 +320,7 @@ def test_process_sds_updates_pattern(
     sds.departments = sorted(sds.departments, key=lambda x: x.name)
     sds.tags = sorted(sds.tags, key=lambda x: x.name)
     sds.product_codes = sorted(sds.product_codes, key=lambda x: x.product_code)
+    sds.assignee_users = sorted(sds.assignee_users, key=lambda x: x.assignee_user)
     assert sds.name == filename_column
 
     if assessed_at_column:
