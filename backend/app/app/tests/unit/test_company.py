@@ -311,6 +311,7 @@ def test_process_sds_updates_pattern(
     sds = (
         db.query(Sds)
         .filter(Sds.uuid == sds_uuid)
+        .options(joinedload(Sds.assignee_users))
         .options(joinedload(Sds.departments))
         .options(joinedload(Sds.tags))
         .options(joinedload(Sds.product_codes))
@@ -342,3 +343,7 @@ def test_process_sds_updates_pattern(
     assert len(sds.product_codes) == len(result_product_code_list)
     for i in range(len(result_product_code_list)):
         assert sds.product_codes[i].product_code == result_product_code_list[i]
+    result_assignee_list = assigned_user_column.split(",") if assigned_user_column else []
+    assert len(sds.assignee_users) == len(assigned_user_column)
+    for i in range(len(assigned_user_column)):
+        assert sds.assignee_users[i].assignee_user == assigned_user_column[i]
