@@ -320,7 +320,7 @@ def test_process_sds_updates_pattern(
     sds.departments = sorted(sds.departments, key=lambda x: x.name)
     sds.tags = sorted(sds.tags, key=lambda x: x.name)
     sds.product_codes = sorted(sds.product_codes, key=lambda x: x.product_code)
-    sds.assignee_users = sorted(sds.assignee_users, key=lambda x: x.assignee_user)
+    sds.assignee_users = sorted(sds.assignee_users, key=lambda x: x.user.uuid)
     assert sds.name == filename_column
 
     if assessed_at_column:
@@ -345,6 +345,7 @@ def test_process_sds_updates_pattern(
     for i in range(len(result_product_code_list)):
         assert sds.product_codes[i].product_code == result_product_code_list[i]
     result_assignee_list = assigned_user_column.split(",") if assigned_user_column else []
-    assert len(sds.assignee_users) == len(assigned_user_column)
-    for i in range(len(assigned_user_column)):
-        assert sds.assignee_users[i].assignee_user == assigned_user_column[i]
+    assert len(sds.assignee_users) == len(result_assignee_list)
+    if result_assignee_list:
+        for i in range(len(result_assignee_list)):
+            assert sds.assignee_users[i].user.uuid == result_assignee_list[i]
