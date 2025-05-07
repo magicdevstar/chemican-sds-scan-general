@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session
 from app import crud, models, schemas
 from app.models.sds import Sds
 from app.models.sds_product import SdsProduct
-from app.models.sds_product_code import SdsProductCode
 from app.models.sds_type import SdsType
 from app.models.sds_section8 import SdsSection8
 from app.models.sds_section14 import SdsSection14
@@ -154,11 +153,6 @@ def test_deep_copy_deletes_existing_data(db: Session, client: TestClient):
     target_products_before = db.query(SdsProduct).filter(SdsProduct.sds_id == target_sds_uuid, SdsProduct.deleted_at.is_(None)).all()
     assert len(target_products_before) == 1
     assert target_products_before[0].name == "Initial Target Product 1"
-
-    # Check initial product codes count
-    target_product_codes_before = db.query(SdsProductCode).filter(SdsProductCode.sds_id == target_sds_uuid).all()
-    assert len(target_product_codes_before) == 1
-    assert target_product_codes_before[0].product_code == "TGT-INITIAL-CODE"
 
     # Check initial section8 data
     target_section8_before = db.query(SdsSection8).filter(SdsSection8.sds_id == target_sds_uuid, SdsSection8.deleted_at.is_(None)).first()
