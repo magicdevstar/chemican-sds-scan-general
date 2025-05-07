@@ -1,5 +1,10 @@
 <template>
-  <v-dialog :value="!!targetIpAddress" width="500" :retain-focus="false">
+  <v-dialog
+    :value="!!targetIpAddress"
+    width="500"
+    :retain-focus="false"
+    @click:outside="emits('reset:targetIpAddress')"
+    @keydown:esc="emits('reset:targetIpAddress')">
     <v-card>
       <v-card-title class="text-h5 lighten-2">
         {{ $t(m.confirmDeleteIpAddress) }}
