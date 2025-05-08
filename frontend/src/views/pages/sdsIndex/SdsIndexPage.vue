@@ -332,7 +332,7 @@ const m = defineMessages({
   sdsDepartmentDuplicated: '同一の部署名が複数入力されています。',
   sdsTagDuplicated: '同一のタグ名が複数入力されています。',
   sdsProductCodeDuplicated: '同一の製品コード名が複数入力されています。',
-  sdsAssignedUserDupicated: '同一の担当ユーザーが複数入力されています。',
+  sdsAssignedUserDuplicated: '同一の担当ユーザーが複数入力されています。',
   sdsAssignedUserUnregistered: '登録されていないユーザーです。',
   sdsDateNonChanged: 'csvデータには変更はありません。',
   sdsFetchProcess: 'SDS データを取得しています...',
@@ -1548,10 +1548,10 @@ export default defineComponent({
                 (user) => user.is_active
               );
               for (const assignedUser of seen) {
-                const assignedUsers = activatedUsers.filter(
+                const assignedUsers = activatedUsers.some(
                   (user) => user.last_name + user.first_name === assignedUser
                 );
-                if (!assignedUsers.length) {
+                if (!assignedUsers) {
                   const validationMsg: ErrorMsg = {
                     rowIndex: rowIndex + 1,
                     message: `[${assignedUser}] ${$t(
@@ -1584,11 +1584,11 @@ export default defineComponent({
               assignedUserChangedNumber.value += 1;
               const updatedAssigneeUserIds = users.value
                 .map((user) => {
-                  const isArray = csvAssignedUsers?.filter(
+                  const isArray = csvAssignedUsers?.some(
                     (assignedUser) =>
                       user.last_name + user.first_name === assignedUser
                   );
-                  if (isArray.length > 0) return user.uuid;
+                  if (isArray) return user.uuid;
                 })
                 .filter(Boolean)
                 .join(',');
@@ -1596,6 +1596,9 @@ export default defineComponent({
 
               !isAdded && changedCsvData.value.push(csvData);
               isAdded = true;
+            } else {
+              csvData.assignedUserIds = '';
+              changedCsvData.value.push(csvData);
             }
 
             rowIndex++;

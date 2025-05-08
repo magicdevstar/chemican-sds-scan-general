@@ -27,21 +27,20 @@ class CRUDSdsAssignee(CRUDBase[SdsAssignee, SdsAssigneeCreate, None]):
          .delete())
         db.flush()
 
-    def update_bulk(self, db: Session, sds_id: str, assignee_user_uuids: list) -> None:
-        try:
-            if not db.is_active:
-                raise RuntimeError("Database session is closed.")
-            db.query(SdsAssignee).filter(SdsAssignee.sds_id == sds_id).delete()
+    def update_bulk(self, db: Session, sds_id: str, assignee_user_uuids: list) -> list[SdsAssignee]:
+        self.delete_by_sds_id(db, sds_id=sds_id)
+        if len(assignee_user_uuids) == 0:
+            return []
 
-            list_db_obj = [SdsAssignee(
-                sds_id=sds_id,
-                user_id=assignee_user_uuid,
-            ) for assignee_user_uuid in assignee_user_uuids]
-            db.add_all(list_db_obj)
-            db.flush()
-            db.commit()
-        except Exception as e:
-            db.rollback()
-            print(f'Error occurred: {e}')
+        list_db_obj = [SdsAssignee(
+            sds_id=sds_id,
+            user_id=assignee_user_uuid,
+        ) for assignee_user_uuid in assignee_user_uuids]
+        
+        db.add_all(list_db_obj)
+        db.flush()
+
+        return list_db_obj
+
 
 sds_assignee = CRUDSdsAssignee(SdsAssignee)
