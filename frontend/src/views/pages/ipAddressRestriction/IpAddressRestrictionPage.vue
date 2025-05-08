@@ -1,7 +1,7 @@
 <template>
   <PageDemo v-if="!isIpAddressRestrictionActive" />
   <div v-else>
-    <div class="cation">
+    <div class="caption">
       <p class="title">
         <v-icon>mdi-alert-octagon-outline</v-icon>
         {{ $t(m.whitelistIpNotice) }}
@@ -76,7 +76,7 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-.cation {
+.caption {
   padding: 25px;
   border-radius: 4px;
   border: 1px solid var(--chemican-green, #0f8277);
