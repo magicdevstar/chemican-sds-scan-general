@@ -3,6 +3,7 @@ import os
 from typing import Dict, List, Optional, Any
 
 import asana
+from asana.rest import ApiException
 from app.plugin.cloud_logger import CloudLogger
 
 cloud_logger = CloudLogger()
@@ -25,10 +26,10 @@ class AsanaClient:
         if not self.access_token:
             raise ValueError("Asana access token is not provided")
             
-        # asanaクライアントの初期化
-        self.client = asana.Client.access_token(self.access_token)
-        # 常にJSONレスポンスを返すように設定
-        self.client.options['client_name'] = "ChemicalKanri"
+        # asanaクライアントの初期化（v5）
+        self.configuration = asana.Configuration()
+        self.configuration.access_token = self.access_token
+        self.api_client = asana.ApiClient(self.configuration)
         self.logger = logging.getLogger(__name__)
     
     def get_workspaces(self):
@@ -39,8 +40,10 @@ class AsanaClient:
             list: ワークスペースのリスト
         """
         try:
-            return list(self.client.workspaces.get_workspaces())
-        except Exception as e:
+            workspaces_api = asana.WorkspacesApi(self.api_client)
+            opts = {}
+            return list(workspaces_api.get_workspaces(opts))
+        except ApiException as e:
             cloud_logger.log_exception(e)
             raise
     
@@ -55,8 +58,12 @@ class AsanaClient:
             list: プロジェクトのリスト
         """
         try:
-            return list(self.client.projects.get_projects({"workspace": workspace_gid}))
-        except Exception as e:
+            projects_api = asana.ProjectsApi(self.api_client)
+            opts = {
+                "workspace": workspace_gid
+            }
+            return list(projects_api.get_projects(opts))
+        except ApiException as e:
             cloud_logger.log_exception(e)
             raise
     
@@ -74,23 +81,30 @@ class AsanaClient:
         Returns:
             dict: 作成されたタスクの情報
         """
-        task_data = {
+        tasks_api = asana.TasksApi(self.api_client)
+        
+        data = {
             "name": name,
             "projects": [project_gid]
         }
         
         if notes:
-            task_data["notes"] = notes
+            data["notes"] = notes
         if due_on:
-            task_data["due_on"] = due_on
+            data["due_on"] = due_on
         if assignee:
-            task_data["assignee"] = assignee
+            data["assignee"] = assignee
+        
+        body = {
+            "data": data
+        }
         
         try:
-            task = self.client.tasks.create_task(task_data)
+            opts = {}
+            task = tasks_api.create_task(body, opts)
             self.logger.info(f"タスク '{name}' が正常に作成されました")
             return task
-        except Exception as e:
+        except ApiException as e:
             cloud_logger.log_exception(e)
             raise
     
@@ -105,8 +119,10 @@ class AsanaClient:
             list: タスクのリスト
         """
         try:
-            return list(self.client.tasks.get_tasks_for_project(project_gid))
-        except Exception as e:
+            tasks_api = asana.TasksApi(self.api_client)
+            opts = {}
+            return list(tasks_api.get_tasks_for_project(project_gid, opts))
+        except ApiException as e:
             cloud_logger.log_exception(e)
             raise
     
@@ -122,10 +138,15 @@ class AsanaClient:
             dict: 更新されたタスクの情報
         """
         try:
-            task = self.client.tasks.update_task(task_gid, task_data)
+            tasks_api = asana.TasksApi(self.api_client)
+            body = {
+                "data": task_data
+            }
+            opts = {}
+            task = tasks_api.update_task(body, task_gid, opts)
             self.logger.info(f"タスク '{task_gid}' が正常に更新されました")
             return task
-        except Exception as e:
+        except ApiException as e:
             cloud_logger.log_exception(e)
             raise
     
@@ -140,10 +161,11 @@ class AsanaClient:
             bool: 削除が成功したかどうか
         """
         try:
-            self.client.tasks.delete_task(task_gid)
+            tasks_api = asana.TasksApi(self.api_client)
+            tasks_api.delete_task(task_gid)
             self.logger.info(f"タスク '{task_gid}' が正常に削除されました")
             return True
-        except Exception as e:
+        except ApiException as e:
             cloud_logger.log_exception(e)
             raise
 

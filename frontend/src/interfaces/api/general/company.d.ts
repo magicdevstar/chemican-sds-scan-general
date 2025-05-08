@@ -237,6 +237,7 @@ export interface CreateCompanySdsRequestUnit {
   gcs_signed_url: string | null;
   note: string | null;
   tags: TagResponse[];
+  hash_value: string | null;
 }
 
 export interface CreateAttachmentRequestUnit {

@@ -201,6 +201,7 @@ def create_sds_v2(
     assessed_at: Optional[datetime.date] = None,
     supplier_confirmed_at: Optional[datetime.date] = None,
     status_id: Optional[int] = StatusId.ASSORT,
+    hash_value: Optional[str] = None,
     is_empty_department: bool = False
 ):
     sds_uuid = sds_id if sds_id is not None else str(uuid.uuid4())
@@ -220,6 +221,7 @@ def create_sds_v2(
         supplier_confirmed_at=supplier_confirmed_at,
         note=note if note is not None else random_lower_string(),
         admin_note=admin_note if admin_note is not None else random_lower_string(),
+        hash_value=hash_value,
         sds_products=[],
         sds_section8_list=[],
         sds_section14=SdsSection14Create(

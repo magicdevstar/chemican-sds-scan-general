@@ -375,6 +375,7 @@ import SelectInTextField from '@/components/SelectInTextField.vue';
 import BaseBottomSheet from '@/views/base/BaseBottomSheet.vue';
 import { useTagComposable } from '@/composables/useTag';
 import TagChip from '@/components/TagChip.vue';
+import { calculateFileHash } from '@/utils/hash-utils';
 
 const { tags, getCompanyTag } = useTagComposable();
 
@@ -699,6 +700,7 @@ const selectFile = async (e: Event): Promise<void> => {
         gcs_signed_url: '',
         note: '',
         tags: [],
+        hash_value: '', // Add hash_value field to interface
       };
       return obj;
     }
@@ -720,6 +722,17 @@ const createFiles = async () => {
   }
   isUploading.value = true;
   try {
+    // Calculate hashes for all files
+    const hashPromises = files.value.map((file) =>
+      calculateFileHash(file, window)
+    );
+    const fileHashes = await Promise.all(hashPromises);
+
+    // Add hash values to file metadata
+    fileHashes.forEach((hash, index) => {
+      fileMetas.value[index].hash_value = hash;
+    });
+
     const res = await dispatchGetGcsSignedUrl(store, {
       companyId: readCompanyId(store),
       sdsList: fileMetas.value,
