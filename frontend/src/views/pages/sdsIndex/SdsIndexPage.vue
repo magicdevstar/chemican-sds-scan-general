@@ -1537,7 +1537,7 @@ export default defineComponent({
                   const validationMsg: ErrorMsg = {
                     rowIndex: rowIndex + 1,
                     message: `[${assignedUser}] ${$t(
-                      m.sdsAssignedUserDupicated
+                      m.sdsAssignedUserDuplicated
                     )}`,
                   };
                   validationMsgs.errorCount += 1;
