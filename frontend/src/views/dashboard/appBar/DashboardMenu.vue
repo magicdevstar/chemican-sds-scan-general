@@ -100,7 +100,7 @@ const m = defineMessages({
   security: 'セキュリティ設定',
   departments: '部署一覧',
   users: 'ユーザー一覧',
-  userPage: 'ユーザーページ',
+  myPage: 'マイページ',
   periodicExport: '定期エクスポート設定',
   enhancedSecurity: 'セキュリティ強化',
   exportOption: '定期エクスポートオプション',
@@ -153,7 +153,7 @@ const pages: Page[] = [
     disabled: false,
   },
   {
-    title: m.userPage,
+    title: m.myPage,
     to: { name: 'user' },
     exact: true,
     disabled: false,

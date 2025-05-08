@@ -414,7 +414,8 @@ const m = defineMessages({
     '編集者権限ユーザーがSDSに登録できるのは、自分が所属している部署のみです。',
   departmentSelectionGuide:
     '登録したい部署が選択肢に表示されない場合は、マイページから所属部署を追加してください。',
-  adminGuide: '※管理者権限ユーザーの場合は、すべての部署をSDSに登録することができます。',
+  adminGuide:
+    '※管理者権限ユーザーの場合は、すべての部署をSDSに登録することができます。',
   register: '登録',
   uploadingFiles: '{uploaded} / {total}件のファイルアップロード中',
   errorCheckFiles: '（エラー）ファイルをご確認ください',

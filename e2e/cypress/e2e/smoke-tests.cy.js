@@ -288,7 +288,7 @@ describe('Smoke Tests', () => {
     // Navigate to the user page
     cy.get('button[data-cy="user-menu-button"]').click();
     cy.findByRole('menu').within(() => {
-      cy.findByRole('menuitem', { name: /ユーザーページ/ }).click();
+      cy.findByRole('menuitem', { name: /マイページ/ }).click();
     });
     cy.findByTextElementThatActsAsLabel('姓').should('be.visible');
 
