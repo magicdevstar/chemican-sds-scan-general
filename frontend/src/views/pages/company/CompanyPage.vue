@@ -1,8 +1,13 @@
 <template>
   <div class="companypage-layout">
     <v-tabs class="menu-tabs" background-color="#f7f8f9 !important">
-      <v-tab v-for="item in menu" class="menu-tab">{{ $t(item) }}</v-tab>
-      <v-tab-item class="px-0 pt-5 col-12" style="background-color: #f7f8f9 !important;">
+      <v-tab v-for="(item, idx) in menu" :key="idx" class="menu-tab">{{
+        $t(item)
+      }}</v-tab>
+      <v-tab-item
+        class="px-0 pt-5 col-12"
+        style="background-color: #f7f8f9 !important"
+      >
         <div class="d-flex flex-column">
           <v-card elevation="0">
             <div class="d-flex flex-column">
@@ -61,7 +66,7 @@ import CompanyContractView from './CompanyContractView.vue';
 
 const $t = i18n.t.bind(i18n);
 const m = defineMessages({
-  profile: '基本情報'
+  profile: '基本情報',
 });
 
 const menu = [m.profile];
@@ -84,7 +89,6 @@ const updateCompany = async (): Promise<void> => {
   });
   await dispatchGetCompany(store, { companyId: company.uuid });
 };
-
 </script>
 
 <style lang="scss" scoped>
@@ -100,7 +104,7 @@ const updateCompany = async (): Promise<void> => {
   position: relative;
 
   :deep(.v-slide-group__content)::before {
-    content: "";
+    content: '';
     position: absolute;
     bottom: 0;
     left: 0;

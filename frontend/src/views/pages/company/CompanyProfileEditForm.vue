@@ -1,7 +1,7 @@
 <template>
   <div class="pa-12">
     <div class="font-weight-bold company-profile-title pb-8">
-        {{ $t(m.companyProfile) }}
+      {{ $t(m.companyProfile) }}
     </div>
     <v-form ref="form" :value="isValidForm" @input="updateIsValidForm">
       <v-text-field
@@ -38,10 +38,10 @@ import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   contactNumber: '連絡先',
-  companyProfile: '会社情報'
+  companyProfile: '会社情報',
 });
 
-const props = defineProps<{
+defineProps<{
   name: string;
   phone: string;
   planId: number;

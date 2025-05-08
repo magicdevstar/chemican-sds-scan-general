@@ -1,5 +1,6 @@
 <template>
   <v-btn
+    class="submit-btn"
     depressed
     color="primary"
     :loading="isLoading"
@@ -7,7 +8,6 @@
     :disabled="disabled"
     :data-cy="dataCy"
     @click="$emit('click')"
-    class="submit-btn"
   >
     {{ text }}
   </v-btn>
@@ -40,7 +40,7 @@ defineProps({
 </script>
 
 <style lang="scss" scoped>
-.submit-btn{
+.submit-btn {
   font-weight: bold;
 }
 </style>
