@@ -513,27 +513,27 @@ export class RegulationId {
 
   static readonly REGULATION1_LAW_ISHL_0033 = new RegulationId(
     200020033,
-    '（2024年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; Chemical Substances Requiring Labeling and Delivery of Documents, etc',
+    '（2024年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; (After April 1, 2024)_Chemical Substances Requiring Labeling and Delivery of Documents, etc',
     '（2024年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)',
-    'Chemical Substances Requiring Labeling and Delivery of Documents, etc',
+    '(After April 1, 2024)_Chemical Substances Requiring Labeling and Delivery of Documents, etc',
     '（2024年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)',
     100020000
   );
 
   static readonly REGULATION1_LAW_ISHL_0034 = new RegulationId(
     200020034,
-    '（2025年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; Chemical Substances Requiring Labeling and Delivery of Documents, etc',
+    '（2025年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; (After April 1, 2025)_Chemical Substances Requiring Labeling and Delivery of Documents, etc',
     '（2025年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)',
-    'Chemical Substances Requiring Labeling and Delivery of Documents, etc',
+    '(After April 1, 2025)_Chemical Substances Requiring Labeling and Delivery of Documents, etc',
     '（2025年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)',
     100020000
   );
 
   static readonly REGULATION1_LAW_ISHL_0035 = new RegulationId(
     200020035,
-    '（2026年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; Chemical Substances Requiring Labeling and Delivery of Documents, etc',
+    '（2026年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9) ; (After April 1, 2026)_Chemical Substances Requiring Labeling and Delivery of Documents, etc',
     '（2026年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)',
-    'Chemical Substances Requiring Labeling and Delivery of Documents, etc',
+    '(After April 1, 2026)_Chemical Substances Requiring Labeling and Delivery of Documents, etc',
     '（2026年 4月以降対象予定）表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物）_第57条・施行令第18条(別表第9)',
     100020000
   );
@@ -632,6 +632,14 @@ export class RegulationId {
     '少量新規化学物質',
     'Low Volume New Chemical Substances',
     '少量新規化学物質',
+    100020000
+  );
+  static readonly REGULATION1_LAW_ISHL_0048 = new RegulationId(
+    200020048,
+    '（2026年(令和8年) 4月以降対象予定）_事業者が行うべき調査等（第57条の3第1項） ; (After April 1, 2026)_Article 57-3 (substances subject to risk assessment investigation) apply to silicon (limited to powder or amorphous)',
+    '（2026年(令和8年) 4月以降対象予定）_事業者が行うべき調査等（第57条の3第1項）',
+    '(After April 1, 2026)_Article 57-3 (substances subject to risk assessment investigation) apply to silicon (limited to powder or amorphous)',
+    '（2026年(令和8年) 4月以降対象予定）_事業者が行うべき調査等（第57条の3第1項）',
     100020000
   );
   static readonly REGULATION1_LAW_POISONOUS_AND_DELETERIOUS_SUBSTANCES_CONTROL_ACT_0000 =
