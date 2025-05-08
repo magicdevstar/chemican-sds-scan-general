@@ -128,6 +128,7 @@
             v-if="files.length"
             :files="files"
             :is-all-checked="isCheckedAllFiles"
+            :tags="tags"
             @showPdf="showPdf"
             @updateTags="updateTags"
             @removeTag="removeTag"

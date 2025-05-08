@@ -57,6 +57,7 @@ opentelemetry-instrumentation-requests = "^0.52b1"
 opentelemetry-instrumentation-urllib3 = "^0.52b1"
 opentelemetry-instrumentation-psycopg2 = "^0.52b1"
 opentelemetry-instrumentation-asgi = "^0.52b1"
+asana = "^5.1.0"
 
 [tool.poetry.dev-dependencies]
 python = "^3.9.7"
