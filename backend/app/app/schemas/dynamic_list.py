@@ -14,10 +14,6 @@ class DynamicList(BaseSchema):
     is_query_ready: bool = False
     suspended_at: Optional[datetime] = None
     highlight: Dict[str, Any] = {}
-    law_id: Optional[List[int]] = None
-    regulation_id: Optional[List[int]] = None
-    dbt_id: Optional[str] = None
-    link: Optional[str] = None
     company_id: str
     last_count: int = 0
     pass
