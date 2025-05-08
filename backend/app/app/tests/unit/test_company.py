@@ -317,6 +317,7 @@ def test_process_sds_updates_pattern(
         .options(joinedload(Sds.product_codes))
         .first()
     )
+    print(f"sds:{sds}")
     sds.departments = sorted(sds.departments, key=lambda x: x.name)
     sds.tags = sorted(sds.tags, key=lambda x: x.name)
     sds.product_codes = sorted(sds.product_codes, key=lambda x: x.product_code)
