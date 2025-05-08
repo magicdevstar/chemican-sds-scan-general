@@ -79,7 +79,7 @@
         <p style="font-size: 14px">{{ $t(m.totalCount, { total }) }}</p>
 
         <CompanySdsTable
-          class="fill-height mt-2"
+          class="mt-2"
           :sort-state="sortState"
           :toggle-sort="toggleSort"
           :toggle-selected-sds="toggleSelectedSds"
