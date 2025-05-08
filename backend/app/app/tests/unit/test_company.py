@@ -344,7 +344,7 @@ def test_process_sds_updates_pattern(
     assert len(sds.product_codes) == len(result_product_code_list)
     for i in range(len(result_product_code_list)):
         assert sds.product_codes[i].product_code == result_product_code_list[i]
-    result_assignee_list = assigned_user_column.split(",") if assigned_user_column else []
+    result_assignee_list = assigned_user_column.split(",") if assigned_user_column else [user_id]
     assert len(sds.assignee_users) == len(result_assignee_list)
     if result_assignee_list:
         for i in range(len(result_assignee_list)):
