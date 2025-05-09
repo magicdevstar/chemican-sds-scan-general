@@ -450,7 +450,6 @@
                       class="disabled-attachment"
                       v-bind="attrs"
                       v-on="on"
-                      style="cursor: default"
                     >
                       <v-icon left>mdi-file-document-outline</v-icon>
                       {{ attachment.name }}
