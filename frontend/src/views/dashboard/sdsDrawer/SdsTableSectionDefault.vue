@@ -450,14 +450,14 @@
                       class="disabled-attachment"
                       v-bind="attrs"
                       v-on="on"
-                      style="cursor: default;"
+                      style="cursor: default"
                     >
                       <v-icon left>mdi-file-document-outline</v-icon>
                       {{ attachment.name }}
                     </v-chip>
                   </template>
                   <span>{{ $t(sharedMessages.recommendUpgradePlan) }}</span>
-                </v-tooltip> 
+                </v-tooltip>
               </div>
               <div v-else class="file-link" style="margin: 5px">
                 <v-chip close @click:close="removeAttachment(index)">

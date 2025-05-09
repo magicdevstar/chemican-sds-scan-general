@@ -193,7 +193,8 @@ export default defineMessages({
   reanalysisRequest: '再データ化依頼',
   recipient: '宛先受信者',
   recipientCc: 'CCに追加する受信者',
-  recommendUpgradePlan: '添付ファイル件数の増枠を追加購入いただけると、ダウンロード可能になります。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
+  recommendUpgradePlan:
+    '添付ファイル件数の増枠を追加購入いただけると、ダウンロード可能になります。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
   register: '無料で試してみる',
   removeDeleteFlag: '削除フラグを外す',
   removeDeleteFlagTitle: '第8章のデータの削除フラグを外しますか',
