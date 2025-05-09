@@ -2329,7 +2329,7 @@ async def download_company_sdses_csv(
             "担当部署": ",".join(d.name for d in sds.departments),
             "タグ": ",".join(t.name for t in sds.tags),
             "製品コード": ",".join(pc.product_code for pc in sds.product_codes),
-            "担当ユーザー": ",".join(f"{user.last_name}{user.first_name}" for user in sds.assignee_users),
+            "担当者メールアドレス": ",".join(f"{user.email}" for user in sds.assignee_users),
         } for sds in sdses]
 
 
