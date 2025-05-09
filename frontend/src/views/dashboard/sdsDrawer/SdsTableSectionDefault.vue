@@ -444,12 +444,20 @@
                     {{ attachment.name }}
                   </v-chip>
                 </template>
-                <template v-else>
-                  <v-chip class="disabled-attachment">
-                    <v-icon left> mdi-file-document-outline </v-icon>
-                    {{ attachment.name }}
-                  </v-chip>
-                </template>
+                <v-tooltip v-else bottom>
+                  <template #activator="{ on, attrs }">
+                    <v-chip
+                      class="disabled-attachment"
+                      v-bind="attrs"
+                      v-on="on"
+                      style="cursor: default;"
+                    >
+                      <v-icon left>mdi-file-document-outline</v-icon>
+                      {{ attachment.name }}
+                    </v-chip>
+                  </template>
+                  <span>{{ $t(sharedMessages.recommendUpgradePlan) }}</span>
+                </v-tooltip> 
               </div>
               <div v-else class="file-link" style="margin: 5px">
                 <v-chip close @click:close="removeAttachment(index)">

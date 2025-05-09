@@ -264,6 +264,7 @@
   "lib.shared-messages.reanalysisRequest": "Request Reanalysis",
   "lib.shared-messages.recipient": "Destination Recipient",
   "lib.shared-messages.recipientCc": "Recipient to be Added in CC",
+  "lib.shared-messages.recommendUpgradePlan": "To enable downloads, you will need to purchase additional attachment slots. If you would like to proceed, please reach out to us through the 「Contact Us」 option in the top right corner of the Chemican menu bar.",
   "lib.shared-messages.register": "Try Free",
   "lib.shared-messages.removeDeleteFlag": "Remove Delete Flag",
   "lib.shared-messages.removeDeleteFlagTitle": "Remove Delete Flag from Chapter 8 Data?",
