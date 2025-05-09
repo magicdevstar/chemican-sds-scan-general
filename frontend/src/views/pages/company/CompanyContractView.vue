@@ -12,11 +12,11 @@
         <v-col class="font-weight-bold" cols="2">{{
           $t(m.subscriptionDate)
         }}</v-col>
-        <v-col>{{ formatSubscribedAt }}</v-col>
+        <v-col>{{ formatTime(props.subscribedAt) }}</v-col>
       </v-row>
       <v-row>
         <v-col class="font-weight-bold" cols="2">{{ $t(m.renewalDate) }}</v-col>
-        <v-col>{{ formatRenewedAt }}</v-col>
+        <v-col>{{ formatTime(props.renewedAt) }}</v-col>
       </v-row>
     </v-container>
   </div>
@@ -60,21 +60,7 @@ const getPlanDetail = (planId: number) => {
   return `${planName}(${maxUpload})`;
 };
 
-const formatRenewedAt = (): string => {
-  return props.renewedAt
-    ? formatToDateTime(props.renewedAt)
-    : $t(sharedMessages.noDataText).toString();
-};
-
-const formatSubscribedAt = (): string => {
-  return props.subscribedAt
-    ? formatToDateTime(props.subscribedAt)
-    : $t(sharedMessages.noDataText).toString();
+const formatTime = (at: string | undefined): string => {
+  return at ? formatToDateTime(at) : $t(sharedMessages.noDataText).toString();
 };
 </script>
-
-<style lang="scss" scoped>
-.company-plan-title {
-  font-size: 1rem !important;
-}
-</style>

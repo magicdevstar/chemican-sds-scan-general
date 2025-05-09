@@ -573,12 +573,10 @@ describe('Smoke Tests', () => {
       .should('be.visible')
       .and('have.value', '03-1111-1111')
       .type('{selectall}03-2222-2222');
-    cy.findByTextElementThatActsAsLabel('契約日')
-      .should('be.visible')
-      .and('have.attr', 'disabled');
-    cy.findByTextElementThatActsAsLabel('契約更新日')
-      .should('be.visible')
-      .and('have.attr', 'disabled');
+    cy.findByTextContent('契約日')
+      .should('be.visible');
+    cy.findByTextContent('契約更新日')
+      .should('be.visible');
 
     cy.findByRole('button', { name: '更新する' }).click();
     cy.findByText(/企業情報の更新が完了しました/).should('be.visible');
