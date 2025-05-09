@@ -241,64 +241,36 @@
             </p>
           </div>
           <div>
-            <p :class="$style.itemLabel">{{ $t(sharedMessages.recipient) }}</p>
+            <p :class="$style.itemLabel">
+              {{ $t(sharedMessages.destinationRecipient) }}
+            </p>
             {{ getFullName(userProfile) }}
           </div>
-          <div>
+
+          <div class="mb-8">
             <p :class="$style.itemLabel">
               {{ $t(sharedMessages.recipientCc) }}
             </p>
             <p :class="$style.cautionCc">
               {{ $t(sharedMessages.cautionMacCc) }}
             </p>
-            <v-autocomplete
-              v-model="recipientCc"
-              class="mt-2"
-              :items="sendableUsersList"
-              item-text="user_name"
-              item-value="user_id"
-              item-disable="disabled"
-              chips
-              disable-lookup
-              deletable-chips
-              multiple
-              :placeholder="$t(sharedMessages.selectPlease)"
-              @blur="searchRecipientCc = undefined"
-            >
-              <template #selection></template>
-              <template #prepend-item>
-                <v-list-item>
-                  <v-list-item-content>
-                    <v-text-field
-                      v-model="searchRecipientCc"
-                      label=""
-                      placeholder="受信者を検索"
-                      prepend-inner-icon="mdi-magnify"
-                      hide-details="auto"
-                      outlined
-                      @input="updateSendableUsers"
-                    ></v-text-field>
-                  </v-list-item-content>
-                </v-list-item>
-                <v-divider class="mt-2"></v-divider>
-              </template>
-            </v-autocomplete>
-            <v-autocomplete
-              v-model="recipientCc"
-              :items="sendableUsersList"
-              :class="$style.sendableUsersList"
-              item-text="user_name"
-              item-value="user_id"
-              append-icon=""
-              chips
-              :readonly="recipientCc.length == 0"
-              deletable-chips
-              multiple
-              rounded
-            >
-              <template #item></template>
-              <template #no-data></template>
-            </v-autocomplete>
+            <SelectInTextField
+              :placeholder="$t(sharedMessages.selectPlease).toString()"
+              :text-field-placeholder="
+                $t(sharedMessages.searchPlaceholder, {
+                  label: $t(sharedMessages.recipient),
+                }).toString()
+              "
+              :no-data-text="
+                $t(sharedMessages.noLabelDataText, {
+                  label: $t(sharedMessages.recipient),
+                }).toString()
+              "
+              :options="recipientCcOptions"
+              :selected-values="recipientCc"
+              @disableItemHandler="disableItemHandler"
+              @onChange="handleChangeRecipientCc"
+            />
           </div>
         </v-form>
       </v-card-text>
@@ -340,6 +312,7 @@ import {
   ExportSdsesCharacterCode,
   ExportOperations,
 } from '@/composables/useSdsesExport';
+import SelectInTextField from '@/components/SelectInTextField.vue';
 import { commitAddNotification } from '@/store/main/mutations';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import { getFullName } from '@/utils/string';
@@ -355,6 +328,7 @@ import {
 } from '@/interfaces/api/general/company';
 import Vue from 'vue/types/umd';
 import { datePatterns, dayOfWeeks, frequencies } from './constants';
+import { StateItem } from '@/interfaces/lib/model';
 
 export type ExportFrequency = (typeof frequencies)[number];
 export type ExportDatePattern = (typeof datePatterns)[number];
@@ -442,7 +416,8 @@ const exportDatePattern = ref<ExportDatePattern>();
 const searchRecipientCc = ref<string>();
 const recipientCc = ref<string[]>([]);
 const selectableCharacterCode = ref(false);
-const sendableUsersList = ref<GetSendableCompanyUser[]>([]);
+const recipientCcOptions = ref<StateItem[]>([]);
+const disabledRecipientCcValues = ref<string[]>([]);
 const isSubmitting = ref<boolean>(false);
 const formRef = ref<Vue | null>(null);
 
@@ -542,6 +517,13 @@ const validateForm = (): string | null => {
   return null;
 };
 
+const disableItemHandler = (item: StateItem): boolean => {
+  // MEMO: 現状これが呼び出し元で動作している気配はない
+  return disabledRecipientCcValues.value.find((v) => v === item.value)
+    ? true
+    : false;
+};
+
 const handleChangeFrequency = (value: string) => {
   // 頻度の変更ごとに初期値に戻す
   switch (value) {
@@ -607,18 +589,8 @@ const handleChangeExportCharacterCode = (
   exportCharacterCode.value = value;
 };
 
-const updateSendableUsers = (e: string) => {
-  const queryText = e.trim();
-  if (queryText.length === 0) {
-    sendableUsersList.value = props.sendableUsers;
-    return;
-  }
-  sendableUsersList.value = props.sendableUsers.filter(
-    (item) =>
-      item.user_name
-        .toLocaleLowerCase()
-        .indexOf(queryText.toLocaleLowerCase()) > -1
-  );
+const handleChangeRecipientCc = (values: string[] | number[]) => {
+  recipientCc.value = values as string[];
 };
 
 const handleSubmit = async () => {
@@ -675,7 +647,14 @@ watch(
   () => props.isOpen,
   () => {
     formRef.value?.$el.scrollIntoView(true);
-    sendableUsersList.value = props.sendableUsers;
+    recipientCcOptions.value = props.sendableUsers.map((user) => ({
+      value: user.user_id,
+      title: user.user_name,
+      disabled: user.disabled,
+    }));
+    disabledRecipientCcValues.value = props.sendableUsers
+      .filter((user) => user.disabled)
+      .map((user) => user.user_id);
   }
 );
 watch(
