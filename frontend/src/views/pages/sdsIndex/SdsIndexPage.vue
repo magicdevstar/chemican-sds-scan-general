@@ -1549,7 +1549,7 @@ export default defineComponent({
               );
               for (const assignedUser of seen) {
                 const assignedUsers = activatedUsers.some(
-                  (user) => user.last_name + user.first_name === assignedUser
+                  (user) => user.email === assignedUser
                 );
                 if (!assignedUsers) {
                   const validationMsg: ErrorMsg = {
@@ -1568,9 +1568,8 @@ export default defineComponent({
               ?.length
               ? storedSds[0].assignee_users.map(
                   (assigneeUser: AssignedUser) => {
-                    const lastName = assigneeUser.last_name ?? '';
-                    const firstName = assigneeUser.first_name ?? '';
-                    return (lastName + firstName).normalize('NFC').trim();
+                    const email = assigneeUser.email ?? '';
+                    return email.normalize('NFC').trim();
                   }
                 )
               : [];
@@ -1586,7 +1585,7 @@ export default defineComponent({
                 .map((user) => {
                   const isArray = csvAssignedUsers?.some(
                     (assignedUser) =>
-                      user.last_name + user.first_name === assignedUser
+                      user.email === assignedUser
                   );
                   if (isArray) return user.uuid;
                 })
