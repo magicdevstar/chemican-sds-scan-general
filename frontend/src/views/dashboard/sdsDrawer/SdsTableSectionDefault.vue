@@ -425,7 +425,11 @@
             >
               {{ $t(m.downloadInformationText) }}
             </div>
-            <div v-for="(attachment, index) in attachments" :key="index">
+            <div v-for="(attachment, index) in attachments.slice(
+              0,
+              calcCountOfDisplayedAttachments(isAttachmentsFolded, isEditing)
+              )" 
+              :key="index">
               <div v-if="!isEditing" style="margin: 5px">
                 <template v-if="index < attachmentLimit">
                   <v-chip v-if="!hasPermission(P.SDS_DOWNLOAD)">
@@ -1131,6 +1135,15 @@ const handleChangeAssigneeUsers = (uuids: string[]) => {
     .map((id) => props.companyUsers.find((user) => user.uuid === id))
     .filter((u) => !!u);
   emits('update:assigneeUsers', users);
+};
+
+const calcCountOfDisplayedAttachments = (
+  isFolded: boolean,
+  featureDisabled: boolean
+): number => {
+  return isFolded && !featureDisabled
+    ? Math.min(props.attachments.length, MIN_FOLDED_ATTACHMENTS_COUNT)
+    : props.attachments.length;
 };
 
 watch(
