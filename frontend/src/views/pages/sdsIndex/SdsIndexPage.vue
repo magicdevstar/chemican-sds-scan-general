@@ -1584,8 +1584,7 @@ export default defineComponent({
               const updatedAssigneeUserIds = users.value
                 .map((user) => {
                   const isArray = csvAssignedUsers?.some(
-                    (assignedUser) =>
-                      user.email === assignedUser
+                    (assignedUser) => user.email === assignedUser
                   );
                   if (isArray) return user.uuid;
                 })
