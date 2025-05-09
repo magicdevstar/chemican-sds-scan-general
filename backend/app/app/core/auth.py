@@ -1,5 +1,6 @@
 import httpx
-from clerk_backend_api import Clerk
+import time
+from clerk_backend_api import Clerk, models
 from clerk_backend_api.jwks_helpers import authenticate_request, verify_token, AuthenticateRequestOptions
 
 from app.core.config import settings
@@ -63,7 +64,7 @@ def update_clerk_user_password(user_uuid: str, hashed_password: str):
     return res
 
 
-def create_clerk_user(user_uuid: str, company_uuid: str, email: str, hashed_password: str):
+def create_clerk_user(user_uuid: str, company_uuid: str, email: str, hashed_password: str, attempts: int = 0):
     """
     Creates a new Clerk user with the given user UUID, email, and hashed password.
 
@@ -71,17 +72,32 @@ def create_clerk_user(user_uuid: str, company_uuid: str, email: str, hashed_pass
         user_uuid (str): The UUID of the user to be created.
         email (str): The email of the user to be created.
         hashed_password (str): The hashed password to be set for the user.
+        attempts (int): The number of previous attempts.
     """
-    res = clerk.users.create(request={
-        "external_id": user_uuid,
-        "email_address": email,
-        "password_digest": hashed_password,
-        "password_hasher": "bcrypt",
-        "public_metadata": {
-            "company_id": company_uuid
-        },
-    })
+    if attempts >= 5:
+        raise Exception("Max retry attempts reached")
+
+    try:
+        res = clerk.users.create(request={
+            "external_id": user_uuid,
+            "email_address": [email],
+            "password_digest": hashed_password,
+            "password_hasher": "bcrypt",
+            "public_metadata": {
+                "company_id": company_uuid
+            },
+        })
+    except models.SDKError as e:
+        if e.status_code == 429:
+            retry_after = 10
+            if e.raw_response and e.raw_response.headers.get("Retry-After"):
+                try:
+                    retry_after = int(e.raw_response.headers["Retry-After"])
+                except ValueError:
+                    pass
+            time.sleep(retry_after)
+            return create_clerk_user(user_uuid, company_uuid, email, hashed_password, attempts + 1)
+        raise
 
     assert res is not None
-
     return res

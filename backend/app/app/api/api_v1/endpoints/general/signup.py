@@ -201,7 +201,7 @@ async def create_company_with_user(
             obj_in_user=obj_in_user,
         )
 
-        auth.create_clerk_user(user_id, [body.email],
+        auth.create_clerk_user(user_id, company_id, body.email,
                                get_password_hash(validated_password))
 
         department_id = str(uuid.uuid4())

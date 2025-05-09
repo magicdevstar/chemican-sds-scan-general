@@ -13,6 +13,7 @@ from app.constant.enum import RoleId, Permission, UsedTokenType, AnalaysisEmailR
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string, get_password_hash
+from app.core import auth
 from app.models.company import Company
 from app.models.user import User
 from app.schemas.user_search_criteria import (UserSearchCriteriaCreate,
@@ -198,6 +199,9 @@ def create_company_user(
             delta=datetime.timedelta(hours=24),
             company_id=user.company_id,
         )
+
+        auth.create_clerk_user(user_id, company_id, body.email,
+                               get_password_hash(password))
 
         send_email(
             toList=[body.email],
@@ -867,6 +871,13 @@ async def post_company_users_csv(
                 last_name=last_name,
                 password=password,
                 activation_token=activation_token,
+            )
+            background_tasks.add_task(
+                auth.create_clerk_user,
+                user_uuid=new_user["user"].uuid,
+                company_uuid=company_id,
+                email=email,
+                hashed_password=get_password_hash(password),
             )
 
             # 新規登録ユーザーをHubspotに登録
