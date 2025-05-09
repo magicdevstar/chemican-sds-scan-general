@@ -425,30 +425,31 @@
             >
               {{ $t(m.downloadInformationText) }}
             </div>
-            <div
-              v-for="(attachment, index) in attachments.slice(
-                0,
-                calcCountOfDisplayedAttachments(isAttachmentsFolded, isEditing)
-              )"
-              :key="index"
-            >
+            <div v-for="(attachment, index) in attachments" :key="index">
               <div v-if="!isEditing" style="margin: 5px">
-                <v-chip v-if="!hasPermission(P.SDS_DOWNLOAD)">
-                  <v-icon left> mdi-file-document-outline </v-icon>
-                  {{ attachment.name }}
-                </v-chip>
-                <v-chip
-                  v-else
-                  href="#"
-                  target="_blank"
-                  class="file-link"
-                  @click.prevent="
-                    downloadFile(attachment.uuid, attachment.name)
-                  "
-                >
-                  <v-icon left> mdi-file-document-outline </v-icon>
-                  {{ attachment.name }}
-                </v-chip>
+                <template v-if="index < attachmentLimit">
+                  <v-chip v-if="!hasPermission(P.SDS_DOWNLOAD)">
+                    {{ attachment.name }}
+                  </v-chip>
+                  <v-chip
+                    v-else
+                    href="#"
+                    target="_blank"
+                    class="file-link"
+                    @click.prevent="
+                      downloadFile(attachment.uuid, attachment.name)
+                    "
+                  >
+                    <v-icon left> mdi-file-document-outline </v-icon>
+                    {{ attachment.name }}
+                  </v-chip>
+                </template>
+                <template v-else>
+                  <v-chip class="disabled-attachment">
+                    <v-icon left> mdi-file-document-outline </v-icon>
+                    {{ attachment.name }}
+                  </v-chip>
+                </template>
               </div>
               <div v-else class="file-link" style="margin: 5px">
                 <v-chip close @click:close="removeAttachment(index)">
@@ -817,15 +818,6 @@ const toggleToFoldAttachments = (): void => {
 
 const canFoldItems = (): boolean => {
   return props.attachments.length > MIN_FOLDED_ATTACHMENTS_COUNT;
-};
-
-const calcCountOfDisplayedAttachments = (
-  isFolded: boolean,
-  featureDisabled: boolean
-): number => {
-  return isFolded && !featureDisabled
-    ? Math.min(props.attachments.length, MIN_FOLDED_ATTACHMENTS_COUNT)
-    : props.attachments.length;
 };
 
 const calcName = computed({
@@ -1201,5 +1193,11 @@ const canEdit = computed((): boolean => {
 
 .accordion-btn {
   cursor: pointer;
+}
+
+.disabled-attachment {
+  color: #aaa !important;
+  background-color: #f5f5f5 !important;
+  cursor: not-allowed !important;
 }
 </style>
