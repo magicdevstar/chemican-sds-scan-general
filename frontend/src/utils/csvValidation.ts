@@ -11,7 +11,7 @@ const COLUMN_MAPPING: Record<string, keyof csvItem> = {
   担当部署: 'department',
   タグ: 'tag',
   製品コード: 'productCode',
-  担当ユーザー: 'assignedUser',
+  担当者メールアドレス: 'assignedUser',
 } as const;
 
 // Define the csvItem type (ensure this matches your actual type)
