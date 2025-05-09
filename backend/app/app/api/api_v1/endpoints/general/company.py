@@ -580,12 +580,13 @@ async def post_sdses(
         obj_in_sds_list: list[SdsCreate] = []
         obj_in_sds_assignee_list: list[SdsAssigneeCreate] = []
         obj_in_tag_list: list[SdsTagCreate] = []
+        hash_matches = crud.sds_copy_by_hash.get_hash_matches(db=db, sds_list=body.sds_list)
+
         for sdsItem in body.sds_list:
             # アップロードするデータを初期化
             sds_uuid: str = sdsItem.sds_uuid
             timestamp: int = sdsItem.timestamp
             note: str = sdsItem.note
-
             # DBに保存
             sds = SdsCreate(
                 id=0,
@@ -602,6 +603,7 @@ async def post_sdses(
                 status_id=StatusId.ASSORT_DONE,
                 note=note,
                 admin_note="",
+                hash_value=sdsItem.hash_value,
                 sds_products=[],
                 sds_section8_list=[
                     SdsSection8Create(
@@ -664,6 +666,11 @@ async def post_sdses(
                 ]
                 crud.sds_department.create_bulk(db, list_obj_in=list_obj_in)
 
+        # Process hash matches
+        for sds_uuid, matching_sds in hash_matches.items():
+            matching_sdses = [s for s in sdses if s.uuid == sds_uuid]
+            for sds in matching_sdses:
+                crud.sds_copy_by_hash.perform_deep_copy(db=db, target_sds=sds, source_sds=matching_sds, copy_sds_type_data=False)
 
         hubspot_url = "Error：詳細を確認してください"
         # HubSpot関連処理（業務エラーにしない）

@@ -21,6 +21,9 @@ from app.tests.utils.utils import random_email
 from fastapi import status
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, joinedload
+from app.models.sds import Sds
+from app.models.sds_product import SdsProduct
+from app.models import SdsSection8
 
 
 def test_get_company_sdses_success_with_keyword_from_name_column(
@@ -3213,7 +3216,115 @@ def get_sds_create_params(
     return params
 
 
-@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+def test_post_sdses_hash_matching_and_deep_copy(
+    client: TestClient,
+    db: Session,
+    mocker,
+) -> None:
+    # full copy is tested at the crud level. so this is testing just the sample
+    mocker.patch("app.crud.sds.count_sdses", return_value=0)
+    mocker.patch("app.api.api_v1.endpoints.general.company.api_search_contact_by_email", return_value=SimpleNamespace(total=1, results=[SimpleNamespace(id="000000")]))
+    mocker.patch("app.api.api_v1.endpoints.general.company.create_new_contact", return_value=SimpleNamespace(id="000000"))
+    mocker.patch("app.api.api_v1.endpoints.general.company.api_update_contact_status", return_value=SimpleNamespace(id="000000"))
+    mocker.patch("app.api.api_v1.endpoints.general.companies.users.api_update_contact_properties", return_value=SimpleNamespace(id="000000"))
+    mocker.patch("app.api.api_v1.endpoints.general.company.verify_permission", return_value=True)
+    mocker.patch("app.api.api_v1.endpoints.general.company.settings.SLACK_WEBHOOK_URL_SDS", "https://mocked.slack.com")
+
+    company = create_company_v2(db=db)
+    department = create_department_v2(db=db, company_id=company.uuid, name="開発部門")
+    email = f"{uuid.uuid4()}@{uuid.uuid4()}.com"
+    user_info = create_user_v2(db=db, client=client, company_id=company.uuid, role_id=RoleId.USER_ADMIN, departments=[department], email=email)
+    user = user_info["user"]
+    token_headers = user_info["token_headers"]
+
+    existing_hashes = ["hash_a", "hash_b", "hash_c"]
+    existing_products = [
+        ["ProductA1", "ProductA2"],
+        ["ProductB1"],
+        ["ProductC1", "ProductC2", "ProductC3"],
+    ]
+    existing_section8_skin_protections = [
+        "Gloves required",
+        "Chemical resistant clothing",
+        "Face shield recommended",
+    ]
+    existing_sds_uuids = []
+    for h, products, skin_protection in zip(existing_hashes, existing_products, existing_section8_skin_protections):
+        sds_uuid = str(uuid.uuid4())
+        sds = Sds(
+            uuid=sds_uuid,
+            company_id=company.uuid,
+            status_id=StatusId.SECOND_CHECK_DONE,
+            hash_value=h,
+            name=f"Existing SDS {h}",
+            note="irrelevant",
+            timestamp=int(time.time()),
+            created_by=user.uuid,
+            updated_by=user.uuid,
+        )
+        db.add(sds)
+        db.flush()
+        for pname in products:
+            db.add(SdsProduct(sds_id=sds_uuid, name=pname))
+        # Add section8 data
+        db.add(SdsSection8(sds_id=sds_uuid, skin_protection=skin_protection))
+        existing_sds_uuids.append(sds_uuid)
+    db.commit()
+
+    new_sds_data = [
+        {"sds_uuid": str(uuid.uuid4()), "filename": "file1.pdf", "hash_value": "hash_a", "note": ""},
+        {"sds_uuid": str(uuid.uuid4()), "filename": "file2.pdf", "hash_value": "hash_b", "note": ""},
+        {"sds_uuid": str(uuid.uuid4()), "filename": "file3.pdf", "hash_value": "hash_x", "note": "Unmatched"},
+    ]
+
+    payload = {
+        "sds_list": [
+            {
+                "sds_uuid": s["sds_uuid"],
+                "filename": s["filename"],
+                "hash_value": s["hash_value"],
+                "note": s["note"],
+                "timestamp": int(time.time()),
+                "replaced_name": s["filename"],
+                "upload_filename": s["filename"],
+            } for s in new_sds_data
+        ],
+        "department_id_list": [department.uuid],
+    }
+
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses",  # noqa
+        headers=token_headers,
+        json=payload,
+    )
+    assert r.status_code == 200
+
+    for s in new_sds_data:
+        sds = crud.sds.get(db, uuid=s["sds_uuid"])
+        assert sds is not None
+        assert sds.hash_value == s["hash_value"], f"Expected hash_value {s['hash_value']} but got {sds.hash_value} for SDS {s['sds_uuid']}"
+        
+        # Test products
+        products = db.query(SdsProduct).filter(SdsProduct.sds_id == s["sds_uuid"]).all()
+        if s["hash_value"] in existing_hashes:
+            idx = existing_hashes.index(s["hash_value"])
+            src_products = db.query(SdsProduct).filter(SdsProduct.sds_id == existing_sds_uuids[idx]).all()
+            assert [p.name for p in products] == [p.name for p in src_products]  # Product names copied
+        else:
+            assert products == []  # No products copied for unmatched hash
+            
+        # Test section8
+        section8 = db.query(SdsSection8).filter(SdsSection8.sds_id == s["sds_uuid"]).first()
+        if s["hash_value"] in existing_hashes:
+            idx = existing_hashes.index(s["hash_value"])
+            src_section8 = db.query(SdsSection8).filter(SdsSection8.sds_id == existing_sds_uuids[idx]).first()
+            assert section8 is not None
+            assert section8.skin_protection == src_section8.skin_protection  # skin_protection copied
+        else:
+            pass  # All SDSes create via this api have default SdsSection8, so we can't check for None
+
+
 def test_get_company_sdses_latest_only(
     client: TestClient,
     teardown_before_test,
