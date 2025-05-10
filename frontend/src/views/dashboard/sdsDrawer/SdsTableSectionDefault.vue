@@ -444,7 +444,7 @@
                     {{ attachment.name }}
                   </v-chip>
                 </template>
-                <v-tooltip v-else bottom>
+                <v-tooltip v-else bottom :max-width="500">
                   <template #activator="{ on, attrs }">
                     <v-chip
                       class="disabled-attachment"
@@ -455,7 +455,9 @@
                       {{ attachment.name }}
                     </v-chip>
                   </template>
-                  <span>{{ $t(sharedMessages.recommendUpgradePlan) }}</span>
+                  <span>
+                    {{ $t(sharedMessages.recommendUpgradePlan) }}
+                  </span>
                 </v-tooltip>
               </div>
               <div v-else class="file-link" style="margin: 5px">
