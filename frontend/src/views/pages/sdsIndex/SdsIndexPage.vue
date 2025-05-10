@@ -1594,9 +1594,6 @@ export default defineComponent({
 
               !isAdded && changedCsvData.value.push(csvData);
               isAdded = true;
-            } else {
-              csvData.assignedUserIds = '';
-              changedCsvData.value.push(csvData);
             }
 
             rowIndex++;

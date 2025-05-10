@@ -2466,7 +2466,7 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     department_names = update_data['department'].split(',')
     tag_names = update_data['tag'].split(',')
     product_codes = update_data['productCode'].split(',') or []
-    assignee_user_uuids = update_data['assignedUserIds'].split(',') or []
+    assignee_user_uuids = update_data.get('assignedUserIds', '').split(',') if update_data.get('assignedUserIds') else []
 
     departments: List[Department] = []
     tags: List[Tag] = []
@@ -2529,7 +2529,7 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     ]
     crud.sds_product_code.update_bulk(db=db, sds_id=uuid, obj_in=prod_objs_in)
 
-    # Update Assignee User
+    #Update Assignee User
     if assignee_user_uuids:
         crud.sds_assignee.update_bulk(db=db, sds_id=uuid, assignee_user_uuids=assignee_user_uuids)
 
@@ -2670,17 +2670,21 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
         for item in parsed_data:
             sds = next((s for s in sdses if s.uuid == item['sdsID']), None)
             if not sds:
+                # cloud_logger.warning(f"SDS not found for UUID: {item['sdsID']}")
                 failed_num += 1
                 continue
-
             try:
-                process_sds_updates(db, item, company_id)
-                success_num += 1
+                with db.begin_nested():
+                    process_sds_updates(db, item, company_id)
+                    success_num += 1
+                    # cloud_logger.info(f"Successfully updated SDS: {sds.uuid}")
+                db.commit()
             except Exception as e:
                 db.rollback()
+                # cloud_logger.error(f"Failed to update SDS: {sds.uuid}. Error: {str(e)}")
                 failed_num += 1
 
-        db.commit()
+        # cloud_logger.info(f"Batch update completed. Success: {success_num}, Failed: {failed_num}")
         send_notification_email(current_user, success_num, failed_num)
     except Exception as e:
         cloud_logger.log_exception(e)
