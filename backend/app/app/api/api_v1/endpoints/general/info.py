@@ -143,6 +143,18 @@ async def inquiry_document(
                 service_name=service_name,
             )
 
+            contact = await save_utm_properties_if_first_time(
+                contact=contact,
+                email=body.email,
+                contact_id=contact_id,
+                utm_values={
+                    "utm_source": body.utm_source,
+                    "utm_medium": body.utm_medium,
+                    "utm_campaign": body.utm_campaign,
+                    "utm_term": body.utm_term,
+                    "utm_content": body.utm_content,
+                }
+            )
             if contact is not None:
                 contact_id = contact.id
                 hs_lead_status = contact.properties.get("hs_lead_status")
@@ -152,18 +164,6 @@ async def inquiry_document(
                         contact_id=contact_id, status="PAPER"
                     )
 
-                contact = await save_utm_properties_if_first_time(
-                    contact=contact,
-                    email=body.email,
-                    contact_id=contact_id,
-                    utm_values={
-                        "utm_source": body.utm_source,
-                        "utm_medium": body.utm_medium,
-                        "utm_campaign": body.utm_campaign,
-                        "utm_term": body.utm_term,
-                        "utm_content": body.utm_content,
-                    }
-                )
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )

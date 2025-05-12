@@ -8,7 +8,7 @@ async def save_utm_properties_if_first_time(contact: dict, email: str, contact_i
     更新後の最新 contact を email で再取得して返す。
     """
     try:
-        current_utm_source = contact["properties"].get("utm_source")
+        current_utm_source = contact.properties.get("utm_source")
 
         if current_utm_source and current_utm_source.strip() != "":
             return contact  # すでに保存されていればスキップ
