@@ -97,7 +97,7 @@ const changeLocale = (locale: string) => {
 const m = defineMessages({
   logout: 'ログアウト',
   companyPage: '企業ページ',
-  whitelistIps: 'ホワイトリストIP一覧',
+  security: 'セキュリティ設定',
   departments: '部署一覧',
   users: 'ユーザー一覧',
   userPage: 'ユーザーページ',
@@ -133,8 +133,8 @@ const pages: Page[] = [
     disabled: false,
   },
   {
-    title: m.whitelistIps,
-    to: { name: 'companyWhitelistIps' },
+    title: m.security,
+    to: { name: 'ipAddressRestriction' },
     exact: true,
     disabled: false,
     requiredActiveFeature: COMPANY_FEATURES.MANAGE_IP_ADDRESS,

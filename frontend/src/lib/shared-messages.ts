@@ -266,6 +266,7 @@ export default defineMessages({
   weekdayShortSundayToSaturday: '日,月,火,水,木,金,土',
   whatIsCustom: 'カスタムとは？',
   whitelistIpAddress: 'ホワイトリストIPアドレス',
+  addWhitelistIpAddress: 'ホワイトリストIPアドレスを追加',
   planNotAllow:
     '有償プラン契約のお客様のみご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
   bulkEditProcessModalBodySText:
