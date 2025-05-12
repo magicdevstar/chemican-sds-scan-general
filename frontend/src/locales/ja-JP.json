@@ -265,6 +265,7 @@
   "lib.shared-messages.reanalysisRequest": "再データ化依頼",
   "lib.shared-messages.recipient": "受信者",
   "lib.shared-messages.recipientCc": "CCに追加する受信者",
+  "lib.shared-messages.recommendUpgradePlan": "添付ファイル件数の増枠を追加購入いただけると、ダウンロード可能になります。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。",
   "lib.shared-messages.register": "無料で試してみる",
   "lib.shared-messages.removeDeleteFlag": "削除フラグを外す",
   "lib.shared-messages.removeDeleteFlagTitle": "第8章のデータの削除フラグを外しますか",
