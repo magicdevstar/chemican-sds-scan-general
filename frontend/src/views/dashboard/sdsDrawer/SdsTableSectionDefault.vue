@@ -425,11 +425,13 @@
             >
               {{ $t(m.downloadInformationText) }}
             </div>
-            <div v-for="(attachment, index) in attachments.slice(
-              0,
-              calcCountOfDisplayedAttachments(isAttachmentsFolded, isEditing)
-              )" 
-              :key="index">
+            <div
+              v-for="(attachment, index) in attachments.slice(
+                0,
+                calcCountOfDisplayedAttachments(isAttachmentsFolded, isEditing)
+              )"
+              :key="index"
+            >
               <div v-if="!isEditing" style="margin: 5px">
                 <template v-if="index < attachmentLimit">
                   <v-chip v-if="!hasPermission(P.SDS_DOWNLOAD)">
