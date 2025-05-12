@@ -12,11 +12,11 @@
         <v-col class="font-weight-bold" cols="2">{{
           $t(m.subscriptionDate)
         }}</v-col>
-        <v-col>{{ formatTime(props.subscribedAt) }}</v-col>
+        <v-col>{{ formatDate(props.subscribedAt) }}</v-col>
       </v-row>
       <v-row>
         <v-col class="font-weight-bold" cols="2">{{ $t(m.renewalDate) }}</v-col>
-        <v-col>{{ formatTime(props.renewedAt) }}</v-col>
+        <v-col>{{ formatDate(props.renewedAt) }}</v-col>
       </v-row>
     </v-container>
   </div>
@@ -27,7 +27,7 @@ import { PlanId } from '@/lib/enum';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
-import { formatToDateTime } from '@/utils/datetime';
+import { formatToDate } from '@/utils/datetime';
 
 const $t = i18n.t.bind(i18n);
 
@@ -60,7 +60,7 @@ const getPlanDetail = (planId: number) => {
   return `${planName}(${maxUpload})`;
 };
 
-const formatTime = (at: string | undefined): string => {
-  return at ? formatToDateTime(at) : $t(sharedMessages.noDataText).toString();
+const formatDate = (at: string | undefined): string => {
+  return at ? formatToDate(at) : $t(sharedMessages.noDataText).toString();
 };
 </script>
