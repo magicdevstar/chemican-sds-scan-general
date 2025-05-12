@@ -426,10 +426,7 @@
               {{ $t(m.downloadInformationText) }}
             </div>
             <div
-              v-for="(attachment, index) in attachments.slice(
-                0,
-                calcCountOfDisplayedAttachments(isAttachmentsFolded, isEditing)
-              )"
+              v-for="(attachment, index) in displayedAttachments"
               :key="index"
             >
               <div v-if="!isEditing" style="margin: 5px">
@@ -1152,9 +1149,11 @@ const calcCountOfDisplayedAttachments = (
   isFolded: boolean,
   featureDisabled: boolean
 ): number => {
+  const { attachments } = props;
+
   return isFolded && !featureDisabled
-    ? Math.min(props.attachments.length, MIN_FOLDED_ATTACHMENTS_COUNT)
-    : props.attachments.length;
+    ? Math.min(attachments.length, MIN_FOLDED_ATTACHMENTS_COUNT)
+    : attachments.length;
 };
 
 watch(
@@ -1188,6 +1187,13 @@ onMounted(async () => {
 const updatableValuesNum = StatusId.updatableValues();
 const canEdit = computed((): boolean => {
   return updatableValuesNum.includes(props.statusId);
+});
+
+const displayedAttachments = computed(() => {
+  return props.attachments.slice(
+    0,
+    calcCountOfDisplayedAttachments(isAttachmentsFolded.value, props.isEditing)
+  );
 });
 </script>
 <style scoped lang="scss">
