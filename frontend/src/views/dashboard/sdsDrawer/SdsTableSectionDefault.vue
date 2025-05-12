@@ -396,9 +396,15 @@
             </div>
           </td>
         </tr>
-        <tr style="position: relative">
-          <td class="content-item-title col-4">{{ $t(m.attachments) }}</td>
-          <td>
+        <tr>
+          <td
+            class="col-4"
+            colspan="2"
+            style="position: relative; padding: 8px 16px"
+          >
+            <div class="content-item-title">
+              {{ $t(m.attachments) }}
+            </div>
             <div
               v-if="isUploading"
               style="position: absolute; top: 0; left: 0%; width: 100%"
@@ -409,30 +415,64 @@
                 height="4"
               ></v-progress-linear>
             </div>
-            <div style="padding: 12px">
-              <div v-for="(attachment, index) in attachments" :key="index">
-                <div v-if="!isEditing" style="margin: 5px">
-                  <span v-if="!hasPermission(P.SDS_DOWNLOAD)">
-                    {{ attachment.name }}
-                  </span>
-                  <a
-                    v-else
-                    href="#"
-                    target="_blank"
-                    class="file-link"
-                    @click.prevent="
-                      downloadFile(attachment.uuid, attachment.name)
-                    "
-                  >
-                    {{ attachment.name }}
-                  </a>
-                </div>
-                <div v-else class="file-link">
-                  <v-chip close @click:close="removeAttachment(index)">
-                    <v-icon left> mdi-file-document-outline </v-icon>
-                    {{ attachment.name }}
-                  </v-chip>
-                </div>
+            <div
+              v-if="
+                hasPermission(P.SDS_DOWNLOAD) &&
+                props.attachments.length > 0 &&
+                !isEditing
+              "
+              class="download-indicator"
+            >
+              {{ $t(m.downloadInformationText) }}
+            </div>
+            <div
+              v-for="(attachment, index) in attachments.slice(
+                0,
+                calcCountOfDisplayedAttachments(isAttachmentsFolded, isEditing)
+              )"
+              :key="index"
+            >
+              <div v-if="!isEditing" style="margin: 5px">
+                <v-chip v-if="!hasPermission(P.SDS_DOWNLOAD)">
+                  <v-icon left> mdi-file-document-outline </v-icon>
+                  {{ attachment.name }}
+                </v-chip>
+                <v-chip
+                  v-else
+                  href="#"
+                  target="_blank"
+                  class="file-link"
+                  @click.prevent="
+                    downloadFile(attachment.uuid, attachment.name)
+                  "
+                >
+                  <v-icon left> mdi-file-document-outline </v-icon>
+                  {{ attachment.name }}
+                </v-chip>
+              </div>
+              <div v-else class="file-link" style="margin: 5px">
+                <v-chip close @click:close="removeAttachment(index)">
+                  <v-icon left> mdi-file-document-outline </v-icon>
+                  {{ attachment.name }}
+                </v-chip>
+              </div>
+            </div>
+            <div v-if="canFoldItems() && !isEditing">
+              <div
+                v-if="isAttachmentsFolded"
+                class="d-flex accordion-btn"
+                @click="toggleToFoldAttachments"
+              >
+                <v-icon size="20" color="primary">mdi-plus</v-icon>
+                <p class="ma-0">もっと見る</p>
+              </div>
+              <div
+                v-else
+                class="d-flex accordion-btn"
+                @click="toggleToFoldAttachments"
+              >
+                <v-icon size="20" color="primary">mdi-minus</v-icon>
+                <p class="ma-0">閉じる</p>
               </div>
             </div>
           </td>
@@ -575,6 +615,7 @@ const m = defineMessages({
   uploadFileTypeError: 'ファイルタイプが無効です。',
   fileUploadPrompt: 'ここにファイルをドロップまたはファイルを選択',
   attachments: '添付ファイル',
+  downloadInformationText: '各ファイルをクリックするとダウンロードいただけます',
 });
 
 const props = defineProps({
@@ -694,6 +735,8 @@ const props = defineProps({
   },
 });
 
+const MIN_FOLDED_ATTACHMENTS_COUNT = 10;
+
 const { isOwnDepartment } = useDepartmentComposable();
 const selectedProductIndex = ref<number>(0);
 const isValid = ref<boolean>(false);
@@ -705,6 +748,7 @@ const modalAssessedAt = ref<boolean>(false);
 const isAttachmentLimitErrorVisible = ref<boolean>(false);
 const files = ref<File[]>([]);
 const localAttachments = ref<Attachment[]>([]);
+const isAttachmentsFolded = ref<boolean>(true);
 const productCode = ref<string>('');
 const localProductCodes = ref<ProductCode[]>([]);
 const isUploading = ref<boolean>(false);
@@ -765,6 +809,23 @@ const { tags, getCompanyTag } = useTagComposable();
 
 const closeDeleteProductModal = (): void => {
   modalDeleteProduct.value = false;
+};
+
+const toggleToFoldAttachments = (): void => {
+  isAttachmentsFolded.value = !isAttachmentsFolded.value;
+};
+
+const canFoldItems = (): boolean => {
+  return props.attachments.length > MIN_FOLDED_ATTACHMENTS_COUNT;
+};
+
+const calcCountOfDisplayedAttachments = (
+  isFolded: boolean,
+  featureDisabled: boolean
+): number => {
+  return isFolded && !featureDisabled
+    ? Math.min(props.attachments.length, MIN_FOLDED_ATTACHMENTS_COUNT)
+    : props.attachments.length;
 };
 
 const calcName = computed({
@@ -1131,5 +1192,14 @@ const canEdit = computed((): boolean => {
 
 .select-component {
   margin-top: -16px;
+}
+
+.download-indicator {
+  color: rgba(0, 0, 0, 0.7);
+  font-size: 12px;
+}
+
+.accordion-btn {
+  cursor: pointer;
 }
 </style>

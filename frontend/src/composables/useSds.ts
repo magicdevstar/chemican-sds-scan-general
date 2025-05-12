@@ -15,6 +15,7 @@ import {
   UpdateCompanySdsRequestBody,
   DownloadCompanySdsesCSVRequestQuery,
   UploadCompanySdsesCSVRequestBody,
+  DownloadCompanySdsesPDFRequestQuery,
   UploadCompanySdsesCSVResponse,
 } from '@/interfaces/api/general/company';
 import {
@@ -27,6 +28,8 @@ import {
   dispatchUpdateCompanySdses,
   dispatchDownloadCompanySdsesCSV,
   dispatchUploadCompanySdsesCSV,
+  dispatchDownloadCompanySdsesPDF,
+  dispatchGetPdfDownloadCount,
 } from '@/store/main/actionsMain';
 import { DepartmentsState } from '@/interfaces/vuex/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
@@ -75,6 +78,17 @@ export const useSdsComposable = (): UseSdsComposable => {
   const wholeSds = ref<Array<Sds>>([]);
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
+  const pdfDownloadCount = ref<number>(0);
+
+  const fetchDownloadPdfCount = async (data: {
+    companyId: string;
+  }): Promise<void> => {
+    pdfDownloadCount.value = 0;
+    const res = await dispatchGetPdfDownloadCount(store, {
+      companyId: data.companyId,
+    });
+    pdfDownloadCount.value = res.data.download_count;
+  };
 
   const fetchCompanySdsesCount = async (data: {
     companyId: string;
@@ -570,12 +584,21 @@ export const useSdsComposable = (): UseSdsComposable => {
     return responseData;
   };
 
+  const downloadSelectedSdsesPDF = async (data: {
+    companyId: string;
+    data: DownloadCompanySdsesPDFRequestQuery;
+  }): Promise<void> => {
+    const res = await dispatchDownloadCompanySdsesPDF(store, data);
+    return res.data;
+  };
+
   return {
     sds,
     sdses,
     total,
     pdfBlob,
     wholeSds,
+    pdfDownloadCount,
     fetchCompanySds,
     fetchCompanySdses,
     fetchSdsPdf,
@@ -586,6 +609,8 @@ export const useSdsComposable = (): UseSdsComposable => {
     updateCompanySdses,
     downloadSelectedSdsesCSV,
     uploadSelectedSdsesCSV,
+    fetchDownloadPdfCount,
+    downloadSelectedSdsesPDF,
   };
 };
 

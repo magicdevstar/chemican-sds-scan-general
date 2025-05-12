@@ -42,7 +42,8 @@ runs:
       env:
         VUE_APP_NAME: 'ケミカンSDS-OCR'
         VUE_APP_SERVICE_HELP_DOCUMENT: 'https://support.chemican.com/hc/ja'
-        VUE_APP_CONTACT_PAGE: 'https://chemican.com/contact'
+        VUE_APP_CONTACT_PAGE: 'https://chemican.com/ja/contact'
+        VUE_APP_CONTACT_PAGE_EN: 'https://chemican.com/en/contact'
         VUE_APP_CHEMICAN_URL: 'https://chemican.com'
       run: |
         cd frontend
