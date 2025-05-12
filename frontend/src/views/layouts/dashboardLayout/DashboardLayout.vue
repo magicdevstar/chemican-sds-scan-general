@@ -11,8 +11,8 @@
 </template>
 
 <script setup lang="ts">
-import AppBar from '@/views/layouts/dashboardLayout/AppBar.vue';
-import StatusBar from '@/views/layouts/dashboardLayout/StatusBar.vue';
+import AppBar from '@/views/dashboard/appBar/AppBar.vue';
+import StatusBar from '@/views/dashboard/appBar/StatusBar.vue';
 
 const emits = defineEmits<{
   (e: 'logout'): void;

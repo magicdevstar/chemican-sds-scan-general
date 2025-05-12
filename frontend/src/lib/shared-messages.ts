@@ -195,6 +195,8 @@ export default defineMessages({
   reanalysisRequest: '再データ化依頼',
   recipient: '受信者',
   recipientCc: 'CCに追加する受信者',
+  recommendUpgradePlan:
+    '添付ファイル件数の増枠を追加購入いただけると、ダウンロード可能になります。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
   register: '無料で試してみる',
   removeDeleteFlag: '削除フラグを外す',
   removeDeleteFlagTitle: '第8章のデータの削除フラグを外しますか',
@@ -266,6 +268,7 @@ export default defineMessages({
   weekdayShortSundayToSaturday: '日,月,火,水,木,金,土',
   whatIsCustom: 'カスタムとは？',
   whitelistIpAddress: 'ホワイトリストIPアドレス',
+  addWhitelistIpAddress: 'ホワイトリストIPアドレスを追加',
   planNotAllow:
     '有償プラン契約のお客様のみご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
   bulkEditProcessModalBodySText:
