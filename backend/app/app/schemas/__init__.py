@@ -107,3 +107,4 @@ from .sds_tag import SdsTagBase, SdsTagRequest
 from .sds_product_code import SdsProductCode, SdsProductCodeCreate, SdsProductCodeUpdate #noqa
 from .login import LoginResponse, Login2FaBody  # noqa
 from .bulk_download_log import BulkDownloadLogBase, BulkDownloadLogCreate #noqa
+from .sds_edit_history import SdsEditHistoryResponse #noqa

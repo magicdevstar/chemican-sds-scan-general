@@ -33,6 +33,7 @@ from .crud_sds_tag import sdsTag
 from .crud_sds_product_code import sds_product_code
 from .crud_sds_attachment import sds_attachment #noqa
 from .crud_bulk_download_log import bulk_download_log
+from .crud_sds_edit_history import sds_edit_history #noqa
 
 # For a new basic set of CRUD operations you could just do
 
