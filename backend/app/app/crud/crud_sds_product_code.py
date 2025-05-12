@@ -18,6 +18,8 @@ class CRUDSdsProductCode(CRUDBase[SdsProductCode, SdsProductCodeCreate, SdsProdu
         ).first()
 
     def create_sds_product_code(self, db: Session, *, obj_in: SdsProductCodeCreate) -> SdsProductCode:
+        if self.get_by_content(db, obj_in.sds_id, obj_in.product_code):
+            raise ValueError("product_code_duplicate")
         db_obj = SdsProductCode(
             uuid=obj_in.uuid,
             sds_id=obj_in.sds_id,
