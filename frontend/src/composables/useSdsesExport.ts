@@ -99,12 +99,11 @@ export const useSdsesExport = () => {
           exportFileType.value !== 'Excel'
             ? exportSdsesCharacterCode.value
             : undefined,
-        sds_uuid_list:
-          isSelectedWholeSdses
-            ? undefined
-            : exportSdsesTarget.value === 'selected'
-            ? selectedSdsesUuid
-            : undefined,
+        sds_uuid_list: isSelectedWholeSdses
+          ? undefined
+          : exportSdsesTarget.value === 'selected'
+          ? selectedSdsesUuid
+          : undefined,
       },
     });
   };
