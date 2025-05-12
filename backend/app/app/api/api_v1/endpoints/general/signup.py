@@ -232,7 +232,7 @@ async def create_company_with_user(
                         position=body.position,
                         service_name=service_name,
                     )
-
+                    contact_id = contact.id
                     contact = await save_utm_properties_if_first_time(
                         contact=contact,
                         email=body.email,

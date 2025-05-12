@@ -18,7 +18,7 @@ async def save_utm_properties_if_first_time(contact: dict, email: str, contact_i
         }
 
         if properties_to_update:
-            api_update_contact_properties(contact_id=contact_id, properties=properties_to_update)
+            await api_update_contact_properties(contact_id=contact_id, properties=properties_to_update)
 
         updated_contact_result = api_search_contact_by_email(email)
         return updated_contact_result.results[0] if updated_contact_result.total > 0 else contact

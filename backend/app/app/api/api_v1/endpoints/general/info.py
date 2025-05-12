@@ -142,7 +142,7 @@ async def inquiry_document(
                 position=body.position,
                 service_name=service_name,
             )
-
+            contact_id = contact.id
             contact = await save_utm_properties_if_first_time(
                 contact=contact,
                 email=body.email,
@@ -374,7 +374,7 @@ async def inquiry_contact(
                 position=body.position,
                 service_name="お問い合わせ",
             )
-
+            contact_id = contact.id
             contact = await save_utm_properties_if_first_time(
                 contact=contact,
                 email=body.email,
@@ -584,7 +584,7 @@ async def inquiry_estimate(
                 position=body.position,
                 service_name="お見積もり",
             )
-
+            contact_id = contact.id
             contact = await save_utm_properties_if_first_time(
                 contact=contact,
                 email=body.email,
