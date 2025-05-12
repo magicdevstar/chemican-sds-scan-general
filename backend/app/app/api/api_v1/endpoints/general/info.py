@@ -280,11 +280,11 @@ async def inquiry_contact(
     description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
     g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response"),
-    utm_source: Optional[str] = Field(default=None),
-    utm_medium: Optional[str] = Field(default=None),
-    utm_campaign: Optional[str] = Field(default=None),
-    utm_term: Optional[str] = Field(default=None),
-    utm_content: Optional[str] = Field(default=None),
+    utm_source: Optional[str] = Form(default=None),
+    utm_medium: Optional[str] = Form(default=None),
+    utm_campaign: Optional[str] = Form(default=None),
+    utm_term: Optional[str] = Form(default=None),
+    utm_content: Optional[str] = Form(default=None),
 ) -> Any:
 
     hubspot_url = "Error：詳細を確認してください"
@@ -489,11 +489,11 @@ async def inquiry_estimate(
     description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
     g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response"),
-    utm_source: Optional[str] = Field(default=None),
-    utm_medium: Optional[str] = Field(default=None),
-    utm_campaign: Optional[str] = Field(default=None),
-    utm_term: Optional[str] = Field(default=None),
-    utm_content: Optional[str] = Field(default=None),
+    utm_source: Optional[str] = Form(default=None),
+    utm_medium: Optional[str] = Form(default=None),
+    utm_campaign: Optional[str] = Form(default=None),
+    utm_term: Optional[str] = Form(default=None),
+    utm_content: Optional[str] = Form(default=None),
 ) -> Any:
 
     hubspot_url = "Error：詳細を確認してください"
