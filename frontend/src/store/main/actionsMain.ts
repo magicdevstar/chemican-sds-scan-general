@@ -126,7 +126,7 @@ const m = defineMessages({
   checklistAdded: 'チェックリストに追加しました',
   processFailed:
     '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
-  productCodeAlreadyExists: '製品コードに重複があります。',
+  productCodeAlreadyExists: '製品コードに重複があります。 ',
   checklistRemoved: 'チェックリストから削除しました',
   notificationActivating: 'アカウント登録完了しています。',
   accountRegistrationComplete:
