@@ -481,6 +481,10 @@ def delete_company_user(
             text=Translator.t('messages.user_deleted_info').format(company.name, user.last_name + user.middle_name + user.first_name, user.email)
         )
 
+        auth.delete_clerk_user(
+            user_uuid=user.uuid
+        )
+
         db.commit()
 
         return user

@@ -101,3 +101,45 @@ def create_clerk_user(user_uuid: str, company_uuid: str, email: str, hashed_pass
 
     assert res is not None
     return res
+
+
+def delete_clerk_user(user_uuid: str, attempts: int = 0):
+    """
+    Deletes the Clerk user with the given user UUID.
+
+    Args:
+        user_uuid (str): The UUID of the user to be deleted.
+        attempts (int): The number of previous attempts.
+    """
+    if attempts >= 5:
+        raise Exception("Max retry attempts reached")
+
+    try:
+        clerk_users = clerk.users.list(request={"external_id": [user_uuid]})
+        clerk_user = clerk_users[0]
+        res = clerk.users.delete(user_id=clerk_user.id)
+    except models.SDKError as e:
+        if e.status_code == 429:
+            retry_after = 10
+            if e.raw_response and e.raw_response.headers.get("Retry-After"):
+                try:
+                    retry_after = int(e.raw_response.headers["Retry-After"])
+                except ValueError:
+                    pass
+            time.sleep(retry_after)
+            return delete_clerk_user(user_uuid, attempts + 1)
+        raise
+
+    assert res is not None
+    return res
+
+
+def delete_clerk_users(user_uuids: list[str]):
+    """
+    Deletes multiple Clerk users with the given user UUIDs.
+
+    Args:
+        user_uuids (list[str]): The list of UUIDs of the users to be deleted.
+    """
+    for user_uuid in user_uuids:
+        delete_clerk_user(user_uuid)
