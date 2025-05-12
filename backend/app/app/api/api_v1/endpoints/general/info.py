@@ -280,6 +280,11 @@ async def inquiry_contact(
     description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
     g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response"),
+    utm_source: Optional[str] = Field(default=None),
+    utm_medium: Optional[str] = Field(default=None),
+    utm_campaign: Optional[str] = Field(default=None),
+    utm_term: Optional[str] = Field(default=None),
+    utm_content: Optional[str] = Field(default=None),
 ) -> Any:
 
     hubspot_url = "Error：詳細を確認してください"
@@ -342,6 +347,19 @@ async def inquiry_contact(
                     contact_id=contact_id,
                     properties=properties
                 )
+
+            contact = await save_utm_properties_if_first_time(
+                contact=contact,
+                email=body.email,
+                contact_id=contact_id,
+                utm_values={
+                    "utm_source": utm_source,
+                    "utm_medium": utm_medium,
+                    "utm_campaign": utm_campaign,
+                    "utm_term": utm_term,
+                    "utm_content": utm_content,
+                }
+            )
             hubspot_url = (
                 f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
             )
@@ -355,6 +373,19 @@ async def inquiry_contact(
                 department=body.department,
                 position=body.position,
                 service_name="お問い合わせ",
+            )
+
+            contact = await save_utm_properties_if_first_time(
+                contact=contact,
+                email=body.email,
+                contact_id=contact_id,
+                utm_values={
+                    "utm_source": utm_source,
+                    "utm_medium": utm_medium,
+                    "utm_campaign": utm_campaign,
+                    "utm_term": utm_term,
+                    "utm_content": utm_content,
+                }
             )
 
             if contact is not None:
@@ -457,7 +488,12 @@ async def inquiry_estimate(
     phone: Optional[str] = Form(..., pattern=INTERNATIONAL_PHONE_NUMBER_REGEX),
     description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
-    g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response")
+    g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response"),
+    utm_source: Optional[str] = Field(default=None),
+    utm_medium: Optional[str] = Field(default=None),
+    utm_campaign: Optional[str] = Field(default=None),
+    utm_term: Optional[str] = Field(default=None),
+    utm_content: Optional[str] = Field(default=None),
 ) -> Any:
 
     hubspot_url = "Error：詳細を確認してください"
@@ -521,6 +557,19 @@ async def inquiry_estimate(
                     contact_id=contact_id,
                     properties=properties
                 )
+
+            contact = await save_utm_properties_if_first_time(
+                contact=contact,
+                email=body.email,
+                contact_id=contact_id,
+                utm_values={
+                    "utm_source": utm_source,
+                    "utm_medium": utm_medium,
+                    "utm_campaign": utm_campaign,
+                    "utm_term": utm_term,
+                    "utm_content": utm_content,
+                }
+            )
             hubspot_url = (
                 f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
             )
@@ -534,6 +583,19 @@ async def inquiry_estimate(
                 department=body.department,
                 position=body.position,
                 service_name="お見積もり",
+            )
+
+            contact = await save_utm_properties_if_first_time(
+                contact=contact,
+                email=body.email,
+                contact_id=contact_id,
+                utm_values={
+                    "utm_source": utm_source,
+                    "utm_medium": utm_medium,
+                    "utm_campaign": utm_campaign,
+                    "utm_term": utm_term,
+                    "utm_content": utm_content,
+                }
             )
 
             if contact is not None:
