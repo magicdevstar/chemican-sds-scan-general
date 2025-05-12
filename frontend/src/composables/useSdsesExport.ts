@@ -78,7 +78,8 @@ export const useSdsesExport = () => {
 
   const exportSdses = async (
     selectedSdses: Sds[],
-    params: SdsFilters
+    params: SdsFilters,
+    isSelectedWholeSdses: boolean
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ): Promise<AxiosResponse<string, any>> => {
     if (!exportFileType.value) {
@@ -99,7 +100,9 @@ export const useSdsesExport = () => {
             ? exportSdsesCharacterCode.value
             : undefined,
         sds_uuid_list:
-          exportSdsesTarget.value === 'selected'
+          isSelectedWholeSdses
+            ? undefined
+            : exportSdsesTarget.value === 'selected'
             ? selectedSdsesUuid
             : undefined,
       },
