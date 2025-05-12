@@ -2066,4 +2066,3 @@ export const dispatchUpdateUserSearchCriteria = dispatch(
 export const dispatchDeleteUserSearchCriteria = dispatch(
   actionsMain.actionDeleteUserSearchCriteria
 );
-
