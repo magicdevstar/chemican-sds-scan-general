@@ -591,6 +591,8 @@ describe('Smoke Tests', () => {
     // Verify the updated company info
     cy.reload();
 
+    cy.findByText('基本情報').click();
+
     cy.findByTextElementThatActsAsLabel('企業名')
       .should('be.visible')
       .and('have.value', '株式会社テスト2');
