@@ -599,15 +599,15 @@ describe('Smoke Tests', () => {
     cy.visit('/#/security/ip_address_restriction');
 
     // Verify the whitelist IPs Page
-    cy.findByText(/ホワイトリストIPアドレスを追加/).should('be.visible');
+    cy.findByText(/ホワイトIPリストの追加/).should('be.visible');
     cy.findByRole('button', {
-      name: /ホワイトリストIPアドレスを追加/,
+      name: /ホワイトIPリストの追加/,
     }).click();
     let ip = '';
     cy.findByRole('dialog')
       .should('be.visible')
       .within(() => {
-        cy.findByText(/ホワイトリストIPアドレスを追加/).should('be.visible');
+        cy.findByText(/ホワイトIPリストの追加/).should('be.visible');
         // Extract the IP that is displayed in the dialog
         cy.findByText(/現在のIPアドレス: \d+\.\d+\.\d+\.\d+/)
           .invoke('text')
