@@ -49,7 +49,12 @@
             {{ $t(sharedMessages.cancel) }}
           </v-btn>
           <v-spacer></v-spacer>
-          <v-btn :disabled="!isValidForm" color="primary" text @click="postAddWhitelistIpAddress">
+          <v-btn
+            :disabled="!isValidForm"
+            color="primary"
+            text
+            @click="postAddWhitelistIpAddress"
+          >
             {{ $t(sharedMessages.create) }}
           </v-btn>
         </v-card-actions>
@@ -91,7 +96,6 @@ const m = defineMessages({
 });
 
 const updateIsValidForm = (isValid: boolean) => {
-
   console.log(`valid = ${isValid}`);
   isValidForm.value = isValid;
 };

@@ -42,7 +42,7 @@ const m = defineMessages({
   ipAddressRestriction: 'IPアドレス制限',
   twoFactorAuthentication: '二要素認証',
   samlAuthentication: 'SAML認証',
-  developing: '開発中...'
+  developing: '開発中...',
 });
 </script>
 
