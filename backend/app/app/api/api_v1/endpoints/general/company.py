@@ -2530,8 +2530,7 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     crud.sds_product_code.update_bulk(db=db, sds_id=uuid, obj_in=prod_objs_in)
 
     #Update Assignee User
-    if assignee_user_uuids:
-        crud.sds_assignee.update_bulk(db=db, sds_id=uuid, assignee_user_uuids=assignee_user_uuids)
+    crud.sds_assignee.update_bulk(db=db, sds_id=uuid, assignee_user_uuids=assignee_user_uuids)
 
 # Helper functions for batch patch
 def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str, user_permissions: list, current_user: User):
