@@ -44,10 +44,10 @@
         </v-card-text>
         <v-divider></v-divider>
         <v-card-actions>
-          <v-spacer></v-spacer>
           <v-btn color="cancel" text @click="showDialog = false">
             {{ $t(sharedMessages.cancel) }}
           </v-btn>
+          <v-spacer></v-spacer>
           <v-btn color="primary" text @click="postAddWhitelistIpAddress">
             {{ $t(sharedMessages.create) }}
           </v-btn>
