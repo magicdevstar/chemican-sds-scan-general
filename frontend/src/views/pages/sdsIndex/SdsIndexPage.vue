@@ -1277,6 +1277,18 @@ export default defineComponent({
                 ? []
                 : csvData?.assignedUser?.normalize('NFC').trim().split(',');
 
+            const assigneeUserIds = users.value
+              .map((user) => {
+                const isArray = csvAssignedUsers?.some(
+                  (assignedUser) => user.email === assignedUser
+                );
+                if (isArray) return user.uuid;
+              })
+              .filter(Boolean)
+              .join(',');
+
+            csvData.assignedUserIds = assigneeUserIds;
+
             // Validation sdsName
             if (!pdfName || pdfName.trim() === '') {
               const validationMsg: ErrorMsg = {
@@ -1581,17 +1593,6 @@ export default defineComponent({
               )
             ) {
               assignedUserChangedNumber.value += 1;
-              const updatedAssigneeUserIds = users.value
-                .map((user) => {
-                  const isArray = csvAssignedUsers?.some(
-                    (assignedUser) => user.email === assignedUser
-                  );
-                  if (isArray) return user.uuid;
-                })
-                .filter(Boolean)
-                .join(',');
-              csvData.assignedUserIds = updatedAssigneeUserIds;
-
               !isAdded && changedCsvData.value.push(csvData);
               isAdded = true;
             }
