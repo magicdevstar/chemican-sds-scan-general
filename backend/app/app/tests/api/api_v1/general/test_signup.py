@@ -362,6 +362,7 @@ def test_signup_validation_error(
         pytest.param("example@cbc.co.jp", id="Domain is cbc.co.jp"),
         pytest.param("example@hearts-soul.co.jp", id="Domain is hearts-soul.co.jp"),
         pytest.param("example@iboughs.com", id="Domain is iboughs.com"),
+        pytest.param("example@andbot.co.jp", id="Domain is andbot.co.jp"),
     ],
 )
 def test_signup_validation_error_blocked_email_domain(
