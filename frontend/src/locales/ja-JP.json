@@ -658,7 +658,6 @@
   "views.layouts.securityLayout.SecurityTab.developing": "開発中...",
   "views.layouts.securityLayout.SecurityTab.ipAddressRestriction": "IPアドレス制限",
   "views.layouts.securityLayout.SecurityTab.samlAuthentication": "SAML認証",
-  "views.layouts.securityLayout.SecurityTab.twoFactorAuthentication": "二要素認証",
   "views.main.general.LoginVerifyPageComponent.codeResent": "コードが再送信されました。",
   "views.main.general.LoginVerifyPageComponent.contactSupport": "アカウントの確認がうまくいかない場合や、SMSコードが届かない場合は、",
   "views.main.general.LoginVerifyPageComponent.expiredCode": "コードの有効期限が切れました（コードは15分間有効です）。もう一度お試しください。",

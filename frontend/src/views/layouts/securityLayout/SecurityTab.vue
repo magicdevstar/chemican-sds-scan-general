@@ -15,7 +15,7 @@
           v-bind="{ ...tooltipActivator.attrs }"
           v-on="{ ...tooltipActivator.on }"
         >
-          <span class="link">{{ $t(m.twoFactorAuthentication) }}</span>
+          <span class="link">{{ $t(sharedMessages.twoFactorAuthentication) }}</span>
         </li>
       </template>
       {{ $t(m.developing) }}
@@ -37,10 +37,10 @@
 
 <script setup lang="ts">
 import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   ipAddressRestriction: 'IPアドレス制限',
-  twoFactorAuthentication: '二要素認証',
   samlAuthentication: 'SAML認証',
   developing: '開発中...',
 });
