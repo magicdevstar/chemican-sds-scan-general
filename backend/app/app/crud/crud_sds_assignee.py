@@ -28,7 +28,11 @@ class CRUDSdsAssignee(CRUDBase[SdsAssignee, SdsAssigneeCreate, None]):
         db.flush()
 
     def update_bulk(self, db: Session, sds_id: str, assignee_user_uuids: list) -> list[SdsAssignee]:
-        self.delete_by_sds_id(db, sds_id=sds_id)
+        try:
+            self.delete_by_sds_id(db, sds_id=sds_id)
+        except Exception as e:
+            print(f'Error occurred: {e}')
+
         if len(assignee_user_uuids) == 0:
             return []
 
@@ -39,7 +43,6 @@ class CRUDSdsAssignee(CRUDBase[SdsAssignee, SdsAssigneeCreate, None]):
         
         db.add_all(list_db_obj)
         db.flush()
-
         return list_db_obj
 
 
