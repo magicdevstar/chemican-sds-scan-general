@@ -24,6 +24,7 @@ class CompanyBase(BaseSchema):
     plan_id: Optional[int] = PlanId.FREE
     attachment_limit_id: Optional[int] = AttachmentLimitId.LIMIT_1
     next_paid_at: Optional[datetime] = None
+    sds_expiration_years: Optional[int] = None
     subscribed_at: Optional[datetime] = None
     renewed_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None

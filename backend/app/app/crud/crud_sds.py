@@ -242,7 +242,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             raise Exception("SDS not found")
 
         sds.same_name_sds_info = sds.get_revisions()
-        sds.revision_status = sds.get_revision_status()
+
+        company = db.query(Company).filter(Company.uuid == sds.company_id).first()
+        sds.revision_status = sds.get_revision_status(
+            sds_expiration_years=company.sds_expiration_years
+        )
 
         return sds
 

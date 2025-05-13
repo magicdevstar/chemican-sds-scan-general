@@ -99,7 +99,6 @@ def get_company(
 ) -> Any:
     try:
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
-
         if company is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
@@ -273,8 +272,9 @@ def get_company_whitelist_ips(
 
 
 class UpdateCompanyBody(BaseModel):
-    name: str = Field(min_length=1)
-    phone: str = Field(min_length=1)
+    name: Optional[str] = Field(default=None, min_length=1)
+    phone: Optional[str] = Field(default=None, min_length=1)
+    sds_expiration_years: Optional[int] = Field(default=None, ge=1)
 
     @field_validator("name")
     def name_validator(cls, value):
@@ -315,9 +315,25 @@ def update_company(
         if prev_company is None:
             return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
+        # only update provided fields
+        fields_to_update = ["name", "phone", "sds_expiration_years"]
+
+        # bad request when none of the fields are provided
+        if all(getattr(body, field) is None for field in fields_to_update):
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
+
+        # Use prev_company if not provided
+        updates = {
+            field: (
+                getattr(body, field)
+                if getattr(body, field) is not None
+                else getattr(prev_company, field)
+            )
+            for field in fields_to_update
+        }
+
         obj_in_company = CompanyUpdate(
-            name=body.name,
-            phone=body.phone,
+            **updates,
             uuid=prev_company.uuid,
             customer_id=prev_company.customer_id,
             plan_id=prev_company.plan_id,
@@ -2081,6 +2097,7 @@ def get_company_sdses(
             is_latest_only=is_latest_only,
         )
 
+        company = crud.company.get_by_uuid(db=db, uuid=company_id)
         # 2023-11-08暫定処理追加 レスポンススキーマで管理したい
         for sds in sdses:
             if sds.created_user:
@@ -2088,8 +2105,7 @@ def get_company_sdses(
 
             if sds.updated_user:
                 sds.updated_user.hashed_password = ""
-
-            sds.revision_status = sds.get_revision_status()
+            sds.revision_status = sds.get_revision_status(company.sds_expiration_years)
 
         res = jsonable_encoder({"sdses": sdses})
         return JSONResponse(content=res)
