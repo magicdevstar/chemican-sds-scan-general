@@ -795,7 +795,7 @@
   "views.pages.ipAddressRestriction.IpAddressRestrictionPage.noticeItem4": "名前変更したい場合は、一度IPアドレスを削除して、再登録時に名前を設定してください。",
   "views.pages.ipAddressRestriction.IpAddressRestrictionPage.whitelistIpNotice": "ホワイトリストIPアドレス登録時の注意事項",
   "views.pages.ipAddressRestriction.IpAddressRestrictionPageDemo.noticeItem": "「IPアドレス制限オプション」を追加購入いただいたお客様がご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。",
-  "views.pages.ipAddressRestriction.IpAddressTable.actions": "アクション",
+  "views.pages.ipAddressRestriction.IpAddressTable.actions": "削除ボタン",
   "views.pages.login.LoginPage.forgotPassword": "パスワードを忘れた方はこちら",
   "views.pages.login.LoginPage.noAccount": "アカウントをお持ちでない方は",
   "views.pages.login.LoginPage.signUpFree": "新規登録(無料)",

@@ -795,7 +795,7 @@
   "views.pages.ipAddressRestriction.IpAddressRestrictionPage.noticeItem4": "If you want to change your name, please delete the IP address once, then set the name when re-registering.",
   "views.pages.ipAddressRestriction.IpAddressRestrictionPage.whitelistIpNotice": "Notes on Registering Whitelisted IP Addresses",
   "views.pages.ipAddressRestriction.IpAddressRestrictionPageDemo.noticeItem": "This feature is available to customers who have purchased the \"IP Address Restriction Option.\" If you wish to purchase it, please contact us via \"Contact Us\" at the top right of the Chemican menu bar.",
-  "views.pages.ipAddressRestriction.IpAddressTable.actions": "Action",
+  "views.pages.ipAddressRestriction.IpAddressTable.actions": "Delete Button",
   "views.pages.login.LoginPage.forgotPassword": "Forgot Password?",
   "views.pages.login.LoginPage.noAccount": "Don't have an account?",
   "views.pages.login.LoginPage.signUpFree": "Sign Up (Free)",

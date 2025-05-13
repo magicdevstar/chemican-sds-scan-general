@@ -63,7 +63,7 @@ const emits = defineEmits<{
 }>();
 
 const m = defineMessages({
-  actions: 'アクション',
+  actions: '削除ボタン',
 });
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
