@@ -94,6 +94,7 @@ const m = defineMessages({
   estimateAcknowledgement: 'お見積頂きありがとうございます。',
   loginSuccess: 'ログインに成功しました。引き続きケミカンをご利用ください。',
   companyInfoUpdated: '企業情報の更新が完了しました',
+  companySdsExpirationYearsUpdated: '要改訂になる条件の更新が完了しました',
   userInfoUpdated: 'ユーザー情報を更新しました。',
   tfaUpdated: '2段階認証の設定を更新しました。',
   logoutSuccess: 'ログアウトしました',
@@ -316,6 +317,8 @@ export const actionsMain = {
           subscribed_at: response.data.subscribed_at,
           renewed_at: response.data.renewed_at,
           active_features: response.data.active_features,
+          // TODO: default is hardcoded, better way to put the default value?
+          sds_expiration_years: response.data.sds_expiration_years || 5,
         });
       }
     } catch (error) {
@@ -343,7 +346,7 @@ export const actionsMain = {
       );
       if (response.data) {
         commitAddNotification(context, {
-          messageKey: m.companyInfoUpdated,
+          messageKey: payload.payload.sds_expiration_years ? m.companySdsExpirationYearsUpdated : m.companyInfoUpdated,
           color: 'success',
         });
       }

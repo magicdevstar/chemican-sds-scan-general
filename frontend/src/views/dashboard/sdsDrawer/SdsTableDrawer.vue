@@ -615,6 +615,7 @@
                                     supplier_confirmed_at: formatToDate(
                                       activeSds.supplier_confirmed_at
                                     ),
+                                    sds_expiration_years: company.sds_expiration_years,
                                   }
                                 )
                               }}
@@ -799,6 +800,7 @@ import {
   computed,
   onBeforeMount,
   onMounted,
+  reactive,
   ref,
   watch,
   watchEffect,
@@ -859,11 +861,13 @@ import sharedMessages from '@/lib/shared-messages';
 import { ProductCode } from '@/interfaces/model/general/product_code';
 import { readUserLocale } from '@/store/main/getters';
 import { store } from '@/store/index';
+import { readCompany } from '@/store/main/getters';
 import { formatToDate } from '@/utils/datetime';
 
 const $t = i18n.t.bind(i18n);
 const locale = computed(() => readUserLocale(store));
 const pdfDisplayOptions = getPdfDisplayOptions();
+const company = reactive({ ...readCompany(store) });
 
 const m = defineMessages({
   loadingData: 'データを読み込んでいます',

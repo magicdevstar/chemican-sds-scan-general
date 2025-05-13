@@ -271,4 +271,5 @@ export default defineMessages({
     '※大量のデータを処理する場合、完了までにお時間を要することがございます。',
   bulkEditProcessModalBodyLText:
     '※このウィンドウを閉じても処理は継続されます。',
+  numberYears: '{year}年',
 });

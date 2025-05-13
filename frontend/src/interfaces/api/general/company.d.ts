@@ -19,6 +19,7 @@ export interface CompanyShowResponse {
   next_paid_at: Date | null;
   renewed_at: Date | null;
   subscribed_at: Date | null;
+  sds_expiration_years: number | null;
   created_at: Date | null;
   updated_at: Date | null;
   deleted_at: Date | null;
@@ -45,8 +46,9 @@ export interface CompanyUpdateRequestParams {
 }
 
 export interface CompanyUpdateRequestBody {
-  name: string;
-  phone: string;
+  name?: string;
+  phone?: string;
+  sds_expiration_years?: number;
 }
 
 export interface CompanyUpdateResponse {
