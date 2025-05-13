@@ -34,6 +34,7 @@
             <v-text-field
               :value="formData.name"
               name="name"
+              :rules="[isValidLength(45)]"
               :label="$t(sharedMessages.nameForManagement)"
               type="text"
               outlined
@@ -48,7 +49,7 @@
             {{ $t(sharedMessages.cancel) }}
           </v-btn>
           <v-spacer></v-spacer>
-          <v-btn color="primary" text @click="postAddWhitelistIpAddress">
+          <v-btn :disabled="!isValidForm" color="primary" text @click="postAddWhitelistIpAddress">
             {{ $t(sharedMessages.create) }}
           </v-btn>
         </v-card-actions>
@@ -59,7 +60,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { isIpAddress, required } from '@/lib/rule';
+import { isIpAddress, required, isValidLength } from '@/lib/rule';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { store } from '@/store/index';
@@ -90,6 +91,8 @@ const m = defineMessages({
 });
 
 const updateIsValidForm = (isValid: boolean) => {
+
+  console.log(`valid = ${isValid}`);
   isValidForm.value = isValid;
 };
 
