@@ -822,6 +822,8 @@
   "views.pages.sdsIndex.SdsIndexPage.csvDateLimit": "You cannot upload more than 10000 data items.",
   "views.pages.sdsIndex.SdsIndexPage.csvDownloadFail": "CSV download failed.",
   "views.pages.sdsIndex.SdsIndexPage.encodeTypeInvalid": "The character encoding in the field is invalid.",
+  "views.pages.sdsIndex.SdsIndexPage.sdsAssignedUserDuplicated": "The same user has been entered multiple times.",
+  "views.pages.sdsIndex.SdsIndexPage.sdsAssignedUserUnregistered": "Unregistered user.",
   "views.pages.sdsIndex.SdsIndexPage.sdsDateNonChanged": "There are no changes to the csv data.",
   "views.pages.sdsIndex.SdsIndexPage.sdsDepartmentCharatorIssue": "Department name is invalid. Please use Japanese, alphabet, numbers, etc. for the department name (special characters, etc. cannot be used at the beginning of a sentence",
   "views.pages.sdsIndex.SdsIndexPage.sdsDepartmentDuplicated": "There are multiple entries for the department name.",

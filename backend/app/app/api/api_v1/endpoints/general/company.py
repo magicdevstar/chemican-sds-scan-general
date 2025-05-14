@@ -2336,6 +2336,7 @@ async def download_company_sdses_csv(
             "担当部署": ",".join(d.name for d in sds.departments),
             "タグ": ",".join(t.name for t in sds.tags),
             "製品コード": ",".join(pc.product_code for pc in sds.product_codes),
+            "担当者メールアドレス": ",".join(f"{user.email}" for user in sds.assignee_users),
         } for sds in sdses]
 
 
@@ -2465,6 +2466,7 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     department_names = update_data['department'].split(',')
     tag_names = update_data['tag'].split(',')
     product_codes = update_data['productCode'].split(',') or []
+    assignee_user_uuids = update_data.get('assignedUserIds', '').split(',') if update_data.get('assignedUserIds') else []
 
     departments: List[Department] = []
     tags: List[Tag] = []
@@ -2526,6 +2528,9 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
         for product_code in product_codes if product_code
     ]
     crud.sds_product_code.update_bulk(db=db, sds_id=uuid, obj_in=prod_objs_in)
+
+    #Update Assignee User
+    crud.sds_assignee.update_bulk(db=db, sds_id=uuid, assignee_user_uuids=assignee_user_uuids)
 
 # Helper functions for batch patch
 def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str, user_permissions: list, current_user: User):
@@ -2667,7 +2672,6 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
                 # cloud_logger.warning(f"SDS not found for UUID: {item['sdsID']}")
                 failed_num += 1
                 continue
-
             try:
                 with db.begin_nested():
                     process_sds_updates(db, item, company_id)
