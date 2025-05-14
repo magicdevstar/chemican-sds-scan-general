@@ -53,7 +53,6 @@ class CreateCompanyWithUserBody(BaseModel):
     company_name: str = Field(..., min_length=1)
     email: EmailStr = Field(...)
     g_recaptcha_response: str = Field(...)
-    # password: str = Field(...)
     locale: str = Field(default=DEFAULT_LOCALE)
 
     @field_validator('first_name')
@@ -79,19 +78,6 @@ class CreateCompanyWithUserBody(BaseModel):
     @field_validator('phone')
     def phone_validator(cls, value):
         return escape_html(value)
-
-    # @field_validator('password')
-    # def password_complexity(cls, v):
-    #     if not (
-    #         any(c.islower() for c in v) and  # at least one lowercase letter
-    #         any(c.isupper() for c in v) and  # at least one uppercase letter
-    #         any(c.isdigit() for c in v) and   # at least one digit
-    #         # at least one special character
-    #         any(c in '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~' for c in v)
-    #     ):
-    #         raise ValueError(
-    #             'Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character.')
-    #     return v
 
     @field_validator("email")
     def email_validator(cls, value):
