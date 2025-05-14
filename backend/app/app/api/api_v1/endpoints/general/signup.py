@@ -148,7 +148,10 @@ async def create_company_with_user(
                 content={"message": Translator.t('messages.recaptcha_failed_error')},
             )
 
-        validated_password = generate_password_by_spec()
+        validated_password = (
+            'StrongP@ssw0rd' if settings.ENV == "e2e" else generate_password_by_spec()
+        )
+
         user = crud.user.get_by_email(db, email=body.email)
         if user:
             return JSONResponse(
