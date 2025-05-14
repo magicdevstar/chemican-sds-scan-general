@@ -6,7 +6,7 @@
           <th class="text-left">{{ $t(sharedMessages.whitelistIpAddress) }}</th>
           <th class="text-left">{{ $t(sharedMessages.nameForManagement) }}</th>
           <th class="text-left">{{ $t(sharedMessages.creationDate) }}</th>
-          <th class="text-left">{{ $t(m.actions) }}</th>
+          <th class="text-center">{{ $t(m.actions) }}</th>
         </tr>
       </thead>
       <tbody>
@@ -14,22 +14,20 @@
           <td>{{ whitelistIp.ip_address }}</td>
           <td>{{ whitelistIp.name }}</td>
           <td>{{ formatToDate(whitelistIp.created_at) }}</td>
-          <td>
+          <td class="text-center">
             <v-tooltip bottom>
               <template #activator="tooltipActivator">
                 <v-btn
                   :disabled="!hasPermission(P.ALLOWED_IP_ADDRESS_DELETE)"
                   class="ma-2"
                   icon
-                  x-small
-                  color="error"
                   v-bind="{
                     ...tooltipActivator.attrs,
                   }"
                   v-on="{ ...tooltipActivator.on }"
                   @click.stop="deleteTargetIpAddress = whitelistIp.ip_address"
                 >
-                  <v-icon>mdi-delete</v-icon>
+                  <v-icon>mdi-close</v-icon>
                 </v-btn>
               </template>
               <span>{{ $t(sharedMessages.deleteThisIpAddress) }}</span>
@@ -63,7 +61,7 @@ const emits = defineEmits<{
 }>();
 
 const m = defineMessages({
-  actions: 'アクション',
+  actions: '削除ボタン',
 });
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();

@@ -835,7 +835,6 @@ onUnmounted(() => {
     }
 
     table {
-      border-spacing: 1px 1px;
       background-color: #e0e0e0;
     }
 

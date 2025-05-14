@@ -43,7 +43,6 @@ class CRUDSdsProductCode(CRUDBase[SdsProductCode, SdsProductCodeCreate, SdsProdu
             ]
             db.add_all(list_db_obj)
             db.flush()
-            db.commit()
         except Exception as e:
             db.rollback()
             print(f'Error occurred: {e}')
