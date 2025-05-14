@@ -8,12 +8,14 @@
       <v-select
         :value="props.selectedValues"
         :items="filteredOptions"
-        :item-disabled="disableItemHandler"
         item-text="title"
         multiple
         hide-details
         :no-data-text="
-          props.noDataText || `${$t(m.noDataText, { label: $t(props.label) })}`
+          props.noDataText ||
+          (props.label
+            ? $t(sharedMessages.noLabelDataText, { label: props.label })
+            : 'No data available')
         "
         class="status-select"
         @input="emits('onChange', $event)"
@@ -28,7 +30,9 @@
             dense
             :placeholder="
               props.textFieldPlaceholder ||
-              $t(m.searchPlaceholder, { label: $t(props.label) })
+              (props.label
+                ? $t(sharedMessages.searchPlaceholder, { label: props.label })
+                : 'Search')
             "
           />
         </template>
@@ -59,15 +63,8 @@ import {
   onMounted,
   onUnmounted,
 } from 'vue';
-import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
-
-const m = defineMessages({
-  noDataText: '{label}が見つかりませんでした。',
-  searchPlaceholder: '{label}を検索',
-});
-
-type StateItem = { value: string | number; title: string };
+import { StateItem } from '@/interfaces/lib/model';
 
 const props = defineProps<{
   label?: string;
@@ -98,9 +95,11 @@ const filteredOptions = computed(() =>
 );
 
 const selectedItems = computed(() => {
-  return props.selectedValues.map((v: string | number) =>
-    props.options.find((option) => v === option.value)
-  );
+  return props.selectedValues
+    .map((v: string | number) =>
+      props.options.find((option) => v === option.value)
+    )
+    .filter((v) => v !== undefined);
 });
 
 const handleDeleteClick = (value: string | number) => {

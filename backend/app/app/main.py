@@ -67,4 +67,5 @@ router_prefix = api_prefix
 app.include_router(api_router, prefix=router_prefix)
 
 # tracing
-setup_tracing(app)
+if settings.ENV in ["stg", "prod"]:
+    setup_tracing(app)

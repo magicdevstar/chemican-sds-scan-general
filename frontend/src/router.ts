@@ -320,14 +320,6 @@ export default new Router({
             ),
         },
         {
-          path: 'company/whitelist_ips',
-          name: 'companyWhitelistIps',
-          component: () =>
-            import(
-              /* webpackChunkName: "company-whitelist-ips" */ './views/pages/companyWhiteListIps/CompanyWhitelistIpsPage.vue'
-            ),
-        },
-        {
           path: 'company/periodic_export',
           name: 'companyPeriodicExport',
           component: () =>
@@ -349,6 +341,30 @@ export default new Router({
           component: () =>
             import(
               /* webpackChunkName: "user" */ './views/pages/user/UserPage.vue'
+            ),
+        },
+      ],
+    },
+    {
+      path: '/security',
+      name: 'security',
+      component: () =>
+        import('./views/layouts/securityLayout/SecurityLayout.vue'),
+      beforeEnter: async (to: Route, from: Route, next) => {
+        const isLoggedIn = await isLogin();
+        if (isLoggedIn) {
+          next();
+        } else {
+          next({ name: 'login', query: { redirect: to.fullPath } });
+        }
+      },
+      children: [
+        {
+          path: 'ip_address_restriction',
+          name: 'ipAddressRestriction',
+          component: () =>
+            import(
+              /* webpackChunkName: "ip-address-restriction" */ './views/pages/ipAddressRestriction/IpAddressRestrictionPage.vue'
             ),
         },
       ],

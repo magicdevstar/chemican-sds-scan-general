@@ -198,7 +198,7 @@ https://b-book.run/@chemican_aeall<br/>
   'checklist_creation_requested': "チェックリストの作成リクエストがありました\n企業名: {}\n氏名: {}\nEmail: {}\n部署名: {}\n役職: {}\n電話番号: {}\nHubspot URL: {}\n\nリスト名: {}\n詳細: {}\n対象法令/細則: {}",
   'recaptcha_failed_error': "無効またはreCAPTCHAに失敗しました。もう一度お試しください。",
   'hubspot_api_call_failed': "HubSpot APIの呼び出しに失敗しました\n処理: 資料請求(JA)\n企業名: {}\n問い合わせした人:{} {}",
-  'services_materials_inquiry': "サービス資料の問い合わせがありました\n企業名: {}\n氏名: {}\nEmail: {}\n部署名: {}\n役職: {}\n電話番号: {}\nHubspot URL: {}",
+  'services_materials_inquiry': "資料請求がありました\n企業名: {}\n氏名: {}\nEmail: {}\n部署名: {}\n役職: {}\n電話番号: {}\nHubspot URL: {}",
   'chemican_materials_overview': "[ケミカン]概要資料の送付 - {}様",
   'chemican_overview_materials_email': """
 
