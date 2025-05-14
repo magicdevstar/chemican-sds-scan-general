@@ -266,7 +266,7 @@ describe('Smoke Tests', () => {
     // Navigate to the whitelist IPs page
     cy.get('button[data-cy="user-menu-button"]').click();
     cy.findByRole('menu').within(() => {
-      cy.findByRole('menuitem', { name: /ホワイトリストIP一覧/ }).click();
+      cy.findByRole('menuitem', { name: /セキュリティ設定/ }).click();
     });
     cy.findByTextContent(/ホワイトリストIPアドレス登録時の注意事項/).should(
       'be.visible'
@@ -603,12 +603,12 @@ describe('Smoke Tests', () => {
 
   it('handles basic IP whitelisting functionality', () => {
     cy.login();
-    cy.visit('/#/dashboard/company/whitelist_ips');
+    cy.visit('/#/security/ip_address_restriction');
 
     // Verify the whitelist IPs Page
-    cy.findByText(/ホワイトリストIPアドレスを追加する/).should('be.visible');
+    cy.findByText(/ホワイトリストIPアドレスを追加/).should('be.visible');
     cy.findByRole('button', {
-      name: /ホワイトリストIPアドレスを追加する/,
+      name: /ホワイトリストIPアドレスを追加/,
     }).click();
     let ip = '';
     cy.findByRole('dialog')
