@@ -22,7 +22,7 @@
       <v-btn
         class="drawer-close-button"
         icon
-        @click="(updatePdf(''), closeSdsDetail())"
+        @click="updatePdf(''), closeSdsDetail()"
       >
         <v-icon>mdi-close</v-icon>
       </v-btn>
@@ -33,7 +33,7 @@
         class="sds-swich-button"
         icon
         :disabled="!hasPrevSds"
-        @click="(updatePdf(''), showPrevSds())"
+        @click="updatePdf(''), showPrevSds()"
       >
         <v-icon>mdi-chevron-left</v-icon>
       </v-btn>
@@ -41,7 +41,7 @@
         class="sds-swich-button"
         icon
         :disabled="!hasNextSds"
-        @click="(updatePdf(''), showNextSds())"
+        @click="updatePdf(''), showNextSds()"
       >
         <v-icon>mdi-chevron-right</v-icon>
       </v-btn>
@@ -62,10 +62,10 @@
           :disabled="isUploading"
           :loading="isUploading"
           @click="
-            (resetProductIndex(),
-            updatePdf(''),
-            updateCompanySds(fileTags, departments),
-            endEdit())
+            resetProductIndex(),
+              updatePdf(''),
+              updateCompanySds(fileTags, departments),
+              endEdit()
           "
           >{{ $t(m.save) }}</v-btn
         >

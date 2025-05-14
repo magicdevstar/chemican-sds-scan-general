@@ -313,6 +313,38 @@ export const useSdsComposable = (): UseSdsComposable => {
                 }),
               };
             }),
+            impurities_list: x.sds_section3.impurities_list
+              ? x.sds_section3.impurities_list.map((imp) => ({
+                  id: imp.id,
+                  sds_id: imp.sds_id,
+                  sds_section3_id: imp.sds_section3_id,
+                  material_name: imp.material_name,
+                  concentration: imp.concentration,
+                  encs_number: imp.encs_number,
+                  ishl_number: imp.ishl_number,
+                  is_stated: imp.is_stated,
+                  concentration_inequality_sign:
+                    imp.concentration_inequality_sign,
+                  concentration_min: imp.concentration_min,
+                  concentration_max: imp.concentration_max,
+                  concentration_unit: imp.concentration_unit,
+                  created_at: imp.created_at,
+                  updated_at: imp.updated_at,
+                  deleted_at: imp.deleted_at,
+                  cas_list: imp.cas_list
+                    ? imp.cas_list.map((cas) => ({
+                        id: cas.id,
+                        sds_id: cas.sds_id,
+                        sds_section3_impurity_material_id:
+                          cas.sds_section3_impurity_material_id,
+                        cas_number: cas.cas_number,
+                        created_at: cas.created_at,
+                        updated_at: cas.updated_at,
+                        deleted_at: cas.deleted_at,
+                      }))
+                    : [],
+                }))
+              : [],
           },
           sds_section8_acgih_list: x.sds_section8_acgih_list.map((section8) => {
             return {
