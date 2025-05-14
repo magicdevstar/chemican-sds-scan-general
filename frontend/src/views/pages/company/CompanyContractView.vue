@@ -54,8 +54,10 @@ const getPlanDetail = (planId: number) => {
 
   const maxUpload =
     plan.value === PlanId.PAID_UNLIMITED.value
-      ? sharedMessages.unlimited
-      : `${plan.maxUpload}件`;
+      ? $t(sharedMessages.unlimited)
+      : $t(sharedMessages.documentCounter, {
+          count: plan.maxUpload,
+        });
 
   return `${planName}(${maxUpload})`;
 };
