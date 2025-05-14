@@ -5,7 +5,7 @@
         :to="{ name: 'ipAddressRestriction' }"
         :class="['link', { active: $route.name === 'ipAddressRestriction' }]"
       >
-        IPアドレス制限
+        {{ $t(m.ipAddressRestriction) }}
       </router-link>
     </li>
     <v-tooltip bottom>
@@ -15,10 +15,12 @@
           v-bind="{ ...tooltipActivator.attrs }"
           v-on="{ ...tooltipActivator.on }"
         >
-          <span class="link">二要素認証</span>
+          <span class="link">{{
+            $t(sharedMessages.twoFactorAuthentication)
+          }}</span>
         </li>
       </template>
-      近日実装予定です
+      {{ $t(m.developing) }}
     </v-tooltip>
     <v-tooltip bottom>
       <template #activator="tooltipActivator">
@@ -27,15 +29,24 @@
           v-bind="{ ...tooltipActivator.attrs }"
           v-on="{ ...tooltipActivator.on }"
         >
-          <span class="link">SAML認証</span>
+          <span class="link">{{ $t(m.samlAuthentication) }}</span>
         </li>
       </template>
-      近日実装予定です
+      {{ $t(m.developing) }}
     </v-tooltip>
   </ul>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { defineMessages } from '@/lib/i18n';
+import sharedMessages from '@/lib/shared-messages';
+
+const m = defineMessages({
+  ipAddressRestriction: 'IPアドレス制限',
+  samlAuthentication: 'SAML認証',
+  developing: '開発中...',
+});
+</script>
 
 <style lang="scss" scoped>
 .security-tab {

@@ -48,6 +48,7 @@
               :key="page.to.name"
               :to="page.to"
               :exact="page.exact"
+              :disabled="page.disabled"
             >
               <v-list-item-title>{{ $t(page.title) }}</v-list-item-title>
             </v-list-item>
@@ -89,6 +90,8 @@ import { store } from '@/store/index';
 import { dispatchSetUserLocale } from '@/store/main/actionsMain';
 import { computed } from 'vue';
 import { i18n } from '@/plugins/vue-i18n';
+import { useUserComposable } from '@/composables/useUser';
+import { RoleId } from '@/lib/enum';
 
 const changeLocale = (locale: string) => {
   dispatchSetUserLocale(store, locale);
@@ -116,6 +119,7 @@ const contactPageUrl = computed(() => {
 
 const { isFeatureActive, COMPANY_FEATURES, generateInactiveMessage } =
   useCompanyFeatureComposable();
+const { user } = useUserComposable();
 
 type Page = {
   title: string;
@@ -136,7 +140,7 @@ const pages: Page[] = [
     title: m.security,
     to: { name: 'ipAddressRestriction' },
     exact: true,
-    disabled: false,
+    disabled: user.role_id !== RoleId.USER_ADMIN.value,
     requiredActiveFeature: COMPANY_FEATURES.MANAGE_IP_ADDRESS,
     paidPlanName: m.enhancedSecurity,
   },
