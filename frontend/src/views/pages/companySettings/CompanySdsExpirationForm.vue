@@ -27,7 +27,7 @@
     </div>
     <BaseButtonSubmit
       :text="$t(sharedMessages.update)"
-      :disabled="!isValidForm"
+      :disabled="!isValidForm || !hasPermission(P.COMPANY_EDIT)"
       :is-loading="isLoading"
       width="auto"
       type="submit"
@@ -45,6 +45,7 @@ import { store } from '@/store/index';
 import sharedMessages from '@/lib/shared-messages';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import { readCompany } from '@/store/main/getters';
+import { usePermissionComposable } from '@/composables/usePermission';
 
 import { i18n } from '@/plugins/vue-i18n';
 import {
@@ -53,6 +54,7 @@ import {
 } from '@/store/main/actionsMain';
 
 const $t = i18n.t.bind(i18n);
+const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const company = reactive({ ...readCompany(store) });
 
 const isValidForm = ref<boolean>(false);
