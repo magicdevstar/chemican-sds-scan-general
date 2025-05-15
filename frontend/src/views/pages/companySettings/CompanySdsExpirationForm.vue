@@ -109,6 +109,7 @@ const m = defineMessages({
 <style>
 .expiration-select {
   width: 110px;
+  font-size: 15px;
 }
 .expiration-select .v-select__slot {
   padding: 8px 0 !important;
