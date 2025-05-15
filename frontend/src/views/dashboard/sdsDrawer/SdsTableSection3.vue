@@ -31,18 +31,14 @@
           outlined
           color="primary"
           class="mr-2"
-          @click="
-            openEditSection3Modal();
-            bindUpdatedComposition(section3);
-          "
+          @click="handleEditCompositionButtonClick"
         >
           <v-icon>mdi-pencil</v-icon>
         </v-btn>
       </template>
     </v-data-table>
     <v-dialog
-      v-if="isEditing && modalEditSection3"
-      v-model="modalEditSection3"
+      v-model="showEditCompositionModal"
       width="800"
     >
       <v-card>
@@ -59,7 +55,7 @@
           />
         </template>
         <v-card-actions>
-          <v-btn color="cancel" text @click="closeEditSection3Modal">
+          <v-btn color="cancel" text @click="closeEditCompositionModal">
             {{ $t(sharedMessages.back) }}
           </v-btn>
           <v-spacer></v-spacer>
@@ -67,10 +63,7 @@
             :disabled="!isValidSection3EditForm"
             color="primary"
             text
-            @click="
-              updateComposition();
-              closeEditSection3Modal();
-            "
+            @click="handleUpdateCompositionButtonClick"
           >
             {{ $t(sharedMessages.change) }}
           </v-btn>
@@ -125,15 +118,12 @@ const compositionHeader = [
 
 const isValidSection3EditForm = ref<boolean>(false);
 const form = ref<InstanceType<typeof VForm> | null>(null);
-const modalEditSection3 = ref<boolean>(false);
+
+const showEditCompositionModal = ref(false);
 const updatedCompositionId = ref<number>(0);
 
-const openEditSection3Modal = (): void => {
-  modalEditSection3.value = true;
-};
-
-const closeEditSection3Modal = (): void => {
-  modalEditSection3.value = false;
+const closeEditCompositionModal = (): void => {
+  showEditCompositionModal.value = false;
 };
 
 const emits = defineEmits<{
@@ -141,15 +131,16 @@ const emits = defineEmits<{
   (e: 'update:products', data: Array<SdsProduct>): void;
 }>();
 
-const bindUpdatedComposition = (section3: SdsSection3): void => {
-  updatedCompositionId.value = section3.composition_id;
+const handleEditCompositionButtonClick = (): void => {
+  showEditCompositionModal.value = true;
+  updatedCompositionId.value = props.section3.composition_id;
 };
 
-const updateComposition = (): void => {
+const handleUpdateCompositionButtonClick = () => {
   const section3 = { ...props.section3 };
   section3.composition_id = updatedCompositionId.value;
-
   emits('update:section3', section3);
+  closeEditCompositionModal();
 };
 
 onMounted((): void => {
