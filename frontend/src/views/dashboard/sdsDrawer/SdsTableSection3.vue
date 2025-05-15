@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-data-table
-      :headers="headerSection3"
+      :headers="compositionHeader"
       :items="[section3]"
       hide-default-footer
       :no-data-text="$t(sharedMessages.noDataText)"
@@ -114,7 +114,7 @@ const props = withDefaults(defineProps<Props>(), {
   products: () => [],
 });
 
-const headerSection3 = [
+const compositionHeader = [
   {
     text: $t(m.composition),
     value: 'composition',
