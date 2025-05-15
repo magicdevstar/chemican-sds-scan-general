@@ -31,7 +31,10 @@ def task_add_dynamic_list(company_id: str):
 NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.chem-info.nite.go.jp/chem/chrip/chrip_search/sltLst ）""",
             created_by=CHECKLIST_ADMIN_USER_UUID,
             query="-",
-            is_query_ready=True
+            is_query_ready=True,
+            law_ids=[100020000],
+            regulation_ids=[200020004],
+            dbt_types=["cas", "material"],
             )
 
         obj_in_svhc = DynamicListCreate(
@@ -48,7 +51,10 @@ NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.
 出典：　ECHA（https://echa.europa.eu/home）""",
             created_by=CHECKLIST_ADMIN_USER_UUID,
             query="-",
-            is_query_ready=True
+            is_query_ready=True,
+            law_ids=[101000000],
+            regulation_ids=[201000000],
+            dbt_types=["cas", "material"],
         )
 
         obj_in_5years = DynamicListCreate(
@@ -62,7 +68,9 @@ NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.
 出典：　""",
             created_by=CHECKLIST_ADMIN_USER_UUID,
             query="-",
-            is_query_ready=True
+            is_query_ready=True,
+            dbt_types=["outdated"],
+
         )
 
         dynamic_list_ishl = crud.dynamic_list.create(db=db, obj_in=obj_in_ishl)
