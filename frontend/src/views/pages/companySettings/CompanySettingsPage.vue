@@ -1,5 +1,5 @@
 <template>
-  <v-container fluid class="mx-auto mt-10" style="max-width: 1000px;">
+  <v-container fluid class="mx-auto mt-10" style="max-width: 1000px">
     <v-tabs v-model="tab" background-color="transparent">
       <v-tab>{{ $t(m.revisionStatusSettings) }}</v-tab>
     </v-tabs>
@@ -25,21 +25,19 @@ const tab = ref(0);
 </script>
 
 <style scoped>
-
 .v-tabs {
-  border-bottom: 1px solid #E0E0E0;
+  border-bottom: 1px solid #e0e0e0;
 }
 
 .v-tabs-items {
   background: transparent;
 }
 
-.theme--light.v-tabs>.v-tabs-bar {
+.theme--light.v-tabs > .v-tabs-bar {
   margin-bottom: 50px;
 }
 
 .v-tab--active {
   font-weight: bold !important;
 }
-
 </style>

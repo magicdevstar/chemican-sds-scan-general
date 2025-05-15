@@ -135,7 +135,7 @@ const pages: Page[] = [
   },
   {
     title: m.companySettings,
-    to: { name : 'companySettings' },
+    to: { name: 'companySettings' },
     exact: true,
     disabled: false,
   },

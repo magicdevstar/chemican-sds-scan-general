@@ -615,7 +615,8 @@
                                     supplier_confirmed_at: formatToDate(
                                       activeSds.supplier_confirmed_at
                                     ),
-                                    sds_expiration_years: company.sds_expiration_years,
+                                    sds_expiration_years:
+                                      company.sds_expiration_years,
                                   }
                                 )
                               }}

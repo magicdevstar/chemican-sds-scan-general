@@ -346,7 +346,9 @@ export const actionsMain = {
       );
       if (response.data) {
         commitAddNotification(context, {
-          messageKey: payload.payload.sds_expiration_years ? m.companySdsExpirationYearsUpdated : m.companyInfoUpdated,
+          messageKey: payload.payload.sds_expiration_years
+            ? m.companySdsExpirationYearsUpdated
+            : m.companyInfoUpdated,
           color: 'success',
         });
       }

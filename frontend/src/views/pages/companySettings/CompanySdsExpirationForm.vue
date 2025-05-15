@@ -2,10 +2,13 @@
   <v-form ref="form" v-model="isValidForm" @submit.prevent="submit">
     <div class="white mt-10 mb-8 pa-12">
       <div :style="!isPaidUser ? { opacity: 0.3 } : {}">
-        <div class="font-weight-bold" style="font-size: 15px !important;">
+        <div class="font-weight-bold" style="font-size: 15px !important">
           {{ $t(m.conditionsForRevision) }}
         </div>
-        <div class="d-flex align-center mt-3" style="font-size: 15px !important;">
+        <div
+          class="d-flex align-center mt-3"
+          style="font-size: 15px !important"
+        >
           <span class="mr-2">{{ $t(m.fromRevisionAndSupplierDate) }}</span>
           <span class="mr-2" style="">
             <v-select
@@ -22,13 +25,7 @@
           <span>{{ $t(m.expiration) }}</span>
         </div>
       </div>
-      <v-alert
-        v-if="!isPaidUser"
-        outlined
-        dark
-        color="error"
-        class="mt-7 mb-0"
-      >
+      <v-alert v-if="!isPaidUser" outlined dark color="error" class="mt-7 mb-0">
         {{ $t(m.revisionStatusPurchaseRequired) }}
       </v-alert>
     </div>
@@ -69,11 +66,10 @@ const isLoading = ref<boolean>(false);
 const company = reactive({ ...readCompany(store) });
 const isPaidUser = company.plan_id !== PlanId.FREE.value;
 const sdsExpirationYears = ref<number>(company.sds_expiration_years);
-const items = Array.from({ length: 5 }, (_, i) => ({
-  text: $t(sharedMessages.numberYears, { year : i + 1 }),
+const items = Array.from({ length: 10 }, (_, i) => ({
+  text: $t(sharedMessages.numberYears, { year: i + 1 }),
   value: i + 1,
 }));
-
 
 const submit = async () => {
   if (!form.value) return;
@@ -89,19 +85,19 @@ const submit = async () => {
     },
     payload: {
       sds_expiration_years: sdsExpirationYears.value,
-    }
+    },
   });
   await dispatchGetCompany(store, { companyId: company.uuid });
   isLoading.value = false;
 };
-  
+
 const m = defineMessages({
   expiration: '経過',
   conditionsForRevision: '要改訂になる条件',
   fromRevisionAndSupplierDate: 'SDS改訂日とサプライヤーへの確認日の両方から',
-  revisionStatusPurchaseRequired:  '「改訂ステータス設定オプション」を追加購入いただいたお客様がご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
+  revisionStatusPurchaseRequired:
+    '「改訂ステータス設定オプション」を追加購入いただいたお客様がご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
 });
-
 </script>
 
 <style>
