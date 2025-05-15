@@ -99,12 +99,6 @@ import sharedMessages from '@/lib/shared-messages';
 const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
-  requestChemican: '対象法令がない、または細かい条件をケミカンに依頼する',
-  paidPlanInfo:
-    '※有料プランでは、チェックリストの基本的なルールはお客様ご自身で作成いただけます。さらに、複雑で詳細なカスタマイズが必要な場合は、ご依頼いただくことが可能です。',
-  upgradeInfo: '※有料プランへのアップグレードは',
-  here: 'こちら',
-  next: '次へ進む',
   sendToChemican: 'ケミカンへ依頼を送信する',
   requestToChemican: 'ケミカンに依頼',
   confirmRequest: '依頼内容の確認',
