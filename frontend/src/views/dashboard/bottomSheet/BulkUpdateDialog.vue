@@ -333,12 +333,14 @@ const existingTags = computed(() => {
 
 const updateSelectDepartments = (updateValues: string[]) => {
   if (!hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)) {
-    const userDepartmentIds = readUserProfile(store).departments.map((d) => d.uuid);
-    
+    const userDepartmentIds = readUserProfile(store).departments.map(
+      (d) => d.uuid
+    );
+
     const hasNonUserDepartment = updateValues.some(
       (id) => !userDepartmentIds.includes(id)
     );
-    
+
     if (hasNonUserDepartment) {
       commitAddNotification(store, {
         messageKey: '管理者以外は、他部署のSDSを編集することはできません。',
@@ -347,7 +349,7 @@ const updateSelectDepartments = (updateValues: string[]) => {
       return;
     }
   }
-  
+
   const formattedSelectDepartment = updateValues
     .map((d) => companyDepartments.value.find((cd) => cd.uuid === d))
     .filter((d) => !!d);

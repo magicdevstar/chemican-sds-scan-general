@@ -1078,7 +1078,7 @@ export default defineComponent({
     ): Promise<void> => {
       isDisableSdsBulkCsvDialog.value = hideParentModal;
       let response = null;
-      
+
       if (validationErrorMsgs.value.errorCount > 0) {
         commitAddNotification(store, {
           messageKey: 'バリデーションエラーがあるため、処理を中断しました。',
@@ -1086,7 +1086,7 @@ export default defineComponent({
         });
         return;
       }
-      
+
       if (changedCsvData.value.length) {
         try {
           isVisibleCsvBulkUpdateProcessingDialog.value = true;
@@ -1421,20 +1421,21 @@ export default defineComponent({
                 (msg) => msg.rowIndex === rowIndex + 1
               );
               if (!isValidDepartmentMsg.length) {
-                const userDepartmentIds = store.state.main.userProfile.departments.map(
-                  (d) => d.uuid
-                );
-                
+                const userDepartmentIds =
+                  store.state.main.userProfile.departments.map((d) => d.uuid);
+
                 const departmentObjects = [];
                 for (const departmentName of csvDepartments) {
                   const dept = companyDepartments.value.find(
-                    (d) => d.name.normalize('NFC').trim() === departmentName.normalize('NFC').trim()
+                    (d) =>
+                      d.name.normalize('NFC').trim() ===
+                      departmentName.normalize('NFC').trim()
                   );
                   if (dept) {
                     departmentObjects.push(dept);
                   }
                 }
-                
+
                 for (const dept of departmentObjects) {
                   if (!userDepartmentIds.includes(dept.uuid)) {
                     const validationMsg: ErrorMsg = {
@@ -1446,8 +1447,12 @@ export default defineComponent({
                     break;
                   }
                 }
-                
-                if (departmentObjects.length === 0 && storedSds[0] && storedSds[0].departments) {
+
+                if (
+                  departmentObjects.length === 0 &&
+                  storedSds[0] &&
+                  storedSds[0].departments
+                ) {
                   for (const dept of storedSds[0].departments) {
                     if (!userDepartmentIds.includes(dept.uuid)) {
                       const validationMsg: ErrorMsg = {
