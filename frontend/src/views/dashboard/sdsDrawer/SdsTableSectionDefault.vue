@@ -426,29 +426,42 @@
               {{ $t(m.downloadInformationText) }}
             </div>
             <div
-              v-for="(attachment, index) in attachments.slice(
-                0,
-                calcCountOfDisplayedAttachments(isAttachmentsFolded, isEditing)
-              )"
+              v-for="(attachment, index) in displayedAttachments"
               :key="index"
             >
               <div v-if="!isEditing" style="margin: 5px">
-                <v-chip v-if="!hasPermission(P.SDS_DOWNLOAD)">
-                  <v-icon left> mdi-file-document-outline </v-icon>
-                  {{ attachment.name }}
-                </v-chip>
-                <v-chip
-                  v-else
-                  href="#"
-                  target="_blank"
-                  class="file-link"
-                  @click.prevent="
-                    downloadFile(attachment.uuid, attachment.name)
-                  "
-                >
-                  <v-icon left> mdi-file-document-outline </v-icon>
-                  {{ attachment.name }}
-                </v-chip>
+                <template v-if="index < attachmentLimit">
+                  <v-chip v-if="!hasPermission(P.SDS_DOWNLOAD)">
+                    {{ attachment.name }}
+                  </v-chip>
+                  <v-chip
+                    v-else
+                    href="#"
+                    target="_blank"
+                    class="file-link"
+                    @click.prevent="
+                      downloadFile(attachment.uuid, attachment.name)
+                    "
+                  >
+                    <v-icon left> mdi-file-document-outline </v-icon>
+                    {{ attachment.name }}
+                  </v-chip>
+                </template>
+                <v-tooltip v-else bottom :max-width="500">
+                  <template #activator="{ on, attrs }">
+                    <v-chip
+                      class="disabled-attachment"
+                      v-bind="attrs"
+                      v-on="on"
+                    >
+                      <v-icon left>mdi-file-document-outline</v-icon>
+                      {{ attachment.name }}
+                    </v-chip>
+                  </template>
+                  <span>
+                    {{ $t(sharedMessages.recommendUpgradePlan) }}
+                  </span>
+                </v-tooltip>
               </div>
               <div v-else class="file-link" style="margin: 5px">
                 <v-chip close @click:close="removeAttachment(index)">
@@ -819,15 +832,6 @@ const canFoldItems = (): boolean => {
   return props.attachments.length > MIN_FOLDED_ATTACHMENTS_COUNT;
 };
 
-const calcCountOfDisplayedAttachments = (
-  isFolded: boolean,
-  featureDisabled: boolean
-): number => {
-  return isFolded && !featureDisabled
-    ? Math.min(props.attachments.length, MIN_FOLDED_ATTACHMENTS_COUNT)
-    : props.attachments.length;
-};
-
 const calcName = computed({
   get: (): string => {
     return props.name;
@@ -1141,6 +1145,17 @@ const handleChangeAssigneeUsers = (uuids: string[]) => {
   emits('update:assigneeUsers', users);
 };
 
+const calcCountOfDisplayedAttachments = (
+  isFolded: boolean,
+  featureDisabled: boolean
+): number => {
+  const { attachments } = props;
+
+  return isFolded && !featureDisabled
+    ? Math.min(attachments.length, MIN_FOLDED_ATTACHMENTS_COUNT)
+    : attachments.length;
+};
+
 watch(
   () => props.fileTags,
   () => (selectedTags.value = [...props.fileTags])
@@ -1173,6 +1188,13 @@ const updatableValuesNum = StatusId.updatableValues();
 const canEdit = computed((): boolean => {
   return updatableValuesNum.includes(props.statusId);
 });
+
+const displayedAttachments = computed(() => {
+  return props.attachments.slice(
+    0,
+    calcCountOfDisplayedAttachments(isAttachmentsFolded.value, props.isEditing)
+  );
+});
 </script>
 <style scoped lang="scss">
 .disabled {
@@ -1201,5 +1223,11 @@ const canEdit = computed((): boolean => {
 
 .accordion-btn {
   cursor: pointer;
+}
+
+.disabled-attachment {
+  color: #aaa !important;
+  background-color: #f5f5f5 !important;
+  cursor: not-allowed !important;
 }
 </style>

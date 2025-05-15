@@ -328,3 +328,20 @@ COLUMN_SECTION8_SKIN_PROTECTION = [
 AVAILABLE_LOCALES = ['ja-JP', 'en-US']
 
 DEFAULT_LOCALE = "ja-JP"
+
+# Black List of competitors
+# This is a list of domains that are blocked from registration
+COMPETITOR_DOMAIN_LIST = {
+    "nagase.co.jp",
+    "i-emori.co.jp",
+    "jcdb.co.jp",
+    "sotas.co.jp",
+    "dynagon.jp",
+    "technohill.co.jp",
+    "smartsds.jp",
+    "ttsystems.com",
+    "cbc.co.jp",
+    "hearts-soul.co.jp",
+    "iboughs.com",
+    "andbot.co.jp",
+}

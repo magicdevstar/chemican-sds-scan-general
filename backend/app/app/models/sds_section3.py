@@ -119,7 +119,7 @@ class SdsSection3Material(BaseModel):
 
     id = Column(
         Integer,
-        Sequence("sds_section3_id_seq", start=1),
+        Sequence("sds_section3_material_id_seq", start=1),
         autoincrement=True,
         primary_key=True,
         nullable=False,
