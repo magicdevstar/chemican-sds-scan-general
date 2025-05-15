@@ -81,19 +81,27 @@
       </v-tooltip>
     </v-col>
     <ConfirmDialog
-      :is-open="isOpenDialog.isOpen"
-      :for-activation="isOpenDialog.forActivation"
-      :mode="isOpenDialog.mode"
+      :is-open="isConfirmDialogOpen.isOpen"
+      :for-activation="isConfirmDialogOpen.forActivation"
+      :mode="isConfirmDialogOpen.mode"
       @closeDialog="resetToggle"
       @openDialog="handleConfirmation"
+    />
+    <PasswordDialog
+      :is-open="isPasswordDialogOpen"
+      @closeDialog="isPasswordDialogOpen = false"
+      @openDialog="isPasswordDialogOpen = true"
+      @submit="handlePasswordConfirmation"
+      @cancel="handlePasswordCancellation"
     />
   </v-row>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import clerk from '@/lib/clerk';
+import clerk, { getMessageKeyByClerkError } from '@/lib/clerk';
 import ConfirmDialog from './ConfirmDialog.vue';
+import PasswordDialog from '@/views/pages/login/PasswordDialog.vue';
 import router from '@/router';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import { commitAddNotification } from '@/store/main/mutations';
@@ -122,7 +130,9 @@ const m = defineMessages({
 
 const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
   useCompanyFeatureComposable();
-const isOpenDialog = ref({});
+const isConfirmDialogOpen = ref({});
+const isPasswordDialogOpen = ref(false);
+const passwordConfirmResolver = ref<() => void | undefined>(undefined);
 const currentType = ref('');
 const clerkUser = ref(clerk.user);
 const mayUse2FA = computed(() =>
@@ -149,20 +159,20 @@ const formatInternationalPhoneNumber = (
 };
 
 const resetToggle = (): void => {
-  isOpenDialog.value = { ...isOpenDialog.value, isOpen: false };
+  isConfirmDialogOpen.value = { ...isConfirmDialogOpen.value, isOpen: false };
 };
 
 const handleToggle = (type: 'totp' | 'phone_code' | 'email') => {
   currentType.value = type;
 
   if (type === 'phone_code') {
-    isOpenDialog.value = {
+    isConfirmDialogOpen.value = {
       isOpen: true,
       forActivation: !isSmsAuthEnabled.value,
       mode: 'phone_code',
     };
   } else if (type === 'totp') {
-    isOpenDialog.value = {
+    isConfirmDialogOpen.value = {
       isOpen: true,
       forActivation: !isTotpEnabled.value,
       mode: 'totp',
@@ -172,10 +182,47 @@ const handleToggle = (type: 'totp' | 'phone_code' | 'email') => {
 
 const moveToNext = async (): Promise<void> => {
   router.push({ name: 'twoFactorSetup', params: { mode: currentType.value } });
-  isOpenDialog.value = { ...isOpenDialog.value, isOpen: false };
+  isConfirmDialogOpen.value = { ...isConfirmDialogOpen.value, isOpen: false };
+};
+
+const reverifyAuth = async (): Promise<void> => {
+  // Prompt for the password if the session is older than 10 minutes
+  if (!clerk.session || clerk.session.factorVerificationAge[0] >= 10) {
+    await clerk.session.startVerification({
+      status: 'pending',
+      level: 'first_factor',
+    });
+    await new Promise((resolve) => {
+      isPasswordDialogOpen.value = true;
+      passwordConfirmResolver.value = resolve;
+    });
+  }
+};
+
+const handlePasswordCancellation = (): void => {
+  isPasswordDialogOpen.value = false;
+  passwordConfirmResolver.value = undefined;
+};
+
+const handlePasswordConfirmation = async (password: string): Promise<void> => {
+  try {
+    await clerk.session.attemptFirstFactorVerification({
+      strategy: 'password',
+      password,
+    });
+    passwordConfirmResolver.value();
+    passwordConfirmResolver.value = undefined;
+  } catch (error) {
+    commitAddNotification(store, {
+      content: getMessageKeyByClerkError(error),
+      color: 'error',
+    });
+  }
 };
 
 const handleConfirmation = async (): void => {
+  isConfirmDialogOpen.value = { ...isConfirmDialogOpen.value, isOpen: false };
+  await reverifyAuth();
   if (currentType.value === 'phone_code') {
     if (!isSmsAuthEnabled.value) {
       moveToNext();
@@ -194,7 +241,6 @@ const handleConfirmation = async (): void => {
           messageKey: m.tfaUpdated,
           color: 'success',
         });
-        isOpenDialog.value = { ...isOpenDialog.value, isOpen: false };
         // Reload user data
         clerkUser.value = clerk.user;
       } catch (error) {
@@ -215,7 +261,6 @@ const handleConfirmation = async (): void => {
           messageKey: m.tfaUpdated,
           color: 'success',
         });
-        isOpenDialog.value = { ...isOpenDialog.value, isOpen: false };
         // Reload user data
         clerkUser.value = clerk.user;
       } catch (error) {
