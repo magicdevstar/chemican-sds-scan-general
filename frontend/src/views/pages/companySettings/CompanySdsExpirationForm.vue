@@ -32,7 +32,7 @@
     <BaseButtonSubmit
       v-if="isPaidUser"
       :text="$t(sharedMessages.update)"
-      :disabled="!isValidForm || !hasPermission(P.COMPANY_EDIT)"
+      :disabled="!isValidForm || !hasPermission(P.COMPANY_EDIT) || !isAdmin"
       :is-loading="isLoading"
       width="auto"
       type="submit"
@@ -51,7 +51,9 @@ import sharedMessages from '@/lib/shared-messages';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import { readCompany } from '@/store/main/getters';
 import { usePermissionComposable } from '@/composables/usePermission';
-import { PlanId } from '@/lib/enum';
+import { useUserComposable } from '@/composables/useUser';
+
+import { PlanId, RoleId } from '@/lib/enum';
 import { i18n } from '@/plugins/vue-i18n';
 import {
   dispatchGetCompany,
@@ -59,17 +61,21 @@ import {
 } from '@/store/main/actionsMain';
 
 const $t = i18n.t.bind(i18n);
+const { user } = useUserComposable();
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
+const company = reactive({ ...readCompany(store) });
+
 const isValidForm = ref<boolean>(false);
 const form = ref<InstanceType<typeof VForm> | null>(null);
 const isLoading = ref<boolean>(false);
-const company = reactive({ ...readCompany(store) });
-const isPaidUser = company.plan_id !== PlanId.FREE.value;
 const sdsExpirationYears = ref<number>(company.sds_expiration_years);
 const items = Array.from({ length: 10 }, (_, i) => ({
   text: $t(sharedMessages.numberYears, { year: i + 1 }),
   value: i + 1,
 }));
+
+const isPaidUser = company.plan_id !== PlanId.FREE.value;
+const isAdmin = user.role_id !== RoleId.USER_ADMIN.value;
 
 const submit = async () => {
   if (!form.value) return;
