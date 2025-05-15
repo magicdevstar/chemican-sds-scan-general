@@ -81,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 
 import { CompositionId } from '@/lib/enum';
 import { SdsProduct, SdsSection3 } from '@/interfaces/model/general/sds';
@@ -102,23 +102,16 @@ const m = defineMessages({
   composition: '構成',
 });
 
-const props = defineProps({
-  isEditing: {
-    type: Boolean,
-    default: false,
-  },
-  section3: {
-    type: Object as PropType<SdsSection3>,
-    required: true,
-  },
-  productIndex: {
-    type: Number,
-    default: 0,
-  },
-  products: {
-    type: Array as PropType<Array<SdsProduct>>,
-    default: () => [],
-  },
+type Props = {
+  isEditing?: boolean;
+  section3: SdsSection3;
+  productIndex?: number;
+  products?: SdsProduct[];
+}
+const props = withDefaults(defineProps<Props>(), {
+  isEditing: false,
+  productIndex: 0,
+  products: () => [],
 });
 
 const headerSection3 = [
