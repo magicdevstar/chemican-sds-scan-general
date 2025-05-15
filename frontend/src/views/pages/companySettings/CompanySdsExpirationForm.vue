@@ -1,7 +1,7 @@
 <template>
   <v-form ref="form" v-model="isValidForm" @submit.prevent="submit">
     <div class="white mt-10 mb-8 pa-12">
-      <div :style="!isPaidUser ? { opacity: 0.3 } : {}">
+      <div>
         <div class="font-weight-bold" style="font-size: 15px !important">
           {{ $t(m.conditionsForRevision) }}
         </div>
@@ -15,7 +15,6 @@
               v-model="sdsExpirationYears"
               name="sds_expiration_years"
               :items="items"
-              :disabled="!isPaidUser"
               dense
               outlined
               hide-details
@@ -25,14 +24,10 @@
           <span>{{ $t(m.expiration) }}</span>
         </div>
       </div>
-      <v-alert v-if="!isPaidUser" outlined dark color="error" class="mt-7 mb-0">
-        {{ $t(m.revisionStatusPurchaseRequired) }}
-      </v-alert>
     </div>
     <BaseButtonSubmit
-      v-if="isPaidUser"
       :text="$t(sharedMessages.update)"
-      :disabled="!isValidForm || !hasPermission(P.COMPANY_EDIT) || !isAdmin"
+      :disabled="!isValidForm"
       :is-loading="isLoading"
       width="auto"
       type="submit"
@@ -50,10 +45,7 @@ import { store } from '@/store/index';
 import sharedMessages from '@/lib/shared-messages';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import { readCompany } from '@/store/main/getters';
-import { usePermissionComposable } from '@/composables/usePermission';
-import { useUserComposable } from '@/composables/useUser';
 
-import { PlanId, RoleId } from '@/lib/enum';
 import { i18n } from '@/plugins/vue-i18n';
 import {
   dispatchGetCompany,
@@ -61,8 +53,6 @@ import {
 } from '@/store/main/actionsMain';
 
 const $t = i18n.t.bind(i18n);
-const { user } = useUserComposable();
-const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const company = reactive({ ...readCompany(store) });
 
 const isValidForm = ref<boolean>(false);
@@ -73,9 +63,6 @@ const items = Array.from({ length: 10 }, (_, i) => ({
   text: $t(sharedMessages.numberYears, { year: i + 1 }),
   value: i + 1,
 }));
-
-const isPaidUser = company.plan_id !== PlanId.FREE.value;
-const isAdmin = user.role_id !== RoleId.USER_ADMIN.value;
 
 const submit = async () => {
   if (!form.value) return;
@@ -101,8 +88,6 @@ const m = defineMessages({
   expiration: '経過',
   conditionsForRevision: '要改訂になる条件',
   fromRevisionAndSupplierDate: 'SDS改訂日とサプライヤーへの確認日の両方から',
-  revisionStatusPurchaseRequired:
-    '「改訂ステータス設定オプション」を追加購入いただいたお客様がご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
 });
 </script>
 

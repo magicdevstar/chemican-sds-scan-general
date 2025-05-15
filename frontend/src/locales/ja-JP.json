@@ -698,7 +698,6 @@
   "views.pages.companySettings.CompanySdsExpirationForm.conditionsForRevision": "要改訂になる条件",
   "views.pages.companySettings.CompanySdsExpirationForm.expiration": "経過",
   "views.pages.companySettings.CompanySdsExpirationForm.fromRevisionAndSupplierDate": "SDS改訂日とサプライヤーへの確認日の両方から",
-  "views.pages.companySettings.CompanySdsExpirationForm.revisionStatusPurchaseRequired": "「改訂ステータス設定オプション」を追加購入いただいたお客様がご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。",
   "views.pages.companySettings.CompanySettingsPage.revisionStatusSettings": "改訂ステータス設定",
   "views.pages.companyTags.CompanyTagDeleteDialog.confirmDeleteTag": "タグを削除しますか?",
   "views.pages.companyTags.CompanyTagsPage.addTag": "タグを追加する",

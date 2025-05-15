@@ -698,7 +698,6 @@
   "views.pages.companySettings.CompanySdsExpirationForm.conditionsForRevision": "Conditions for requiring revision",
   "views.pages.companySettings.CompanySdsExpirationForm.expiration": "passed",
   "views.pages.companySettings.CompanySdsExpirationForm.fromRevisionAndSupplierDate": "Based on both the SDS revision date and the supplier confirmation date",
-  "views.pages.companySettings.CompanySdsExpirationForm.revisionStatusPurchaseRequired": "This feature is available to customers who have purchased the 'Revision Status Option' add-on. If you wish to purchase it, please contact us via the 'Contact' link at the top right of the Chemican menu bar.",
   "views.pages.companySettings.CompanySettingsPage.revisionStatusSettings": "Revision Status Settings",
   "views.pages.companyTags.CompanyTagDeleteDialog.confirmDeleteTag": "Delete Tag?",
   "views.pages.companyTags.CompanyTagsPage.addTag": "Add Tag",
