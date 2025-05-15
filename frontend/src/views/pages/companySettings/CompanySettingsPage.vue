@@ -1,7 +1,7 @@
 <template>
   <v-container fluid class="mx-auto mt-10" style="max-width: 1000px;">
     <v-tabs v-model="tab" background-color="transparent">
-      <v-tab>{{ $t(sharedMessages.revisionStatus) }}</v-tab>
+      <v-tab>{{ $t(m.revisionStatusSettings) }}</v-tab>
     </v-tabs>
     <v-tabs-items v-model="tab">
       <v-tab-item>
@@ -14,11 +14,14 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import sharedMessages from '@/lib/shared-messages';
+import { defineMessages } from '@/lib/i18n';
 import CompanySdsExpirationForm from '@/views/pages/companySettings/CompanySdsExpirationForm.vue';
 
-const tab = ref(0);
+const m = defineMessages({
+  revisionStatusSettings: '改訂ステータス設定',
+});
 
+const tab = ref(0);
 </script>
 
 <style scoped>
