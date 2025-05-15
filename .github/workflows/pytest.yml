@@ -4,7 +4,21 @@ on:
   pull_request:
 
 jobs:
+  detect_changes:
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.filter.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+
   pytest:
+    needs: detect_changes
     runs-on: ubuntu-latest
 
     services:
@@ -26,6 +40,14 @@ jobs:
     - uses: actions/checkout@v4
       with:
         fetch-depth: 0
+
+    - name: Skip if backend not changed
+      run: |
+        if [ "${{ needs.detect_changes.outputs.backend }}" != "true" ]; then
+          echo "No backend changes. Skipping CI."
+          exit 0
+        fi
+
 
     - name: Add SSH private keys for e2e repository
       uses: webfactory/ssh-agent@v0.9.1

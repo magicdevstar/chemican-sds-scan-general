@@ -200,6 +200,7 @@ https://b-book.run/@chemican_aeall<br/>
   'hubspot_api_call_failed': "HubSpot APIの呼び出しに失敗しました\n処理: 資料請求(JA)\n企業名: {}\n問い合わせした人:{} {}",
   'services_materials_inquiry': "資料請求がありました\n企業名: {}\n氏名: {}\nEmail: {}\n部署名: {}\n役職: {}\n電話番号: {}\nHubspot URL: {}",
   'chemican_materials_overview': "[ケミカン]概要資料の送付 - {}様",
+  'product_code_already_exists': "製品コードに重複があります.",
   'chemican_overview_materials_email': """
 
  {}様<br>
