@@ -30,7 +30,7 @@ const tab = ref(0);
 }
 
 .v-tabs-items {
-  background: transparent;
+  background: transparent !important;
 }
 
 .theme--light.v-tabs > .v-tabs-bar {
