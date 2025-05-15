@@ -215,6 +215,7 @@ export default defineMessages({
   sdsRevisedAt: 'SDS改訂日',
   sdsTotalRegistered:
     '登録されているSDS総数のうち、データ化が完了しているSDS数がチェックの対象となります。',
+  section1Department: '拠点・部門',
   search: '検索する',
   searchResultsCount: '検索結果 : {count}{items}',
   searchAssigneeUsers: '担当ユーザーを検索',

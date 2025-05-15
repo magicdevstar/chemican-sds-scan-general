@@ -23,6 +23,13 @@
           {{ item.address }}
         </span>
       </template>
+      <template #item.department="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{ item.department }}
+        </span>
+      </template>
       <template #item.phone="{ item }">
         <span
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
@@ -289,6 +296,7 @@ const props = defineProps({
 const headerSection1 = [
   { text: $t(sharedMessages.name), value: 'name', sortable: false },
   { text: $t(sharedMessages.address), value: 'address', sortable: false },
+  { text: $t(sharedMessages.section1Department), value: 'department', sortable: false },
   {
     text: $t(sharedMessages.phoneNumber),
     value: 'phone',

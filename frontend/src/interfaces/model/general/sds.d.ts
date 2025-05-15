@@ -70,6 +70,7 @@ export interface SdsSection1Importer {
   sds_product_id: number;
   name: string;
   address: string;
+  department: string;
   phone: string;
   email: string;
   created_at: string;
@@ -83,6 +84,7 @@ export interface SdsSection1Manufacturer {
   sds_product_id: number;
   name: string;
   address: string;
+  department: string;
   phone: string;
   email: string;
   created_at: string;

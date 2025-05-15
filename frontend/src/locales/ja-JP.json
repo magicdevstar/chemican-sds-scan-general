@@ -289,6 +289,7 @@
   "lib.shared-messages.searchPlaceholder": "{label}を検索",
   "lib.shared-messages.searchResultsCount": "検索結果 : {count}{items}",
   "lib.shared-messages.searchTags": "タグを検索",
+  "lib.shared-messages.section1Department": "拠点・部門",
   "lib.shared-messages.selectPlease": "選択してください",
   "lib.shared-messages.selectionHint": "選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください",
   "lib.shared-messages.skinProtection": "皮膚の保護具",
