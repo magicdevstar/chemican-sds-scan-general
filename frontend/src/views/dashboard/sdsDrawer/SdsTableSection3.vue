@@ -47,13 +47,11 @@
         </v-card-title>
 
         <v-divider></v-divider>
-        <template v-if="isEditing">
-          <CompositionForm
-            :is-editing="isEditing"
-            :is-valid.sync="isValidSection3EditForm"
-            :composition-id.sync="updatedCompositionId"
-          />
-        </template>
+        <CompositionForm
+          :is-editing="isEditing"
+          :is-valid.sync="isValidSection3EditForm"
+          :composition-id.sync="updatedCompositionId"
+        />
         <v-card-actions>
           <v-btn color="cancel" text @click="closeEditCompositionModal">
             {{ $t(sharedMessages.back) }}
