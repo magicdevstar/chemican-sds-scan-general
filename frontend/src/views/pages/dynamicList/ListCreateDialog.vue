@@ -90,9 +90,7 @@ import { Company } from '@/interfaces/vuex/company';
 import { readCompany } from '@/store/main/getters';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { store } from '@/store/index';
-import {
-  dispatchRequestDynamicList,
-} from '@/store/main/actionsMain';
+import { dispatchRequestDynamicList } from '@/store/main/actionsMain';
 import { useDynamicListComposable } from '@/composables/useDynamicList';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
