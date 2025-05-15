@@ -1319,7 +1319,10 @@ async def update_sds(
             crud.sds_product_code.delete(db, uuid=item.uuid)
 
         for item in to_add:
-            crud.sds_product_code.create_sds_product_code(db, obj_in=item)
+            try:
+                crud.sds_product_code.create_sds_product_code(db, obj_in=item)
+            except ValueError as e:
+                return JSONResponse(status_code=409, content=Translator.t('messages.product_code_already_exists'),)
 
         if prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING or body.status_id <= StatusId.SECOND_CHECK_PROCESSING:
             crud.sds_section.update_user_managed(

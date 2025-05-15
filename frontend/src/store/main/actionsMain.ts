@@ -127,6 +127,7 @@ const m = defineMessages({
   checklistAdded: 'チェックリストに追加しました',
   processFailed:
     '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+  productCodeAlreadyExists: '製品コードに重複があります。',
   checklistRemoved: 'チェックリストから削除しました',
   notificationActivating: 'アカウント登録完了しています。',
   accountRegistrationComplete:
@@ -1556,10 +1557,17 @@ export const actionsMain = {
     } catch (error) {
       const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
-      commitAddNotification(context, {
-        messageKey: m.processFailed,
-        color: 'error',
-      });
+      if (axiosError?.response?.status === 409) {
+        commitAddNotification(context, {
+          messageKey: m.productCodeAlreadyExists,
+          color: 'error',
+        });
+      } else {
+        commitAddNotification(context, {
+          messageKey: m.processFailed,
+          color: 'error',
+        });
+      }
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
