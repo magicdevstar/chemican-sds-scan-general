@@ -201,7 +201,7 @@
           </v-btn>
           <template v-if="currentStep === 'select'">
             <v-btn
-              :disabled="!isSelected"
+              :disabled="isNextButtonDisabled"
               :color="isDeleteMode ? 'error' : 'primary'"
               text
               @click="handleNextStepClick"
@@ -245,6 +245,7 @@ import { i18n as i18nModule } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { readUserProfile } from '@/store/main/getters';
 import { store } from '@/store/index';
+import { commitAddNotification } from '@/store/main/mutations';
 
 const $t = i18nModule.t.bind(i18nModule);
 
@@ -331,6 +332,22 @@ const existingTags = computed(() => {
 });
 
 const updateSelectDepartments = (updateValues: string[]) => {
+  if (!hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)) {
+    const userDepartmentIds = readUserProfile(store).departments.map((d) => d.uuid);
+    
+    const hasNonUserDepartment = updateValues.some(
+      (id) => !userDepartmentIds.includes(id)
+    );
+    
+    if (hasNonUserDepartment) {
+      commitAddNotification(store, {
+        messageKey: '管理者以外は、他部署のSDSを編集することはできません。',
+        color: 'error',
+      });
+      return;
+    }
+  }
+  
   const formattedSelectDepartment = updateValues
     .map((d) => companyDepartments.value.find((cd) => cd.uuid === d))
     .filter((d) => !!d);
@@ -363,6 +380,14 @@ const handleBackStepClick = () => {
   currentStep.value = 'select';
 };
 const handleExecuteClick = () => {
+  if (!hasEditPermission.value) {
+    commitAddNotification(store, {
+      messageKey: '管理者以外は、他部署のSDSを編集することはできません。',
+      color: 'error',
+    });
+    return;
+  }
+
   if (isDeleteMode.value) {
     emit('update', {
       delete_department_id_list: selectedDepartments.value.map((d) => d.uuid),
@@ -453,6 +478,10 @@ const hasEditPermission = computed(() => {
   }
 
   return true;
+});
+
+const isNextButtonDisabled = computed(() => {
+  return !isSelected.value || !hasEditPermission.value;
 });
 
 onBeforeMount(async () => {
