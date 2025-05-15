@@ -301,6 +301,7 @@ def update_company(
     Args:
         name(str): companyテーブルのname。
         phone(str): companyテーブルのphone。フォーマットは+81312345678
+        sds_expiration_years(int): sds.revision_status用の要改訂になる条件
 
     Returns:
         schemas.Company : schemas.Company Object
