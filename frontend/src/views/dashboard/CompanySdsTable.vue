@@ -242,22 +242,24 @@
       </template>
       <template #[`item.assignee_users`]="{ item }">
         <div v-for="assignee in item.assignee_users" :key="assignee.uuid">
-          <v-tooltip right>
-            <template #activator="{ on, attrs }">
-              <span v-bind="attrs" v-on="on">
-                {{ assignee.last_name }}
-                {{ assignee.middle_name }}
-                {{ assignee.first_name }}
-              </span>
-            </template>
-            <span
-              >{{ $t(sharedMessages.department) }}:
-              {{
-                getJoinedDepartmentName(assignee?.departments) ||
-                $t(sharedMessages.none)
-              }}</span
-            >
-          </v-tooltip>
+          <button @click="onClickAssigneeUsers(assignee.uuid)">
+            <v-tooltip right>
+              <template #activator="{ on, attrs }">
+                <span v-bind="attrs" v-on="on">
+                  {{ assignee.last_name }}
+                  {{ assignee.middle_name }}
+                  {{ assignee.first_name }}
+                </span>
+              </template>
+              <span
+                >{{ $t(sharedMessages.department) }}:
+                {{
+                  getJoinedDepartmentName(assignee?.departments) ||
+                  $t(sharedMessages.none)
+                }}</span
+              >
+            </v-tooltip>
+          </button>
         </div>
       </template>
       <template #[`item.departments`]="{ item }">
@@ -531,6 +533,10 @@ const props = defineProps({
   },
   onClickDepartment: {
     type: Function as PropType<(department: Department) => void>,
+    required: true,
+  },
+  onClickAssigneeUsers: {
+    type: Function as PropType<(userId: string) => void>,
     required: true,
   },
   isChange: {
@@ -829,7 +835,6 @@ onUnmounted(() => {
     }
 
     table {
-      border-spacing: 1px 1px;
       background-color: #e0e0e0;
     }
 

@@ -611,18 +611,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         with_tags: bool = False,
         query=None,
     ) -> List[Sds]:
-        if query is None:
-            query = (
-                db.query(Sds)
-                .filter(Sds.deleted_at.is_(None))
-                .filter(Sds.uuid.in_(uuid_list))
-                .options(noload(Sds.assistant_logs))
-                .options(noload(Sds.assistant_log_cross_checks))
-                .options(noload(Sds.sds_products))
-                .options(noload(Sds.sds_section8_list))
-                .options(noload(Sds.sds_section14))
-                .order_by(Sds.created_at.desc(), Sds.id.asc())
-            )
+        query = (db.query(Sds)
+                 .filter(Sds.deleted_at.is_(None))
+                 .filter(Sds.uuid.in_(uuid_list))
+                 .options(joinedload(Sds.assignee_users))
+                 .options(noload(Sds.assistant_logs))
+                 .options(noload(Sds.assistant_log_cross_checks))
+                 .options(noload(Sds.sds_products))
+                 .options(noload(Sds.sds_section8_list))
+                 .options(noload(Sds.sds_section14))
+                 .order_by(Sds.created_at.desc(), Sds.id.asc()))
 
         if with_departments:
             query = query.options(joinedload(Sds.departments))
@@ -1110,6 +1108,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             supplier_confirmed_at=obj_in.supplier_confirmed_at,
             deleted_at=obj_in.deleted_at,
             assessed_at=obj_in.assessed_at,
+            hash_value=obj_in.hash_value,
             revision_group_uuid=obj_in.revision_group_uuid,
             sds_products=[
                 SdsProduct(
@@ -1412,6 +1411,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 deleted_at=obj_in.deleted_at,
                 assessed_at=obj_in.assessed_at,
                 supplier_confirmed_at=obj_in.supplier_confirmed_at,
+                hash_value=obj_in.hash_value,
                 sds_products=[
                     SdsProduct(
                         name=p.name,
@@ -2033,6 +2033,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.deleted_at.is_(None))
             .all()
             )
+
+    def get_by_hash(self, db: Session, *, hash_value: str) -> Optional[Sds]:
+        """
+        Get an SDS record by its hash value.
+        Returns the most recently created SDS if multiple exist.
+        """
+        return db.query(Sds).filter(
+            Sds.hash_value == hash_value,
+            Sds.status_id == StatusId.SECOND_CHECK_DONE,
+            Sds.deleted_at.is_(None)
+        ).order_by(Sds.created_at.desc()).first()
 
     def _get_revision_group_uuid_to_update(self, db: Session, sds: Sds) -> Tuple[Tuple[str, ...], Optional[str]]:
         current_sds_info = db.execute(text("""

@@ -48,7 +48,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import DashboardMenu from '@/views/layouts/dashboardLayout/DashboardMenu.vue';
+import DashboardMenu from '@/views/dashboard/appBar/DashboardMenu.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';

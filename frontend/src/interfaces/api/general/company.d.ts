@@ -138,6 +138,17 @@ export interface CompanyDepartmentUpdateResponse {
   name: string;
 }
 
+export type CompanyWhiteListIpGetResponse = {
+  data: {
+    id: string;
+    company_id: string;
+    name: string;
+    ip_address: string;
+    created_at: string;
+    updated_at: string;
+  }[];
+};
+
 export interface CompanyWhitelistIpCreateRequestBody {
   ip_address: string;
   name: string;
@@ -228,6 +239,7 @@ export interface CreateCompanySdsRequestUnit {
   gcs_signed_url: string | null;
   note: string | null;
   tags: TagResponse[];
+  hash_value: string | null;
 }
 
 export interface CreateAttachmentRequestUnit {

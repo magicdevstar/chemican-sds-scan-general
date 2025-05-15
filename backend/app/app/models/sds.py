@@ -42,6 +42,7 @@ class Sds(BaseModel):
     supplier_confirmed_at = Column(Date, default=None, nullable=True)
     deleted_at = Column(DateTime, default=None, nullable=True)
     assessed_at = Column(Date, default=None, nullable=True)
+    hash_value = Column(String(64), index=True, nullable=True)  # SHA-256 hash
 
     company = relationship("Company", back_populates="sdses")
     user_reanalysis_comment = relationship(
@@ -123,6 +124,12 @@ class Sds(BaseModel):
         "DynamicListResult", back_populates="sds", uselist=True, lazy="noload", primaryjoin="and_(Sds.uuid==DynamicListResult.sds_id, DynamicListResult.deleted_at.is_(None))",
     )
     tags = relationship('Tag', secondary='sds_tag', back_populates='sds')
+    sds_assignees = relationship(
+        "SdsAssignee",
+        back_populates="sds",
+        lazy="noload",
+        primaryjoin="Sds.uuid==foreign(SdsAssignee.sds_id)"
+    )
     attachments = relationship(
         "SdsAttachment",
         primaryjoin="and_(Sds.uuid==SdsAttachment.sds_id, SdsAttachment.deleted_at.is_(None))",

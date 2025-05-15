@@ -596,12 +596,13 @@ async def post_sdses(
         obj_in_sds_list: list[SdsCreate] = []
         obj_in_sds_assignee_list: list[SdsAssigneeCreate] = []
         obj_in_tag_list: list[SdsTagCreate] = []
+        hash_matches = crud.sds_copy_by_hash.get_hash_matches(db=db, sds_list=body.sds_list)
+
         for sdsItem in body.sds_list:
             # アップロードするデータを初期化
             sds_uuid: str = sdsItem.sds_uuid
             timestamp: int = sdsItem.timestamp
             note: str = sdsItem.note
-
             # DBに保存
             sds = SdsCreate(
                 id=0,
@@ -618,6 +619,7 @@ async def post_sdses(
                 status_id=StatusId.ASSORT_DONE,
                 note=note,
                 admin_note="",
+                hash_value=sdsItem.hash_value,
                 sds_products=[],
                 sds_section8_list=[
                     SdsSection8Create(
@@ -680,6 +682,11 @@ async def post_sdses(
                 ]
                 crud.sds_department.create_bulk(db, list_obj_in=list_obj_in)
 
+        # Process hash matches
+        for sds_uuid, matching_sds in hash_matches.items():
+            matching_sdses = [s for s in sdses if s.uuid == sds_uuid]
+            for sds in matching_sdses:
+                crud.sds_copy_by_hash.perform_deep_copy(db=db, target_sds=sds, source_sds=matching_sds, copy_sds_type_data=False)
 
         hubspot_url = "Error：詳細を確認してください"
         # HubSpot関連処理（業務エラーにしない）
@@ -2345,6 +2352,7 @@ async def download_company_sdses_csv(
             "担当部署": ",".join(d.name for d in sds.departments),
             "タグ": ",".join(t.name for t in sds.tags),
             "製品コード": ",".join(pc.product_code for pc in sds.product_codes),
+            "担当者メールアドレス": ",".join(f"{user.email}" for user in sds.assignee_users),
         } for sds in sdses]
 
 
@@ -2474,6 +2482,7 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
     department_names = update_data['department'].split(',')
     tag_names = update_data['tag'].split(',')
     product_codes = update_data['productCode'].split(',') or []
+    assignee_user_uuids = update_data.get('assignedUserIds', '').split(',') if update_data.get('assignedUserIds') else []
 
     departments: List[Department] = []
     tags: List[Tag] = []
@@ -2535,6 +2544,9 @@ def process_sds_updates(db: Session, update_data: dict, company_id: str):
         for product_code in product_codes if product_code
     ]
     crud.sds_product_code.update_bulk(db=db, sds_id=uuid, obj_in=prod_objs_in)
+
+    #Update Assignee User
+    crud.sds_assignee.update_bulk(db=db, sds_id=uuid, assignee_user_uuids=assignee_user_uuids)
 
 # Helper functions for batch patch
 def handle_preview(db: Session, parsed_data: list, sdses: list, company_id: str, user_permissions: list, current_user: User):
@@ -2676,7 +2688,6 @@ def process_background_updates(db: Session, company_id: str, current_user: User,
                 # cloud_logger.warning(f"SDS not found for UUID: {item['sdsID']}")
                 failed_num += 1
                 continue
-
             try:
                 with db.begin_nested():
                     process_sds_updates(db, item, company_id)

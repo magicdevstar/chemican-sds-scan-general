@@ -211,6 +211,30 @@
                 </div>
               </v-card-text>
               <v-divider></v-divider>
+              <!-- sds assigned user-->
+              <v-card-text>
+                <strong>{{ $t(sharedMessages.assignee) }}</strong
+                ><br />
+                <div v-if="!props.validationErrorMsgs.assignedUser.length">
+                  {{ props.assignedUserChangedNumber }}
+                  {{ $t(m.sdsCountBody) }}
+                </div>
+                <div
+                  v-for="(error, index) in props.validationErrorMsgs
+                    .assignedUser"
+                  :key="index"
+                  style="color: #ff5252"
+                >
+                  <v-icon middle color="error" class="mr-2"
+                    >mdi-alert-outline</v-icon
+                  >
+                  {{
+                    $t(sharedMessages.rowIndex, { rowIndex: error.rowIndex })
+                  }}:
+                  {{ error.message }}
+                </div>
+              </v-card-text>
+              <v-divider></v-divider>
             </div>
           </v-container>
         </template>
@@ -283,6 +307,7 @@ interface ValidationResult {
   tag: ErrorMsg[];
   department: ErrorMsg[];
   productCode: ErrorMsg[];
+  assignedUser: ErrorMsg[];
 }
 
 const $t = i18n.t.bind(i18n);
@@ -347,6 +372,11 @@ const props = defineProps({
     default: 0,
     required: false,
   },
+  assignedUserChangedNumber: {
+    type: Number,
+    default: 0,
+    required: false,
+  },
   validationErrorMsgs: {
     type: Object as () => ValidationResult,
     default: () => ({
@@ -358,6 +388,7 @@ const props = defineProps({
       tag: [],
       department: [],
       productCode: [],
+      assignedUser: [],
     }),
     required: false,
   },
