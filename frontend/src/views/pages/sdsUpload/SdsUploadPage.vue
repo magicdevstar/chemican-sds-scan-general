@@ -128,6 +128,7 @@
             v-if="files.length"
             :files="files"
             :is-all-checked="isCheckedAllFiles"
+            :tags="tags"
             @showPdf="showPdf"
             @updateTags="updateTags"
             @removeTag="removeTag"
@@ -202,6 +203,7 @@
             :pdf="pdfBlob"
             :file-name="pdfFile.name"
             :pdpage-scalef-app="pdpageScalefApp"
+            @delete="selectedPdfDisplayOption = 'none'"
           >
           </PdfViewer>
         </div>
@@ -374,6 +376,7 @@ import SelectInTextField from '@/components/SelectInTextField.vue';
 import BaseBottomSheet from '@/views/base/BaseBottomSheet.vue';
 import { useTagComposable } from '@/composables/useTag';
 import TagChip from '@/components/TagChip.vue';
+import { calculateFileHash } from '@/utils/hash-utils';
 
 const { tags, getCompanyTag } = useTagComposable();
 
@@ -406,9 +409,9 @@ const m = defineMessages({
   confirmFilesToUpload: '下記ファイルをアップロードしてよろしいですか？',
   totalFiles: '全{count}件',
   departmentRestrictionNotice:
-    'SDSに登録できるのは、自分が所属している部署のみです。',
+    'SDSに登録できるのは、自分が所属している部署のみです。管理者権限をお持ちの方は、自分の所属部署以外の部署も含め、すべての部署を選択できます。',
   departmentSelectionGuide:
-    '登録したい部署が選択できない場合は、ユーザーページから、自分が所属している部署を追加してください。',
+    '編集者権限をお持ちの方は、自分が所属している部署のみ選択できます。登録したい部署が選択できない場合は、ユーザーページから自分の所属部署を追加してください。',
   register: '登録',
   uploadingFiles: '{uploaded} / {total}件のファイルアップロード中',
   errorCheckFiles: '（エラー）ファイルをご確認ください',
@@ -698,6 +701,7 @@ const selectFile = async (e: Event): Promise<void> => {
         gcs_signed_url: '',
         note: '',
         tags: [],
+        hash_value: '', // Add hash_value field to interface
       };
       return obj;
     }
@@ -719,6 +723,17 @@ const createFiles = async () => {
   }
   isUploading.value = true;
   try {
+    // Calculate hashes for all files
+    const hashPromises = files.value.map((file) =>
+      calculateFileHash(file, window)
+    );
+    const fileHashes = await Promise.all(hashPromises);
+
+    // Add hash values to file metadata
+    fileHashes.forEach((hash, index) => {
+      fileMetas.value[index].hash_value = hash;
+    });
+
     const res = await dispatchGetGcsSignedUrl(store, {
       companyId: readCompanyId(store),
       sdsList: fileMetas.value,

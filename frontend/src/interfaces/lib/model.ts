@@ -11,3 +11,9 @@ export interface Status {
   groupId: string;
   state: string;
 }
+
+export type StateItem = {
+  value: string | number;
+  title: string;
+  disabled?: boolean;
+};

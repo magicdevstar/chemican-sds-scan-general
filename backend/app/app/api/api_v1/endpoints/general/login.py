@@ -8,7 +8,6 @@ from app.api import deps
 from app.constant.constant import (ACCESS_TOKEN_EXPIRE_MINUTES,
                                    LIMITED_LOGIN_WEEKS, TFA_TOKEN_EXPIRE_MINUTES)
 from app.constant.enum import BlockType, UsedTokenType
-from app.constant.regex import NOT_FREE_DOMAIN_EMAIL
 from app.core import security
 from app.core.config import settings
 from app.core.security import (generate_jwt_token, get_password_hash,

@@ -14,7 +14,8 @@ from app.models import (
     SdsSection3Cas,
     SdsSection15,
     MLaw,
-    SdsAssignee
+    SdsAssignee,
+    User,
 )
 from app.schemas.dynamic_list_result import (
     DynamicListResultCreate,
@@ -63,17 +64,18 @@ class CRUDDynamicListResult(
                 joinedload(DynamicListResult.sds).joinedload(Sds.sds_products),
                 joinedload(DynamicListResult.sds).subqueryload(Sds.departments),
                 joinedload(DynamicListResult.sds).joinedload(Sds.tags),
+                joinedload(DynamicListResult.sds).joinedload(Sds.sds_assignees).joinedload(SdsAssignee.user).joinedload(User.departments),
             )
             .filter(
                 DynamicListResult.dynamic_list_id == dynamic_list_id,
                 DynamicListResult.company_id == company_id,
                 DynamicListResult.deleted_at.is_(None)
-                
+
             )
             .order_by(DynamicListResult.created_at.desc())
             .all()
         )
-    
+
     def get_uuid_by_keywords(
             self,
             db: Session,
