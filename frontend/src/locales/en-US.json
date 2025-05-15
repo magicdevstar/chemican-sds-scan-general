@@ -440,6 +440,7 @@
   "views.dashboard.appBar.AppBar.sdsList": "SDS List",
   "views.dashboard.appBar.AppBar.sdsUpload": "SDS Registration",
   "views.dashboard.appBar.DashboardMenu.companyPage": "Company page",
+  "views.dashboard.appBar.DashboardMenu.companySettings": "Admin Settings",
   "views.dashboard.appBar.DashboardMenu.departments": "Departments",
   "views.dashboard.appBar.DashboardMenu.enhancedSecurity": "Security Enhancement",
   "views.dashboard.appBar.DashboardMenu.exportOption": "Scheduled Export",

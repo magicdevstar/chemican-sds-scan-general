@@ -440,6 +440,7 @@
   "views.dashboard.appBar.AppBar.sdsList": "SDS一覧",
   "views.dashboard.appBar.AppBar.sdsUpload": "SDS登録",
   "views.dashboard.appBar.DashboardMenu.companyPage": "企業ページ",
+  "views.dashboard.appBar.DashboardMenu.companySettings": "管理者用設定",
   "views.dashboard.appBar.DashboardMenu.departments": "部署一覧",
   "views.dashboard.appBar.DashboardMenu.enhancedSecurity": "セキュリティ強化",
   "views.dashboard.appBar.DashboardMenu.exportOption": "定期エクスポートオプション",
