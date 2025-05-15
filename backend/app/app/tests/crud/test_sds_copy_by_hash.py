@@ -203,6 +203,30 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
                             ],
                         ) for m in range(3)
                     ],
+                    impurities_list=[
+                        schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
+                            id=im+1,
+                            sds_id=sds_uuid,
+                            sds_section3_id=i+1,
+                            material_name=f"Impurity {im+1}",
+                            concentration=f"{im+0.5}%",
+                            encs_number=f"IENC{im+1}",
+                            ishl_number=f"IISH{im+1}",
+                            is_stated=False,
+                            concentration_inequality_sign=2,
+                            concentration_unit="ppm",
+                            concentration_min=0.2 * (im+1),
+                            concentration_max=2.0 * (im+1),
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3ImpurityCasCreate(
+                                    sds_id=sds_uuid,
+                                    cas_number=f"222-333-44{im+1}",
+                                    deleted_at=None,
+                                    sds_section3_impurity_material_id=im+1
+                                )
+                            ]
+                        ) for im in range(2)
+                    ],
                 ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
@@ -527,6 +551,31 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
         assert src.cas_number == tgt.cas_number
         src_parent = next(x for x in section3_material_src if x.id == src.sds_section3_material_id)
         tgt_parent = next(x for x in section3_material_tgt if x.id == tgt.sds_section3_material_id)
+        assert src_parent.material_name == tgt_parent.material_name
+
+    # Assert SdsSection3ImpurityMaterial
+    impurity_src = db.query(models.SdsSection3ImpurityMaterial).filter(models.SdsSection3ImpurityMaterial.sds_id == sds_uuid).all()
+    impurity_tgt = db.query(models.SdsSection3ImpurityMaterial).filter(models.SdsSection3ImpurityMaterial.sds_id == target_sds_uuid).all()
+    assert len(impurity_tgt) == len(impurity_src)
+    for src, tgt in zip(sorted(impurity_src, key=lambda x: x.id), sorted(impurity_tgt, key=lambda x: x.id)):
+        assert src.material_name == tgt.material_name
+        assert src.concentration == tgt.concentration
+        assert getattr(src, 'encs_number', None) == getattr(tgt, 'encs_number', None)
+        assert getattr(src, 'ishl_number', None) == getattr(tgt, 'ishl_number', None)
+        assert getattr(src, 'is_stated', None) == getattr(tgt, 'is_stated', None)
+        assert getattr(src, 'concentration_inequality_sign', None) == getattr(tgt, 'concentration_inequality_sign', None)
+        assert getattr(src, 'concentration_unit', None) == getattr(tgt, 'concentration_unit', None)
+        assert getattr(src, 'concentration_min', None) == getattr(tgt, 'concentration_min', None)
+        assert getattr(src, 'concentration_max', None) == getattr(tgt, 'concentration_max', None)
+
+    # Assert SdsSection3ImpurityCas
+    impurity_cas_src = db.query(models.SdsSection3ImpurityCas).filter(models.SdsSection3ImpurityCas.sds_id == sds_uuid).all()
+    impurity_cas_tgt = db.query(models.SdsSection3ImpurityCas).filter(models.SdsSection3ImpurityCas.sds_id == target_sds_uuid).all()
+    assert len(impurity_cas_tgt) == len(impurity_cas_src)
+    for src, tgt in zip(sorted(impurity_cas_src, key=lambda x: x.id), sorted(impurity_cas_tgt, key=lambda x: x.id)):
+        assert src.cas_number == tgt.cas_number
+        src_parent = next(x for x in impurity_src if x.id == src.sds_section3_impurity_material_id)
+        tgt_parent = next(x for x in impurity_tgt if x.id == tgt.sds_section3_impurity_material_id)
         assert src_parent.material_name == tgt_parent.material_name
 
     # Assert SdsSection8
