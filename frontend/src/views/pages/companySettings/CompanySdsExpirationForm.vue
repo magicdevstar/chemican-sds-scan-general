@@ -36,7 +36,7 @@
       :is-loading="isLoading"
       width="auto"
       type="submit"
-      style="height: 44px"
+      style="height: 44px; font-weight: 700;"
     />
   </v-form>
 </template>

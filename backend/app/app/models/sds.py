@@ -188,7 +188,6 @@ class Sds(BaseModel):
         # Use default value if not provided
         # TODO, default is hardcoded, better way to put the default value?
         sds_expiration_years = sds_expiration_years or 5
-        print(sds_expiration_years)
         expired_before_date = (
             datetime.now() - relativedelta(years=sds_expiration_years)
         ).date()
