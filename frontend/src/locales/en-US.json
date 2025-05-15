@@ -385,6 +385,7 @@
   "store.main.actionsMain.pleaseCheck": "The following {detail}  \n{issues}",
   "store.main.actionsMain.processFailed": "Processing failed. Please refresh the page and try again.",
   "store.main.actionsMain.processingError": "An error occurred during processing. Please contact support.",
+  "store.main.actionsMain.productCodeAlreadyExists": "Product code already exists.",
   "store.main.actionsMain.redataRequested": "Re-data request submitted",
   "store.main.actionsMain.requestTimeout": "Timeout occurred. {details}",
   "store.main.actionsMain.resettingPassword": "Resetting password",
