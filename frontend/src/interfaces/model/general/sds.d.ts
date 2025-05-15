@@ -138,6 +138,9 @@ export interface SdsSection3 {
   sds_id: string;
   sds_product_id: number;
   composition_id: number;
+  synonyms: string[];
+  aliases: string[];
+  chemical_properties: string[];
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
