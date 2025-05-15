@@ -48,7 +48,7 @@
 
         <v-divider></v-divider>
         <template v-if="isEditing">
-          <SdsSection3Form
+          <CompositionForm
             :is-editing="isEditing"
             :is-valid.sync="isValidSection3EditForm"
             :composition-id.sync="updatedCompositionId"
@@ -79,7 +79,7 @@ import { ref, onMounted, computed } from 'vue';
 import { CompositionId } from '@/lib/enum';
 import { SdsProduct, SdsSection3 } from '@/interfaces/model/general/sds';
 
-import SdsSection3Form from '@/views/dashboard/sdsDrawer/forms/SdsSection3Form.vue';
+import CompositionForm from '@/views/dashboard/sdsDrawer/forms/SdsSection3CompositionForm.vue';
 import { VForm } from 'vuetify/lib/components';
 import { readUserLocale } from '@/store/main/getters';
 import { store } from '@/store/index';
