@@ -16,6 +16,10 @@ class DynamicList(BaseSchema):
     highlight: Dict[str, Any] = {}
     company_id: str
     last_count: int = 0
+    law_ids: Optional[List[int]] = None
+    regulation_ids: Optional[List[int]] = None
+    dbt_types: Optional[List[str]] = None
+    link: Optional[str] = None
     pass
 
 

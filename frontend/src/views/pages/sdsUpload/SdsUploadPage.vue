@@ -203,6 +203,7 @@
             :pdf="pdfBlob"
             :file-name="pdfFile.name"
             :pdpage-scalef-app="pdpageScalefApp"
+            @delete="selectedPdfDisplayOption = 'none'"
           >
           </PdfViewer>
         </div>
