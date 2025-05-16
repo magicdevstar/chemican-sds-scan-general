@@ -779,7 +779,8 @@ const convertSdsToSdsRequestBody = (
         cas_list: impurity.cas_list.map((cas) => ({
           id: impurity.id,
           sds_id: impurity.sds_id,
-          sds_section3_impurity_material_id: cas.sds_section3_impurity_material_id,
+          sds_section3_impurity_material_id:
+            cas.sds_section3_impurity_material_id,
           cas_number: cas.cas_number,
           deleted_at: cas.deleted_at,
         })),
