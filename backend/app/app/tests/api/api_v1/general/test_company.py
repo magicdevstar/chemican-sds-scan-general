@@ -1556,7 +1556,7 @@ def test_update_company_sds(
                             ],
                         )
                     ],
-                    impurities_list=[
+                    impurity_list=[
                         schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
                             id=0,
                             sds_id=sds_uuid,
@@ -1912,7 +1912,7 @@ def test_update_company_sds(
                         }
                         for i, material in enumerate(product.sds_section3.material_list)
                     ],
-                    "impurities_list": [
+                    "impurity_list": [
                         {
                             "id": impurity.id,
                             "sds_id": impurity.sds_id,
@@ -1938,7 +1938,7 @@ def test_update_company_sds(
                                 for j, cas in enumerate(impurity.cas_list)
                             ],
                         }
-                        for i, impurity in enumerate(product.sds_section3.impurities_list)
+                        for i, impurity in enumerate(product.sds_section3.impurity_list)
                     ],
                 },
                 "sds_section8_acgih_list": [
@@ -2246,10 +2246,10 @@ def test_update_company_sds(
             for k, cas in enumerate(section3.cas_list):
                 assert cas.cas_number == f"12-{i}{j}-{j}{k}"
         
-        assert len(product.sds_section3.impurities_list) == 1
-        product.sds_section3.impurities_list.sort(key=lambda x: x.material_name)
-        for j, section3 in enumerate(product.sds_section3.impurities_list):
-            assert section3.id == data["products"][i]["sds_section3"]["impurities_list"][j]["id"]
+        assert len(product.sds_section3.impurity_list) == 1
+        product.sds_section3.impurity_list.sort(key=lambda x: x.material_name)
+        for j, section3 in enumerate(product.sds_section3.impurity_list):
+            assert section3.id == data["products"][i]["sds_section3"]["impurity_list"][j]["id"]
             assert section3.material_name == f"生石灰{i}{j}"  # noqa
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"

@@ -103,7 +103,7 @@ export const NewSdsSection3: SdsSection3 = {
   updated_at: '',
   deleted_at: null,
   material_list: [],
-  impurities_list: [],
+  impurity_list: [],
 };
 
 export const NewSdsSection3Material: SdsSection3Material = {

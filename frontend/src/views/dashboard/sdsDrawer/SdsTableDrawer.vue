@@ -1623,7 +1623,7 @@ onBeforeMount(() => {
     });
   });
   isValidSection3Impurity.value = props.products.map((product) => {
-    return product.sds_section3.impurities_list.map(() => {
+    return product.sds_section3.impurity_list.map(() => {
       return true;
     });
   });
@@ -1677,7 +1677,7 @@ watch(
         });
       });
       isValidSection3Impurity.value = next.map((product) => {
-        return product.sds_section3.impurities_list.map(() => {
+        return product.sds_section3.impurity_list.map(() => {
           return true;
         });
       });

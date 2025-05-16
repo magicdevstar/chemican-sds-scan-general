@@ -169,7 +169,7 @@ export interface SdsSection3 {
   updated_at: string;
   deleted_at: string | null;
   material_list: Array<SdsSection3Material>;
-  impurities_list: Array<SdsSection3ImpurityMaterial>;
+  impurity_list: Array<SdsSection3ImpurityMaterial>;
 }
 
 export interface SdsSection3Material {

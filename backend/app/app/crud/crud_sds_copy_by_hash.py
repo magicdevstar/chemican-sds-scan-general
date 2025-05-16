@@ -139,8 +139,8 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
                         SdsSection3Cas.deleted_at.is_(None)
                     ).all()
 
-                # Load impurities_list for Section 3
-                product.sds_section3.impurities_list = db.query(SdsSection3ImpurityMaterial).filter(
+                # Load impurity_list for Section 3
+                product.sds_section3.impurity_list = db.query(SdsSection3ImpurityMaterial).filter(
                     SdsSection3ImpurityMaterial.is_stated.is_(True),
                     SdsSection3ImpurityMaterial.sds_id == sds_id,
                     SdsSection3ImpurityMaterial.sds_section3_id == product.sds_section3.id,
@@ -148,7 +148,7 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
                 ).all()
 
                 # For each impurity, load its CAS numbers
-                for impurity in product.sds_section3.impurities_list:
+                for impurity in product.sds_section3.impurity_list:
                     impurity.cas_list = db.query(SdsSection3ImpurityCas).filter(
                         SdsSection3ImpurityCas.sds_id == sds_id,
                         SdsSection3ImpurityCas.sds_section3_impurity_material_id == impurity.id,
@@ -593,9 +593,9 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
                 db.add_all(cas_numbers_to_add)
                 db.flush()
 
-            if hasattr(section3, 'impurities_list') and section3.impurities_list:
+            if hasattr(section3, 'impurity_list') and section3.impurity_list:
                 impurities = [
-                    impurity for impurity in section3.impurities_list
+                    impurity for impurity in section3.impurity_list
                     if getattr(impurity, "deleted_at", None) is None
                 ]
                 impurity_mapping = {}

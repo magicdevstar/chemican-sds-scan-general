@@ -52,7 +52,7 @@ def test_create_sds_products(
                 composition_id=100,
                 deleted_at=None,
                 material_list=[],
-                impurities_list=[
+                impurity_list=[
                     schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
                         id=0,
                         sds_id=create_sds_second_check_done.uuid,
@@ -135,7 +135,7 @@ def test_sds_section3_impurities(
                 composition_id=100,
                 deleted_at=None,
                 material_list=[],
-                impurities_list=[
+                impurity_list=[
                     schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
                         id=0,
                         sds_id=create_sds_second_check_done.uuid,
@@ -178,9 +178,9 @@ def test_sds_section3_impurities(
     )
     assert len(sds_section3_list) > 0
     section3 = sds_section3_list[-1]
-    assert hasattr(section3, "impurities_list"), "impurities_list missing in section3"
-    assert len(section3.impurities_list) == 1
-    impurity = section3.impurities_list[0]
+    assert hasattr(section3, "impurity_list"), "impurity_list missing in section3"
+    assert len(section3.impurity_list) == 1
+    impurity = section3.impurity_list[0]
     assert impurity.material_name == "ImpurityY"
     assert impurity.concentration == "1.5%"
     assert impurity.encs_number == "9999"

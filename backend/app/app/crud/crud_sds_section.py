@@ -112,7 +112,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(SdsSection3.material_list).options(
                         subqueryload(SdsSection3Material.cas_list)
                     ),
-                    subqueryload(SdsSection3.impurities_list).options(
+                    subqueryload(SdsSection3.impurity_list).options(
                         subqueryload(SdsSection3ImpurityMaterial.cas_list)
                     )
                 )
@@ -192,7 +192,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 subqueryload(SdsSection3.material_list).options(
                     subqueryload(SdsSection3Material.cas_list)
                 ),
-                subqueryload(SdsSection3.impurities_list).options(
+                subqueryload(SdsSection3.impurity_list).options(
                     subqueryload(SdsSection3ImpurityMaterial.cas_list)
                 )
             )
@@ -485,7 +485,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_product_id=obj_in.sds_section3.sds_product_id,
                 composition_id=obj_in.sds_section3.composition_id,
                 material_list=[],
-                impurities_list=[],
+                impurity_list=[],
             ),
             sds_section1_importers=[],
             sds_section1_manufacturers=[],
@@ -506,7 +506,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         cas_objs = []
         for obj_in, product in zip(list_obj_in, sds_products):
             section3 = product.sds_section3
-            for imp in (obj_in.sds_section3.impurities_list or []):
+            for imp in (obj_in.sds_section3.impurity_list or []):
                 impurity = SdsSection3ImpurityMaterial(
                     id=imp.id,
                     sds_id=imp.sds_id,
@@ -527,7 +527,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.flush()
 
         # Add impurity CAS after impurity flush
-        for imp, impurity_obj in zip([imp for obj_in in list_obj_in for imp in (obj_in.sds_section3.impurities_list or [])], impurity_objs):
+        for imp, impurity_obj in zip([imp for obj_in in list_obj_in for imp in (obj_in.sds_section3.impurity_list or [])], impurity_objs):
             for cas in (imp.cas_list or []):
                 cas_obj = SdsSection3ImpurityCas(
                     id=cas.id,
@@ -1323,7 +1323,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                     )
 
-            for impurity in section3.impurities_list:
+            for impurity in section3.impurity_list:
                 impurity_id = impurity.id
                 if impurity_id == 0:
                     seq_section3_impurity_material = Sequence(
@@ -1415,7 +1415,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                     for material in section3.material_list
                 ],
-                impurities_list=[
+                impurity_list=[
                     SdsSection3ImpurityMaterial(
                         id=impurity.id,
                         sds_id=sds_id,
@@ -1441,7 +1441,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             for ic in getattr(impurity, "cas_list", []) or []
                         ],
                     )
-                    for impurity in getattr(section3, "impurities_list", []) or []
+                    for impurity in getattr(section3, "impurity_list", []) or []
                 ]
             )
             for section3 in obj_in

@@ -313,8 +313,8 @@ export const useSdsComposable = (): UseSdsComposable => {
                 }),
               };
             }),
-            impurities_list: x.sds_section3.impurities_list
-              ? x.sds_section3.impurities_list.map((imp) => ({
+            impurity_list: x.sds_section3.impurity_list
+              ? x.sds_section3.impurity_list.map((imp) => ({
                   id: imp.id,
                   sds_id: imp.sds_id,
                   sds_section3_id: imp.sds_section3_id,
@@ -762,7 +762,7 @@ const convertSdsToSdsRequestBody = (
           deleted_at: cas.deleted_at,
         })),
       })),
-      impurities_list: x.sds_section3.impurities_list.map((impurity) => ({
+      impurity_list: x.sds_section3.impurity_list.map((impurity) => ({
         id: impurity.id,
         sds_id: impurity.sds_id,
         sds_section3_id: impurity.sds_section3_id,

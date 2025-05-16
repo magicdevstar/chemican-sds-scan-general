@@ -220,7 +220,7 @@ def test_delete_company_sds(
             subqueryload(SdsSection3.material_list).options(
                 subqueryload(SdsSection3Material.cas_list)
             ),
-            subqueryload(SdsSection3.impurities_list).options(
+            subqueryload(SdsSection3.impurity_list).options(
                 subqueryload(SdsSection3ImpurityMaterial.cas_list)
             )
         )

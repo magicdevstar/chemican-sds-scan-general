@@ -5,8 +5,8 @@
     </div>
     <v-data-table
       :headers="headerSection3"
-      :items="section3.impurities_list"
-      :items-per-page="section3.impurities_list.length || 1"
+      :items="section3.impurity_list"
+      :items-per-page="section3.impurity_list.length || 1"
       hide-default-footer
       :no-data-text="$t(sharedMessages.noDataText)"
       data-cy="sds_table_section3_admin_section3_data-table"
@@ -138,7 +138,7 @@
         <v-card-text class="mt-5">
           {{ $t(sharedMessages.clickDeleteFlag) }}<br />
           {{ $t(sharedMessages.materialName) }}:
-          {{ section3.impurities_list[section3Index].material_name }}
+          {{ section3.impurity_list[section3Index].material_name }}
         </v-card-text>
 
         <v-card-actions>
@@ -174,7 +174,7 @@
         <v-card-text class="mt-5">
           {{ $t(sharedMessages.clickRescueFlag) }}<br />
           {{ $t(sharedMessages.materialName) }}:
-          {{ section3.impurities_list[section3Index].material_name }}
+          {{ section3.impurity_list[section3Index].material_name }}
         </v-card-text>
 
         <v-card-actions>
@@ -523,32 +523,30 @@ const clearNewImpurity = (): void => {
 
 const updateImpurity = (impurity: SdsSection3Impurity, index: number): void => {
   const section3 = { ...props.section3 };
-  section3.impurities_list[index].id = impurity.id;
-  section3.impurities_list[index].sds_id = impurity.sds_id;
-  section3.impurities_list[index].sds_section3_id = impurity.sds_section3_id;
-  section3.impurities_list[index].material_name = impurity.material_name;
-  section3.impurities_list[index].concentration = impurity.concentration;
-  section3.impurities_list[index].concentration_inequality_sign =
+  section3.impurity_list[index].id = impurity.id;
+  section3.impurity_list[index].sds_id = impurity.sds_id;
+  section3.impurity_list[index].sds_section3_id = impurity.sds_section3_id;
+  section3.impurity_list[index].material_name = impurity.material_name;
+  section3.impurity_list[index].concentration = impurity.concentration;
+  section3.impurity_list[index].concentration_inequality_sign =
     impurity.concentration_inequality_sign;
-  section3.impurities_list[index].concentration_min =
-    impurity.concentration_min;
-  section3.impurities_list[index].concentration_max =
-    impurity.concentration_max;
-  section3.impurities_list[index].concentration_unit =
+  section3.impurity_list[index].concentration_min = impurity.concentration_min;
+  section3.impurity_list[index].concentration_max = impurity.concentration_max;
+  section3.impurity_list[index].concentration_unit =
     impurity.concentration_unit;
-  section3.impurities_list[index].encs_number = impurity.encs_number;
-  section3.impurities_list[index].ishl_number = impurity.ishl_number;
-  section3.impurities_list[index].cas_list = impurity.cas_list;
-  section3.impurities_list[index].is_stated = impurity.is_stated;
-  section3.impurities_list[index].deleted_at = impurity.deleted_at;
+  section3.impurity_list[index].encs_number = impurity.encs_number;
+  section3.impurity_list[index].ishl_number = impurity.ishl_number;
+  section3.impurity_list[index].cas_list = impurity.cas_list;
+  section3.impurity_list[index].is_stated = impurity.is_stated;
+  section3.impurity_list[index].deleted_at = impurity.deleted_at;
 
   emits('update:section3', section3);
 };
 
 const rescueSection3 = (): void => {
   const data = props.section3;
-  data.impurities_list[section3Index.value].deleted_at = null;
-  for (const cas of data.impurities_list[section3Index.value].cas_list) {
+  data.impurity_list[section3Index.value].deleted_at = null;
+  for (const cas of data.impurity_list[section3Index.value].cas_list) {
     cas.deleted_at = null;
   }
 
@@ -557,8 +555,8 @@ const rescueSection3 = (): void => {
 
 const deleteSection3 = (): void => {
   const data = props.section3;
-  data.impurities_list[section3Index.value].deleted_at = now().toString();
-  for (const cas of data.impurities_list[section3Index.value].cas_list) {
+  data.impurity_list[section3Index.value].deleted_at = now().toString();
+  for (const cas of data.impurity_list[section3Index.value].cas_list) {
     cas.deleted_at = now().toString();
   }
 
@@ -599,7 +597,7 @@ const addImpurity = (): void => {
       break;
   }
 
-  updatedData.impurities_list.push(structuredClone(newImpurity));
+  updatedData.impurity_list.push(structuredClone(newImpurity));
   emits('update:section3', updatedData);
 };
 

@@ -203,7 +203,7 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
                             ],
                         ) for m in range(3)
                     ],
-                    impurities_list=[
+                    impurity_list=[
                         schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
                             id=im+1,
                             sds_id=sds_uuid,
