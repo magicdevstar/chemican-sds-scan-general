@@ -93,6 +93,7 @@ class SdsCreate(SdsBase):
     sds_type: Optional[SdsTypeCreate] = None
     id: Optional[int] = None
     deleted_at: Optional[datetime] = None
+    hash_value: Optional[str] = None
     pass
 
 class SdsCreateWithOrWithoutProduct(SdsCreate):
@@ -136,7 +137,7 @@ class SdsFile(BaseSchema):
     timestamp: int
     gcs_signed_url: Optional[str] = None
     note: Optional[str] = None
-
+    hash_value: Optional[str] = None
 
 class SdsFileWithTag(SdsFile):
     tags: Optional[List[TagWithSds]] = None

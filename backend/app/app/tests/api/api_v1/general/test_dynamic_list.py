@@ -90,6 +90,14 @@ def test_request_dynamic_list(
             )]
         ),
     )
+    # Asanaのmock
+    mocker.patch(
+        "app.api.api_v1.endpoints.general.dynamic_list.create_checklist_request_task",
+        return_value={
+            "gid": "dummy_asana_task_gid",
+            "projects": [{"gid": "dummy_asana_project_gid"}]
+        }
+    )
     company = create_company_v2(db=db, active_features=[CompanyFeatureId.CREATE_CHECKLIST.value])
     department = create_department_v2(db=db, company_id=company.uuid)
     user_info = create_user_v2(db=db, client=client, company_id=company.uuid, role_id=role_id, departments=[department])

@@ -1,5 +1,6 @@
 import datetime
 import logging
+import unicodedata
 from typing import Any, Dict, List, Optional, Union
 
 from app.core.security import get_password_hash, verify_password

@@ -784,7 +784,7 @@ def en_send_document(
     try:
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-            text=f"サービス資料の問い合わせがありました\n企業名: {company_name}\n氏名: {last_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
+            text=f"資料請求がありました\n企業名: {company_name}\n氏名: {last_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
         )
         send_email(
             toList=[email],

@@ -89,6 +89,7 @@ export default defineMessages({
   departmentName: '部署名',
   departments: '部署',
   description: '説明',
+  destinationRecipient: '宛先受信者',
   documentCounter: '{count}件',
   edit: '編集',
   editManufacturerData: '第1章製造者のデータを編集してください',
@@ -152,6 +153,7 @@ export default defineMessages({
   newSds: '新規SDS',
   nextScheduleDate: '次回実行予定日時',
   noDataText: 'データが登録されていません',
+  noLabelDataText: '{label}が見つかりませんでした。',
   noLawRegulation: '該当法令なし',
   noMatch: '非該当',
   none: 'なし',
@@ -191,8 +193,10 @@ export default defineMessages({
   productNameChange: '製品名の変更(製品名を入力してください)',
   reanalysisPrompt: '問題のあった項目、不足点を記入してください',
   reanalysisRequest: '再データ化依頼',
-  recipient: '宛先受信者',
+  recipient: '受信者',
   recipientCc: 'CCに追加する受信者',
+  recommendUpgradePlan:
+    '添付ファイル件数の増枠を追加購入いただけると、ダウンロード可能になります。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
   register: '無料で試してみる',
   removeDeleteFlag: '削除フラグを外す',
   removeDeleteFlagTitle: '第8章のデータの削除フラグを外しますか',
@@ -214,6 +218,7 @@ export default defineMessages({
   searchResultsCount: '検索結果 : {count}{items}',
   searchAssigneeUsers: '担当ユーザーを検索',
   searchDepartment: '部署を検索',
+  searchPlaceholder: '{label}を検索',
   searchTags: 'タグを検索',
   selectionHint:
     '選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください',
@@ -263,6 +268,7 @@ export default defineMessages({
   weekdayShortSundayToSaturday: '日,月,火,水,木,金,土',
   whatIsCustom: 'カスタムとは？',
   whitelistIpAddress: 'ホワイトリストIPアドレス',
+  addWhitelistIpAddress: 'ホワイトIPリストの追加',
   planNotAllow:
     '有償プラン契約のお客様のみご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
   bulkEditProcessModalBodySText:

@@ -43,7 +43,10 @@ const synchronizeScroll = () => {
     content.style.width = `${dataTableContentWidth}px`;
   };
 
-  updateWidth();
+  const resizeObserver = new ResizeObserver(() => {
+    updateWidth();
+  });
+  resizeObserver.observe(tableElement);
   window.addEventListener('resize', updateWidth);
 };
 
