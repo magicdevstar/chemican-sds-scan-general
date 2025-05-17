@@ -634,7 +634,6 @@
   "views.dashboard.sdsDrawer.forms.SdsSection2LabelForm.skull": "どくろ",
   "views.dashboard.sdsDrawer.forms.SdsSection2LabelSignalWordsForm.attentionLabel": "注意喚起語",
   "views.dashboard.sdsDrawer.forms.SdsSection3CompositionForm.substanceOrMixture": "単一 or 混合物（Substance or mixture）",
-  "views.dashboard.sdsDrawer.forms.SdsSection3Form.substanceOrMixture": "単一 or 混合物（Substance or mixture）",
   "views.dashboard.sdsDrawer.forms.SdsSection3MaterialForm.concentration": "重量%・含有割合・含有量・濃度 / Concentration・Content %",
   "views.dashboard.sdsDrawer.forms.SdsSection3MaterialForm.concentrationSecret": "含有量が非公開または不明の場合はチェック",
   "views.dashboard.sdsDrawer.forms.SdsSection3MaterialForm.encsNumber": "官報公示番号・官報公示番号（化審法）・化審法番号 / ENCS Number・CSCL Number",

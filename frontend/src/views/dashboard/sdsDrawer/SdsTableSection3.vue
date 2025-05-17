@@ -37,10 +37,7 @@
         </v-btn>
       </template>
     </v-data-table>
-    <v-dialog
-      v-model="showEditCompositionModal"
-      width="800"
-    >
+    <v-dialog v-model="showEditCompositionModal" width="800">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           {{ $t(sharedMessages.editPrompt) }}
@@ -86,7 +83,7 @@
               textDecoration: item.deleted_at ? 'line-through' : 'none',
             }"
           >
-            {{ item.synonyms.join(',')}}
+            {{ item.synonyms.join(',') }}
           </span>
         </td>
       </template>
@@ -106,10 +103,7 @@
         </v-btn>
       </template>
     </v-data-table>
-    <v-dialog
-      v-model="showEditSynonymsModal"
-      width="800"
-    >
+    <v-dialog v-model="showEditSynonymsModal" width="800">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           {{ $t(sharedMessages.editPrompt) }}
@@ -156,7 +150,7 @@
               textDecoration: item.deleted_at ? 'line-through' : 'none',
             }"
           >
-            {{ item.aliases.join(',')}}
+            {{ item.aliases.join(',') }}
           </span>
         </td>
       </template>
@@ -176,10 +170,7 @@
         </v-btn>
       </template>
     </v-data-table>
-    <v-dialog
-      v-model="showEditAliasesModal"
-      width="800"
-    >
+    <v-dialog v-model="showEditAliasesModal" width="800">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           {{ $t(sharedMessages.editPrompt) }}
@@ -226,7 +217,7 @@
               textDecoration: item.deleted_at ? 'line-through' : 'none',
             }"
           >
-            {{ item.chemical_properties.join(',')}}
+            {{ item.chemical_properties.join(',') }}
           </span>
         </td>
       </template>
@@ -246,10 +237,7 @@
         </v-btn>
       </template>
     </v-data-table>
-    <v-dialog
-      v-model="showEditChemicalPropertiesModal"
-      width="800"
-    >
+    <v-dialog v-model="showEditChemicalPropertiesModal" width="800">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
           {{ $t(sharedMessages.editPrompt) }}
@@ -308,7 +296,7 @@ type Props = {
   section3: SdsSection3;
   productIndex?: number;
   products?: SdsProduct[];
-}
+};
 const props = withDefaults(defineProps<Props>(), {
   isEditing: false,
   productIndex: 0,
@@ -332,7 +320,11 @@ const headerSection3Aliases = [
   { text: '', value: 'action', sortable: false, align: 'end' },
 ];
 const headerSection3ChemicalProperties = [
-  { text: $t(sharedMessages.chemicalProperties), value: 'chemical_properties', sortable: false },
+  {
+    text: $t(sharedMessages.chemicalProperties),
+    value: 'chemical_properties',
+    sortable: false,
+  },
   { text: '', value: 'action', sortable: false, align: 'end' },
 ];
 
@@ -381,33 +373,40 @@ const handleUpdateCompositionButtonClick = () => {
 
 const handleEditSynonymsButtonClick = () => {
   showEditSynonymsModal.value = true;
-  updatedSynonyms.value = props.section3.synonyms.length > 0 ? [...props.section3.synonyms] : [''];
+  updatedSynonyms.value =
+    props.section3.synonyms.length > 0 ? [...props.section3.synonyms] : [''];
 };
 const handleUpdateSynonymsButtonClick = () => {
   const section3 = { ...props.section3 };
-  section3.synonyms = updatedSynonyms.value.filter(v => v !== '');
+  section3.synonyms = updatedSynonyms.value.filter((v) => v !== '');
   emits('update:section3', section3);
   closeEditSynonymsModal();
 };
 
 const handleEditAliasesButtonClick = () => {
   showEditAliasesModal.value = true;
-  updatedAliases.value = props.section3.aliases.length > 0 ? [...props.section3.aliases] : [''];
+  updatedAliases.value =
+    props.section3.aliases.length > 0 ? [...props.section3.aliases] : [''];
 };
 const handleUpdateAliasesButtonClick = () => {
   const section3 = { ...props.section3 };
-  section3.aliases = updatedAliases.value.filter(v => v !== '');
+  section3.aliases = updatedAliases.value.filter((v) => v !== '');
   emits('update:section3', section3);
   closeEditAliasesModal();
 };
 
 const handleEditChemicalPropertiesButtonClick = () => {
   showEditChemicalPropertiesModal.value = true;
-  updatedChemicalProperties.value = props.section3.chemical_properties.length > 0 ? [...props.section3.chemical_properties] : [''];
+  updatedChemicalProperties.value =
+    props.section3.chemical_properties.length > 0
+      ? [...props.section3.chemical_properties]
+      : [''];
 };
 const handleUpdateChemicalPropertiesButtonClick = () => {
   const section3 = { ...props.section3 };
-  section3.chemical_properties = updatedChemicalProperties.value.filter(v => v !== '');
+  section3.chemical_properties = updatedChemicalProperties.value.filter(
+    (v) => v !== ''
+  );
   emits('update:section3', section3);
   closeEditChemicalPropertiesModal();
 };

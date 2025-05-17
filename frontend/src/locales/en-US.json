@@ -634,7 +634,6 @@
   "views.dashboard.sdsDrawer.forms.SdsSection2LabelForm.skull": "Skull",
   "views.dashboard.sdsDrawer.forms.SdsSection2LabelSignalWordsForm.attentionLabel": "Signal Words",
   "views.dashboard.sdsDrawer.forms.SdsSection3CompositionForm.substanceOrMixture": "Substance or Mixture",
-  "views.dashboard.sdsDrawer.forms.SdsSection3Form.substanceOrMixture": "Substance or Mixture",
   "views.dashboard.sdsDrawer.forms.SdsSection3MaterialForm.concentration": "Concentration / Content %",
   "views.dashboard.sdsDrawer.forms.SdsSection3MaterialForm.concentrationSecret": "Check if concentration is undisclosed or unknown",
   "views.dashboard.sdsDrawer.forms.SdsSection3MaterialForm.encsNumber": "ENCS Number / CSCL Number",

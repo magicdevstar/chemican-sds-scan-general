@@ -16,14 +16,9 @@
             @input="updateData($event, index)"
           />
 
-          <v-btn
-            color="primary"
-            outlined
-            class="mt-4"
-            @click="add"
-          >
+          <v-btn color="primary" outlined class="mt-4" @click="add">
             <v-icon left>mdi-plus</v-icon>
-            {{ $t(sharedMessages.addAction)}}
+            {{ $t(sharedMessages.addAction) }}
           </v-btn>
         </v-col>
       </v-row>

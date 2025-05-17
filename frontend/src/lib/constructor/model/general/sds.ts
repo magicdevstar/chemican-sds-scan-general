@@ -4,7 +4,6 @@ import {
   SdsSection1Importer,
   SdsSection1Manufacturer,
   SdsSection2,
-  SdsSection3,
   SdsSection3Material,
   SdsSection8,
   SdsSection8ACGIH,
