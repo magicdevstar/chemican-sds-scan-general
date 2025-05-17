@@ -68,32 +68,14 @@ import {
 import { VForm } from 'vuetify/lib/components';
 import sharedMessages from '@/lib/shared-messages';
 
-defineProps({
-  isEditing: {
-    type: Boolean,
-    required: true,
-  },
-  isValid: {
-    type: Boolean,
-    required: true,
-  },
-  name: {
-    type: String,
-    required: true,
-  },
-  address: {
-    type: String,
-    required: true,
-  },
-  phone: {
-    type: String,
-    required: true,
-  },
-  email: {
-    type: String,
-    required: true,
-  },
-});
+defineProps<{
+  isEditing: boolean;
+  isValid: boolean;
+  name: string;
+  address: string;
+  phone: string;
+  email: string;
+}>();
 
 const form = ref<InstanceType<typeof VForm> | null>(null);
 
