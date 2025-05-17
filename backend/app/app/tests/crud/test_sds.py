@@ -383,6 +383,7 @@ def test_create_sds_with_hash_value(db: Session, client: TestClient):
                         sds_id=sds_id,
                         name="Manufacturer",
                         address="123 St",
+                        department="",
                         phone="555-0000",
                         email="m@example.com"
                     )
@@ -414,6 +415,9 @@ def test_create_sds_with_hash_value(db: Session, client: TestClient):
                 sds_section3=SdsSection3Create(
                     sds_id=sds_id,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         SdsSection3MaterialCreate(
                             sds_id=sds_id,
@@ -471,6 +475,7 @@ def test_create_sds_with_hash_value(db: Session, client: TestClient):
                         sds_id=sds_id,
                         name="Manufacturer",
                         address="123 St",
+                        department="",
                         phone="555-0000",
                         email="m@example.com"
                     )
@@ -502,6 +507,9 @@ def test_create_sds_with_hash_value(db: Session, client: TestClient):
                 sds_section3=SdsSection3Create(
                     sds_id=sds_id,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         SdsSection3MaterialCreate(
                             sds_id=sds_id,
@@ -575,6 +583,7 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
                         sds_id=sds_id1,
                         name="Manufacturer1",
                         address="123 St",
+                        department="",
                         phone="555-0000",
                         email="m1@example.com"
                     )
@@ -606,6 +615,9 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
                 sds_section3=SdsSection3Create(
                     sds_id=sds_id1,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         SdsSection3MaterialCreate(
                             sds_id=sds_id1,
@@ -659,6 +671,7 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
                         sds_id=sds_id2,
                         name="Manufacturer2",
                         address="456 Ave",
+                        department="",
                         phone="555-1111",
                         email="m2@example.com"
                     )
@@ -690,6 +703,9 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
                 sds_section3=SdsSection3Create(
                     sds_id=sds_id2,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         SdsSection3MaterialCreate(
                             sds_id=sds_id2,
@@ -742,6 +758,7 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
                         sds_id=sds_id3,
                         name="Manufacturer3",
                         address="789 Blvd",
+                        department="",
                         phone="555-2222",
                         email="m3@example.com"
                     )
@@ -773,6 +790,9 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
                 sds_section3=SdsSection3Create(
                     sds_id=sds_id3,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         SdsSection3MaterialCreate(
                             sds_id=sds_id3,
