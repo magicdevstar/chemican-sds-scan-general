@@ -61,6 +61,7 @@ export const NewSdsSection1Manufacturer: SdsSection1Manufacturer = {
   sds_product_id: 0,
   name: '',
   address: '',
+  department: '',
   phone: '',
   email: '',
   created_at: '',
@@ -74,6 +75,7 @@ export const NewSdsSection1Importer: SdsSection1Importer = {
   sds_product_id: 0,
   name: '',
   address: '',
+  department: '',
   phone: '',
   email: '',
   created_at: '',
@@ -91,17 +93,6 @@ export const NewSdsSection2: SdsSection2 = {
   updated_at: '',
   deleted_at: null,
   sds_section2_hazard_list: [],
-};
-
-export const NewSdsSection3: SdsSection3 = {
-  id: 0,
-  sds_id: '',
-  sds_product_id: 0,
-  composition_id: 0,
-  created_at: '',
-  updated_at: '',
-  deleted_at: null,
-  material_list: [],
 };
 
 export const NewSdsSection3Material: SdsSection3Material = {

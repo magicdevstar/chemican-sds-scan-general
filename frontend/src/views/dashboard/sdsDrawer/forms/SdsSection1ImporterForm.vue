@@ -27,6 +27,14 @@
           ></v-text-field>
           <v-text-field
             :readonly="!isEditing"
+            :value="department"
+            :label="$t(sharedMessages.section1Department)"
+            outlined
+            class="sds-input"
+            @input="updateDepartment"
+          ></v-text-field>
+          <v-text-field
+            :readonly="!isEditing"
             :value="email"
             :label="$t(sharedMessages.emailLabel)"
             outlined
@@ -73,6 +81,7 @@ defineProps<{
   isValid: boolean;
   name: string;
   address: string;
+  department: string;
   phone: string;
   email: string;
 }>();
@@ -83,6 +92,7 @@ const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
   (e: 'update:name', data: string): void;
   (e: 'update:address', data: string): void;
+  (e: 'update:department', data: string): void;
   (e: 'update:phone', data: string): void;
   (e: 'update:email', data: string): void;
 }>();
@@ -101,6 +111,10 @@ const updateName = (e: string): void => {
 
 const updateAddress = (e: string): void => {
   emits('update:address', e);
+};
+
+const updateDepartment = (e: string) => {
+  emits('update:department', e);
 };
 
 const updatePhone = (e: Array<string | FormItem>): void => {

@@ -82,6 +82,9 @@ class SdsSection3MaterialUpdate(SdsSection3MaterialBase):
 # Shared properties
 class SdsSection3Base(BaseSchema):
     composition_id: int
+    synonyms: List[str]
+    aliases: List[str]
+    chemical_properties: List[str]
     material_list: List[SdsSection3MaterialBase]
     deleted_at: Optional[datetime] = None
 
