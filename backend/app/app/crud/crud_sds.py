@@ -1147,6 +1147,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         sds_id=obj_in.uuid,
                         composition_id=p.sds_section3.composition_id,
                         sds_product_id=0,
+                        synonyms=p.sds_section3.synonyms,
+                        aliases=p.sds_section3.aliases,
+                        chemical_properties=p.sds_section3.chemical_properties,
                         material_list=[
                             SdsSection3Material(
                                 sds_id=obj_in.uuid,
@@ -1177,6 +1180,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             sds_id=obj_in.uuid,
                             name=ssi.name,
                             address=ssi.address,
+                            department=ssi.department,
                             phone=ssi.phone,
                             email=ssi.email,
                         )
@@ -1187,6 +1191,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             sds_id=obj_in.uuid,
                             name=ssm.name,
                             address=ssm.address,
+                            department=ssm.department,
                             phone=ssm.phone,
                             email=ssm.email,
                         )
@@ -1450,6 +1455,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         sds_section3=SdsSection3(
                             sds_id=obj_in.uuid,
                             composition_id=p.sds_section3.composition_id,
+                            synonyms=p.sds_section3.synonyms,
+                            aliases=p.sds_section3.aliases,
+                            chemical_properties=p.sds_section3.chemical_properties,
                             sds_product_id=0,
                             material_list=[
                                 SdsSection3Material(
@@ -1509,6 +1517,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 sds_id=obj_in.uuid,
                                 name=ssi.name,
                                 address=ssi.address,
+                                department=ssi.department,
                                 phone=ssi.phone,
                                 email=ssi.email,
                             )
@@ -1519,6 +1528,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 sds_id=obj_in.uuid,
                                 name=ssm.name,
                                 address=ssm.address,
+                                department=ssm.department,
                                 phone=ssm.phone,
                                 email=ssm.email,
                             )
