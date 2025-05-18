@@ -67,7 +67,6 @@ import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   ipAddressRestriction: 'IPアドレス制限',
-  password: 'パスワード',
   loggedInStateRetentionPeriod: 'ログイン状態保持期間',
   samlAuthentication: 'SAML認証',
   developing: '開発中...',
