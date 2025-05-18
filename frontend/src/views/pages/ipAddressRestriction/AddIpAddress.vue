@@ -74,6 +74,8 @@ import {
   dispatchGetClientIp,
 } from '@/store/main/actionsMain';
 import { readCompanyId } from '@/store/main/getters';
+import { AxiosError } from 'axios';
+import { commitAddNotification } from '@/store/main/mutations';
 
 type FormData = {
   ipAddress: string;
@@ -125,6 +127,22 @@ const postAddWhitelistIpAddress = async (): Promise<void> => {
       },
       companyId: readCompanyId(store),
     });
+  } catch(error) {
+    console.error(error);
+    if (error instanceof AxiosError) {
+      commitAddNotification(store, {
+        messageKey: sharedMessages.responseError,
+        messageValues: {
+          detail: error.response?.data ?? error.message
+        },
+        color: 'error',
+      });
+    } else {
+      commitAddNotification(store, {
+        messageKey: sharedMessages.genericError,
+        color: 'error',
+      });
+    }
   } finally {
     showDialog.value = false;
     emits('refresh:ipAddressList');
