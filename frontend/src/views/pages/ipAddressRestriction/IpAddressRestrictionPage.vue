@@ -71,7 +71,9 @@ const getCompanyWhitelistIp = async (): Promise<void> => {
 };
 
 onMounted(async () => {
-  await getCompanyWhitelistIp();
+  if (isIpAddressRestrictionActive.value) {
+    await getCompanyWhitelistIp();
+  }
 });
 </script>
 
