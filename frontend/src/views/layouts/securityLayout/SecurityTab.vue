@@ -15,9 +15,7 @@
           v-bind="{ ...tooltipActivator.attrs }"
           v-on="{ ...tooltipActivator.on }"
         >
-          <span class="link">{{
-            $t(sharedMessages.password)
-          }}</span>
+          <span class="link">{{ $t(sharedMessages.password) }}</span>
         </li>
       </template>
       {{ $t(m.developing) }}
@@ -41,7 +39,9 @@
           v-bind="{ ...tooltipActivator.attrs }"
           v-on="{ ...tooltipActivator.on }"
         >
-          <span class="link">{{ $t(sharedMessages.twoFactorAuthentication) }}</span>
+          <span class="link">{{
+            $t(sharedMessages.twoFactorAuthentication)
+          }}</span>
         </li>
       </template>
       {{ $t(m.developing) }}
