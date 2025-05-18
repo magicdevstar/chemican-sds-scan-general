@@ -127,13 +127,13 @@ const postAddWhitelistIpAddress = async (): Promise<void> => {
       },
       companyId: readCompanyId(store),
     });
-  } catch(error) {
+  } catch (error) {
     console.error(error);
     if (error instanceof AxiosError) {
       commitAddNotification(store, {
         messageKey: sharedMessages.responseError,
         messageValues: {
-          detail: error.response?.data ?? error.message
+          detail: error.response?.data ?? error.message,
         },
         color: 'error',
       });

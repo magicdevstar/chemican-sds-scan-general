@@ -62,7 +62,7 @@ import {
   actionCreateCompanyWhitelistIp,
   actionDeleteCompanyWhitelistIp,
   actionGetClientIp,
-  actionGetCompanyWhitelistIp
+  actionGetCompanyWhitelistIp,
 } from '@/store/main/actions/actionWhitelistIpAddress';
 import { actionSignUp } from '@/store/main/actions/actionSignUp';
 import {
