@@ -657,6 +657,8 @@
   "views.layouts.lpLayout.lpHeader.LPHeaderMenuPc.top": "Top",
   "views.layouts.securityLayout.SecurityTab.developing": "Under development",
   "views.layouts.securityLayout.SecurityTab.ipAddressRestriction": "IP Address Restriction",
+  "views.layouts.securityLayout.SecurityTab.loggedInStateRetentionPeriod": "Logged-in State Retention Period",
+  "views.layouts.securityLayout.SecurityTab.password": "Password",
   "views.layouts.securityLayout.SecurityTab.samlAuthentication": "SAML Authentication",
   "views.main.general.LoginVerifyPageComponent.codeResent": "The code has been resent",
   "views.main.general.LoginVerifyPageComponent.contactSupport": "If you are having trouble verifying your account or did not receive the SMS code,",

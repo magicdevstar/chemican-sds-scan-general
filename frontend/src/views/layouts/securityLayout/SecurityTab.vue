@@ -16,8 +16,32 @@
           v-on="{ ...tooltipActivator.on }"
         >
           <span class="link">{{
-            $t(sharedMessages.twoFactorAuthentication)
+            $t(sharedMessages.password)
           }}</span>
+        </li>
+      </template>
+      {{ $t(m.developing) }}
+    </v-tooltip>
+    <v-tooltip bottom>
+      <template #activator="tooltipActivator">
+        <li
+          class="tab-item"
+          v-bind="{ ...tooltipActivator.attrs }"
+          v-on="{ ...tooltipActivator.on }"
+        >
+          <span class="link">{{ $t(m.loggedInStateRetentionPeriod) }}</span>
+        </li>
+      </template>
+      {{ $t(m.developing) }}
+    </v-tooltip>
+    <v-tooltip bottom>
+      <template #activator="tooltipActivator">
+        <li
+          class="tab-item"
+          v-bind="{ ...tooltipActivator.attrs }"
+          v-on="{ ...tooltipActivator.on }"
+        >
+          <span class="link">{{ $t(sharedMessages.twoFactorAuthentication) }}</span>
         </li>
       </template>
       {{ $t(m.developing) }}
@@ -43,6 +67,8 @@ import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
   ipAddressRestriction: 'IPアドレス制限',
+  password: 'パスワード',
+  loggedInStateRetentionPeriod: 'ログイン状態保持期間',
   samlAuthentication: 'SAML認証',
   developing: '開発中...',
 });
