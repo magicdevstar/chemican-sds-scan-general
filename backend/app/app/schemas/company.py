@@ -74,6 +74,11 @@ class CompanyUpdate(CompanyBase):
     users: Optional[List[UserUpdate]] = None
 
 
+# Properties to receive via API on settings update
+class CompanySettingsUpdate(BaseSchema):
+    sds_expiration_years: int
+
+
 class CompanyInDBBase(CompanyBase):
     id: Optional[int] = None
     model_config = ConfigDict(from_attributes=True)

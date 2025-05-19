@@ -33,7 +33,7 @@ from app.plugin.hubspot import (api_search_contact_by_email,
 from app.plugin.slack import sendError, sendSlackNotification
 from app.plugin.aws import send_email
 from app.schemas import DepartmentCreate
-from app.schemas.company import CompanyUpdate
+from app.schemas.company import CompanyUpdate, CompanySettingsUpdate
 from app.schemas.sds import SdsCreate, SdsUpdateName, SdsUpdateAssessedDate, SdsUpdateSupplierConfirmedDate
 from app.schemas.sds_assignee import SdsAssigneeCreate
 from app.schemas.sds_department import SdsDepartmentCreate
@@ -301,7 +301,6 @@ def update_company(
     Args:
         name(str): companyテーブルのname。
         phone(str): companyテーブルのphone。フォーマットは+81312345678
-        sds_expiration_years(int): sds.revision_status用の要改訂になる条件
 
     Returns:
         schemas.Company : schemas.Company Object
@@ -316,25 +315,9 @@ def update_company(
         if prev_company is None:
             return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
 
-        # only update provided fields
-        fields_to_update = ["name", "phone", "sds_expiration_years"]
-
-        # bad request when none of the fields are provided
-        if all(getattr(body, field) is None for field in fields_to_update):
-            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
-
-        # Use prev_company if not provided
-        updates = {
-            field: (
-                getattr(body, field)
-                if getattr(body, field) is not None
-                else getattr(prev_company, field)
-            )
-            for field in fields_to_update
-        }
-
         obj_in_company = CompanyUpdate(
-            **updates,
+            name=body.name,
+            phone=body.phone,
             uuid=prev_company.uuid,
             customer_id=prev_company.customer_id,
             plan_id=prev_company.plan_id,
@@ -359,6 +342,58 @@ def update_company(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
+
+
+class UpdateCompanySettingsBody(BaseModel):
+    sds_expiration_years: int = Field(ge=1)
+
+
+@router.put(
+    "/{company_id}/settings",
+    response_model=schemas.company.CompanyResponse,
+)
+def update_company_settings(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = Path(...),
+    body: UpdateCompanySettingsBody,
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_company_edit_permission),
+) -> Any:
+    """
+    Args:
+        sds_expiration_years(int): sds.revision_status用の要改訂になる条件
+
+    Returns:
+        schemas.Company : schemas.Company Object
+
+    Note:
+        企業の設定情報をアップデート
+    """
+    try:
+        # DB上の企業データと照合する
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
+        # DBに存在しなければエラー
+        if prev_company is None:
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
+
+        # DBのアップデート
+        next_company = crud.company.update_settings(
+            db,
+            db_obj=prev_company,
+            obj_in=CompanySettingsUpdate(
+                sds_expiration_years=body.sds_expiration_years
+            ),
+        )
+
+        db.commit()
+        return JSONResponse(content=jsonable_encoder(next_company))
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
 
 
 class CreateCompanyWhitelistIpBody(BaseModel):

@@ -46,9 +46,8 @@ export interface CompanyUpdateRequestParams {
 }
 
 export interface CompanyUpdateRequestBody {
-  name?: string;
-  phone?: string;
-  sds_expiration_years?: number;
+  name: string;
+  phone: string;
 }
 
 export interface CompanyUpdateResponse {
@@ -58,12 +57,17 @@ export interface CompanyUpdateResponse {
   customer_id: string;
   subscription_id: string;
   plan_id: number;
+  sds_expiration_years: number;
   next_paid_at: Date | null;
   renewed_at: Date | null;
   subscribed_at: Date | null;
   created_at: Date | null;
   updated_at: Date | null;
   deleted_at: Date | null;
+}
+
+export interface CompanySettingsUpdateRequestBody {
+  sds_expiration_years: number;
 }
 
 export interface CompanyDeleteResponse {

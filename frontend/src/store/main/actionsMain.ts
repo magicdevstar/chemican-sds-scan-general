@@ -16,6 +16,7 @@ import {
   CreateAttachmentRequestUnit,
   CreateCompanyPeriodicExportSettingRequest,
   UpdateCompanyPeriodicExportSettingRequest,
+  CompanySettingsUpdateRequestBody,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -318,8 +319,7 @@ export const actionsMain = {
           subscribed_at: response.data.subscribed_at,
           renewed_at: response.data.renewed_at,
           active_features: response.data.active_features,
-          // TODO: default is hardcoded, better way to put the default value?
-          sds_expiration_years: response.data.sds_expiration_years || 5,
+          sds_expiration_years: response.data.sds_expiration_years,
         });
       }
     } catch (error) {
@@ -347,9 +347,7 @@ export const actionsMain = {
       );
       if (response.data) {
         commitAddNotification(context, {
-          messageKey: payload.payload.sds_expiration_years
-            ? m.companySdsExpirationYearsUpdated
-            : m.companyInfoUpdated,
+          messageKey: m.companyInfoUpdated,
           color: 'success',
         });
       }
@@ -362,6 +360,36 @@ export const actionsMain = {
       throw axiosError;
     }
   },
+
+  async actionUpdateCompanySettings(
+    context: MainContext,
+    payload: {
+      params: CompanyUpdateRequestParams;
+      payload: CompanySettingsUpdateRequestBody;
+    }
+  ) {
+    try {
+      const response = await generalApi.updateCompanySettings(
+        context.state.token,
+        payload.params,
+        payload.payload
+      );
+      if (response.data) {
+        commitAddNotification(context, {
+          messageKey: m.companySdsExpirationYearsUpdated,
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      const axiosError = error as AxiosError<ApiErrorResponse>;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw axiosError;
+    }
+  },
+
   async actionDeleteCompany(
     context: MainContext,
     payload: { companyId: string }
@@ -1861,6 +1889,9 @@ export const dispatchDeleteCompanyDepartment = dispatch(
   actionsMain.actionDeleteCompanyDepartment
 );
 export const dispatchUpdateCompany = dispatch(actionsMain.actionUpdateCompany);
+export const dispatchUpdateCompanySettings = dispatch(
+  actionsMain.actionUpdateCompanySettings
+);
 export const dispatchDeleteCompany = dispatch(actionsMain.actionDeleteCompany);
 export const dispatchGetCurrentUser = dispatch(
   actionsMain.actionGetCurrentUser

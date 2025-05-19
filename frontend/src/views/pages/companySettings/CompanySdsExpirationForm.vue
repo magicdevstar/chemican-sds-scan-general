@@ -50,7 +50,7 @@ import { usePermissionComposable } from '@/composables/usePermission';
 import { i18n } from '@/plugins/vue-i18n';
 import {
   dispatchGetCompany,
-  dispatchUpdateCompany,
+  dispatchUpdateCompanySettings,
 } from '@/store/main/actionsMain';
 
 const $t = i18n.t.bind(i18n);
@@ -74,7 +74,7 @@ const submit = async () => {
   }
 
   isLoading.value = true;
-  await dispatchUpdateCompany(store, {
+  await dispatchUpdateCompanySettings(store, {
     params: {
       companyId: company.uuid,
     },
