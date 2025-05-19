@@ -30,7 +30,6 @@
                   :text="$t(sharedMessages.update)"
                   :disabled="!isValidForm || !hasPermission(P.COMPANY_EDIT)"
                   width="fit-content"
-                  is-bold
                   @click="updateCompany"
                 />
               </v-row>
