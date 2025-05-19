@@ -1303,7 +1303,10 @@ async def update_sds(
             crud.sds_product_code.delete(db, uuid=item.uuid)
 
         for item in to_add:
-            crud.sds_product_code.create_sds_product_code(db, obj_in=item)
+            try:
+                crud.sds_product_code.create_sds_product_code(db, obj_in=item)
+            except ValueError as e:
+                return JSONResponse(status_code=409, content=Translator.t('messages.product_code_already_exists'),)
 
         if prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING or body.status_id <= StatusId.SECOND_CHECK_PROCESSING:
             crud.sds_section.update_user_managed(
@@ -2336,7 +2339,7 @@ async def download_company_sdses_csv(
             "担当部署": ",".join(d.name for d in sds.departments),
             "タグ": ",".join(t.name for t in sds.tags),
             "製品コード": ",".join(pc.product_code for pc in sds.product_codes),
-            "担当者メールアドレス": ",".join(f"{user.email}" for user in sds.assignee_users),
+            "担当ユーザーメールアドレス": ",".join(f"{user.email}" for user in sds.assignee_users),
         } for sds in sdses]
 
 

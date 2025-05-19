@@ -186,6 +186,7 @@ Inquiries: https://chemican.com/contact<br/>
   'hubspot_api_call_failed': "HubSpot API call failed\nProcessing: Request for material(JA)\nCompany name: {}\nPerson who inquired:{} {}",
   'services_materials_inquiry': "You have inquired about our services materials\nCompany Name: {}\nName: {}\nEmail: {}\nDepartment: {}\nPosition: {}\nPhone number: {}\nHubspot URL: {}",
   'chemican_materials_overview': "[Chemican] Sending overview materials - Dear {}",
+  'product_code_already_exists': "Product code already exists.",
   'chemican_overview_materials_email': """
  
  {}様<br>

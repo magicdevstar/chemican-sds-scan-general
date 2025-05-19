@@ -59,8 +59,6 @@ export default defineMessages({
   createDepartment: '部署を作成する',
   createDepartmentTitle: '部署を作成',
   createDepartmentTooltip: '新しく部署を作成します',
-  createFromLaws: '法令から作成する',
-  createFromMaterials: '物質から作成する',
   creationDate: '作成日',
   creator: '作成者',
   csvDownload: 'CSVダウンロード',
@@ -166,6 +164,7 @@ export default defineMessages({
   operationIrreversible: 'この操作は取り消すことができません',
   other: 'その他',
   pageSelect: 'ページ選択',
+  paidPlan: 'スタンダード',
   password: 'パスワード',
   passwordConfirmation: 'パスワード(確認用)',
   passwordFormatInfo:

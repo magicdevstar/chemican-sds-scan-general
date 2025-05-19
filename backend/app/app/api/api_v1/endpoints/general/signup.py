@@ -3,7 +3,7 @@ import os
 import re
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Optional
 
 from app import crud, schemas
 from app.api import deps
@@ -35,6 +35,7 @@ from sqlalchemy.orm import Session
 from app.constant.constant import DEFAULT_LOCALE
 import secrets
 import string
+from app.utils.hubspot import save_utm_properties_if_first_time
 from app.utils.translator import Translator
 
 router = APIRouter()
@@ -54,6 +55,11 @@ class CreateCompanyWithUserBody(BaseModel):
     email: EmailStr = Field(...)
     g_recaptcha_response: str = Field(...)
     locale: str = Field(default=DEFAULT_LOCALE)
+    utm_source: Optional[str] = Field(default=None)
+    utm_medium: Optional[str] = Field(default=None)
+    utm_campaign: Optional[str] = Field(default=None)
+    utm_term: Optional[str] = Field(default=None)
+    utm_content: Optional[str] = Field(default=None)
 
     @field_validator('first_name')
     def first_name_validator(cls, value):
@@ -216,6 +222,19 @@ async def create_company_with_user(
                             contact_id=contact_id,
                             properties=properties,
                         )
+
+                    contact = await save_utm_properties_if_first_time(
+                        contact=contact,
+                        email=body.email,
+                        contact_id=contact_id,
+                        utm_values={
+                            "utm_source": body.utm_source,
+                            "utm_medium": body.utm_medium,
+                            "utm_campaign": body.utm_campaign,
+                            "utm_term": body.utm_term,
+                            "utm_content": body.utm_content,
+                        }
+                    )
                     hubspot_url = f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 else:
                     service_name = "無料プラン"
@@ -228,6 +247,19 @@ async def create_company_with_user(
                         department=body.department,
                         position=body.position,
                         service_name=service_name,
+                    )
+                    contact_id = contact.id
+                    contact = await save_utm_properties_if_first_time(
+                        contact=contact,
+                        email=body.email,
+                        contact_id=contact_id,
+                        utm_values={
+                            "utm_source": body.utm_source,
+                            "utm_medium": body.utm_medium,
+                            "utm_campaign": body.utm_campaign,
+                            "utm_term": body.utm_term,
+                            "utm_content": body.utm_content,
+                        }
                     )
 
                     if contact is not None:
