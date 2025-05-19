@@ -14,5 +14,5 @@ export const initialCompanyState: Company = {
   renewed_at: null,
   subscribed_at: null,
   active_features: [],
-  sds_expiration_years: null,
+  sds_expiration_years: 5,
 };
