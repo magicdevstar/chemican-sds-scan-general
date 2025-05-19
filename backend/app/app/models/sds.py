@@ -178,7 +178,7 @@ class Sds(BaseModel):
 
     def get_revision_status(
         self,
-        sds_expiration_years: Optional[int] = None
+        sds_expiration_years: int
     ) -> Optional[RevisionStatus]:
         if not self.revised_at:
             return None
@@ -194,7 +194,7 @@ class Sds(BaseModel):
 
         # Use default value if not provided
         # TODO, default is hardcoded, better way to put the default value?
-        sds_expiration_years = sds_expiration_years or 5
+        sds_expiration_years = sds_expiration_years
         expired_before_date = (
             datetime.now() - relativedelta(years=sds_expiration_years)
         ).date()
