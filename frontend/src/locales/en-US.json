@@ -18,7 +18,7 @@
   "lib.enum.AttachmentLimitId.limit_10": "SDS あたり 10 個の添付ファイル",
   "lib.enum.AttachmentLimitId.limit_50": "SDS あたり 50 個の添付ファイル",
   "lib.enum.RevisionStatus.needRevision": "Need Revision",
-  "lib.enum.RevisionStatus.needRevisionDescription": "More than 5 years have passed since the revision date. Please contact your supplier to obtain the latest SDS.",
+  "lib.enum.RevisionStatus.needRevisionDescription": "More than {sds_expiration_years} years have passed since the revision date. Please contact your supplier to obtain the latest SDS.",
   "lib.enum.RevisionStatus.needRevisionTooltip": "Upload the latest SDS or update the supplier confirmation date to the latest date to update the revision status.",
   "lib.enum.RevisionStatus.oldRevision": "Old Version",
   "lib.enum.RevisionStatus.revised": "Revised",
