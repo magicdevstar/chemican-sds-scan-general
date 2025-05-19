@@ -141,7 +141,6 @@ const pages: Page[] = [
     to: { name: 'ipAddressRestriction' },
     exact: true,
     disabled: user.role_id !== RoleId.USER_ADMIN.value,
-    requiredActiveFeature: COMPANY_FEATURES.MANAGE_IP_ADDRESS,
     paidPlanName: m.enhancedSecurity,
   },
   {
