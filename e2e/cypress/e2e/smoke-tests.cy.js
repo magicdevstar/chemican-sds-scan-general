@@ -30,10 +30,6 @@ describe('Smoke Tests', () => {
     cy.findByTextElementThatActsAsLabel('部署名').type('Test Department');
     cy.findByTextElementThatActsAsLabel(/役職・職位/).type('Test Position');
     cy.findByTextElementThatActsAsLabel('連絡先電話番号').type('0801234567');
-    cy.findByTextElementThatActsAsLabel('パスワード').type('Test1!Test1!');
-    cy.findByTextElementThatActsAsLabel('パスワード(確認用)').type(
-      'Test1!Test1!'
-    );
     cy.findByTextContent(/に同意に同意する/)
       .prev()
       .click();
