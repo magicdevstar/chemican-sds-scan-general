@@ -260,6 +260,7 @@ describe('Smoke Tests', () => {
     cy.findByRole('menu').within(() => {
       cy.findByRole('menuitem', { name: /企業ページ/ }).click();
     });
+    cy.findByText('基本情報').click();
     cy.findByTextElementThatActsAsLabel('企業名').should('be.visible');
 
     // Navigate to the whitelist IPs page
@@ -288,7 +289,7 @@ describe('Smoke Tests', () => {
     // Navigate to the user page
     cy.get('button[data-cy="user-menu-button"]').click();
     cy.findByRole('menu').within(() => {
-      cy.findByRole('menuitem', { name: /ユーザーページ/ }).click();
+      cy.findByRole('menuitem', { name: /マイページ/ }).click();
     });
     cy.findByTextElementThatActsAsLabel('姓').should('be.visible');
 
@@ -564,6 +565,8 @@ describe('Smoke Tests', () => {
     cy.login();
     cy.visit('/#/dashboard/company');
 
+    cy.findByText('基本情報').click();
+
     // Verify the company info page
     cy.findByTextElementThatActsAsLabel('企業名')
       .should('be.visible')
@@ -573,18 +576,22 @@ describe('Smoke Tests', () => {
       .should('be.visible')
       .and('have.value', '03-1111-1111')
       .type('{selectall}03-2222-2222');
-    cy.findByTextElementThatActsAsLabel('契約日')
+    cy.findByTextContent('契約日')
       .should('be.visible')
-      .and('have.attr', 'disabled');
-    cy.findByTextElementThatActsAsLabel('契約更新日')
+      .next()
+      .should('include.text', 'データが登録されていません');
+    cy.findByTextContent('契約更新日')
       .should('be.visible')
-      .and('have.attr', 'disabled');
+      .next()
+      .should('include.text', 'データが登録されていません');
 
     cy.findByRole('button', { name: '更新する' }).click();
     cy.findByText(/企業情報の更新が完了しました/).should('be.visible');
 
     // Verify the updated company info
     cy.reload();
+
+    cy.findByText('基本情報').click();
 
     cy.findByTextElementThatActsAsLabel('企業名')
       .should('be.visible')

@@ -321,7 +321,7 @@ def get_create_simple_files_v3(
             # concentrationを降順にソートし、10個で切り取る（CREATE-SIMPLE v3.0の上限）
             cas_list = sorted(cas_list, key=lambda x: x["concentration"], reverse=True)[:10]
 
-            output_file_name = f"CREATE-SIMPLE_ver3.0.4.xlsm" if len(cas_list) == 1 else f"CREATE-SIMPLE_ver3.0.4_{idx + 1}.xlsm"
+            output_file_name = f"CREATE-SIMPLE_v3.1.xlsm" if len(cas_list) == 1 else f"CREATE-SIMPLE_v3.1_{idx + 1}.xlsm"
             output_file_path = os.path.join(temp_dir, output_file_name)
 
             file_path = f"app/files/CREATE-SIMPLE_ver3.0_{len(cas_list)}.xlsm"
