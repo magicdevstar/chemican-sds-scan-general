@@ -272,9 +272,8 @@ def get_company_whitelist_ips(
 
 
 class UpdateCompanyBody(BaseModel):
-    name: Optional[str] = Field(default=None, min_length=1)
-    phone: Optional[str] = Field(default=None, min_length=1)
-    sds_expiration_years: Optional[int] = Field(default=None, ge=1)
+    name: str = Field(min_length=1)
+    phone: str = Field(min_length=1)
 
     @field_validator("name")
     def name_validator(cls, value):
