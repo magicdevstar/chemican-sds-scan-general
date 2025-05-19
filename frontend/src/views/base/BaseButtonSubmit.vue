@@ -1,6 +1,6 @@
 <template>
   <v-btn
-    class="submit-btn"
+    v-bind:class="{ 'weight-bold': p.isBold }"
     depressed
     color="primary"
     :loading="isLoading"
@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps({
+const p = defineProps({
   text: {
     type: String,
     default: '',
@@ -29,18 +29,22 @@ defineProps({
   },
   width: {
     type: String,
-    default: 'fit-content',
+    default: '100%',
   },
   dataCy: {
     type: String,
     default: 'submit',
     required: false,
   },
+  isBold: {
+    type: Boolean,
+    default: false
+  }
 });
 </script>
 
 <style lang="scss" scoped>
-.submit-btn {
+.weight-bold {
   font-weight: bold;
 }
 </style>
