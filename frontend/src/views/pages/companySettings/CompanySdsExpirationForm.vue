@@ -15,6 +15,7 @@
               v-model="sdsExpirationYears"
               name="sds_expiration_years"
               :items="items"
+              :disabled="!hasPermission(P.COMPANY_EDIT)"
               dense
               outlined
               hide-details
