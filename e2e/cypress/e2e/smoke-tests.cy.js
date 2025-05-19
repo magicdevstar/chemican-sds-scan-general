@@ -81,9 +81,9 @@ describe('Smoke Tests', () => {
     });
 
     // Enter new password
-    cy.findByTextElementThatActsAsLabel('パスワード').type('Test2!Test2!');
+    cy.findByTextElementThatActsAsLabel('パスワード').type('StrongP@ssw0rd');
     cy.findByTextElementThatActsAsLabel('パスワード(確認用)').type(
-      'Test2!Test2!'
+      'StrongP@ssw0rd'
     );
     cy.findByRole('button', { name: /パスワード/ }).click();
     cy.findByText(/パスワードのリセット処理が完了しました/).should(
@@ -98,7 +98,7 @@ describe('Smoke Tests', () => {
     cy.findByTextElementThatActsAsLabel('メールアドレス').type(
       'test+client@example.com'
     );
-    cy.findByTextElementThatActsAsLabel('パスワード').type('Test2!Test2!');
+    cy.findByTextElementThatActsAsLabel('パスワード').type('StrongP@ssw0rd');
     cy.findByRole('button', { name: /ログイン/ }).click();
     cy.wait('@loginRequest');
 
@@ -116,7 +116,7 @@ describe('Smoke Tests', () => {
     cy.findByTextElementThatActsAsLabel('メールアドレス').type(
       'test+client@example.com'
     );
-    cy.findByTextElementThatActsAsLabel('パスワード').type('Test1!Test1!');
+    cy.findByTextElementThatActsAsLabel('パスワード').type('StrongP@ssw0rd');
     cy.findByRole('button', { name: /ログイン/ }).click();
     cy.wait('@loginRequest');
 
@@ -186,7 +186,7 @@ describe('Smoke Tests', () => {
     cy.findByTextElementThatActsAsLabel('メールアドレス').type(
       'test+client@example.com'
     );
-    cy.findByTextElementThatActsAsLabel('パスワード').type('Test1!Test1!');
+    cy.findByTextElementThatActsAsLabel('パスワード').type('StrongP@ssw0rd');
     cy.findByRole('button', { name: /ログイン/ }).click();
 
     cy.wait('@loginRequest', { timeout: 10000 }); // Can occasionally take a while
