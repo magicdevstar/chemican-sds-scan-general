@@ -10,7 +10,7 @@ class DynamicList(BaseSchema):
     name: str
     description: Optional[str] = None
     created_by: str
-    query: str
+    query: Optional[str] = ""
     is_query_ready: bool = False
     suspended_at: Optional[datetime] = None
     highlight: Dict[str, Any] = {}

@@ -26,6 +26,9 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
             highlight=obj_in.highlight,
             created_by=obj_in.created_by,
             last_count=obj_in.last_count,
+            dbt_types=obj_in.dbt_types,
+            law_ids=obj_in.law_ids,
+            regulation_ids=obj_in.regulation_ids,
         )
         db.add(db_obj)
         db.flush()
