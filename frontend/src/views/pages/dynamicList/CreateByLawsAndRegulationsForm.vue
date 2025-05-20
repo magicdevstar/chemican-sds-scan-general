@@ -140,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, watch, computed } from 'vue';
 import { required, requiredSelection } from '@/lib/rule';
 import { useDynamicListComposable } from '@/composables/useDynamicList';
 import { defineMessages } from '@/lib/i18n';
@@ -163,6 +163,9 @@ export type LawsAndRegulationsForm = {
   extractionTargets: ('section3Cas' | 'section3Material' | 'section15')[];
   title: string;
   description: string;
+  dbt_types?: string[];
+  law_ids?: number[];
+  regulation_ids?: number[];
 };
 
 const props = defineProps<{
@@ -191,6 +194,32 @@ const extractionTargets = ref(props.form.extractionTargets);
 const title = ref(props.form.title);
 const description = ref(props.form.description);
 
+const dbt_types = computed((): string[] => {
+  const types: string[] = [];
+  if (extractionTargets.value.includes('section3Cas')) {
+    types.push('cas');
+  }
+  if (extractionTargets.value.includes('section3Material')) {
+    types.push('material');
+  }
+  if (extractionTargets.value.includes('section15')) {
+    types.push('regulation');
+  }
+  return types;
+});
+
+const law_ids = computed((): number[] => {
+  return [...new Set(lawRegulationIds.value.map((id: string) => parseInt(id.split('-')[0], 10)))];
+});
+
+const regulation_ids = computed((): number[] => {
+  return lawRegulationIds.value
+    .map((id: string) => {
+      const regulationId = id.split('-')[1];
+      return regulationId === 'all' ? parseInt(id.split('-')[0], 10) : parseInt(regulationId, 10);
+    });
+});
+
 watch(
   () => props.form,
   (newForm) => {
@@ -202,6 +231,7 @@ watch(
   { deep: true }
 );
 
+// 法令の選択変更時のチェックボックス制御
 watch(lawRegulationIds, (newValue) => {
   // 法令の選択状態が変化したら表示しないチェックボックスの選択状態を解除する
   if (!includesShowSection3Cas(newValue)) {
@@ -217,19 +247,19 @@ watch(lawRegulationIds, (newValue) => {
   if (newValue.length === 0) {
     extractionTargets.value = [];
   }
-  emit('update:form', {
-    ...props.form,
-    lawRegulationIds: newValue,
-    extractionTargets: extractionTargets.value,
-  });
 });
 
-watch([extractionTargets, title, description], () => {
+// 全ての値の変更を監視して更新
+watch([lawRegulationIds, extractionTargets, title, description], () => {
   emit('update:form', {
     ...props.form,
+    lawRegulationIds: lawRegulationIds.value,
     extractionTargets: extractionTargets.value,
     title: title.value,
     description: description.value,
+    dbt_types: dbt_types.value,
+    law_ids: law_ids.value,
+    regulation_ids: regulation_ids.value,
   });
 });
 </script>

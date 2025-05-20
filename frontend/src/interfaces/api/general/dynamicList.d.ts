@@ -39,6 +39,9 @@ export type CreateDynamicListRequestBody = {
   extraction_targets: string[];
   title: string;
   description: string;
+  dbt_types?: string[];
+  law_ids?: number[];
+  regulation_ids?: number[];
 };
 
 export type RequestDynamicListRequestBody = {
