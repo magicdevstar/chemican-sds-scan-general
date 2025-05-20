@@ -340,7 +340,7 @@ export default new Router({
           name: 'companySettings',
           component: () =>
             import(
-              /* webpackChunkName: "company" */ './views/pages/companySettings/CompanySettingsPage.vue'
+              /* webpackChunkName: "company-settings" */ './views/pages/companySettings/CompanySettingsPage.vue'
             ),
         },
         {
