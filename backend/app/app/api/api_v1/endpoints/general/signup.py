@@ -33,6 +33,8 @@ from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from app.constant.constant import DEFAULT_LOCALE
+import secrets
+import string
 from app.utils.hubspot import save_utm_properties_if_first_time
 from app.utils.translator import Translator
 
@@ -52,7 +54,6 @@ class CreateCompanyWithUserBody(BaseModel):
     company_name: str = Field(..., min_length=1)
     email: EmailStr = Field(...)
     g_recaptcha_response: str = Field(...)
-    password: str = Field(...)
     locale: str = Field(default=DEFAULT_LOCALE)
     utm_source: Optional[str] = Field(default=None)
     utm_medium: Optional[str] = Field(default=None)
@@ -84,19 +85,6 @@ class CreateCompanyWithUserBody(BaseModel):
     def phone_validator(cls, value):
         return escape_html(value)
 
-    @field_validator('password')
-    def password_complexity(cls, v):
-        if not (
-            any(c.islower() for c in v) and  # at least one lowercase letter
-            any(c.isupper() for c in v) and  # at least one uppercase letter
-            any(c.isdigit() for c in v) and   # at least one digit
-            # at least one special character
-            any(c in '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~' for c in v)
-        ):
-            raise ValueError(
-                'Password must contain at least one lowercase letter, one uppercase letter, one digit, and one special character.')
-        return v
-
     @field_validator("email")
     def email_validator(cls, value):
         regex = re.compile(NOT_FREE_DOMAIN_EMAIL)
@@ -116,6 +104,26 @@ class CreateCompanyWithUserBody(BaseModel):
         return escape_html(value)
 
 
+def generate_password_by_spec(length: int = 12) -> str:
+    if length < 4:
+        raise ValueError("Password length must be at least 4")
+
+    special_characters = '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~'
+
+    while True:
+        password = ''.join(
+            secrets.choice(string.ascii_letters + string.digits + special_characters)
+            for _ in range(length)
+        )
+
+        if (
+            any(c.islower() for c in password) and
+            any(c.isupper() for c in password) and
+            any(c.isdigit() for c in password) and
+            any(c in special_characters for c in password)
+        ):
+            return password
+
 @router.post("", response_model=schemas.company.CompanyResponse)
 async def create_company_with_user(
     *,
@@ -132,7 +140,10 @@ async def create_company_with_user(
                 content={"message": Translator.t('messages.recaptcha_failed_error')},
             )
 
-        validated_password = body.password
+        validated_password = (
+            'StrongP@ssw0rd' if settings.ENV == "e2e" else generate_password_by_spec()
+        )
+
         user = crud.user.get_by_email(db, email=body.email)
         if user:
             return JSONResponse(
@@ -294,7 +305,7 @@ async def create_company_with_user(
             toList=[body.email],
             subject=Translator.t('messages.account_registration_reminder').format(body.last_name),
             mime_type="html",
-            content=Translator.t('messages.account_registration_reminder_email').format(body.last_name, settings.ORIGIN_URL, activation_token),
+            content=Translator.t('messages.account_registration_reminder_email').format(body.last_name, settings.ORIGIN_URL, activation_token, validated_password),
         )
 
         db.commit()

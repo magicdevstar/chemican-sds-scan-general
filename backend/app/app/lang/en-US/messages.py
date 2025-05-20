@@ -442,6 +442,7 @@ Dear {},<br>
 Thank you for registering with Chemican.<br>
 Please click <a href='{}/#/signup/activation?token={}'>this link</a> to complete your registration.<br>
 <br>
+<b>Initial Password:</b> {}<br>
 <br>
 The URL will be valid for 24 hours.<br>
 <br>
