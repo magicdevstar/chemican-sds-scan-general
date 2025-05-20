@@ -449,8 +449,12 @@ def test_export_dynamic_list_result(
         name="テスト",
         description="テスト",
         created_by="テスト",
-        query="SELECT * FROM sds WHERE company_id = 'd0496d6f-c444-0b45-f051-1b27435723b6'",
+        query=None,
+        is_query_ready=True,
         company_id=company.uuid,
+        dbt_types=["cas", "material", "regulation"],
+        law_ids=[100000000],
+        regulation_ids=[200000000],
     )
     dynamic_list = crud.dynamic_list.create(db=db, obj_in=dynamic_list_in)  # noqa: F841
 
