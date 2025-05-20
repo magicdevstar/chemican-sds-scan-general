@@ -29,6 +29,7 @@
                 <BaseButtonSubmit
                   :text="$t(sharedMessages.update)"
                   :disabled="!isValidForm || !hasPermission(P.COMPANY_EDIT)"
+                  width="fit-content"
                   @click="updateCompany"
                 />
               </v-row>

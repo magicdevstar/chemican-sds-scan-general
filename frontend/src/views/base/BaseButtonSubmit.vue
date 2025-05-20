@@ -1,6 +1,5 @@
 <template>
   <v-btn
-    class="submit-btn"
     depressed
     color="primary"
     :loading="isLoading"
@@ -29,7 +28,7 @@ defineProps({
   },
   width: {
     type: String,
-    default: 'fit-content',
+    default: '100%',
   },
   dataCy: {
     type: String,
@@ -38,9 +37,3 @@ defineProps({
   },
 });
 </script>
-
-<style lang="scss" scoped>
-.submit-btn {
-  font-weight: bold;
-}
-</style>
