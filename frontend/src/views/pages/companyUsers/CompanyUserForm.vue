@@ -266,6 +266,14 @@ const updateIsValidForm = (e: boolean) => {
 };
 
 watch(
+  () => props.userForm,
+  (newVal) => {
+    localUserForm.value = { ...newVal };
+  },
+  { deep: true }
+);
+
+watch(
   localUserForm,
   (newVal) => {
     emits('update:userForm', { ...newVal });
