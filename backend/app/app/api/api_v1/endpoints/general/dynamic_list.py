@@ -163,11 +163,6 @@ def create_dynamic_list(
                 status_code=status.HTTP_403_FORBIDDEN,
                 content="403 Forbidden",
             )
-            
-        # デバッグ出力
-        print(f"Received dbt_types: {body.dbt_types}")
-        print(f"Received law_ids: {body.law_ids}")
-        print(f"Received regulation_ids: {body.regulation_ids}")
 
         dynamic_list = crud.dynamic_list.create(db=db, obj_in=DynamicListCreate(
             company_id=current_user.company_id,
