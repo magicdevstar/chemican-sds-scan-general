@@ -209,15 +209,20 @@ const dbt_types = computed((): string[] => {
 });
 
 const law_ids = computed((): number[] => {
-  return [...new Set(lawRegulationIds.value.map((id: string) => parseInt(id.split('-')[0], 10)))];
+  return [
+    ...new Set(
+      lawRegulationIds.value.map((id: string) => parseInt(id.split('-')[0], 10))
+    ),
+  ];
 });
 
 const regulation_ids = computed((): number[] => {
-  return lawRegulationIds.value
-    .map((id: string) => {
-      const regulationId = id.split('-')[1];
-      return regulationId === 'all' ? parseInt(id.split('-')[0], 10) : parseInt(regulationId, 10);
-    });
+  return lawRegulationIds.value.map((id: string) => {
+    const regulationId = id.split('-')[1];
+    return regulationId === 'all'
+      ? parseInt(id.split('-')[0], 10)
+      : parseInt(regulationId, 10);
+  });
 });
 
 watch(
