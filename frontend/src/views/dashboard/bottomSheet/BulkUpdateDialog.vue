@@ -53,10 +53,7 @@
 
                   <v-row>
                     <v-col cols="12">
-                      <SelectTags
-                        :disabled="!hasEditPermission"
-                        @updateTags="updateSelectTags($event)"
-                      />
+                      <SelectTags @updateTags="updateSelectTags($event)" />
                     </v-col>
                   </v-row>
                 </div>
@@ -201,7 +198,7 @@
           </v-btn>
           <template v-if="currentStep === 'select'">
             <v-btn
-              :disabled="isNextButtonDisabled"
+              :disabled="!isSelected"
               :color="isDeleteMode ? 'error' : 'primary'"
               text
               @click="handleNextStepClick"
@@ -243,9 +240,6 @@ import { convertAnyListToSelectList } from '@/lib/formItem';
 import { defineMessages } from '@/lib/i18n';
 import { i18n as i18nModule } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
-import { readUserProfile } from '@/store/main/getters';
-import { store } from '@/store/index';
-import { commitAddNotification } from '@/store/main/mutations';
 
 const $t = i18nModule.t.bind(i18nModule);
 
@@ -332,24 +326,6 @@ const existingTags = computed(() => {
 });
 
 const updateSelectDepartments = (updateValues: string[]) => {
-  if (!hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)) {
-    const userDepartmentIds = readUserProfile(store).departments.map(
-      (d) => d.uuid
-    );
-
-    const hasNonUserDepartment = updateValues.some(
-      (id) => !userDepartmentIds.includes(id)
-    );
-
-    if (hasNonUserDepartment) {
-      commitAddNotification(store, {
-        messageKey: '管理者以外は、他部署のSDSを編集することはできません。',
-        color: 'error',
-      });
-      return;
-    }
-  }
-
   const formattedSelectDepartment = updateValues
     .map((d) => companyDepartments.value.find((cd) => cd.uuid === d))
     .filter((d) => !!d);
@@ -382,14 +358,6 @@ const handleBackStepClick = () => {
   currentStep.value = 'select';
 };
 const handleExecuteClick = () => {
-  if (!hasEditPermission.value) {
-    commitAddNotification(store, {
-      messageKey: '管理者以外は、他部署のSDSを編集することはできません。',
-      color: 'error',
-    });
-    return;
-  }
-
   if (isDeleteMode.value) {
     emit('update', {
       delete_department_id_list: selectedDepartments.value.map((d) => d.uuid),
@@ -453,38 +421,6 @@ const handleDepartmentItemDisabled = (item: Department) => {
     !isOwnDepartment(item.uuid) && !hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)
   );
 };
-
-const hasEditPermission = computed(() => {
-  if (hasPermission(P.SDS_EDIT_OTHER_DEPARTMENT)) {
-    return true;
-  }
-
-  if (!hasPermission(P.SDS_EDIT_OWN_DEPARTMENT)) {
-    return false;
-  }
-
-  const userDepartmentIds = readUserProfile(store).departments.map(
-    (d) => d.uuid
-  );
-
-  for (const sds of props.selectedSdses) {
-    if (!sds.departments || sds.departments.length === 0) {
-      continue;
-    }
-
-    const sdsDepartmentIds = sds.departments.map((d) => d.uuid);
-
-    if (!sdsDepartmentIds.some((id) => userDepartmentIds.includes(id))) {
-      return false;
-    }
-  }
-
-  return true;
-});
-
-const isNextButtonDisabled = computed(() => {
-  return !isSelected.value || !hasEditPermission.value;
-});
 
 onBeforeMount(async () => {
   await getCompanyDepartments();
