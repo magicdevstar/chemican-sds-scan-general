@@ -46,17 +46,12 @@
         </p>
       </template>
       <template #item="data">
-        <v-list-item
-          :class="{ 'grey lighten-3': !canEditSds }"
-          @click="canEditSds && updateTags(data.item)"
-        >
+        <v-list-item @click="updateTags(data.item)">
           <v-checkbox
             v-model="data.item.selected"
             dense
             class="my-0 pt-0"
             hide-details
-            :disabled="!canEditSds"
-            @click.stop
           />
           <TagChip :tag="data.item" is-label />
         </v-list-item>
@@ -68,7 +63,7 @@
       :tag="tag"
       add-class="mt-2 mr-2"
       is-label
-      @closeEvent="canEditSds && updateTags(tag)"
+      @closeEvent="updateTags(tag)"
     />
   </div>
 </template>
@@ -77,7 +72,6 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { Tag } from '@/interfaces/model/general/tag';
 import { useTagComposable } from '@/composables/useTag';
-import { usePermissionComposable } from '@/composables/usePermission';
 import TagChip from '@/components/TagChip.vue';
 import VSelect from 'vuetify/lib/components/VSelect/VSelect';
 import { defineMessages } from '@/lib/i18n';
@@ -96,8 +90,6 @@ const props = defineProps<{
   noDataText?: string;
   isReturnTagObject?: boolean;
   isHideTitle?: boolean;
-  disabled?: boolean;
-  sdsDepartments?: { uuid: string }[];
 }>();
 
 const emits = defineEmits<{
@@ -120,21 +112,6 @@ const newPath = '#/dashboard/company/tags';
 const tagListUrl = `${baseUrl}${newPath}`;
 
 const { tags, getCompanyTag } = useTagComposable();
-const { hasPermission, hasSdsEditPermission, PERMISSIONS } =
-  usePermissionComposable();
-
-const canEditSds = computed(() => {
-  if (props.disabled) return false;
-
-  if (!props.sdsDepartments) {
-    return (
-      hasPermission(PERMISSIONS.SDS_EDIT_OWN_DEPARTMENT) ||
-      hasPermission(PERMISSIONS.SDS_EDIT_OTHER_DEPARTMENT)
-    );
-  }
-
-  return hasSdsEditPermission(props.sdsDepartments);
-});
 
 const filteredTags = computed(() => {
   const searchedTags = defaultTags.value.filter((tag) =>
@@ -144,8 +121,6 @@ const filteredTags = computed(() => {
 });
 
 const updateTags = (tag: Tag) => {
-  if (!canEditSds.value) return;
-
   if (selectedTags.value.some((selectedTag) => selectedTag.id === tag.id)) {
     selectedTags.value = selectedTags.value.filter(
       (selectTag) => selectTag.id !== tag.id
