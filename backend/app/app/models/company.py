@@ -19,6 +19,7 @@ class Company(BaseModel):
     next_paid_at = Column(DateTime)
     renewed_at = Column(DateTime, default=None)
     subscribed_at = Column(DateTime, default=None)
+    sds_expiration_years = Column(Integer, default=5, nullable=False)
     plan_id = Column(
         "plan_id", Integer, ForeignKey("m_plan.id"), default=f"{PlanId.FREE}"
     )

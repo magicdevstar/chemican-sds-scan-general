@@ -15,6 +15,7 @@ import {
   CreateAttachmentRequestUnit,
   CreateCompanyPeriodicExportSettingRequest,
   UpdateCompanyPeriodicExportSettingRequest,
+  CompanySettingsUpdateRequestBody,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -99,6 +100,7 @@ const m = defineMessages({
   estimateAcknowledgement: 'お見積頂きありがとうございます。',
   loginSuccess: 'ログインに成功しました。引き続きケミカンをご利用ください。',
   companyInfoUpdated: '企業情報の更新が完了しました',
+  companySdsExpirationYearsUpdated: '要改訂になる条件の更新が完了しました',
   userInfoUpdated: 'ユーザー情報を更新しました。',
   tfaUpdated: '2段階認証の設定を更新しました。',
   logoutSuccess: 'ログアウトしました',
@@ -320,6 +322,7 @@ export const actionsMain = {
           subscribed_at: response.data.subscribed_at,
           renewed_at: response.data.renewed_at,
           active_features: response.data.active_features,
+          sds_expiration_years: response.data.sds_expiration_years,
         });
       }
     } catch (error) {
@@ -360,6 +363,36 @@ export const actionsMain = {
       throw axiosError;
     }
   },
+
+  async actionUpdateCompanySettings(
+    context: MainContext,
+    payload: {
+      params: CompanyUpdateRequestParams;
+      payload: CompanySettingsUpdateRequestBody;
+    }
+  ) {
+    try {
+      const response = await generalApi.updateCompanySettings(
+        context.state.token,
+        payload.params,
+        payload.payload
+      );
+      if (response.data) {
+        commitAddNotification(context, {
+          messageKey: m.companySdsExpirationYearsUpdated,
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      const axiosError = error as AxiosError<ApiErrorResponse>;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw axiosError;
+    }
+  },
+
   async actionDeleteCompany(
     context: MainContext,
     payload: { companyId: string }
@@ -1775,6 +1808,9 @@ export const dispatchDeleteCompanyDepartment = dispatch(
   actionsMain.actionDeleteCompanyDepartment
 );
 export const dispatchUpdateCompany = dispatch(actionsMain.actionUpdateCompany);
+export const dispatchUpdateCompanySettings = dispatch(
+  actionsMain.actionUpdateCompanySettings
+);
 export const dispatchDeleteCompany = dispatch(actionsMain.actionDeleteCompany);
 export const dispatchGetCurrentUser = dispatch(
   actionsMain.actionGetCurrentUser
