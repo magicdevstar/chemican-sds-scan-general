@@ -243,8 +243,8 @@
       <template #[`item.assignee_users`]="{ item }">
         <div v-for="assignee in item.assignee_users" :key="assignee.uuid">
           <button
-            @click="onClickAssigneeUsers(assignee.uuid)"
             class="assignuser-button"
+            @click="onClickAssigneeUsers(assignee.uuid)"
           >
             <v-tooltip right>
               <template #activator="{ on, attrs }">
