@@ -716,6 +716,9 @@ async def post_company_users_csv(
             try:
                 user_uuid = user.uuid if not is_new else str(uuid.uuid4())
                 role_id = RoleId.from_name(row["role"])
+                if role_id == -1:
+                    errors.append(Translator.t('messages.invalid_role_name').format(row_num))
+                    continue
                 if not is_active_user_permission_feature and role_id != RoleId.USER_ADMIN:
                     errors.append(Translator.t('messages.invalid_role').format(row_num))
                     continue

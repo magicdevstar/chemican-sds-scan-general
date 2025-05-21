@@ -76,6 +76,7 @@ https://chemican.com/ja/contact <br/>
   'already_registered_user': "{}行目: 既に登録されているユーザーです。",
   'user_to_update_not_found': "{}行目: 更新対象のユーザーが存在しません。",
   'invalid_role': "{}行目: 不正な権限です。",
+  'invalid_role_name': "{}行目: 存在しない権限名が含まれています。",
   'invalid_department_name': "{}行目: 存在しない部署名が含まれています。",
   'unchanged_user_skipped': "{}行目: 更新対象のユーザー情報が変更されていないためスキップされました。",
   'description': "説明",
