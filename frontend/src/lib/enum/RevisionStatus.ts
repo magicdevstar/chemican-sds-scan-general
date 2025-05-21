@@ -6,7 +6,7 @@ const m = defineMessages({
 
   needRevision: '要改訂',
   needRevisionDescription:
-    '改訂日から5年以上が経過しています。サプライヤーに問い合わせて最新版のSDSを取得してください。',
+    '改訂日から{sds_expiration_years}年以上が経過しています。サプライヤーに問い合わせて最新版のSDSを取得してください。',
   needRevisionTooltip:
     '最新版のSDSをアップロードするか、サプライヤーへの確認日を最新の日付に更新すると改訂ステータスが更新されます。',
 

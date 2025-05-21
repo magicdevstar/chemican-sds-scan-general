@@ -11,6 +11,7 @@ export interface Company {
   renewed_at: Date | null;
   subscribed_at: Date | null;
   active_features: ActiveFeature[];
+  sds_expiration_years: number;
 }
 
 export type ActiveFeature = {
