@@ -136,6 +136,9 @@ class CreateDynamicListBody(BaseModel):
     extraction_targets: List[str] = Field(default=[])
     title: str = Field(default="", min_length=1)
     description: str = Field(default="", min_length=1)
+    dbt_types: Optional[List[str]] = Field(default=None)
+    law_ids: Optional[List[int]] = Field(default=None)
+    regulation_ids: Optional[List[int]] = Field(default=None)
 
     @field_validator("title")
     def validate_title(cls, value):
@@ -160,148 +163,15 @@ def create_dynamic_list(
                 status_code=status.HTTP_403_FORBIDDEN,
                 content="403 Forbidden",
             )
-        law_id_set = set()
-        regulation_id_set = set()
-        law_regulation_map = {}
-        for law_regulation_id in body.law_regulation_ids:
-            law_id, regulation_id = law_regulation_id.split("-")
-            law_id_set.add(law_id)
-            if not regulation_id == "all":
-                regulation_id_set.add(regulation_id)
-
-            if law_id not in law_regulation_map:
-                law_regulation_map[law_id] = set()
-            law_regulation_map[law_id].add(regulation_id)
-
-        use_sds3_cas = "section3Cas" in body.extraction_targets
-        use_sds3_material = "section3Material" in body.extraction_targets
-        use_sds15 = "section15" in body.extraction_targets
-
-        cas_numbers = set()
-        material_names = set()
-
-        targets = []
-        if use_sds3_cas:
-            targets.append("cas")
-        if use_sds3_material:
-            targets.append("name")
-
-        for law_id in law_regulation_map.keys():
-            regulation_id_set = law_regulation_map[law_id]
-            for regulation_id in regulation_id_set:
-                for t in targets:
-                    try:
-                        file_path = f"./check_list_csv/{regulation_id}_{t}.csv" if regulation_id != "all" else f"./check_list_csv/{law_id}_{t}.csv"
-                        with open(file_path) as f:
-                            reader = csv.reader(f)
-                            for row in reader:
-                                if t == "cas":
-                                    cas_numbers.add(f"'{row[0]}'")
-                                elif t == "name":
-                                    material_name = replace_special_characters(row[0])
-                                    material_names.add(f"'{material_name}'")
-                    except FileNotFoundError as e:
-                        continue
-
-        regulation_conditions = []
-        for law_id, regulation_ids in law_regulation_map.items():
-            if "all" in regulation_ids:
-                regulation_conditions.append(f"law_id = {law_id}")
-            else:
-                for regulation_id in regulation_ids:
-                    regulation_conditions.append(f"(law_id = {law_id} AND regulation1_id = {regulation_id})")
-
-        regulation_condition_query = " OR ".join(regulation_conditions)
-
-        query_regulation = f"""
-        RegulationMatches AS (
-            SELECT
-                sds_id
-            FROM
-                {BIGQUERY_DATASET}.public_sds_section15
-            WHERE
-                ({regulation_condition_query})
-                AND applicable = True
-                AND deleted_at is NULL
-            GROUP BY
-                sds_id
-        )
-        """
-        query_cas = f"""
-        CasMatches AS (
-            SELECT
-                public_sds.uuid AS sds_id,
-                STRING_AGG (DISTINCT public_sds_section3_cas.cas_number, ', ') AS cas_numbers
-            FROM
-                {BIGQUERY_DATASET}.public_sds
-                LEFT JOIN {BIGQUERY_DATASET}.public_sds_section3_cas ON public_sds.uuid = public_sds_section3_cas.sds_id
-            WHERE
-                public_sds_section3_cas.cas_number IN ({ ",".join(cas_numbers) })
-                AND public_sds_section3_cas.deleted_at IS NULL
-            GROUP BY
-                public_sds.uuid
-        )
-        """
-        query_material = f"""
-        MaterialMatches AS (
-            SELECT
-                sds_id,
-                STRING_AGG (material_name, ', ') AS material_names
-            FROM
-                {BIGQUERY_DATASET}.public_sds_section3_material
-            WHERE
-                material_name IN ({ ", ".join(material_names) })
-                AND deleted_at IS NULL
-            GROUP BY
-                sds_id
-        )
-        """
-        with_query = []
-        concat_if_query = []
-        conditions = []
-
-        if use_sds15:
-            with_query.append(query_regulation)
-            concat_if_query.append("IF (reg.sds_id IS NOT NULL, '15章記載あり', '')")
-            conditions.append("reg.sds_id IS NOT NULL")
-        if use_sds3_cas:
-            with_query.append(query_cas)
-            concat_if_query.append("IF (cas.cas_numbers IS NOT NULL, CONCAT ('3章にCAS記載（', cas.cas_numbers, '）'), '')")
-            conditions.append("cas.cas_numbers IS NOT NULL")
-        if use_sds3_material:
-            with_query.append(query_material)
-            concat_if_query.append("IF (material.material_names IS NOT NULL, CONCAT ('3章に材料記載（', material.material_names, '）'), '')")
-            conditions.append("material.material_names IS NOT NULL")
-
-        condition_query = " OR ".join(conditions)
-
-        query = f"""
-        WITH
-            { ",".join(with_query) }
-        SELECT
-            s.uuid,
-            s.company_id,
-            CONCAT (
-                '条件に該当する: ',
-                { ",".join(concat_if_query) }
-            ) AS cause
-        FROM
-            {BIGQUERY_DATASET}.public_sds s
-            { "LEFT JOIN RegulationMatches reg ON s.uuid = reg.sds_id" if use_sds15 else "" }
-            { "LEFT JOIN CasMatches cas ON s.uuid = cas.sds_id" if use_sds3_cas else "" }
-            { "LEFT JOIN MaterialMatches material ON s.uuid = material.sds_id" if use_sds3_material else "" }
-        WHERE
-            s.company_id = '{current_user.company_id}'
-            AND s.deleted_at IS NULL
-            AND s.status_id IN (60000, 70000, 80000)
-            AND ({condition_query})
-        """
 
         dynamic_list = crud.dynamic_list.create(db=db, obj_in=DynamicListCreate(
             company_id=current_user.company_id,
             name=body.title,
             description=body.description,
-            query=query,
+            query=None,
+            dbt_types=body.dbt_types,
+            law_ids=body.law_ids,
+            regulation_ids=body.regulation_ids,
             is_query_ready=True,
             created_by=current_user.uuid,
         ))

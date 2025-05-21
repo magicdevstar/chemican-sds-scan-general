@@ -59,6 +59,8 @@ export default defineMessages({
   createDepartment: '部署を作成する',
   createDepartmentTitle: '部署を作成',
   createDepartmentTooltip: '新しく部署を作成します',
+  createFromLaws: '法令から作成する',
+  createFromMaterials: '物質から作成する',
   creationDate: '作成日',
   creator: '作成者',
   csvDownload: 'CSVダウンロード',

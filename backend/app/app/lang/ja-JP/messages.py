@@ -497,6 +497,7 @@ https://b-book.run/@chemican_aeall<br>
  この度はケミカンにご登録いただきありがとうございます。<br>
  <a href='{}/#/signup/activation?token={}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br>
  <br>
+ <b>初期パスワード:</b> {}<br>
  <br>
  URLの有効期限は24時間です。<br>
  <br>

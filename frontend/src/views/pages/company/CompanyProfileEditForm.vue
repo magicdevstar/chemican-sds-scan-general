@@ -22,7 +22,7 @@
         outlined
         :label="$t(m.contactNumber)"
         type="text"
-        :rules="[phoneNumber]"
+        :rules="[phoneNumber, required]"
         @input="updatePhone(formatPhoneNumber($event, 'JP'))"
       />
     </v-form>

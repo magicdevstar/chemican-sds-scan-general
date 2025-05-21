@@ -103,7 +103,7 @@
       @input="updatePhone(formatPhoneNumber($event, 'JP'))"
     />
 
-    <p class="mb-0">{{ $t(sharedMessages.password) }}</p>
+    <!-- <p class="mb-0">{{ $t(sharedMessages.password) }}</p>
     <v-text-field
       id="password"
       :value="password"
@@ -117,9 +117,9 @@
       data-cy="password-input"
       @input="updatePassword"
       @click:append="showPassword = !showPassword"
-    />
+    /> -->
 
-    <p class="mb-0">{{ $t(sharedMessages.passwordConfirmation) }}</p>
+    <!-- <p class="mb-0">{{ $t(sharedMessages.passwordConfirmation) }}</p>
     <v-text-field
       id="passwordComfirmation"
       v-model="passwordComfirmation"
@@ -138,7 +138,7 @@
       dense
       data-cy="password-comfirmation-input"
       @click:append="showPasswordConfirmation = !showPasswordConfirmation"
-    />
+    /> -->
   </v-form>
 </template>
 
@@ -148,8 +148,8 @@ import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import sharedMessages from '@/lib/shared-messages';
 
 import {
-  isConfirmed,
-  isRightLengthPassword,
+  // isConfirmed,
+  // isRightLengthPassword,
   required,
   phoneNumber,
   isCompanyName,
@@ -167,8 +167,8 @@ export interface SignUpFormData {
   lastName: string;
   middleName: string;
   companyName: string;
-  password: string;
-  passwordComfirmation: string;
+  // password: string;
+  // passwordComfirmation: string;
 }
 
 defineProps<{
@@ -181,7 +181,7 @@ defineProps<{
   lastName: string;
   middleName: string;
   companyName: string;
-  password: string;
+  // password: string;
 }>();
 
 const emits = defineEmits<{
@@ -194,13 +194,13 @@ const emits = defineEmits<{
   (e: 'update:phone', data: string): void;
   (e: 'update:department', data: string): void;
   (e: 'update:position', data: string): void;
-  (e: 'update:password', data: string): void;
-  (e: 'update:passwordComfirmation', data: string): void;
+  // (e: 'update:password', data: string): void;
+  // (e: 'update:passwordComfirmation', data: string): void;
 }>();
 
-const showPassword = ref(false);
-const showPasswordConfirmation = ref(false);
-const passwordComfirmation = ref('');
+// const showPassword = ref(false);
+// const showPasswordConfirmation = ref(false);
+// const passwordComfirmation = ref('');
 
 const formRef = ref(null);
 
@@ -228,9 +228,9 @@ const updateEmail = (e: string) => {
   emits('update:email', e);
 };
 
-const updatePassword = (e: string) => {
-  emits('update:password', e);
-};
+// const updatePassword = (e: string) => {
+//   emits('update:password', e);
+// };
 
 const updatePhone = (e: string) => {
   emits('update:phone', e);
