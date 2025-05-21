@@ -46,6 +46,7 @@ import {
   GetUserSearchCriteriaResponse,
   PostUserSearchCriteriaResponse,
   PutUserSearchCriteriaResponse,
+  CompanySettingsUpdateRequestBody,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -139,6 +140,17 @@ export const generalApi = {
   ) {
     return axios.put(
       `${apiUrl}/api/v1/companies/${params.companyId}`,
+      payload,
+      authHeaders(token)
+    );
+  },
+  async updateCompanySettings(
+    token: string,
+    params: CompanyUpdateRequestParams,
+    payload: CompanySettingsUpdateRequestBody
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${params.companyId}/settings`,
       payload,
       authHeaders(token)
     );

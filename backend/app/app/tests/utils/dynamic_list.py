@@ -1,6 +1,6 @@
 import copy
 from datetime import datetime
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, List
 
 from sqlalchemy.orm import Session
 
@@ -21,6 +21,9 @@ def create_dynamic_list_v2(
     suspended_at: Optional[datetime] = None,
     highlight: Optional[Dict[str, Any]] = {},
     last_count: Optional[int] = 0,
+    dbt_types: Optional[List[str]] = None,
+    law_ids: Optional[List[int]] = None,
+    regulation_ids: Optional[List[int]] = None,
 ) -> Department:
     dynamic_list = crud.dynamic_list.create(
         db=db,
@@ -29,11 +32,14 @@ def create_dynamic_list_v2(
             name=name if name is not None else random_lower_string(),
             description=description if description is not None else random_lower_string(),
             created_by=created_user.uuid,
-            query=query if query is not None else random_lower_string(),
+            query=query,
             is_query_ready=is_query_ready,
             suspended_at=suspended_at,
             highlight=highlight,
             last_count=last_count,
+            dbt_types=dbt_types,
+            law_ids=law_ids,
+            regulation_ids=regulation_ids,
         )
     )
     return copy.deepcopy(crud.dynamic_list.get_by_id(db, id=dynamic_list.id))
