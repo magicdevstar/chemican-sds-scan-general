@@ -25,6 +25,9 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
+from app.utils.hubspot import save_utm_properties_if_first_time
+import copy
+from copy import deepcopy
 
 
 router = APIRouter()
@@ -40,6 +43,11 @@ class SendDocumentBody(BaseModel):
     company_name: str = Field(..., min_length=1)
     email: EmailStr = Field(...)
     g_recaptcha_response: str = Field(...)
+    utm_source: Optional[str] = Field(default=None)
+    utm_medium: Optional[str] = Field(default=None)
+    utm_campaign: Optional[str] = Field(default=None)
+    utm_term: Optional[str] = Field(default=None)
+    utm_content: Optional[str] = Field(default=None)
 
     @field_validator("first_name")
     def first_name_validator(cls, value):
@@ -78,9 +86,18 @@ class SendDocumentBody(BaseModel):
 @router.post("/inquiry/document", response_model=schemas.Msg, status_code=201)
 async def inquiry_document(
     body: SendDocumentBody,
+    background_tasks: BackgroundTasks,
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
     # HubSpot関連処理（業務エラーにしない）
+    data = body.dict()
+    utm_values = deepcopy({
+        "utm_source": data.get("utm_source"),
+        "utm_medium": data.get("utm_medium"),
+        "utm_campaign": data.get("utm_campaign"),
+        "utm_term": data.get("utm_term"),
+        "utm_content": data.get("utm_content"),
+    })
     try:
         recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "signup")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
@@ -108,6 +125,20 @@ async def inquiry_document(
                     contact_id=contact_id,
                     properties=properties
                 )
+
+            background_tasks.add_task(
+                save_utm_properties_if_first_time,
+                contact=contact,
+                email=body.email,
+                contact_id=contact_id,
+                utm_values=copy.deepcopy({
+                    "utm_source": utm_values.get("utm_source"),
+                    "utm_medium": utm_values.get("utm_medium"),
+                    "utm_campaign": utm_values.get("utm_campaign"),
+                    "utm_term": utm_values.get("utm_term"),
+                    "utm_content": utm_values.get("utm_content"),
+                })
+            )
             hubspot_url = (
                 f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
             )
@@ -123,7 +154,20 @@ async def inquiry_document(
                 position=body.position,
                 service_name=service_name,
             )
-
+            contact_id = contact.id
+            background_tasks.add_task(
+                save_utm_properties_if_first_time,
+                contact=contact,
+                email=body.email,
+                contact_id=contact_id,
+                utm_values=copy.deepcopy({
+                    "utm_source": utm_values.get("utm_source"),
+                    "utm_medium": utm_values.get("utm_medium"),
+                    "utm_campaign": utm_values.get("utm_campaign"),
+                    "utm_term": utm_values.get("utm_term"),
+                    "utm_content": utm_values.get("utm_content"),
+                })
+            )
             if contact is not None:
                 contact_id = contact.id
                 hs_lead_status = contact.properties.get("hs_lead_status")
@@ -248,6 +292,11 @@ async def inquiry_contact(
     description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
     g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response"),
+    utm_source: Optional[str] = Form(default=None),
+    utm_medium: Optional[str] = Form(default=None),
+    utm_campaign: Optional[str] = Form(default=None),
+    utm_term: Optional[str] = Form(default=None),
+    utm_content: Optional[str] = Form(default=None),
 ) -> Any:
 
     hubspot_url = "Error：詳細を確認してください"
@@ -284,7 +333,7 @@ async def inquiry_contact(
         # Zendesk 処理
         background_tasks.add_task(
             process_zendesk_request_in_background,
-            body.dict(),
+            copy.deepcopy(body.dict()),
             SubmitInquiryFormBody,
             subject,
             description,
@@ -310,6 +359,20 @@ async def inquiry_contact(
                     contact_id=contact_id,
                     properties=properties
                 )
+
+            background_tasks.add_task(
+                save_utm_properties_if_first_time,
+                contact=contact,
+                email=body.email,
+                contact_id=contact_id,
+                utm_values=copy.deepcopy({
+                    "utm_source": utm_source,
+                    "utm_medium": utm_medium,
+                    "utm_campaign": utm_campaign,
+                    "utm_term": utm_term,
+                    "utm_content": utm_content,
+                })
+            )
             hubspot_url = (
                 f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
             )
@@ -323,6 +386,21 @@ async def inquiry_contact(
                 department=body.department,
                 position=body.position,
                 service_name="お問い合わせ",
+            )
+
+            contact_id = contact.id
+            background_tasks.add_task(
+                save_utm_properties_if_first_time,
+                contact=contact,
+                email=body.email,
+                contact_id=contact_id,
+                utm_values=copy.deepcopy({
+                    "utm_source": utm_source,
+                    "utm_medium": utm_medium,
+                    "utm_campaign": utm_campaign,
+                    "utm_term": utm_term,
+                    "utm_content": utm_content,
+                })
             )
 
             if contact is not None:
@@ -425,7 +503,12 @@ async def inquiry_estimate(
     phone: Optional[str] = Form(..., pattern=INTERNATIONAL_PHONE_NUMBER_REGEX),
     description: Optional[str] = Form(..., min_length=1, max_length=2000),
     files: List[UploadFile] = Form(None),
-    g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response")
+    g_recaptcha_response: str = Form(..., description="Google reCAPTCHA response"),
+    utm_source: Optional[str] = Form(default=None),
+    utm_medium: Optional[str] = Form(default=None),
+    utm_campaign: Optional[str] = Form(default=None),
+    utm_term: Optional[str] = Form(default=None),
+    utm_content: Optional[str] = Form(default=None),
 ) -> Any:
 
     hubspot_url = "Error：詳細を確認してください"
@@ -462,7 +545,7 @@ async def inquiry_estimate(
         # Zendesk 処理
         background_tasks.add_task(
             process_zendesk_request_in_background,
-            body.dict(),
+            copy.deepcopy(body.dict()),
             SubmitInquiryFormBody,
             subject,
             description,
@@ -489,6 +572,20 @@ async def inquiry_estimate(
                     contact_id=contact_id,
                     properties=properties
                 )
+
+            background_tasks.add_task(
+                save_utm_properties_if_first_time,
+                contact=contact,
+                email=body.email,
+                contact_id=contact_id,
+                utm_values=copy.deepcopy({
+                    "utm_source": utm_source,
+                    "utm_medium": utm_medium,
+                    "utm_campaign": utm_campaign,
+                    "utm_term": utm_term,
+                    "utm_content": utm_content,
+                })
+            )
             hubspot_url = (
                 f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
             )
@@ -502,6 +599,21 @@ async def inquiry_estimate(
                 department=body.department,
                 position=body.position,
                 service_name="お見積もり",
+            )
+
+            contact_id = contact.id
+            background_tasks.add_task(
+                save_utm_properties_if_first_time,
+                contact=contact,
+                email=body.email,
+                contact_id=contact_id,
+                utm_values=copy.deepcopy({
+                    "utm_source": utm_source,
+                    "utm_medium": utm_medium,
+                    "utm_campaign": utm_campaign,
+                    "utm_term": utm_term,
+                    "utm_content": utm_content,
+                })
             )
 
             if contact is not None:

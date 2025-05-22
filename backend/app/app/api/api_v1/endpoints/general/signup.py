@@ -33,8 +33,12 @@ from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from app.constant.constant import DEFAULT_LOCALE
+from app.utils.hubspot import save_utm_properties_if_first_time
+from typing import Any, Optional
 
 from app.utils.translator import Translator
+from copy import deepcopy
+import copy
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -54,6 +58,11 @@ class CreateCompanyWithUserBody(BaseModel):
     g_recaptcha_response: str = Field(...)
     password: str = Field(...)
     locale: str = Field(default=DEFAULT_LOCALE)
+    utm_source: Optional[str] = Field(default=None)
+    utm_medium: Optional[str] = Field(default=None)
+    utm_campaign: Optional[str] = Field(default=None)
+    utm_term: Optional[str] = Field(default=None)
+    utm_content: Optional[str] = Field(default=None)
 
     @field_validator('first_name')
     def first_name_validator(cls, value):
@@ -116,8 +125,17 @@ async def create_company_with_user(
     *,
     db: Session = Depends(deps.get_db),
     body: CreateCompanyWithUserBody,
+    background_tasks: BackgroundTasks,
 ) -> Any:
     # HubSpot関連処理（業務エラーにしない）
+    data = body.dict()
+    utm_values = deepcopy({
+        "utm_source": data.get("utm_source"),
+        "utm_medium": data.get("utm_medium"),
+        "utm_campaign": data.get("utm_campaign"),
+        "utm_term": data.get("utm_term"),
+        "utm_content": data.get("utm_content"),
+    })
     try:
         recaptcha_result = create_recaptcha_assessment(
             body.g_recaptcha_response, "signup")
@@ -206,6 +224,20 @@ async def create_company_with_user(
                             contact_id=contact_id,
                             properties=properties,
                         )
+
+                    background_tasks.add_task(
+                        save_utm_properties_if_first_time,
+                        contact=contact,
+                        email=body.email,
+                        contact_id=contact_id,
+                        utm_values=copy.deepcopy({
+                            "utm_source": utm_values.get("utm_source"),
+                            "utm_medium": utm_values.get("utm_medium"),
+                            "utm_campaign": utm_values.get("utm_campaign"),
+                            "utm_term": utm_values.get("utm_term"),
+                            "utm_content": utm_values.get("utm_content"),
+                        })
+                    )
                     hubspot_url = f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 else:
                     service_name = "無料プラン"
@@ -218,6 +250,20 @@ async def create_company_with_user(
                         department=body.department,
                         position=body.position,
                         service_name=service_name,
+                    )
+                    contact_id = contact.id
+                    background_tasks.add_task(
+                        save_utm_properties_if_first_time,
+                        contact=contact,
+                        email=body.email,
+                        contact_id=contact_id,
+                        utm_values=copy.deepcopy({
+                            "utm_source": utm_values.get("utm_source"),
+                            "utm_medium": utm_values.get("utm_medium"),
+                            "utm_campaign": utm_values.get("utm_campaign"),
+                            "utm_term": utm_values.get("utm_term"),
+                            "utm_content": utm_values.get("utm_content"),
+                        })
                     )
 
                     if contact is not None:
