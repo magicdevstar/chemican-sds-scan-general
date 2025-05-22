@@ -329,18 +329,24 @@ def create_dynamic_list_v2(
     is_query_ready: Optional[bool] = True,
     suspended_at: Optional[datetime] = None,
     highlight: Optional[Dict[str, Any]] = {},
-    last_count: Optional[int] = 0
+    last_count: Optional[int] = 0,
+    dbt_types: Optional[List[str]] = None,
+    law_ids: Optional[List[int]] = None,
+    regulation_ids: Optional[List[int]] = None
 ):
     dynamic_list = crud.dynamic_list.create(db=db, obj_in=DynamicListCreate(
         name=name if name else random_lower_string(),
         description=description if description else random_lower_string(),
         created_by=created_by,
-        query=query if query else random_lower_string(),
+        query=query,
         is_query_ready=is_query_ready,
         suspended_at=suspended_at,
         highlight=highlight,
         company_id=company_id,
         last_count=last_count,
+        dbt_types=dbt_types,
+        law_ids=law_ids,
+        regulation_ids=regulation_ids,
     ))
     db.commit()
     db.refresh(dynamic_list)

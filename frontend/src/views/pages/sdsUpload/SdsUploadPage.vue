@@ -160,6 +160,9 @@
                 <p>
                   {{ $t(m.departmentSelectionGuide) }}
                 </p>
+                <p>
+                  {{ $t(m.adminGuide) }}
+                </p>
               </div>
             </div>
             <div class="d-flex flex-row mb-2">
@@ -203,6 +206,7 @@
             :pdf="pdfBlob"
             :file-name="pdfFile.name"
             :pdpage-scalef-app="pdpageScalefApp"
+            @delete="selectedPdfDisplayOption = 'none'"
           >
           </PdfViewer>
         </div>
@@ -408,9 +412,11 @@ const m = defineMessages({
   confirmFilesToUpload: '下記ファイルをアップロードしてよろしいですか？',
   totalFiles: '全{count}件',
   departmentRestrictionNotice:
-    'SDSに登録できるのは、自分が所属している部署のみです。管理者権限をお持ちの方は、自分の所属部署以外の部署も含め、すべての部署を選択できます。',
+    '編集者権限ユーザーがSDSに登録できるのは、自分が所属している部署のみです。',
   departmentSelectionGuide:
-    '編集者権限をお持ちの方は、自分が所属している部署のみ選択できます。登録したい部署が選択できない場合は、ユーザーページから自分の所属部署を追加してください。',
+    '登録したい部署が選択肢に表示されない場合は、マイページから所属部署を追加してください。',
+  adminGuide:
+    '※管理者権限ユーザーの場合は、すべての部署をSDSに登録することができます。',
   register: '登録',
   uploadingFiles: '{uploaded} / {total}件のファイルアップロード中',
   errorCheckFiles: '（エラー）ファイルをご確認ください',

@@ -187,6 +187,7 @@ export default defineMessages({
   operationIrreversible: 'この操作は取り消すことができません',
   other: 'その他',
   pageSelect: 'ページ選択',
+  paidPlan: 'スタンダード',
   password: 'パスワード',
   passwordConfirmation: 'パスワード(確認用)',
   passwordFormatInfo:
@@ -298,4 +299,5 @@ export default defineMessages({
     '※大量のデータを処理する場合、完了までにお時間を要することがございます。',
   bulkEditProcessModalBodyLText:
     '※このウィンドウを閉じても処理は継続されます。',
+  numberYears: '{year}年',
 });
