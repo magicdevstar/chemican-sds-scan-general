@@ -389,20 +389,6 @@ async def inquiry_contact(
                 service_name="お問い合わせ",
             )
             contact_id = contact.id
-            contact = await save_utm_properties_if_first_time(
-                contact=contact,
-                email=body.email,
-                contact_id=contact_id,
-                utm_values={
-                    "utm_source": utm_source,
-                    "utm_medium": utm_medium,
-                    "utm_campaign": utm_campaign,
-                    "utm_term": utm_term,
-                    "utm_content": utm_content,
-                }
-            )
-
-            contact_id = contact.id
             background_tasks.add_task(
                 save_utm_properties_if_first_time,
                 contact=contact,
@@ -614,20 +600,6 @@ async def inquiry_estimate(
                 position=body.position,
                 service_name="お見積もり",
             )
-            contact_id = contact.id
-            contact = await save_utm_properties_if_first_time(
-                contact=contact,
-                email=body.email,
-                contact_id=contact_id,
-                utm_values={
-                    "utm_source": utm_source,
-                    "utm_medium": utm_medium,
-                    "utm_campaign": utm_campaign,
-                    "utm_term": utm_term,
-                    "utm_content": utm_content,
-                }
-            )
-
             contact_id = contact.id
             background_tasks.add_task(
                 save_utm_properties_if_first_time,
