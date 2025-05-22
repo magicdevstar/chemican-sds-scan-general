@@ -176,6 +176,7 @@ async def inquiry_document(
                     contact = api_update_contact_status(
                         contact_id=contact_id, status="PAPER"
                     )
+
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
@@ -387,6 +388,19 @@ async def inquiry_contact(
                 position=body.position,
                 service_name="お問い合わせ",
             )
+            contact_id = contact.id
+            contact = await save_utm_properties_if_first_time(
+                contact=contact,
+                email=body.email,
+                contact_id=contact_id,
+                utm_values={
+                    "utm_source": utm_source,
+                    "utm_medium": utm_medium,
+                    "utm_campaign": utm_campaign,
+                    "utm_term": utm_term,
+                    "utm_content": utm_content,
+                }
+            )
 
             contact_id = contact.id
             background_tasks.add_task(
@@ -402,7 +416,6 @@ async def inquiry_contact(
                     "utm_content": utm_content,
                 })
             )
-
             if contact is not None:
                 contact_id = contact.id
                 hs_lead_status = contact.properties.get("hs_lead_status")
@@ -579,6 +592,7 @@ async def inquiry_estimate(
                 email=body.email,
                 contact_id=contact_id,
                 utm_values=copy.deepcopy({
+
                     "utm_source": utm_source,
                     "utm_medium": utm_medium,
                     "utm_campaign": utm_campaign,
@@ -599,6 +613,19 @@ async def inquiry_estimate(
                 department=body.department,
                 position=body.position,
                 service_name="お見積もり",
+            )
+            contact_id = contact.id
+            contact = await save_utm_properties_if_first_time(
+                contact=contact,
+                email=body.email,
+                contact_id=contact_id,
+                utm_values={
+                    "utm_source": utm_source,
+                    "utm_medium": utm_medium,
+                    "utm_campaign": utm_campaign,
+                    "utm_term": utm_term,
+                    "utm_content": utm_content,
+                }
             )
 
             contact_id = contact.id

@@ -8,7 +8,7 @@ from app.crud.base import CRUDBase
 from app.models.company import Company
 from app.models.user import User
 from app.models.m_role import MRole
-from app.schemas.company import CompanyCreate, CompanyUpdate
+from app.schemas.company import CompanyCreate, CompanyUpdate, CompanySettingsUpdate
 from app.schemas.user import UserCreate
 from sqlalchemy import desc
 
@@ -173,6 +173,25 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         db.flush()
 
         return company
+
+    def update_settings(
+        self, db: Session, *, db_obj: Company, obj_in: CompanySettingsUpdate,
+    ) -> Company:
+        company = (
+            db.query(Company)
+            .filter(Company.uuid == db_obj.uuid)
+            .filter(Company.deleted_at.is_(None))
+            .first()
+        )
+        if company is None:
+            raise Exception
+
+        company.sds_expiration_years = obj_in.sds_expiration_years
+
+        db.flush()
+
+        return company
+
 
     def delete(
         self, db: Session, *, uuid: str, deleted_at: datetime

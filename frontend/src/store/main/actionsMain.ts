@@ -1,7 +1,6 @@
 import {
   CompanyUpdateRequestBody,
   CompanyUpdateRequestParams,
-  CompanyWhitelistIpCreateRequestBody,
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
@@ -16,6 +15,7 @@ import {
   CreateAttachmentRequestUnit,
   CreateCompanyPeriodicExportSettingRequest,
   UpdateCompanyPeriodicExportSettingRequest,
+  CompanySettingsUpdateRequestBody,
 } from '@/interfaces/api/general/company';
 import { DynamicListResultRequestBody } from '@/interfaces/api/general/dynamicListResult';
 import {
@@ -59,6 +59,12 @@ import {
   actionResumeDynamicLists,
   actionSuspendDynamicLists,
 } from '@/store/main/actions/actionDynamicList';
+import {
+  actionCreateCompanyWhitelistIp,
+  actionDeleteCompanyWhitelistIp,
+  actionGetClientIp,
+  actionGetCompanyWhitelistIp,
+} from '@/store/main/actions/actionWhitelistIpAddress';
 import { actionSignUp } from '@/store/main/actions/actionSignUp';
 import {
   actionCreateUserSearchCriteria,
@@ -94,6 +100,7 @@ const m = defineMessages({
   estimateAcknowledgement: 'お見積頂きありがとうございます。',
   loginSuccess: 'ログインに成功しました。引き続きケミカンをご利用ください。',
   companyInfoUpdated: '企業情報の更新が完了しました',
+  companySdsExpirationYearsUpdated: '要改訂になる条件の更新が完了しました',
   userInfoUpdated: 'ユーザー情報を更新しました。',
   tfaUpdated: '2段階認証の設定を更新しました。',
   logoutSuccess: 'ログアウトしました',
@@ -115,8 +122,6 @@ const m = defineMessages({
     'パスワードリセット処理に失敗しました。有効期限（15分）が切れているか、リンクが無効です。下記リンクより再度リセットをお試しください。\nhttps://sdsocr.com/#/password-recovery',
   processingError:
     '処理中にエラーが発生しました。運営へご連絡をお願いいたします。',
-  ipAddressAdded: 'IPアドレスを追加しました',
-  ipAddressDeleted: 'IPアドレスを削除しました',
   uploadFailed:
     'アップロードに失敗しました。アップロードの上限数が契約プラン上限数を超えていないかご確認ください。',
   fileDeleted: '選択したファイルを削除しました。',
@@ -126,6 +131,7 @@ const m = defineMessages({
   checklistAdded: 'チェックリストに追加しました',
   processFailed:
     '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+  productCodeAlreadyExists: '製品コードに重複があります。',
   checklistRemoved: 'チェックリストから削除しました',
   notificationActivating: 'アカウント登録完了しています。',
   accountRegistrationComplete:
@@ -316,6 +322,7 @@ export const actionsMain = {
           subscribed_at: response.data.subscribed_at,
           renewed_at: response.data.renewed_at,
           active_features: response.data.active_features,
+          sds_expiration_years: response.data.sds_expiration_years,
         });
       }
     } catch (error) {
@@ -356,6 +363,36 @@ export const actionsMain = {
       throw axiosError;
     }
   },
+
+  async actionUpdateCompanySettings(
+    context: MainContext,
+    payload: {
+      params: CompanyUpdateRequestParams;
+      payload: CompanySettingsUpdateRequestBody;
+    }
+  ) {
+    try {
+      const response = await generalApi.updateCompanySettings(
+        context.state.token,
+        payload.params,
+        payload.payload
+      );
+      if (response.data) {
+        commitAddNotification(context, {
+          messageKey: m.companySdsExpirationYearsUpdated,
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      const axiosError = error as AxiosError<ApiErrorResponse>;
+      await dispatchCheckApiError(context, axiosError);
+      if (axiosError?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw axiosError;
+    }
+  },
+
   async actionDeleteCompany(
     context: MainContext,
     payload: { companyId: string }
@@ -394,6 +431,11 @@ export const actionsMain = {
   actionCreateUserSearchCriteria,
   actionUpdateUserSearchCriteria,
   actionDeleteUserSearchCriteria,
+
+  actionCreateCompanyWhitelistIp,
+  actionDeleteCompanyWhitelistIp,
+  actionGetClientIp,
+  actionGetCompanyWhitelistIp,
 
   async actionGetCurrentUser(context: MainContext) {
     try {
@@ -846,95 +888,6 @@ export const actionsMain = {
       });
     }
   },
-  async actionGetCompanyWhitelistIp(
-    context: MainContext,
-    payload: {
-      companyId: string;
-    }
-  ) {
-    try {
-      return await generalApi.getCompanyWhitelistIp(
-        context.state.token,
-        payload.companyId
-      );
-    } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
-
-  async actionGetClientIp(context: MainContext) {
-    try {
-      return await generalApi.getClientIp(context.state.token);
-    } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
-      await dispatchCheckApiError(context, axiosError);
-      throw axiosError;
-    }
-  },
-
-  async actionCreateCompanyWhitelistIp(
-    context: MainContext,
-    payload: {
-      payload: CompanyWhitelistIpCreateRequestBody;
-      companyId: string;
-    }
-  ) {
-    try {
-      const response = await generalApi.createCompanyWhitelistIp(
-        context.state.token,
-        payload.companyId,
-        payload.payload
-      );
-      if (response) {
-        commitAddNotification(context, {
-          messageKey: m.ipAddressAdded,
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
-
-  async actionDeleteCompanyWhitelistIp(
-    context: MainContext,
-    payload: {
-      companyId: string;
-      ipAddress: string;
-    }
-  ) {
-    try {
-      const response = await generalApi.deleteCompanyWhitelistIp(
-        context.state.token,
-        payload.companyId,
-        payload.ipAddress
-      );
-      if (response) {
-        commitAddNotification(context, {
-          messageKey: m.ipAddressDeleted,
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>;
-      await dispatchCheckApiError(context, axiosError);
-      if (axiosError?.response?.status === 403) {
-        await dispatchLogOut(context);
-      }
-      throw axiosError;
-    }
-  },
-
   async actionGetSendableCompanyUsers(
     context: MainContext,
     payload: {
@@ -1551,10 +1504,17 @@ export const actionsMain = {
     } catch (error) {
       const axiosError = error as AxiosError<ApiErrorResponse>;
       await dispatchCheckApiError(context, axiosError);
-      commitAddNotification(context, {
-        messageKey: m.processFailed,
-        color: 'error',
-      });
+      if (axiosError?.response?.status === 409) {
+        commitAddNotification(context, {
+          messageKey: m.productCodeAlreadyExists,
+          color: 'error',
+        });
+      } else {
+        commitAddNotification(context, {
+          messageKey: m.processFailed,
+          color: 'error',
+        });
+      }
       if (axiosError?.response?.status === 403) {
         await dispatchLogOut(context);
       }
@@ -1848,6 +1808,9 @@ export const dispatchDeleteCompanyDepartment = dispatch(
   actionsMain.actionDeleteCompanyDepartment
 );
 export const dispatchUpdateCompany = dispatch(actionsMain.actionUpdateCompany);
+export const dispatchUpdateCompanySettings = dispatch(
+  actionsMain.actionUpdateCompanySettings
+);
 export const dispatchDeleteCompany = dispatch(actionsMain.actionDeleteCompany);
 export const dispatchGetCurrentUser = dispatch(
   actionsMain.actionGetCurrentUser
