@@ -61,6 +61,7 @@ https://chemican.com/ja/contact <br/>
   'already_registered_user': "{} line: already registered user.",
   'user_to_update_not_found': "{} line: The user to be updated does not exist.",
   'invalid_role': "{} line: invalid role.",
+  'invalid_role_name': "{} line: contains a nonexistent permission name.",
   'invalid_department_name': "{} line: contains a nonexistent department name.",
   'unchanged_user_skipped': "{} line: skipped because the user information to be updated has not changed.",
   'description': "Description",
