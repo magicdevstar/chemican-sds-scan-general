@@ -33,14 +33,12 @@ from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from app.constant.constant import DEFAULT_LOCALE
-from app.utils.hubspot import save_utm_properties_if_first_time
 from typing import Any, Optional
 import secrets
 import string
 from app.utils.hubspot import save_utm_properties_if_first_time
 from app.utils.translator import Translator
 from copy import deepcopy
-import copy
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -241,13 +239,13 @@ async def create_company_with_user(
                         contact=contact,
                         email=body.email,
                         contact_id=contact_id,
-                        utm_values=copy.deepcopy({
+                        utm_values={
                             "utm_source": utm_values.get("utm_source"),
                             "utm_medium": utm_values.get("utm_medium"),
                             "utm_campaign": utm_values.get("utm_campaign"),
                             "utm_term": utm_values.get("utm_term"),
                             "utm_content": utm_values.get("utm_content"),
-                        })
+                        }
                     )
                     hubspot_url = f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 else:
@@ -268,13 +266,13 @@ async def create_company_with_user(
                         contact=contact,
                         email=body.email,
                         contact_id=contact_id,
-                        utm_values=copy.deepcopy({
+                        utm_values={
                             "utm_source": utm_values.get("utm_source"),
                             "utm_medium": utm_values.get("utm_medium"),
                             "utm_campaign": utm_values.get("utm_campaign"),
                             "utm_term": utm_values.get("utm_term"),
                             "utm_content": utm_values.get("utm_content"),
-                        })
+                        }
                     )
 
                     if contact is not None:

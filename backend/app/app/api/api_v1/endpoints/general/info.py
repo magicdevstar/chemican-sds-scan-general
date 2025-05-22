@@ -26,7 +26,6 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from app.utils.hubspot import save_utm_properties_if_first_time
-import copy
 from copy import deepcopy
 
 
@@ -131,13 +130,13 @@ async def inquiry_document(
                 contact=contact,
                 email=body.email,
                 contact_id=contact_id,
-                utm_values=copy.deepcopy({
+                utm_values={
                     "utm_source": utm_values.get("utm_source"),
                     "utm_medium": utm_values.get("utm_medium"),
                     "utm_campaign": utm_values.get("utm_campaign"),
                     "utm_term": utm_values.get("utm_term"),
                     "utm_content": utm_values.get("utm_content"),
-                })
+                }
             )
             hubspot_url = (
                 f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
@@ -160,13 +159,13 @@ async def inquiry_document(
                 contact=contact,
                 email=body.email,
                 contact_id=contact_id,
-                utm_values=copy.deepcopy({
+                utm_values={
                     "utm_source": utm_values.get("utm_source"),
                     "utm_medium": utm_values.get("utm_medium"),
                     "utm_campaign": utm_values.get("utm_campaign"),
                     "utm_term": utm_values.get("utm_term"),
                     "utm_content": utm_values.get("utm_content"),
-                })
+                }
             )
             if contact is not None:
                 contact_id = contact.id
@@ -366,13 +365,13 @@ async def inquiry_contact(
                 contact=contact,
                 email=body.email,
                 contact_id=contact_id,
-                utm_values=copy.deepcopy({
+                utm_values={
                     "utm_source": utm_source,
                     "utm_medium": utm_medium,
                     "utm_campaign": utm_campaign,
                     "utm_term": utm_term,
                     "utm_content": utm_content,
-                })
+                }
             )
             hubspot_url = (
                 f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
@@ -394,13 +393,13 @@ async def inquiry_contact(
                 contact=contact,
                 email=body.email,
                 contact_id=contact_id,
-                utm_values=copy.deepcopy({
+                utm_values={
                     "utm_source": utm_source,
                     "utm_medium": utm_medium,
                     "utm_campaign": utm_campaign,
                     "utm_term": utm_term,
                     "utm_content": utm_content,
-                })
+                }
             )
             if contact is not None:
                 contact_id = contact.id
@@ -577,14 +576,13 @@ async def inquiry_estimate(
                 contact=contact,
                 email=body.email,
                 contact_id=contact_id,
-                utm_values=copy.deepcopy({
-
+                utm_values={
                     "utm_source": utm_source,
                     "utm_medium": utm_medium,
                     "utm_campaign": utm_campaign,
                     "utm_term": utm_term,
                     "utm_content": utm_content,
-                })
+                }
             )
             hubspot_url = (
                 f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
@@ -606,13 +604,13 @@ async def inquiry_estimate(
                 contact=contact,
                 email=body.email,
                 contact_id=contact_id,
-                utm_values=copy.deepcopy({
+                utm_values={
                     "utm_source": utm_source,
                     "utm_medium": utm_medium,
                     "utm_campaign": utm_campaign,
                     "utm_term": utm_term,
                     "utm_content": utm_content,
-                })
+                }
             )
 
             if contact is not None:
