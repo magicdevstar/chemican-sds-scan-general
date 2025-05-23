@@ -324,7 +324,10 @@ async def create_company_with_user(
         db.commit()
 
         # 動的リストをバックグラウンドタスク登録する
-        task_add_dynamic_list(company_id=company_id)
+        try:
+            task_add_dynamic_list(company_id=company_id)
+        except Exception as e:
+            CloudLogger().log_exception(e)
 
         res = crud.company.get_by_uuid(db, uuid=company_id)
         return res

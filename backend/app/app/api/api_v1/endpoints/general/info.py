@@ -169,12 +169,15 @@ async def inquiry_document(
             )
             if contact is not None:
                 contact_id = contact.id
-                hs_lead_status = contact.properties.get("hs_lead_status")
-                # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
-                if hs_lead_status is None:
-                    contact = api_update_contact_status(
-                        contact_id=contact_id, status="PAPER"
-                    )
+                try:
+                    hs_lead_status = contact.properties.get("hs_lead_status")
+                    # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
+                    if hs_lead_status is None:
+                        contact = api_update_contact_status(
+                            contact_id=contact_id, status="PAPER"
+                        )
+                except Exception as e:
+                    cloud_logger.log_exception(e)
 
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
@@ -333,7 +336,7 @@ async def inquiry_contact(
         # Zendesk 処理
         background_tasks.add_task(
             process_zendesk_request_in_background,
-            copy.deepcopy(body.dict()),
+            deepcopy(body.dict()),
             SubmitInquiryFormBody,
             subject,
             description,
@@ -403,12 +406,15 @@ async def inquiry_contact(
             )
             if contact is not None:
                 contact_id = contact.id
-                hs_lead_status = contact.properties.get("hs_lead_status")
-                # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
-                if hs_lead_status is None:
-                    contact = api_update_contact_status(
-                        contact_id=contact_id, status="PAPER"
-                    )
+                try:
+                    hs_lead_status = contact.properties.get("hs_lead_status")
+                    # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
+                    if hs_lead_status is None:
+                        contact = api_update_contact_status(
+                            contact_id=contact_id, status="PAPER"
+                        )
+                except Exception as e:
+                    cloud_logger.log_exception(e)
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
@@ -543,7 +549,7 @@ async def inquiry_estimate(
         # Zendesk 処理
         background_tasks.add_task(
             process_zendesk_request_in_background,
-            copy.deepcopy(body.dict()),
+            deepcopy(body.dict()),
             SubmitInquiryFormBody,
             subject,
             description,
@@ -615,12 +621,15 @@ async def inquiry_estimate(
 
             if contact is not None:
                 contact_id = contact.id
-                hs_lead_status = contact.properties.get("hs_lead_status")
-                # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
-                if hs_lead_status is None:
-                    contact = api_update_contact_status(
-                        contact_id=contact_id, status="PAPER"
-                    )
+                try:
+                    hs_lead_status = contact.properties.get("hs_lead_status")
+                    # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
+                    if hs_lead_status is None:
+                        contact = api_update_contact_status(
+                            contact_id=contact_id, status="PAPER"
+                        )
+                except Exception as e:
+                    cloud_logger.log_exception(e)
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
@@ -776,12 +785,15 @@ def en_send_document(
 
             if contact is not None:
                 contact_id = contact.id
-                hs_lead_status = contact.properties.get("hs_lead_status")
-                # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
-                if hs_lead_status is None:
-                    contact = api_update_contact_status(
-                        contact_id=contact_id, status="PAPER"
-                    )
+                try:
+                    hs_lead_status = contact.properties.get("hs_lead_status")
+                    # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
+                    if hs_lead_status is None:
+                        contact = api_update_contact_status(
+                            contact_id=contact_id, status="PAPER"
+                        )
+                except Exception as e:
+                    cloud_logger.log_exception(e)
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
