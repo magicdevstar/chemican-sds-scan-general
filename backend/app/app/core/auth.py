@@ -4,6 +4,7 @@ from clerk_backend_api import Clerk, models
 from clerk_backend_api.jwks_helpers import authenticate_request, verify_token, AuthenticateRequestOptions
 
 from app.core.config import settings
+from app.plugin.cloud_logger import CloudLogger
 
 clerk = Clerk(bearer_auth=settings.CLERK_SECRET_KEY)
 
@@ -11,6 +12,7 @@ auth_request_options = AuthenticateRequestOptions(
     authorized_parties=[settings.ORIGIN_URL],
     jwt_key=settings.CLERK_JWKS_PUBLIC_KEY,
 )
+cloud_logger = CloudLogger()
 
 
 def is_signed_in(request: httpx.Request):
@@ -47,6 +49,24 @@ def get_auth(request: httpx.Request):
     return request_state
 
 
+def get_clerk_user_by_uuid(user_uuid: str):
+    """
+    Retrieves a Clerk user by their UUID.
+
+    Args:
+        user_uuid (str): The UUID of the user to be retrieved.
+
+    Returns:
+        models.User: The Clerk user object.
+    """
+    clerk_users = clerk.users.list(request={"external_id": [user_uuid]})
+    if not clerk_users:
+        cloud_logger.log(
+            "error", f"Clerk user associated with uuid {user_uuid} not found. This should not happen and suggests that there is a discrepancy between the Clerk and the database.")
+        raise ValueError("Clerk user not found")
+    return clerk_users[0]
+
+
 def update_clerk_user_password(user_uuid: str, hashed_password: str):
     """
     Updates the Clerk user with the given user UUID and hashed password.
@@ -55,8 +75,7 @@ def update_clerk_user_password(user_uuid: str, hashed_password: str):
         user_uuid (str): The UUID of the user to be updated.
         hashed_password (str): The hashed password to be set for the user.
     """
-    clerk_users = clerk.users.list(request={"external_id": [user_uuid]})
-    clerk_user = clerk_users[0]
+    clerk_user = get_clerk_user_by_uuid(user_uuid)
     res = clerk.users.update(
         user_id=clerk_user.id, password_digest=hashed_password, password_hasher="bcrypt", sign_out_of_other_sessions=True)
     assert res is not None
@@ -115,8 +134,7 @@ def delete_clerk_user(user_uuid: str, attempts: int = 0):
         raise Exception("Max retry attempts reached")
 
     try:
-        clerk_users = clerk.users.list(request={"external_id": [user_uuid]})
-        clerk_user = clerk_users[0]
+        clerk_user = get_clerk_user_by_uuid(user_uuid)
         res = clerk.users.delete(user_id=clerk_user.id)
     except models.SDKError as e:
         if e.status_code == 429:
