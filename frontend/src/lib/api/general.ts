@@ -99,6 +99,10 @@ api.interceptors.request.use(async (config) => {
   if (!token || !isLoggedIn) {
     // Refresh the page to reinitialize auth
     // and redirect the user to the login page.
+    sessionStorage.setItem(
+      'loginState',
+      JSON.stringify({ tokenInvalidated: true })
+    );
     window.location.reload();
   }
   config.headers.set('Authorization', `Bearer ${token}`);

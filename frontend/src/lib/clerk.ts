@@ -3,7 +3,7 @@ import { enUS, jaJP } from '@clerk/localizations';
 import sharedMessages from '@/lib/shared-messages';
 import { defineMessages } from './i18n';
 import store from '@/store';
-import { readUserLocale } from '@/store/main/getters';
+import { readIsLoggedIn, readUserLocale } from '@/store/main/getters';
 import { i18n } from '@/plugins/vue-i18n';
 
 const m = defineMessages({
@@ -31,6 +31,21 @@ const isClerkReady = new Promise((resolve) => {
   clerk.load().then(() => {
     resolve(true);
   });
+});
+
+let sessionEnded = false;
+clerk.addListener((resources) => {
+  if (!resources.session && !resources.user && !sessionEnded) {
+    // If the session has ended, and we were logged in, set the login state
+    // so that we can show the appropriate message on the login screen.
+    if (readIsLoggedIn(store)) {
+      sessionEnded = true;
+      sessionStorage.setItem(
+        'loginState',
+        JSON.stringify({ tokenInvalidated: true })
+      );
+    }
+  }
 });
 
 const getMessageKeyByClerkError = (error: Error | undefined): string => {

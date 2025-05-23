@@ -283,10 +283,7 @@ const verifyCode = async () => {
 };
 
 const handleLogoutConfirmation = (): void => {
-  dispatchLogOut(store, {
-    messageKey: m.smsEnabledMessage,
-    messageType: 'success',
-  });
+  dispatchLogOut(store, { tfaCompleted: true });
 };
 
 const resendCode = async () => {

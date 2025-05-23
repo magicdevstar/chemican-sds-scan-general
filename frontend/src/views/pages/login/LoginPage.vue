@@ -4,10 +4,10 @@
       <v-layout align-center justify-center>
         <v-flex xs12 sm8 md4>
           <v-alert
-            v-if="!messageKey && !messageType && comingFromLogout"
-            type="success"
+            v-if="!messageKey && !messageText && displayedMessage"
+            :type="displayedMessageType"
           >
-            {{ $t(m.logoutSuccessful) }}
+            {{ $t(displayedMessage) }}
           </v-alert>
           <v-alert v-if="messageKey" :type="messageType">
             {{ $t(messageKey) }}
@@ -68,7 +68,6 @@ import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import BaseButtonText from '@/views/base/BaseButtonText.vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import LoginForm from '@/views/pages/login/LoginForm.vue';
-import router from '@/router';
 
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
@@ -78,6 +77,10 @@ const m = defineMessages({
   noAccount: 'アカウントをお持ちでない方は',
   signUpFree: '新規登録(無料)',
   logoutSuccessful: 'ログアウトしました',
+  tfaAddedMessage: '二要素認証が追加されました。再度ログインしてください。',
+  sessionExpired:
+    'セッションが期限切れになりました。再度ログインしてください。',
+  loginToContinue: 'ログインして続行してください。',
 });
 
 const isValidForm = ref<boolean>(false);
@@ -93,10 +96,31 @@ const signupUrl = computed(() => {
   return `${chemicanUrl}/signup`;
 });
 
-const comingFromLogout = computed(() => {
-  const query = router.history.current.query;
-  return query && query.logout === 'true';
+const hasRedirectQuery = computed(() => {
+  const hash = window.location.hash;
+  return hash.includes('?redirect') || hash.includes('&redirect');
 });
+
+const state = JSON.parse(sessionStorage.getItem('loginState')) || {};
+if (state) {
+  sessionStorage.removeItem('loginState');
+}
+
+let displayedMessage, displayedMessageType;
+
+if (state.logout) {
+  displayedMessage = m.logoutSuccessful;
+  displayedMessageType = 'success';
+} else if (state.tfaCompleted) {
+  displayedMessage = m.tfaAddedMessage;
+  displayedMessageType = 'success';
+} else if (state.tokenInvalidated) {
+  displayedMessage = m.sessionExpired;
+  displayedMessageType = 'error';
+} else if (hasRedirectQuery.value) {
+  displayedMessage = m.loginToContinue;
+  displayedMessageType = 'info';
+}
 
 const submit = async (): Promise<void> => {
   isLoading.value = true;

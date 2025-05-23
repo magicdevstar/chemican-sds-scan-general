@@ -280,10 +280,7 @@ const handleRecoveryCodeAction = () => {
 };
 
 const handleLogoutConfirmation = (): void => {
-  dispatchLogOut(store, {
-    messageKey: m.totpEnabledMessage,
-    messageType: 'success',
-  });
+  dispatchLogOut(store, { tfaCompleted: true });
 };
 
 // Initialize TOTP creation when the component is mounted

@@ -325,7 +325,7 @@ export const actionsMain = {
       }
     }
   },
-  async actionLogOut() {
+  async actionLogOut(context: MainContext, flags?: { tfaCompleted: boolean }) {
     if (clerk.session && clerk.session.status === 'active') {
       await clerk.signOut();
 
@@ -333,7 +333,14 @@ export const actionsMain = {
       localStorage.removeItem('vuex');
 
       // Refresh the page to reinitialize cleanly.
-      window.location.href = '/#/login?logout=true';
+      // Set login state to show the success message on the login page.
+      sessionStorage.setItem(
+        'loginState',
+        JSON.stringify(
+          flags?.tfaCompleted ? { tfaCompleted: true } : { logout: true }
+        )
+      );
+      window.location.href = '/#/login';
       window.location.reload();
     }
   },
@@ -547,22 +554,6 @@ export const actionsMain = {
     }
   },
 
-  actionRouteLogOut(
-    _: MainContext,
-    payload:
-      | { messageKey?: string; messageText?: string; messageType: string }
-      | undefined
-  ) {
-    router.push({
-      name: 'login',
-      params: payload,
-      // Add query to force reload of the page when a message is present.
-      query:
-        payload?.messageKey || payload?.messageText
-          ? { r: Date.now().toString() }
-          : undefined,
-    });
-  },
   async actionCheckApiError(
     context: MainContext,
     payload: AxiosError<ApiErrorResponse>
@@ -1692,7 +1683,6 @@ export const dispatchResetCompanyUserPassword = dispatch(
   actionsMain.actionResetCompanyUserPassword
 );
 export const dispatchRouteLoggedIn = dispatch(actionsMain.actionRouteLoggedIn);
-export const dispatchRouteLogOut = dispatch(actionsMain.actionRouteLogOut);
 export const dispatchUpdateCurrentUser = dispatch(
   actionsMain.actionUpdateCurrentUser
 );
