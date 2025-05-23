@@ -141,6 +141,7 @@ import { store } from '@/store/index';
 import { readUserLocale } from '@/store/main/getters';
 import { i18n } from '@/plugins/vue-i18n';
 import { formatToDateTime } from '@/utils/datetime';
+import { groupingRules } from '@/lib/sds-edit-history/rule';
 
 const props = defineProps({
   entry: {
@@ -219,27 +220,6 @@ const messageMapping = {
   section9_flash_point: $t(m.sdsSection9FlashPoint),
   section14: $t(m.sdsSection14),
   section15: $t(m.sdsSection15),
-};
-
-const groupingRules: Record<string, { editEntities: string[] }> = {
-  section1_manufacturer: {
-    editEntities: ['section1_manufacturer'],
-  },
-  section1_importer: {
-    editEntities: ['section1_importer'],
-  },
-  section3_material: {
-    editEntities: ['section3_material', 'section3_cas'],
-  },
-  section8_acgih_material: {
-    editEntities: ['section8_acgih_material', 'section8_acgih_cas'],
-  },
-  section8_dnel_dmel_material: {
-    editEntities: ['section8_dnel_dmel_material', 'section8_dnel_dmel_cas'],
-  },
-  section8_jsoh_material: {
-    editEntities: ['section8_jsoh_material', 'section8_jsoh_cas'],
-  },
 };
 
 const generateEditHistoryDetailTitle = (detail: SdsEditHistoryDetail) => {

@@ -42,6 +42,8 @@ import {
 import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
 import SdsEditHistoryEntry from './SdsEditHistoryEntry.vue';
+import { now } from '@/utils/datetime';
+import { groupingRules } from '@/lib/sds-edit-history/rule';
 
 const props = defineProps({
   isActiveFeature: {
@@ -69,27 +71,6 @@ const m = defineMessages({
   exampleDeleteValue: '2-メトキシ-2-メチルプロパン(MTBE)',
 });
 
-const groupingRules: Record<string, { editEntities: string[] }> = {
-  section1_manufacturer: {
-    editEntities: ['section1_manufacturer'],
-  },
-  section1_importer: {
-    editEntities: ['section1_importer'],
-  },
-  section3_material: {
-    editEntities: ['section3_material', 'section3_cas'],
-  },
-  section8_acgih_material: {
-    editEntities: ['section8_acgih_material', 'section8_acgih_cas'],
-  },
-  section8_dnel_dmel_material: {
-    editEntities: ['section8_dnel_dmel_material', 'section8_dnel_dmel_cas'],
-  },
-  section8_jsoh_material: {
-    editEntities: ['section8_jsoh_material', 'section8_jsoh_cas'],
-  },
-};
-
 const actionOrder: Record<string, number> = {
   insert: 0,
   update: 1,
@@ -98,6 +79,7 @@ const actionOrder: Record<string, number> = {
 
 const editHistories = computed(() => {
   const { sdsEditHistories, isActiveFeature } = props;
+  const currentDateTime = now().toISO({ includeOffset: false });
   if (!isActiveFeature) {
     return {
       sdsEditHistories: [
@@ -110,9 +92,9 @@ const editHistories = computed(() => {
             last_name: String($t(m.exampleLastName)),
             middle_name: '',
           },
-          edited_at: '2025-01-01T12:00:00.000000',
-          created_at: '2025-01-01T12:00:00.000000',
-          updated_at: '2025-01-01T12:00:00.000000',
+          edited_at: currentDateTime,
+          created_at: currentDateTime,
+          updated_at: currentDateTime,
           details: [
             {
               uuid: '',
