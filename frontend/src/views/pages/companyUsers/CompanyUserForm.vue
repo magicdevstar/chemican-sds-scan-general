@@ -86,6 +86,12 @@
       @input="localUserForm.phone = formatPhoneNumber($event, 'JP')"
     />
 
+    <v-text>{{ $t(sharedMessages.newsletterPreference) }}</v-text>
+    <v-radio-group v-model="localUserForm.isSubscribe" row class="ma-0">
+      <v-radio :label="$t(sharedMessages.subscribe)" :value="true" />
+      <v-radio :label="$t(sharedMessages.unsubscribe)" :value="false" />
+    </v-radio-group>
+
     <div class="d-flex align-start">
       <v-tooltip
         top
