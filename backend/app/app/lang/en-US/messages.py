@@ -75,6 +75,7 @@ https://chemican.com/ja/contact <br/>
   'position': "Post/Position.",
   'phone_number': "Phone Number.",
   'role': "Authorization.",
+  'is_subscribe': "Analysis Email Delivery Subscription.",
   'not_set_value': "{} is not set.",
   'over_length': "{} is greater than {} characters.",
   'over_cc_users': "Recipient to be Added in CC is greater than {}.",

@@ -3,6 +3,27 @@ import { defineMessages } from '@/lib/i18n';
 // Keep these sorted alphabetically.
 
 export default defineMessages({
+  clickDeleteFlag:
+    '「削除する」をクリックすると、選択されたデータに削除フラグを付与します。',
+  encsNumber: '化審法番号',
+  ishlNumber: '安衛法番号',
+  concentration: '含有割合・含有量・濃度',
+  isStated: 'SDS記載',
+  confirmRescueFlag: '削除フラグを取り消しますか',
+  clickRescueFlag:
+    '「削除フラグを取り消す」をクリックすると、選択されたデータに削除フラグを取り消します。',
+  rescueFlag: '削除フラグを取り消す',
+  enterData: 'データを入力してください',
+  encsNumberForm:
+    '官報公示番号・官報公示番号（化審法）・化審法番号 / ENCS Number・CSCL Number',
+  ishlNumberForm:
+    '官報公示番号（安衛法番号）・安衛法番号 / ISHL Number・ISHA Number',
+  concentrationSecretForm: '含有量が非公開または不明の場合はチェック',
+  sdsNotStatedForm: 'SDS記載なし',
+  concentrationForm: '重量%・含有割合・含有量・濃度 / Concentration・Content %',
+  valueForm: '値',
+  minValueForm: '最小値',
+  maxValueForm: '最大値',
   add: '追加',
   addAction: '追加する',
   addBoilingPoint: '沸点を追加',
@@ -17,6 +38,7 @@ export default defineMessages({
   addSummaryInfo: '危険有害性の要約情報の追加',
   addTagName: 'タグ名の追加',
   analysis_status: '分析ステータス',
+  analaysisResultEmail: '分析結果メール',
   analyzing: '分析中',
   and: '及び',
   apply: '適用する',
@@ -151,6 +173,7 @@ export default defineMessages({
   nameForManagement: '名前(管理用)',
   newAddition: '新規追加',
   newSds: '新規SDS',
+  newsletterPreference: '分析結果メールの配信希望',
   nextScheduleDate: '次回実行予定日時',
   noDataText: 'データが登録されていません',
   noLabelDataText: '{label}が見つかりませんでした。',
@@ -231,6 +254,7 @@ export default defineMessages({
   statusUpdateSuspended: '更新中止',
   subjectDeleteConfirmation: '{subject}を削除しますか',
   subjectDeleted: '{subject}を削除しました',
+  subscribe: '配信する',
   summary: '概要',
   supplierConfirmedAt: 'サプライヤーへの確認日',
   tag: 'タグ',
@@ -245,6 +269,7 @@ export default defineMessages({
   unit: '単位',
   unlimited: '上限なし',
   unNumber: 'UN番号',
+  unsubscribe: '配信しない',
   until: '終了',
   update: '更新する',
   updateTag: 'タグを更新する',

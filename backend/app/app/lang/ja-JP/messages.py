@@ -90,6 +90,7 @@ https://chemican.com/ja/contact <br/>
   'position': "役職",
   'phone_number': "電話番号",
   'role': "権限",
+  'is_subscribe': "分析結果メール",
   'not_set_value': "{}が設定されていません。",
   'over_length': "{}の文字数が{}文字を超えています。",
   'over_cc_users': "CCに追加する受信者の数が{}件を超えています。",

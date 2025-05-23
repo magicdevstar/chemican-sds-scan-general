@@ -1430,6 +1430,7 @@ async def update_sds(
                         sds_product_id=product.id,
                         composition_id=product.sds_section3.composition_id,
                         material_list=[],
+                        impurity_list=[],
                     ),
                     sds_section8_jsoh_list=[],
                     sds_section8_dnel_dmel_list=[],
@@ -1568,6 +1569,34 @@ async def update_sds(
                             ],
                         )
                         for material in product.sds_section3.material_list
+                    ],
+                    impurity_list=[
+                        schemas.SdsSection3ImpurityMaterialUpdate(
+                            id=impurity.id,
+                            sds_id=sds_id,
+                            sds_section3_id=impurity.sds_section3_id,
+                            material_name=impurity.material_name,
+                            concentration=impurity.concentration,
+                            encs_number=impurity.encs_number,
+                            ishl_number=impurity.ishl_number,
+                            is_stated=impurity.is_stated,
+                            concentration_inequality_sign=impurity.concentration_inequality_sign,
+                            concentration_unit=impurity.concentration_unit,
+                            concentration_min=impurity.concentration_min,
+                            concentration_max=impurity.concentration_max,
+                            deleted_at=impurity.deleted_at,
+                            cas_list=[
+                                schemas.SdsSection3ImpurityCasUpdate(
+                                    id=cas.id,
+                                    sds_id=sds_id,
+                                    sds_section3_impurity_material_id=cas.sds_section3_impurity_material_id,
+                                    cas_number=cas.cas_number,
+                                    deleted_at=cas.deleted_at,
+                                )
+                                for cas in getattr(impurity, 'cas_list', []) or []
+                            ],
+                        )
+                        for impurity in getattr(product.sds_section3, 'impurity_list', []) or []
                     ],
                 )
                 for i, product in enumerate(body.products)
