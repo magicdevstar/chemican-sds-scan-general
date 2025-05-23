@@ -113,18 +113,18 @@ import sharedMessages from '@/lib/shared-messages';
 const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
-  setupTwoFactorAuth: '二要素認証を設定する（有償カスタマイズ必要）',
+  setupTwoFactorAuth: '二要素認証を設定する',
   securityEnhancement:
     'パスワードと認証コードの両方で確認を行うことで、セキュリティを強化します。',
   useSMS: 'SMSを使う',
   totpTwoFactorDescription:
-    'Authenticator Appで生成されるコードで二要素認証を行います。',
+    'Google AuthenticatorやMicrosoft Authenticatorなどの認証アプリを使って二要素認証を行います。',
   smsTwoFactorDescription: 'SMSで送信されるコードで二要素認証を行います。',
-  registeredPhoneNumber: '登録済みの2要素認証用電話番号',
+  registeredPhoneNumber: '登録済みの二要素認証用電話番号',
   changePhoneInstruction: '変更する場合は機能をオフにして再登録してください',
   smsAuth: 'SMS認証',
-  totpAuth: 'Authenticator App認証',
-  tfaUpdated: '2段階認証の設定を更新しました',
+  recommended: '推奨',
+  tfaUpdated: '二要素認証の設定を更新しました',
   authenticatorEnabledInfo: 'Authenticator App認証が有効になっています。',
 });
 

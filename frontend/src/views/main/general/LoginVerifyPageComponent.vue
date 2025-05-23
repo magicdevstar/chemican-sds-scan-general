@@ -168,7 +168,7 @@ const m = defineMessages({
   useSmsCode: 'SMSコードを使う',
   lostAccessToDevice: 'デバイスへのアクセスを失いましたか？',
   useBackupCode: 'バックアップコードを使う',
-  goBackToNormalTfa: '通常の2要素認証に戻る',
+  goBackToNormalTfa: '通常の二要素認証に戻る',
 });
 
 const props = defineProps<{
@@ -307,10 +307,12 @@ watch(
     showAlternatives.value =
       availableMethods.filter((m) => m !== 'backup_code').length > 1;
 
-    // Backup codes are automatically generated also when setting up phone code TFA, 
+    // Backup codes are automatically generated also when setting up phone code TFA,
     // However, we haven't added the required UI yet, so we will only show it when totp is enabled.
     // TODO: Add UI for backup codes during phone code setup
-    canUseBackupCodes.value = availableMethods.includes('totp') && availableMethods.includes('backup_code');
+    canUseBackupCodes.value =
+      availableMethods.includes('totp') &&
+      availableMethods.includes('backup_code');
 
     // Prepare the second factor if necessary
     if (mode === 'phone_code') {

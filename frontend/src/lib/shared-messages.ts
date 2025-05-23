@@ -126,7 +126,7 @@ export default defineMessages({
   email: 'メールアドレス',
   emailLabel: 'メールアドレス / Email Address',
   enableSmsAuth: 'SMS認証を有効にする',
-  enableTotpAuth: 'TOTP認証を有効にする',
+  enableTotpAuth: '認証アプリを有効にする',
   enterExposureLimit: '追加する暴露限界値を入力してください',
   equal: 'と等しい(=)',
   everyDay: '毎日',
@@ -287,7 +287,7 @@ export default defineMessages({
   uploadCsvFile: 'ファイルを追加',
   uploadUser: 'アップロードユーザー',
   usageGuide: '使い方ガイド',
-  useTotp: 'Authenticator Appを使う',
+  useTotp: '認証アプリを使う',
   valuesBetweenExclusive:
     '{minValue}{unit}より大きい(>), {maxValue}{unit}以下(≦)',
   valuesBetweenExclusiveExclusive:

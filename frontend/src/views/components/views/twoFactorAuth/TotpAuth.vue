@@ -157,8 +157,7 @@ const m = defineMessages({
   recoveryCodeMessage:
     '回復キーを安全な場所に保存してください。この画面の後、再取得はできません。',
   recoveryCodeButton: 'コードを保存しました',
-  totpEnabledMessage: 'アプリ認証が有効になりました',
-  secretKey: 'シークレットキー',
+  secretKey: 'キー',
   print: '印刷',
 });
 

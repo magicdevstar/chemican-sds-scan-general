@@ -56,7 +56,7 @@ const m = defineMessages({
   otpValidity: '認証コードは10分間有効です',
   recoveryCodeLabel: 'リカバリーコード',
   enterBackupCodeMessage:
-    '2段階認証を完了するために、以前保存したリカバリーコードのいずれかを使用してください',
+    '二要素認証を完了するために、以前保存したリカバリーコードのいずれかを使用してください',
   onlyOnce: '各バックアップコードは1回のみ使用できます',
 });
 

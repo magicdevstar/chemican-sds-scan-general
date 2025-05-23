@@ -12,7 +12,7 @@
                   indeterminate
                   color="primary"
                 ></v-progress-circular>
-                <div class="mx-3">{{ $t(m.fetchingUserData) }}</div>
+                <div class="mx-3">{{ $t(m.loading) }}</div>
               </div>
             </v-flex>
           </v-layout>
@@ -33,7 +33,7 @@ import { readUserLocale, readInitialized } from '@/store/main/getters';
 import BaseNotificationsManager from '@/views/base/BaseNotificationsManager.vue';
 
 const m = defineMessages({
-  fetchingUserData: 'ユーザーデータを取得しています...',
+  loading: '読み込み中...',
 });
 
 const initialized = computed(() => readInitialized(store));

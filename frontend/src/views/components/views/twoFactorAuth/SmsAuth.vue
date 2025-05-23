@@ -153,7 +153,6 @@ const m = defineMessages({
     'お客様のアカウントに関連付けられている電話番号に送信した認証コードを入力してください。(認証コードは15分間有効です)',
   changePhoneNumber: '電話番号を変更',
   codeResentSuccess: 'コードが再送信されました',
-  smsEnabledMessage: '2要素認証が有効化されました。再度ログインしてください。',
   resendCooldownMessage: '再送信は30秒後に可能です',
   seconds: '秒',
 });
@@ -363,7 +362,7 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 .phone-auth-board {
-  margin: 40px auto;
+  margin: 20vh auto 40px auto;
   display: flex;
   flex-direction: column;
   flex-direction: column;
