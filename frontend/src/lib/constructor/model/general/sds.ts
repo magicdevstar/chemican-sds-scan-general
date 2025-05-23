@@ -6,6 +6,7 @@ import {
   SdsSection2,
   SdsSection3,
   SdsSection3Material,
+  SdsSection3ImpurityMaterial,
   SdsSection8,
   SdsSection8ACGIH,
   SdsSection8DNELDMEL,
@@ -102,9 +103,29 @@ export const NewSdsSection3: SdsSection3 = {
   updated_at: '',
   deleted_at: null,
   material_list: [],
+  impurity_list: [],
 };
 
 export const NewSdsSection3Material: SdsSection3Material = {
+  id: 0,
+  sds_id: '',
+  sds_section3_id: 0,
+  material_name: '',
+  concentration: '',
+  encs_number: '',
+  ishl_number: '',
+  is_stated: false,
+  concentration_inequality_sign: 0,
+  concentration_min: 0,
+  concentration_max: 0,
+  concentration_unit: '',
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+  cas_list: [],
+};
+
+export const NewSdsSection3Impurity: SdsSection3ImpurityMaterial = {
   id: 0,
   sds_id: '',
   sds_section3_id: 0,

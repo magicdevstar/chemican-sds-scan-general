@@ -3,6 +3,27 @@ import { defineMessages } from '@/lib/i18n';
 // Keep these sorted alphabetically.
 
 export default defineMessages({
+  clickDeleteFlag:
+    '「削除する」をクリックすると、選択されたデータに削除フラグを付与します。',
+  encsNumber: '化審法番号',
+  ishlNumber: '安衛法番号',
+  concentration: '含有割合・含有量・濃度',
+  isStated: 'SDS記載',
+  confirmRescueFlag: '削除フラグを取り消しますか',
+  clickRescueFlag:
+    '「削除フラグを取り消す」をクリックすると、選択されたデータに削除フラグを取り消します。',
+  rescueFlag: '削除フラグを取り消す',
+  enterData: 'データを入力してください',
+  encsNumberForm:
+    '官報公示番号・官報公示番号（化審法）・化審法番号 / ENCS Number・CSCL Number',
+  ishlNumberForm:
+    '官報公示番号（安衛法番号）・安衛法番号 / ISHL Number・ISHA Number',
+  concentrationSecretForm: '含有量が非公開または不明の場合はチェック',
+  sdsNotStatedForm: 'SDS記載なし',
+  concentrationForm: '重量%・含有割合・含有量・濃度 / Concentration・Content %',
+  valueForm: '値',
+  minValueForm: '最小値',
+  maxValueForm: '最大値',
   add: '追加',
   addAction: '追加する',
   addBoilingPoint: '沸点を追加',
