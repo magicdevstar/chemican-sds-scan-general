@@ -141,6 +141,7 @@
           <v-tabs fixed-tabs class="sds-tabs">
             <v-tab>{{ $t(m.sdsInfo) }}</v-tab>
             <v-tab>{{ $t(m.checkItems) }}</v-tab>
+            <v-tab>{{ $t(m.editHistory) }}</v-tab>
             <v-tab-item class="pa-3 scrollable-tab">
               <div>
                 <SdsTableSectionAccordionDefault>
@@ -770,6 +771,16 @@
                 </template>
               </SdsTableSectionAccordion>-->
             </v-tab-item>
+            <v-tab-item class="pa-3 scrollable-tab">
+              <div>
+                <SdsTableEditHistory
+                  :sds-edit-histories="editHistories.editHistories"
+                  :is-active-feature="
+                    isFeatureActive(COMPANY_FEATURES.MANAGE_SDS_EDIT_HISTORY)
+                  "
+                />
+              </div>
+            </v-tab-item>
           </v-tabs>
         </div>
         <div
@@ -795,6 +806,7 @@
 <script setup lang="ts">
 import { defineMessages } from '@/lib/i18n';
 import { nonNullable } from '@/utils/nonNullable';
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import { usePermissionComposable } from '@/composables/usePermission';
 import {
   PropType,
@@ -807,6 +819,7 @@ import {
   watchEffect,
 } from 'vue';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
+import { SdsEditHistoryResponse } from '@/interfaces/model/general/sds';
 import { FormItem } from '@/interfaces/lib/model';
 import { Department } from '@/interfaces/model/general/department';
 import {
@@ -827,6 +840,8 @@ import {
   SdsSection9,
   SdsSection9BoilingPoint,
   SdsSection9FlashPoint,
+  SdsEditHistory,
+  SdsEditHistoryDetail,
 } from '@/interfaces/model/general/sds';
 import { User } from '@/interfaces/vuex/user';
 import { getPdfDisplayOptions } from '@/lib/formItem';
@@ -855,6 +870,7 @@ import SdsTableSection9 from '@/views/dashboard/sdsDrawer/SdsTableSection9.vue';
 import SdsTableSection9BoilingPoint from '@/views/dashboard/sdsDrawer/SdsTableSection9BoilingPoint.vue';
 import SdsTableSection9FlashPoint from '@/views/dashboard/sdsDrawer/SdsTableSection9FlashPoint.vue';
 import SdsTableSectionAccordion from '@/views/dashboard/sdsDrawer/SdsTableSectionAccordion.vue';
+import SdsTableEditHistory from '@/views/dashboard/sdsDrawer/SdsTableEditHistory.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { Attachment } from '@/interfaces/model/general/attachment';
 import { i18n } from '@/plugins/vue-i18n';
@@ -870,11 +886,14 @@ const locale = computed(() => readUserLocale(store));
 const pdfDisplayOptions = getPdfDisplayOptions();
 const company = reactive({ ...readCompany(store) });
 
+const { isFeatureActive, COMPANY_FEATURES } = useCompanyFeatureComposable();
+
 const m = defineMessages({
   loadingData: 'データを読み込んでいます',
   save: '保存',
   sdsInfo: 'SDS情報',
   checkItems: 'チェック項目',
+  editHistory: '履歴',
   basicInfo: '0. 基礎情報',
   chemicalAndCompanyInfoManufacturer: '1. 化学品及び会社情報(製造者)',
   chemicalAndCompanyInfoImporter: '1. 化学品及び会社情報(輸入者・販売者)',
@@ -1086,6 +1105,10 @@ const props = defineProps({
     required: false,
     default: () => [],
   },
+  sdsEditHistories: {
+    type: Array as PropType<Array<SdsEditHistoryResponse>>,
+    default: () => [],
+  },
 });
 
 const emits = defineEmits<{
@@ -1176,6 +1199,61 @@ const generateUrl = (uuid): string => {
   const url = `${protocol}//${host}/#/dashboard/sds/index?uuid=${uuid}`;
   return url;
 };
+
+const editHistories = computed(() => {
+  const { companyUsers, products } = props;
+  const userMap = new Map(companyUsers.map((user) => [user.uuid, user]));
+  const productMap = new Map(products.map((product) => [product.id, product]));
+
+  const histories = props.sdsEditHistories;
+  histories.sort(
+    (a, b) => fromISO(b.edited_at).valueOf() - fromISO(a.edited_at).valueOf()
+  );
+  return {
+    editHistories: histories
+      .filter((history) => {
+        return (
+          userMap.has(history.user_id) &&
+          history.details.every((detail) => {
+            return (
+              !detail.sds_product_id || productMap.has(detail.sds_product_id)
+            );
+          })
+        );
+      })
+      .map((history): SdsEditHistory => {
+        const details = history.details.map((detail): SdsEditHistoryDetail => {
+          const sdsProduct = detail.sds_product_id
+            ? productMap.get(detail.sds_product_id)
+            : null;
+          return {
+            ...detail,
+            sds_product: !sdsProduct
+              ? null
+              : {
+                  id: sdsProduct.id,
+                  name: sdsProduct.name,
+                },
+          };
+        });
+        const user = userMap.get(history.user_id);
+        return {
+          uuid: history.uuid,
+          sds_id: history.sds_id,
+          edited_at: history.edited_at,
+          created_at: history.created_at,
+          updated_at: history.updated_at,
+          user: {
+            uuid: user?.uuid ?? '',
+            first_name: user?.first_name ?? '',
+            last_name: user?.last_name ?? '',
+            middle_name: user?.middle_name ?? '',
+          },
+          details,
+        };
+      }),
+  };
+});
 
 const checkProps = computed(() => {
   const {
