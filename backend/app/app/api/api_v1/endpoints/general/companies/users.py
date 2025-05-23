@@ -49,7 +49,7 @@ cloud_logger = CloudLogger()
 
 @router.get(
     "",
-    response_model=List[schemas.user.UserResponse],
+    response_model=List[schemas.user.UserResponseWithTfaInfo],
 )
 def get_company_users(
     *,
@@ -66,6 +66,22 @@ def get_company_users(
         if not has_user_read_2fa_info_permission:
             for user in res:
                 del user.tfa_phone_number
+        else:
+            user_uuids = [user.uuid for user in res]
+            clerk_users = auth.get_clerk_users_by_uuid(user_uuids)
+            # Attach tfa info to user response
+            for user in res:
+                clerk_user = next(
+                    (clerk_user for clerk_user in clerk_users if clerk_user.external_id == user.uuid), None)
+                if clerk_user:
+                    # To determine if the user has sms codes enabled, we need to see if he has at least one `phone_number` that has `reserved_for_second_factor` set to `true`.
+                    sms_code_enabled = any(
+                        phone_number.reserved_for_second_factor for phone_number in clerk_user.phone_numbers
+                    )
+                    user.totp_enabled = clerk_user.totp_enabled
+                    user.sms_code_enabled = sms_code_enabled
+                    user.two_factor_enabled = clerk_user.two_factor_enabled
+                    user.backup_code_enabled = clerk_user.backup_code_enabled
 
         return res
 

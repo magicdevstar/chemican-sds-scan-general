@@ -77,6 +77,13 @@ class UserResponse(UserBase):
     deleted_at: Optional[datetime] = None
 
 
+class UserResponseWithTfaInfo(UserResponse):
+    totp_enabled: Optional[bool] = None
+    sms_code_enabled: Optional[bool] = None
+    two_factor_enabled: Optional[bool] = None
+    backup_code_enabled: Optional[bool] = None
+
+
 class UserSimpleResponse(BaseSchema):
     uuid: str
     first_name: str
@@ -87,8 +94,10 @@ class UserSimpleResponse(BaseSchema):
 
 class UserRequest(BaseSchema):
     email: SanitizedEmailStr
-    first_name: SanitizedStr = Field(..., min_length=1, pattern=disallow_characters([","]))
-    last_name: SanitizedStr = Field(..., min_length=1, pattern=disallow_characters([","]))
+    first_name: SanitizedStr = Field(..., min_length=1,
+                                     pattern=disallow_characters([","]))
+    last_name: SanitizedStr = Field(..., min_length=1,
+                                    pattern=disallow_characters([","]))
     middle_name: SanitizedStr = Field(..., pattern=disallow_characters([","]))
     position: Optional[SanitizedStr] = Field("", pattern=POSITION_PATTERN)
     phone: Optional[SanitizedStr] = Field("")
@@ -103,7 +112,8 @@ class UserRequest(BaseSchema):
     @field_validator("phone")
     def validate_and_transform_phone(cls, input_value):
         try:
-            output_value = format_number(parse(input_value, "JP"), PhoneNumberFormat.E164) if input_value else ""
+            output_value = format_number(
+                parse(input_value, "JP"), PhoneNumberFormat.E164) if input_value else ""
             if not re.match(PHONE_NUMBER_PATTERN, output_value):
                 raise ValueError("Invalid phone number")
             return output_value

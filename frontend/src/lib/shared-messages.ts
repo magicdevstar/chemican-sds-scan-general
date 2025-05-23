@@ -116,6 +116,7 @@ export default defineMessages({
   departments: '部署',
   description: '説明',
   destinationRecipient: '宛先受信者',
+  disabled: '無効',
   documentCounter: '{count}件',
   download: 'ダウンロード',
   edit: '編集',

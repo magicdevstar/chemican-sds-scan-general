@@ -143,3 +143,23 @@ def delete_clerk_users(user_uuids: list[str]):
     """
     for user_uuid in user_uuids:
         delete_clerk_user(user_uuid)
+
+
+def get_clerk_users_by_uuid(user_uuids: list[str]):
+    """
+    Retrieves Clerk users by their UUIDs.
+
+    Args:
+        user_ids (list[str]): The list of UUIDs of the users to be retrieved.
+
+    Returns:
+        list[models.User]: The list of Clerk users.
+    """
+    clerk_users = clerk.users.list(request={"external_id": user_uuids})
+    assert clerk_users is not None
+    if len(clerk_users) != len(user_uuids):
+        cloud_logger.log(
+            "warn",
+            f"(Some) Clerk user associated with uuids {user_uuids} not found. This should not happen and suggests that there is a discrepancy between the Clerk and the database.",
+        )
+    return clerk_users

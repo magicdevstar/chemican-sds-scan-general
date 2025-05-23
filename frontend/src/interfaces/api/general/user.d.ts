@@ -37,6 +37,12 @@ export type UserResponse = {
 };
 
 export type UserShowResponse = Omit<UserResponse, 'hashed_password'>;
+export type CompanyUserResponse = UserShowResponse & {
+  two_factor_enabled: boolean;
+  sms_code_enabled: boolean;
+  totp_enabled: boolean;
+  backup_code_enabled: boolean;
+};
 
 export interface UserUpdateRequestBody {
   first_name: string;
@@ -50,7 +56,7 @@ export interface UserUpdateRequestBody {
 
 export type UserUpdateResponse = Omit<UserResponse, 'hashed_password'>;
 
-export type CompanyUsersShowResponse = UserShowResponse[];
+export type CompanyUsersShowResponse = CompanyUserResponse[];
 
 export type CreatedUser = {
   first_name: string;

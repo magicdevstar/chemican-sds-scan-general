@@ -62,6 +62,10 @@ export const useUserComposable = () => {
             is_subscribe: x.is_subscribe,
             tfa_phone_number: x.tfa_phone_number,
             locale: x.locale,
+            two_factor_enabled: x.two_factor_enabled,
+            sms_code_enabled: x.sms_code_enabled,
+            totp_enabled: x.totp_enabled,
+            backup_code_enabled: x.backup_code_enabled,
           };
         })
       );
