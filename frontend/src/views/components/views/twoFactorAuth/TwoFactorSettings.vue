@@ -11,39 +11,29 @@
 
     <v-col cols="12">
       <v-divider />
-      <v-tooltip bottom close-delay="1000" :disabled="mayUse2FA">
-        <template #activator="tooltipActivator">
-          <span
-            v-bind="{ ...tooltipActivator.attrs }"
-            v-on="{ ...tooltipActivator.on }"
-          >
-            <v-switch
-              v-model="isTotpEnabled"
-              inset
-              readonly
-              :disabled="!mayUse2FA"
-              @click="mayUse2FA && handleToggle('totp')"
-            >
-              <template #label>
-                <div>
-                  <div class="sub-title">{{ $t(sharedMessages.useTotp) }}</div>
-                  <div v-if="!isTotpEnabled" class="text mt-2">
-                    {{ $t(m.totpTwoFactorDescription) }}
-                  </div>
-                  <div v-else class="text mt-2">
-                    {{ $t(m.authenticatorEnabledInfo) }}
-                  </div>
-                </div>
-              </template>
-            </v-switch>
-          </span>
+      <v-switch
+        v-model="isTotpEnabled"
+        inset
+        readonly
+        @click="handleToggle('totp')"
+      >
+        <template #label>
+          <div>
+            <div class="sub-title">
+              {{ $t(sharedMessages.useTotp)
+              }}<span class="recommended-tag">{{ $t(m.recommended) }}</span>
+            </div>
+            <div v-if="!isTotpEnabled" class="text mt-2">
+              {{ $t(m.totpTwoFactorDescription) }}
+            </div>
+            <div v-else class="text mt-2">
+              {{ $t(m.authenticatorEnabledInfo) }}
+            </div>
+          </div>
         </template>
-        <div class="text-pre-line">
-          {{ generateInactiveMessage($t(m.totpAuth)) }}
-        </div>
-      </v-tooltip>
+      </v-switch>
       <v-divider />
-      <v-tooltip bottom close-delay="1000" :disabled="mayUse2FA">
+      <v-tooltip bottom close-delay="1000" :disabled="mayUseSmsTfa">
         <template #activator="tooltipActivator">
           <span
             v-bind="{ ...tooltipActivator.attrs }"
@@ -53,8 +43,8 @@
               v-model="isSmsAuthEnabled"
               inset
               readonly
-              :disabled="!mayUse2FA"
-              @click="mayUse2FA && handleToggle('phone_code')"
+              :disabled="!mayUseSmsTfa"
+              @click="mayUseSmsTfa && handleToggle('phone_code')"
             >
               <template #label>
                 <div>
@@ -135,7 +125,7 @@ const isPasswordDialogOpen = ref(false);
 const passwordConfirmResolver = ref<() => void | undefined>(undefined);
 const currentType = ref('');
 const clerkUser = ref(clerk.user);
-const mayUse2FA = computed(() =>
+const mayUseSmsTfa = computed(() =>
   isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)
 );
 const mfaPhoneNumbers = computed(() =>
@@ -303,5 +293,13 @@ const handleConfirmation = async (): void => {
   font-size: 16px;
   font-weight: 400;
   padding: 2px;
+}
+.recommended-tag {
+  background-color: #d3f0e6;
+  font-size: 16px;
+  font-weight: 400;
+  padding: 2px 4px;
+  margin-left: 4px;
+  border-radius: 4px;
 }
 </style>
