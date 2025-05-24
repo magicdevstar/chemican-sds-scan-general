@@ -101,7 +101,7 @@
       :file-tags="activeSds.tags"
       :attachments.sync="activeSds.attachments"
       :departments.sync="activeSds.departments"
-      :company-departments="companyDepartments"
+      :company-departments="visibleCompanyDepartmentsByOwnOrRole"
       :supplier-confirmed-at.sync="activeSds.supplier_confirmed_at"
       :assessed-at.sync="activeSds.assessed_at"
       :active-sds.sync="activeSds"
@@ -244,7 +244,7 @@ export default defineComponent({
     const isLoadingSdses = ref<boolean>(false);
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
-    const { getCompanyDepartments, companyDepartments } =
+    const { getCompanyDepartments, companyDepartments, visibleCompanyDepartmentsByOwnOrRole } =
       useDepartmentComposable();
 
     const { total, pdfBlob, updateCompanySds } = useSdsComposable();
@@ -934,6 +934,7 @@ export default defineComponent({
       doUpdateCompanySds,
       activeSds,
       companyDepartments,
+      visibleCompanyDepartmentsByOwnOrRole,
       sharedMessages,
       m,
       users,

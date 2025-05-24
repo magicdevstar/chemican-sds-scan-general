@@ -199,7 +199,7 @@
       :file-tags="activeSds.tags"
       :attachments.sync="activeSds.attachments"
       :departments.sync="activeSds.departments"
-      :company-departments="companyDepartments"
+      :company-departments="visibleCompanyDepartmentsByOwnOrRole"
       :active-sds.sync="activeSds"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
@@ -458,7 +458,7 @@ export default defineComponent({
       downloadSelectedSdsesPDF,
     } = useSdsComposable();
     const { users, getCompanyUsers } = useUserComposable();
-    const { getCompanyDepartments, companyDepartments } =
+    const { getCompanyDepartments, companyDepartments, visibleCompanyDepartmentsByOwnOrRole } =
       useDepartmentComposable();
     const { tags, getCompanyTag } = useTagComposable();
     const [
@@ -1892,6 +1892,7 @@ export default defineComponent({
       assigneeUsers,
       tags,
       companyDepartments,
+      visibleCompanyDepartmentsByOwnOrRole,
       fetchDynamicLists,
       editDynamicListResult,
       addDynamicListResult,

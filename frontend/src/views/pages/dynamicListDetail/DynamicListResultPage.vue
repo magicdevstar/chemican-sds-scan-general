@@ -929,7 +929,7 @@
       :file-tags="sds.tags"
       :attachments.sync="sds.attachments"
       :departments.sync="sds.departments"
-      :company-departments="companyDepartments"
+      :company-departments="visibleCompanyDepartmentsByOwnOrRole"
       :active-sds.sync="sds"
       :upload-user="sds.created_user"
       :assignee-users.sync="sds.assignee_users"
@@ -1216,7 +1216,7 @@ export default defineComponent({
       isFilterPanelVisible.value = false;
     };
 
-    const { getCompanyDepartments, companyDepartments } =
+    const { getCompanyDepartments, visibleCompanyDepartmentsByOwnOrRole } =
       useDepartmentComposable();
 
     const { tags, getCompanyTag } = useTagComposable();
@@ -2193,7 +2193,7 @@ export default defineComponent({
       departmentsLabel,
       StatusId,
       P,
-      companyDepartments,
+      visibleCompanyDepartmentsByOwnOrRole,
       sharedMessages,
       m,
       locale,
