@@ -3578,7 +3578,12 @@ class AnalaysisEmailRequestStatus(str, Enum):
 
     @classmethod
     def to_value(cls, data: str) -> bool:
-        return True if data == cls.SUBSCRIBE.value else False
+        if data == cls.SUBSCRIBE.value:
+            return True
+        elif data == cls.UNSUBSCRIBE.value:
+            return False
+        else:
+            raise ValueError("invalid request status")
     
     @classmethod
     def to_str(cls, data: bool) -> str:
