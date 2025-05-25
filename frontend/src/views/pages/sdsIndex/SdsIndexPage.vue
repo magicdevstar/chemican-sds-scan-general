@@ -458,8 +458,11 @@ export default defineComponent({
       downloadSelectedSdsesPDF,
     } = useSdsComposable();
     const { users, getCompanyUsers } = useUserComposable();
-    const { getCompanyDepartments, companyDepartments, visibleCompanyDepartmentsByOwnOrRole } =
-      useDepartmentComposable();
+    const {
+      getCompanyDepartments,
+      companyDepartments,
+      visibleCompanyDepartmentsByOwnOrRole,
+    } = useDepartmentComposable();
     const { tags, getCompanyTag } = useTagComposable();
     const [
       selectedSdses,

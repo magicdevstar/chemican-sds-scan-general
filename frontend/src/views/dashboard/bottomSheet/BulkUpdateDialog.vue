@@ -39,7 +39,8 @@
                         :options="
                           convertAnyListToSelectList(
                             companyDepartments.filter(
-                              (department) => !handleDepartmentItemDisabled(department)
+                              (department) =>
+                                !handleDepartmentItemDisabled(department)
                             ),
                             'uuid',
                             'name'

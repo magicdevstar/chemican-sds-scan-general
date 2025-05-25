@@ -244,8 +244,11 @@ export default defineComponent({
     const isLoadingSdses = ref<boolean>(false);
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
-    const { getCompanyDepartments, companyDepartments, visibleCompanyDepartmentsByOwnOrRole } =
-      useDepartmentComposable();
+    const {
+      getCompanyDepartments,
+      companyDepartments,
+      visibleCompanyDepartmentsByOwnOrRole,
+    } = useDepartmentComposable();
 
     const { total, pdfBlob, updateCompanySds } = useSdsComposable();
     const [
