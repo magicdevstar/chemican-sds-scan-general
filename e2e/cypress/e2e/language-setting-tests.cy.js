@@ -21,7 +21,7 @@ describe('Language Setting Tests', () => {
     cy.clearBackendMocks();
   });
 
-  const signUpUserJp = (email, password) => {
+  const signUpUserJp = (email) => {
     cy.log(`[INFO] Using Japanese selectors`);
     cy.findByTextElementThatActsAsLabel('メールアドレス').type(email);
     cy.findByText('氏名').next().find('input').eq(0).type('Doe');
@@ -30,8 +30,6 @@ describe('Language Setting Tests', () => {
     cy.findByTextElementThatActsAsLabel('部署名').type('Test Department');
     cy.findByTextElementThatActsAsLabel(/役職・職位/).type('Test Position');
     cy.findByTextElementThatActsAsLabel('連絡先電話番号').type('0801234567');
-    cy.findByTextElementThatActsAsLabel('パスワード').type(password);
-    cy.findByTextElementThatActsAsLabel('パスワード(確認用)').type(password);
     cy.findByTextContent(/に同意に同意する/)
       .prev()
       .click();
@@ -53,7 +51,7 @@ describe('Language Setting Tests', () => {
     );
   };
 
-  const signUpUserEn = (email, password) => {
+  const signUpUserEn = (email) => {
     cy.findByTextElementThatActsAsLabel('Email Address').type(email);
     cy.findByText('Name').next().find('input').eq(0).type('Doe');
     cy.findByText('Name').next().find('input').eq(1).type('John');
@@ -67,8 +65,6 @@ describe('Language Setting Tests', () => {
     cy.findByTextElementThatActsAsLabel('Contact Phone Number').type(
       '0801234567'
     );
-    cy.findByTextElementThatActsAsLabel('Password').type(password);
-    cy.findByTextElementThatActsAsLabel('Password (Confirm)').type(password);
     cy.findByTextContent(/Agree/).prev().click();
 
     // Click on the recaptcha checkbox within its iframe
@@ -91,7 +87,8 @@ describe('Language Setting Tests', () => {
   };
 
   // Helper function to sign up a new user
-  const signUpUser = (email, password, language) => {
+  const signUpUser = (email, language) => {
+    const password = 'StrongP@ssw0rd';
     cy.log(
       `[STEP] Starting signup process for ${email} with language ${language}`
     );
@@ -270,7 +267,7 @@ describe('Language Setting Tests', () => {
     cy.log(
       `[STEP 1] Creating new user with default language ${defaultLanguage}`
     );
-    signUpUser(email, password, defaultLanguage);
+    signUpUser(email, defaultLanguage);
 
     // STEP 2: Login with the newly created user
     cy.log(

@@ -3,11 +3,32 @@ name: Lint / Prettier / Build Check
 on: pull_request
 
 jobs:
+  detect_changes:
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            frontend:
+              - 'frontend/**'
+
   lint_and_prettier_and_build:
+    needs: detect_changes
     name: Lint, Prettier, and Build Check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Skip if frontend not changed
+        run: |
+          if [ "${{ needs.detect_changes.outputs.frontend }}" != "true" ]; then
+            echo "No frontend changes. Skipping CI."
+            exit 0
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

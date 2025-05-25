@@ -186,6 +186,7 @@ Inquiries: https://chemican.com/contact<br/>
   'hubspot_api_call_failed': "HubSpot API call failed\nProcessing: Request for material(JA)\nCompany name: {}\nPerson who inquired:{} {}",
   'services_materials_inquiry': "You have inquired about our services materials\nCompany Name: {}\nName: {}\nEmail: {}\nDepartment: {}\nPosition: {}\nPhone number: {}\nHubspot URL: {}",
   'chemican_materials_overview': "[Chemican] Sending overview materials - Dear {}",
+  'product_code_already_exists': "Product code already exists.",
   'chemican_overview_materials_email': """
  
  {}様<br>
@@ -441,6 +442,7 @@ Dear {},<br>
 Thank you for registering with Chemican.<br>
 Please click <a href='{}/#/signup/activation?token={}'>this link</a> to complete your registration.<br>
 <br>
+<b>Initial Password:</b> {}<br>
 <br>
 The URL will be valid for 24 hours.<br>
 <br>

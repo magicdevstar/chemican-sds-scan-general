@@ -882,7 +882,7 @@ export default defineComponent({
             .replace(/:/g, '');
 
           link.href = URL.createObjectURL(blob);
-          link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.0.4.zip`;
+          link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.1.zip`;
           link.click();
           URL.revokeObjectURL(link.href);
         }
@@ -1078,15 +1078,6 @@ export default defineComponent({
     ): Promise<void> => {
       isDisableSdsBulkCsvDialog.value = hideParentModal;
       let response = null;
-
-      if (validationErrorMsgs.value.errorCount > 0) {
-        commitAddNotification(store, {
-          messageKey: 'バリデーションエラーがあるため、処理を中断しました。',
-          color: 'error',
-        });
-        return;
-      }
-
       if (changedCsvData.value.length) {
         try {
           isVisibleCsvBulkUpdateProcessingDialog.value = true;
@@ -1421,49 +1412,20 @@ export default defineComponent({
                 (msg) => msg.rowIndex === rowIndex + 1
               );
               if (!isValidDepartmentMsg.length) {
-                const userDepartmentIds =
-                  store.state.main.userProfile.departments.map((d) => d.uuid);
+                const csvDepartmentsSet = new Set(csvDepartments);
+                const userDepartments =
+                  store.state.main.userProfile.departments;
 
-                const departmentObjects = [];
-                for (const departmentName of csvDepartments) {
-                  const dept = companyDepartments.value.find(
-                    (d) =>
-                      d.name.normalize('NFC').trim() ===
-                      departmentName.normalize('NFC').trim()
-                  );
-                  if (dept) {
-                    departmentObjects.push(dept);
-                  }
-                }
-
-                for (const dept of departmentObjects) {
-                  if (!userDepartmentIds.includes(dept.uuid)) {
-                    const validationMsg: ErrorMsg = {
-                      rowIndex: rowIndex + 1,
-                      message: `[${dept.name}] ${$t(m.sdsDepartmentNonEdit)}`,
-                    };
-                    validationMsgs.errorCount += 1;
-                    validationMsgs.department.push(validationMsg);
-                    break;
-                  }
-                }
-
-                if (
-                  departmentObjects.length === 0 &&
-                  storedSds[0] &&
-                  storedSds[0].departments
-                ) {
-                  for (const dept of storedSds[0].departments) {
-                    if (!userDepartmentIds.includes(dept.uuid)) {
-                      const validationMsg: ErrorMsg = {
-                        rowIndex: rowIndex + 1,
-                        message: `[${dept.name}] ${$t(m.sdsDepartmentNonEdit)}`,
-                      };
-                      validationMsgs.errorCount += 1;
-                      validationMsgs.department.push(validationMsg);
-                      break;
-                    }
-                  }
+                const isBelongIntoUserDepartments = userDepartments.filter(
+                  (dept) => csvDepartmentsSet.has(dept.name)
+                );
+                if (!isBelongIntoUserDepartments.length) {
+                  const validationMsg: ErrorMsg = {
+                    rowIndex: rowIndex + 1,
+                    message: `${$t(m.sdsDepartmentNonEdit)}`,
+                  };
+                  validationMsgs.errorCount += 1;
+                  validationMsgs.department.push(validationMsg);
                 }
               }
             }

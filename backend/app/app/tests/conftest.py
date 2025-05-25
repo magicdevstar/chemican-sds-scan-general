@@ -4122,8 +4122,12 @@ def create_dynamic_lists(db: Session, worker_id):
         name="テスト",
         description="テスト",
         created_by="テスト",
-        query="SELECT * FROM sds",
+        query=None,
+        is_query_ready=True,
         company_id=customer_company_uuid,
+        dbt_types=["cas", "material", "regulation"],
+        law_ids=[100000000],
+        regulation_ids=[200000000],
     )
     dynamic_list = crud.dynamic_list.create(db=db, obj_in=dynamic_list_in)  # noqa: F841
     res = copy.deepcopy(dynamic_list)
@@ -4137,8 +4141,12 @@ def create_dynamic_lists_with_admin_company(db: Session, worker_id):
         name="テスト",
         description="テスト",
         created_by="テスト",
-        query="SELECT * FROM sds",
+        query=None,
+        is_query_ready=True,
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        dbt_types=["cas", "material", "regulation"],
+        law_ids=[100000000],
+        regulation_ids=[200000000],
     )
     dynamic_list = crud.dynamic_list.create(db=db, obj_in=dynamic_list_in)  # noqa: F841
     res = copy.deepcopy(dynamic_list)
@@ -4152,8 +4160,12 @@ def create_dynamic_list_results(db: Session, worker_id):
         name="テスト",
         description="テスト",
         created_by="テスト",
-        query="SELECT * FROM sds",
+        query=None,
+        is_query_ready=True,
         company_id=customer_company_uuid,
+        dbt_types=["cas", "material", "regulation"],
+        law_ids=[100000000],
+        regulation_ids=[200000000],
     )
     dynamic_list = crud.dynamic_list.create(db=db, obj_in=dynamic_list_in)  # noqa: F841
     res = copy.deepcopy(dynamic_list)

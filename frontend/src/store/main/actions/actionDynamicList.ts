@@ -140,6 +140,9 @@ export const actionCreateDynamicList = async (
     extractionTargets: string[];
     title: string;
     description: string;
+    dbt_types?: string[];
+    law_ids?: number[];
+    regulation_ids?: number[];
   }
 ) => {
   try {
@@ -148,6 +151,9 @@ export const actionCreateDynamicList = async (
       extraction_targets: payload.extractionTargets,
       title: payload.title,
       description: payload.description,
+      dbt_types: payload.dbt_types,
+      law_ids: payload.law_ids,
+      regulation_ids: payload.regulation_ids,
     });
     if (response) {
       commitAddNotification(context, {

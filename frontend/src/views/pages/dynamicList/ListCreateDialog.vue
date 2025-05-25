@@ -452,13 +452,23 @@ const handleNextStepClick = () => {
 const handleSubmitByLawsAndRegulations = async () => {
   isLoading.value = true;
   try {
-    const { lawRegulationIds, extractionTargets, title, description } =
-      form.value.byLawsAndRegulations;
+    const {
+      lawRegulationIds,
+      extractionTargets,
+      title,
+      description,
+      dbt_types,
+      law_ids,
+      regulation_ids,
+    } = form.value.byLawsAndRegulations;
     await dispatchCreateDynamicList(store, {
       lawRegulationIds,
       extractionTargets,
       title,
       description,
+      dbt_types,
+      law_ids,
+      regulation_ids,
     });
     emit('created');
     closeDialog();

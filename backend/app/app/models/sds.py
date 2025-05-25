@@ -15,7 +15,7 @@ from dateutil.relativedelta import relativedelta
 
 class SdsRevision(TypedDict):
     uuid: str
-    revised_at: Optional[date]
+    revised_at: date
     name: str
 
 class Sds(BaseModel):
@@ -176,24 +176,35 @@ class Sds(BaseModel):
             ]
         return []
 
-    def get_revision_status(self) -> Optional[RevisionStatus]:
+    def get_revision_status(
+        self,
+        sds_expiration_years: int
+    ) -> Optional[RevisionStatus]:
         if not self.revised_at:
             return None
         revisions = self.get_revisions(include_self=True)
-        has_revision = self.revision_group_uuid is not None or len(revisions) > 1 # check more than one because self_include is true
+
+        # check more than one because self_include is true
+        has_revision = self.revision_group_uuid is not None or len(revisions) > 1
 
         # treat sds that doesn't have revision to be latest
         is_latest = not has_revision or self.revised_at >= revisions[0]["revised_at"]
         if not is_latest:
             return RevisionStatus.OLD
 
-        five_years_ago = (datetime.now() - relativedelta(years=5)).date()
-        if self.revised_at <= five_years_ago:  # revision expired
+        # Use default value if not provided
+        # TODO, default is hardcoded, better way to put the default value?
+        sds_expiration_years = sds_expiration_years
+        expired_before_date = (
+            datetime.now() - relativedelta(years=sds_expiration_years)
+        ).date()
+
+        if self.revised_at <= expired_before_date:  # revision expired
             # TODO: also check output when supplier_confirmed_at is None
             if (
                 not self.supplier_confirmed_at
                 or
-                self.supplier_confirmed_at < five_years_ago  # confirmation expired
+                self.supplier_confirmed_at < expired_before_date  # confirmation expired
             ):
                 return RevisionStatus.NEED_REVISION
             return RevisionStatus.SUPPLIER_CONFIRMED

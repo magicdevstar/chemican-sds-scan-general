@@ -33,7 +33,7 @@ from app.plugin.hubspot import (api_search_contact_by_email,
 from app.plugin.slack import sendError, sendSlackNotification
 from app.plugin.aws import send_email
 from app.schemas import DepartmentCreate
-from app.schemas.company import CompanyUpdate
+from app.schemas.company import CompanyUpdate, CompanySettingsUpdate
 from app.schemas.sds import SdsCreate, SdsUpdateName, SdsUpdateAssessedDate, SdsUpdateSupplierConfirmedDate
 from app.schemas.sds_assignee import SdsAssigneeCreate
 from app.schemas.sds_department import SdsDepartmentCreate
@@ -99,7 +99,6 @@ def get_company(
 ) -> Any:
     try:
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
-
         if company is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
@@ -342,6 +341,58 @@ def update_company(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'),)
+
+
+class UpdateCompanySettingsBody(BaseModel):
+    sds_expiration_years: int = Field(ge=1)
+
+
+@router.put(
+    "/{company_id}/settings",
+    response_model=schemas.company.CompanyResponse,
+)
+def update_company_settings(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = Path(...),
+    body: UpdateCompanySettingsBody,
+    company=Depends(deps.is_company_user),
+    client_ip=Depends(deps.is_whitelist_ip),
+    has_permission=Depends(deps.has_company_edit_permission),
+) -> Any:
+    """
+    Args:
+        sds_expiration_years(int): sds.revision_status用の要改訂になる条件
+
+    Returns:
+        schemas.Company : schemas.Company Object
+
+    Note:
+        企業の設定情報をアップデート
+    """
+    try:
+        # DB上の企業データと照合する
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
+        # DBに存在しなければエラー
+        if prev_company is None:
+            return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
+
+        # DBのアップデート
+        next_company = crud.company.update_settings(
+            db,
+            db_obj=prev_company,
+            obj_in=CompanySettingsUpdate(
+                sds_expiration_years=body.sds_expiration_years
+            ),
+        )
+
+        db.commit()
+        return JSONResponse(content=jsonable_encoder(next_company))
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content=Translator.t('messages.bad_request'))
 
 
 class CreateCompanyWhitelistIpBody(BaseModel):
@@ -1303,7 +1354,10 @@ async def update_sds(
             crud.sds_product_code.delete(db, uuid=item.uuid)
 
         for item in to_add:
-            crud.sds_product_code.create_sds_product_code(db, obj_in=item)
+            try:
+                crud.sds_product_code.create_sds_product_code(db, obj_in=item)
+            except ValueError as e:
+                return JSONResponse(status_code=409, content=Translator.t('messages.product_code_already_exists'),)
 
         if prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING or body.status_id <= StatusId.SECOND_CHECK_PROCESSING:
             crud.sds_section.update_user_managed(
@@ -2088,6 +2142,7 @@ def get_company_sdses(
             is_latest_only=is_latest_only,
         )
 
+        company = crud.company.get_by_uuid(db=db, uuid=company_id)
         # 2023-11-08暫定処理追加 レスポンススキーマで管理したい
         for sds in sdses:
             if sds.created_user:
@@ -2095,8 +2150,7 @@ def get_company_sdses(
 
             if sds.updated_user:
                 sds.updated_user.hashed_password = ""
-
-            sds.revision_status = sds.get_revision_status()
+            sds.revision_status = sds.get_revision_status(company.sds_expiration_years)
 
         res = jsonable_encoder({"sdses": sdses})
         return JSONResponse(content=res)
@@ -2336,7 +2390,7 @@ async def download_company_sdses_csv(
             "担当部署": ",".join(d.name for d in sds.departments),
             "タグ": ",".join(t.name for t in sds.tags),
             "製品コード": ",".join(pc.product_code for pc in sds.product_codes),
-            "担当者メールアドレス": ",".join(f"{user.email}" for user in sds.assignee_users),
+            "担当ユーザーメールアドレス": ",".join(f"{user.email}" for user in sds.assignee_users),
         } for sds in sdses]
 
 

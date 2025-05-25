@@ -336,6 +336,14 @@ export default new Router({
             ),
         },
         {
+          path: 'company/settings',
+          name: 'companySettings',
+          component: () =>
+            import(
+              /* webpackChunkName: "company-settings" */ './views/pages/companySettings/CompanySettingsPage.vue'
+            ),
+        },
+        {
           path: 'user',
           name: 'user',
           component: () =>
