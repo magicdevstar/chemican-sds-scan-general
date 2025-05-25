@@ -289,6 +289,9 @@ const formatDeliveryRequestStatus = (
 .hover-row {
   cursor: pointer;
   position: relative;
+  //ref: https://mtsknn.fi/blog/relative-tr-in-safari/#step-2-still-too-big
+  transform: translate(0);
+  clip-path: inset(0);
 }
 
 .hover-row.hovered {
