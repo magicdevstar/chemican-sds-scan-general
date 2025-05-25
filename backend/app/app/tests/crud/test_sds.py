@@ -25,8 +25,14 @@ from app.schemas.sds_section2 import SdsSection2Create
 from app.schemas.sds_section3 import (
     SdsSection3Create,
     SdsSection3MaterialCreate,
-    SdsSection3CasCreate,
-)
+    SdsSection3CasCreate,)
+from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3,
+                        SdsSection3Material, SdsSection3ImpurityMaterial,
+                        SdsSection8ACGIH, SdsSection8ACGIHMaterial,
+                        SdsSection8DNELDMEL, SdsSection8DNELDMELMaterial,
+                        SdsSection8JSOH, SdsSection8JSOHMaterial,
+                        SdsSection15, SdsSection15Material,
+                        SdsSection1Manufacturer)
 from sqlalchemy.orm import Session, subqueryload
 
 
@@ -213,6 +219,9 @@ def test_delete_company_sds(
         subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
             subqueryload(SdsSection3.material_list).options(
                 subqueryload(SdsSection3Material.cas_list)
+            ),
+            subqueryload(SdsSection3.impurity_list).options(
+                subqueryload(SdsSection3ImpurityMaterial.cas_list)
             )
         )
     )

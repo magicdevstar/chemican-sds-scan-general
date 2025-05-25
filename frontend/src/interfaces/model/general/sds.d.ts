@@ -131,6 +131,35 @@ export interface SdsSection2Label {
   deleted_at: string | null;
 }
 
+export interface SdsSection3ImpurityMaterial {
+  id: number;
+  sds_id: string;
+  sds_section3_id: number;
+  material_name: string;
+  concentration: string;
+  encs_number: string;
+  ishl_number: string;
+  concentration_inequality_sign: number;
+  concentration_min: number | null;
+  concentration_max: number | null;
+  concentration_unit: string;
+  is_stated: boolean;
+  cas_list: Array<SdsSection3ImpurityCas>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface SdsSection3ImpurityCas {
+  id: number;
+  sds_id: string;
+  sds_section3_impurity_material_id: number;
+  cas_number: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
 export interface SdsSection3 {
   id: number;
   sds_id: string;
@@ -140,6 +169,7 @@ export interface SdsSection3 {
   updated_at: string;
   deleted_at: string | null;
   material_list: Array<SdsSection3Material>;
+  impurity_list: Array<SdsSection3ImpurityMaterial>;
 }
 
 export interface SdsSection3Material {

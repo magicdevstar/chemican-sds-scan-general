@@ -3571,3 +3571,15 @@ class UsedTokenType(IntEnum):
     PASSWORD_RESET = 1
     ACTIVATION = 2
     TFA_TOKEN = 3
+
+class AnalaysisEmailRequestStatus(str, Enum):
+    SUBSCRIBE = "配信する"
+    UNSUBSCRIBE = "配信しない"
+
+    @classmethod
+    def to_value(cls, data: str) -> bool:
+        return True if data == cls.SUBSCRIBE.value else False
+    
+    @classmethod
+    def to_str(cls, data: bool) -> str:
+        return AnalaysisEmailRequestStatus.SUBSCRIBE.value if data else AnalaysisEmailRequestStatus.UNSUBSCRIBE.value

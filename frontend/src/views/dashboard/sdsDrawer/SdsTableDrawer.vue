@@ -338,6 +338,14 @@
                       :is-editing="isEditing && canEdit"
                       @update:section3="updateSection3"
                     />
+                    <SdsTableSection3Impurity
+                      v-if="products.length"
+                      :product-index.sync="productIndex"
+                      :products="products"
+                      :section3="products[productIndex].sds_section3"
+                      :is-editing="isEditing && canEdit"
+                      @update:section3="updateSection3"
+                    />
                   </template>
                 </SdsTableSectionAccordion>
                 <SdsTableSectionAccordion :is-show="canEdit">
@@ -847,6 +855,7 @@ import SdsTableSection2Ghs from '@/views/dashboard/sdsDrawer/SdsTableSection2GHS
 import SdsTableSection2Label from '@/views/dashboard/sdsDrawer/SdsTableSection2Label.vue';
 import SdsTableSection3 from '@/views/dashboard/sdsDrawer/SdsTableSection3.vue';
 import SdsTableSection3Material from '@/views/dashboard/sdsDrawer/SdsTableSection3Material.vue';
+import SdsTableSection3Impurity from '@/views/dashboard/sdsDrawer/SdsTableSection3Impurity.vue';
 import SdsTableSection8 from '@/views/dashboard/sdsDrawer/SdsTableSection8.vue';
 import SdsTableSection8ACGIH from '@/views/dashboard/sdsDrawer/SdsTableSection8ACGIH.vue';
 import SdsTableSection8DNELDMEL from '@/views/dashboard/sdsDrawer/SdsTableSection8DNELDMEL.vue';
@@ -1151,6 +1160,7 @@ const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
 const isValidSection2Ghs = ref<Array<boolean>>([]);
 const isValidSection2Label = ref<Array<boolean>>([]);
 const isValidSection3 = ref<Array<Array<boolean>>>([]);
+const isValidSection3Impurity = ref<Array<Array<boolean>>>([]);
 const isValidSection8 = ref<Array<boolean>>([]);
 const isValidSection8ACGIH = ref<Array<Array<boolean>>>([]);
 const isValidSection8JSOH = ref<Array<Array<boolean>>>([]);
@@ -1511,6 +1521,7 @@ watchEffect((): void => {
     isValidSection2Ghs.value.flat().every((value) => value == true) &&
     isValidSection2Label.value.flat().every((value) => value == true) &&
     isValidSection3.value.flat().every((value) => value == true) &&
+    isValidSection3Impurity.value.flat().every((value) => value == true) &&
     isValidSection8.value.every((value) => value == true) &&
     isValidSection8ACGIH.value.flat().every((value) => value == true) &&
     isValidSection8JSOH.value.flat().every((value) => value == true) &&
@@ -1616,6 +1627,11 @@ onBeforeMount(() => {
       return true;
     });
   });
+  isValidSection3Impurity.value = props.products.map((product) => {
+    return product.sds_section3.impurity_list.map(() => {
+      return true;
+    });
+  });
   isValidSection8ACGIH.value = props.products.map((product) => {
     return product.sds_section8_acgih_list.map(() => {
       return true;
@@ -1662,6 +1678,11 @@ watch(
       });
       isValidSection3.value = next.map((product) => {
         return product.sds_section3.material_list.map(() => {
+          return true;
+        });
+      });
+      isValidSection3Impurity.value = next.map((product) => {
+        return product.sds_section3.impurity_list.map(() => {
           return true;
         });
       });
