@@ -91,6 +91,7 @@ const userForm = reactive<CompanyUserFormData>({
   email: '',
   departments: [],
   position: '',
+  isSubscribe: true,
   phone: '',
   roleId: RoleId.USER_ADMIN.value,
 });

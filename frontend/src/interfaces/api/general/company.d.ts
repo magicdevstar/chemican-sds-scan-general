@@ -93,6 +93,7 @@ export interface CompanyUserCreateRequestBody {
   position: string;
   phone: string;
   email: string;
+  is_subscribe: boolean;
   role_id: number;
 }
 

@@ -1556,6 +1556,29 @@ def test_update_company_sds(
                             ],
                         )
                     ],
+                    impurity_list=[
+                        schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
+                            id=0,
+                            sds_id=sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            is_stated=True,
+                            concentration_inequality_sign=9,
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3ImpurityCasCreate(
+                                    sds_id=sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
                 ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
@@ -1889,6 +1912,34 @@ def test_update_company_sds(
                         }
                         for i, material in enumerate(product.sds_section3.material_list)
                     ],
+                    "impurity_list": [
+                        {
+                            "id": impurity.id,
+                            "sds_id": impurity.sds_id,
+                            "sds_section3_id": impurity.sds_section3_id,
+                            "material_name": f"生石灰0{i}",
+                            "concentration": f"0{i}%",
+                            "encs_number": f"190{i}",
+                            "ishl_number": f"190{i}",
+                            "is_stated": True,
+                            "concentration_inequality_sign": 9,
+                            "concentration_unit": "%",
+                            "concentration_min": 9.5,
+                            "concentration_max": 80.5,
+                            "deleted_at": None,
+                            "cas_list": [
+                                {
+                                    "id": cas.id,
+                                    "sds_id": cas.sds_id,
+                                    "sds_section3_impurity_material_id": cas.sds_section3_impurity_material_id,
+                                    "cas_number": f"12-00-0{j}",
+                                    "deleted_at": None,
+                                }
+                                for j, cas in enumerate(impurity.cas_list)
+                            ],
+                        }
+                        for i, impurity in enumerate(product.sds_section3.impurity_list)
+                    ],
                 },
                 "sds_section8_acgih_list": [
                     {
@@ -2181,6 +2232,24 @@ def test_update_company_sds(
         product.sds_section3.material_list.sort(key=lambda x: x.material_name)
         for j, section3 in enumerate(product.sds_section3.material_list):
             assert section3.id == data["products"][i]["sds_section3"]["material_list"][j]["id"]
+            assert section3.material_name == f"生石灰{i}{j}"  # noqa
+            assert section3.concentration == f"{i}{j}%"
+            assert section3.encs_number == f"19{i}{j}"
+            assert section3.ishl_number == f"19{i}{j}"
+            assert section3.concentration_inequality_sign == 9
+            assert section3.concentration_unit == "%"
+            assert section3.concentration_min == 9.5
+            assert section3.concentration_max == 80.5
+
+            assert len(section3.cas_list) == 1
+            section3.cas_list.sort(key=lambda x: x.cas_number)
+            for k, cas in enumerate(section3.cas_list):
+                assert cas.cas_number == f"12-{i}{j}-{j}{k}"
+        
+        assert len(product.sds_section3.impurity_list) == 1
+        product.sds_section3.impurity_list.sort(key=lambda x: x.material_name)
+        for j, section3 in enumerate(product.sds_section3.impurity_list):
+            assert section3.id == data["products"][i]["sds_section3"]["impurity_list"][j]["id"]
             assert section3.material_name == f"生石灰{i}{j}"  # noqa
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"

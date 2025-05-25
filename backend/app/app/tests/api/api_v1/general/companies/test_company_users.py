@@ -15,7 +15,8 @@ from app.tests.constant.regex import pattern_uuid
 from app.tests.constant.seed import (customer_company_other_user_email,
                                      customer_company_other_user_name,
                                      customer_company_other_user_phone,
-                                     customer_company_other_user_position)
+                                     customer_company_other_user_position,
+                                     customer_company_other_user_is_subscribe)
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from fastapi import status
@@ -203,6 +204,7 @@ def test_create_company_user(
         "position": customer_company_other_user_position,
         "departments": [department.uuid],
         "role_id": created_user_role_id,
+        "is_subscribe": customer_company_other_user_is_subscribe,
     }
 
     r = client.post(
@@ -226,6 +228,7 @@ def test_create_company_user(
         for d in user["departments"]:
             assert d["uuid"] == department.uuid
             assert d["name"] == "開発部門"
+        assert user["is_subscribe"] == customer_company_other_user_is_subscribe
 
 
 @pytest.mark.parametrize(
@@ -365,7 +368,8 @@ def test_update_company_user(
         position="ポジション",
         phone="+819012345678",
         role_id=updated_user_role_id,
-        department_id_list=[department.uuid]
+        department_id_list=[department.uuid],
+        is_subscribe=False
     )
 
     r = client.put(
@@ -384,6 +388,7 @@ def test_update_company_user(
         assert user["position"] == data["position"]
         assert user["role_id"] == updated_user_role_id
         assert user["departments"][0]["name"] == "開発部"
+        assert user["is_subscribe"] == data["is_subscribe"]
 
 
 @pytest.mark.parametrize(
@@ -462,6 +467,7 @@ def test_update_user_failure_by_change_own_role(
         "position": user_admin["user"].position,
         "departments": [],
         "role_id": RoleId.USER_VIEWER,
+        "is_subscribe": True,
     }
 
     r = client.put(
@@ -550,8 +556,9 @@ def test_post_company_user_csv(
         "position": ["", "", "position"],
         "phone": [user.phone, "+819012345678", "+819012345678"],
         "role": [role_id.to_name(), RoleId.USER_VIEWER.to_name(), RoleId.USER_VIEWER.to_name()],
+        "is_subscribe": [True, False, False],
         "is_new": ["", "新規", ""],
-    }).to_csv(header=["email", "last_name", "first_name", "middle_name", "departments", "position", "phone", "role", "is_new"])
+    }).to_csv(header=["email", "last_name", "first_name", "middle_name", "departments", "position", "phone", "role", "is_subscribe", "is_new"])
     files = {'file': ('test.csv', csv_data, 'text/csv')}
 
     r = client.post(

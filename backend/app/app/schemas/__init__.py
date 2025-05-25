@@ -46,6 +46,16 @@ from .sds_section2 import (SdsSection2, SdsSection2Base,  # noqa
 from .sds_section2_label import SdsSection2LabelBase  # noqa
 from .sds_section2_label import SdsSection2LabelCreate, SdsSection2LabelUpdate
 from .sds_section3 import SdsSection3Base  # noqa
+from .sds_section3 import (SdsSection3Base, SdsSection3Create, SdsSection3MaterialBase, SdsSection3MaterialCreate, SdsSection3MaterialResponse, SdsSection3MaterialUpdate, SdsSection3Response, SdsSection3Update,
+                            SdsSection3ImpurityCasBase,
+                            SdsSection3ImpurityCasResponse,
+                            SdsSection3ImpurityCasCreate,
+                            SdsSection3ImpurityCasUpdate,
+                            SdsSection3ImpurityMaterialBase,
+                            SdsSection3ImpurityMaterialResponse,
+                            SdsSection3ImpurityMaterialCreate,
+                            SdsSection3ImpurityMaterialUpdate,
+)
 from .sds_section3 import (SdsSection3CasBase, SdsSection3CasCreate,
                            SdsSection3CasUpdate, SdsSection3Create,
                            SdsSection3MaterialBase, SdsSection3MaterialCreate,
