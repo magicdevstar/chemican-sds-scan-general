@@ -371,7 +371,7 @@ export default new Router({
         const isAdminUser = user.role_id === RoleId.USER_ADMIN.value;
 
         if (!isAdminUser) {
-          next({ name: 'sdsList'});
+          next({ name: 'sdsList' });
           return;
         }
 
