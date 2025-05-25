@@ -166,7 +166,6 @@ export default defineMessages({
   operationIrreversible: 'この操作は取り消すことができません',
   other: 'その他',
   pageSelect: 'ページ選択',
-  paidPlan: 'スタンダード',
   password: 'パスワード',
   passwordConfirmation: 'パスワード(確認用)',
   passwordFormatInfo:
