@@ -3,8 +3,9 @@ import Router, { Route } from 'vue-router';
 
 import { store } from '@/store/index';
 import { dispatchCheckLoggedIn } from '@/store/main/actionsMain';
-import { readIsLoggedIn } from '@/store/main/getters';
+import { readIsLoggedIn, readUserProfile } from '@/store/main/getters';
 import { usePermissionComposable } from '@/composables/usePermission';
+import { RoleId } from './lib/enum';
 
 Vue.use(Router);
 
@@ -360,11 +361,21 @@ export default new Router({
         import('./views/layouts/securityLayout/SecurityLayout.vue'),
       beforeEnter: async (to: Route, from: Route, next) => {
         const isLoggedIn = await isLogin();
-        if (isLoggedIn) {
-          next();
-        } else {
+
+        if (!isLoggedIn) {
           next({ name: 'login', query: { redirect: to.fullPath } });
+          return;
         }
+
+        const user = readUserProfile(store);
+        const isAdminUser = user.role_id === RoleId.USER_ADMIN.value;
+
+        if (!isAdminUser) {
+          next({ name: 'sdsList'});
+          return;
+        }
+
+        next();
       },
       children: [
         {
