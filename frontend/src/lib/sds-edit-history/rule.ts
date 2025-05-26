@@ -1,0 +1,20 @@
+export const groupingRules: Record<string, { editEntities: string[] }> = {
+  section1_manufacturer: {
+    editEntities: ['section1_manufacturer'],
+  },
+  section1_importer: {
+    editEntities: ['section1_importer'],
+  },
+  section3_material: {
+    editEntities: ['section3_material', 'section3_cas'],
+  },
+  section8_acgih_material: {
+    editEntities: ['section8_acgih_material', 'section8_acgih_cas'],
+  },
+  section8_dnel_dmel_material: {
+    editEntities: ['section8_dnel_dmel_material', 'section8_dnel_dmel_cas'],
+  },
+  section8_jsoh_material: {
+    editEntities: ['section8_jsoh_material', 'section8_jsoh_cas'],
+  },
+};

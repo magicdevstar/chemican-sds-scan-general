@@ -18,7 +18,7 @@ from app.libs.date_utils import parse_date
 from app.api import deps
 from app.api.api_v1.endpoints.general.companies import users
 from app.api.api_v1.endpoints.general.bulk_pdf_download import (send_email_with_pdf_download_link, delay)
-from app.api.api_v1.endpoints.general.companies import periodic_export, sdses_export, users, tags
+from app.api.api_v1.endpoints.general.companies import periodic_export, sdses_export, users, tags, sdses_edit_history
 from app.constant.constant import LIMIT, BULK_PDF_DOWNLOAD_MONTHLY_LIMIT, MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER
 from app.constant.enum import LanguageId, Permission, PlanId, StatusId, RoleId
 from app.core.config import settings
@@ -63,6 +63,7 @@ router.include_router(users.router, prefix="/{company_id}/users", tags=["company
 router.include_router(tags.router, prefix="/{company_id}/tags", tags=["company_tags"])
 router.include_router(periodic_export.router, prefix="/{company_id}/periodic_export", tags=["company_periodic_export"])
 router.include_router(sdses_export.router, prefix="/{company_id}/sdses/export", tags=["company_sdses_export"])
+router.include_router(sdses_edit_history.router, prefix="/{company_id}/sdses/{sds_id}/edit_histories", tags=["company_sdses_edit_histories"])
 
 
 class GetCompanySdsResponse(BaseModel):
@@ -1433,6 +1434,7 @@ async def update_sds(
                         aliases=[],
                         chemical_properties=[],
                         material_list=[],
+                        impurity_list=[],
                     ),
                     sds_section8_jsoh_list=[],
                     sds_section8_dnel_dmel_list=[],
@@ -1576,6 +1578,34 @@ async def update_sds(
                             ],
                         )
                         for material in product.sds_section3.material_list
+                    ],
+                    impurity_list=[
+                        schemas.SdsSection3ImpurityMaterialUpdate(
+                            id=impurity.id,
+                            sds_id=sds_id,
+                            sds_section3_id=impurity.sds_section3_id,
+                            material_name=impurity.material_name,
+                            concentration=impurity.concentration,
+                            encs_number=impurity.encs_number,
+                            ishl_number=impurity.ishl_number,
+                            is_stated=impurity.is_stated,
+                            concentration_inequality_sign=impurity.concentration_inequality_sign,
+                            concentration_unit=impurity.concentration_unit,
+                            concentration_min=impurity.concentration_min,
+                            concentration_max=impurity.concentration_max,
+                            deleted_at=impurity.deleted_at,
+                            cas_list=[
+                                schemas.SdsSection3ImpurityCasUpdate(
+                                    id=cas.id,
+                                    sds_id=sds_id,
+                                    sds_section3_impurity_material_id=cas.sds_section3_impurity_material_id,
+                                    cas_number=cas.cas_number,
+                                    deleted_at=cas.deleted_at,
+                                )
+                                for cas in getattr(impurity, 'cas_list', []) or []
+                            ],
+                        )
+                        for impurity in getattr(product.sds_section3, 'impurity_list', []) or []
                     ],
                 )
                 for i, product in enumerate(body.products)

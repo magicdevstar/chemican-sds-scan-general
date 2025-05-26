@@ -31,6 +31,7 @@ from app.models.department import Department
 from app.models.department_user import DepartmentUser
 from app.models.dynamic_list import DynamicList
 from app.models.dynamic_list_result import DynamicListResult
+from app.models.sds_edit_history import SdsEditHistory, SdsEditHistoryDetail
 from app.models.sds import Sds
 from app.models.sds_attachment import SdsAttachment
 from app.models.sds_department import SdsDepartment
@@ -3878,6 +3879,10 @@ def create_assistant_log_assort(db: Session, worker_id) -> AssistantLogAssort:
 
 @pytest.fixture(scope="function")
 def teardown_before_test(db: Session, worker_id):
+    db.query(SdsEditHistoryDetail).delete()
+
+    db.query(SdsEditHistory).delete()
+
     db.query(UserReanalysisComment).delete()
 
     db.query(DynamicListResult).delete()
@@ -3993,6 +3998,10 @@ def teardown_before_test(db: Session, worker_id):
 @pytest.fixture(scope="function")
 def teardown(db: Session, worker_id):
     yield
+    db.query(SdsEditHistoryDetail).delete()
+
+    db.query(SdsEditHistory).delete()
+
     db.query(UserReanalysisComment).delete()
 
     db.query(DynamicListResult).delete()

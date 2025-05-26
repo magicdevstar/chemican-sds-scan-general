@@ -47,6 +47,7 @@ import {
   PostUserSearchCriteriaResponse,
   PutUserSearchCriteriaResponse,
   CompanySettingsUpdateRequestBody,
+  GetEditHistoriesResponse,
 } from '@/interfaces/api/general/company';
 import { DepartmentShowResponse } from '@/interfaces/api/general/department';
 import {
@@ -919,6 +920,13 @@ export const generalApi = {
     return axios.put<UserLanguageResponse>(
       `${apiUrl}/api/v1/users/me/language`,
       data,
+      authHeaders(token)
+    );
+  },
+
+  async getEditHistories(token: string, companyId: string, sdsId: string) {
+    return axios.get<Array<GetEditHistoriesResponse>>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}/edit_histories`,
       authHeaders(token)
     );
   },
