@@ -132,13 +132,13 @@ async def create_company_with_user(
 ) -> Any:
     # HubSpot関連処理（業務エラーにしない）
     try:
-        recaptcha_result = create_recaptcha_assessment(
-            body.g_recaptcha_response, "signup")
-        if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
-            return JSONResponse(
-                status_code=400,
-                content={"message": Translator.t('messages.recaptcha_failed_error')},
-            )
+        # recaptcha_result = create_recaptcha_assessment(
+        #     body.g_recaptcha_response, "signup")
+        # if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
+        #     return JSONResponse(
+        #         status_code=400,
+        #         content={"message": Translator.t('messages.recaptcha_failed_error')},
+        #     )
 
         validated_password = (
             'StrongP@ssw0rd' if settings.ENV == "e2e" else generate_password_by_spec()
@@ -305,7 +305,7 @@ async def create_company_with_user(
             toList=[body.email],
             subject=Translator.t('messages.account_registration_reminder').format(body.last_name),
             mime_type="html",
-            content=Translator.t('messages.account_registration_reminder_email').format(body.last_name, settings.ORIGIN_URL, activation_token, validated_password),
+            content=Translator.t('messages.account_registration_reminder_email').format(body.last_name, settings.ORIGIN_URL, activation_token, validated_password, settings.ORIGIN_URL, activation_token),
         )
 
         db.commit()
