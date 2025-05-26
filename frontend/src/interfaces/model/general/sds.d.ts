@@ -41,6 +41,7 @@ export interface Sds {
     revised_at: string;
     uuid: string;
   }>;
+  edit_histories: Array<SdsEditHistoryResponse>;
 }
 
 export interface SdsProduct {
@@ -412,3 +413,55 @@ export type AssistantLogCrossCheck = {
   ended_at: string | null;
   deleted_at: string | null;
 };
+
+export interface SdsEditHistoryResponse {
+  uuid: string;
+  sds_id: string;
+  user_id: string;
+  edited_at: string;
+  details: Array<{
+    uuid: string;
+    sds_product_id: number | null;
+    section: number;
+    edit_entity: string;
+    action: string;
+    column_name: string;
+    column_type: string;
+    before_value: string;
+    after_value: string;
+    value_prefix: string;
+  }>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SdsEditHistory {
+  uuid: string;
+  sds_id: string;
+  user: {
+    uuid: string;
+    first_name: string;
+    last_name: string;
+    middle_name: string;
+  };
+  edited_at: string;
+  details: Array<SdsEditHistoryDetail>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SdsEditHistoryDetail {
+  uuid: string;
+  sds_product: {
+    id: number;
+    name: string;
+  } | null;
+  section: number;
+  edit_entity: string;
+  action: string;
+  column_name: string;
+  column_type: string;
+  before_value: string;
+  after_value: string;
+  value_prefix: string;
+}

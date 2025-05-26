@@ -53,6 +53,7 @@ export const NewSds: Sds = {
   product_codes: [],
   tags: [],
   attachments: [],
+  edit_histories: [],
 };
 
 export const NewSdsSection1Manufacturer: SdsSection1Manufacturer = {

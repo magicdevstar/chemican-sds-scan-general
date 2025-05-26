@@ -6,6 +6,7 @@ import { ActiveFeature } from '@/interfaces/vuex/company';
 import { SdsResponse } from './sds';
 import { SortState } from '@/composables/useSds';
 import { SdsesFilterParams } from '@/composables/useSdsFilter';
+import { SdsEditHistoryResponse } from '@/interfaces/model/general/sds';
 
 export interface CompanyShowResponse {
   uuid: string;
@@ -775,3 +776,5 @@ type UserSearchCriteria = {
 export type GetUserSearchCriteriaResponse = UserSearchCriteria[];
 export type PostUserSearchCriteriaResponse = UserSearchCriteria;
 export type PutUserSearchCriteriaResponse = UserSearchCriteria;
+
+export type GetEditHistoriesResponse = SdsEditHistoryResponse;

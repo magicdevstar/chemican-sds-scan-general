@@ -1,7 +1,7 @@
 import { store } from '@/store/index';
 import { ref, Ref } from 'vue';
 
-import { Sds } from '@/interfaces/model/general/sds';
+import { Sds, SdsEditHistoryResponse } from '@/interfaces/model/general/sds';
 import { User } from '@/interfaces/vuex/user';
 import { NewSds } from '@/lib/constructor/model/general/sds';
 import { readCompany, readCompanyId } from '@/store/main/getters';
@@ -30,6 +30,7 @@ import {
   dispatchUploadCompanySdsesCSV,
   dispatchDownloadCompanySdsesPDF,
   dispatchGetPdfDownloadCount,
+  dispatchGetEditHistories,
 } from '@/store/main/actionsMain';
 import { DepartmentsState } from '@/interfaces/vuex/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
@@ -79,6 +80,7 @@ export const useSdsComposable = (): UseSdsComposable => {
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
   const pdfDownloadCount = ref<number>(0);
+  const editHistories = ref<Array<SdsEditHistoryResponse>>([]);
 
   const fetchDownloadPdfCount = async (data: {
     companyId: string;
@@ -123,6 +125,16 @@ export const useSdsComposable = (): UseSdsComposable => {
     });
     if (res) {
       pdfBlob.value = `data:application/pdf;base64,${res.data.data}`;
+    }
+  };
+
+  const fetchSdsEditHistories = async (data: {
+    companyId: string;
+    sdsId: string;
+  }): Promise<void> => {
+    const res = await dispatchGetEditHistories(store, data);
+    if (res) {
+      editHistories.value = res.data;
     }
   };
 
@@ -599,6 +611,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     pdfBlob,
     wholeSds,
     pdfDownloadCount,
+    editHistories,
     fetchCompanySds,
     fetchCompanySdses,
     fetchSdsPdf,
@@ -611,6 +624,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     uploadSelectedSdsesCSV,
     fetchDownloadPdfCount,
     downloadSelectedSdsesPDF,
+    fetchSdsEditHistories,
   };
 };
 
