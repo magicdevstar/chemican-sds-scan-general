@@ -199,7 +199,7 @@
       :file-tags="activeSds.tags"
       :attachments.sync="activeSds.attachments"
       :departments.sync="activeSds.departments"
-      :company-departments="companyDepartments"
+      :company-departments="visibleCompanyDepartmentsByOwnOrRole"
       :active-sds.sync="activeSds"
       :sds-edit-histories="editHistories"
       @showPrevSds="showPrevSds"
@@ -461,8 +461,11 @@ export default defineComponent({
       fetchSdsEditHistories,
     } = useSdsComposable();
     const { users, getCompanyUsers } = useUserComposable();
-    const { getCompanyDepartments, companyDepartments } =
-      useDepartmentComposable();
+    const {
+      getCompanyDepartments,
+      companyDepartments,
+      visibleCompanyDepartmentsByOwnOrRole,
+    } = useDepartmentComposable();
     const { tags, getCompanyTag } = useTagComposable();
     const [
       selectedSdses,
@@ -1907,6 +1910,7 @@ export default defineComponent({
       assigneeUsers,
       tags,
       companyDepartments,
+      visibleCompanyDepartmentsByOwnOrRole,
       fetchDynamicLists,
       editDynamicListResult,
       addDynamicListResult,
