@@ -103,7 +103,7 @@ class AttachmentLimitId(IntEnum):
     LIMIT_1 = 1
     LIMIT_10 = 10
     LIMIT_50 = 50
-    
+
     def to_max_upload(self) -> int:
         if self is self.LIMIT_1:
             return 1
@@ -199,6 +199,7 @@ class CompanyFeatureId(Enum):
     MANAGE_USER_PERMISSION = "MANAGE_USER_PERMISSION"
     CREATE_CHECKLIST = "CREATE_CHECKLIST"
     MANAGE_SEARCH_CRITERIA = "MANAGE_SEARCH_CRITERIA"
+    MANAGE_SDS_EDIT_HISTORY = "MANAGE_SDS_EDIT_HISTORY"
 
     @classmethod
     def get_values(self) -> List[str]:
@@ -207,6 +208,7 @@ class CompanyFeatureId(Enum):
             self.MANAGE_USER_PERMISSION.value,
             self.CREATE_CHECKLIST.value,
             self.MANAGE_SEARCH_CRITERIA.value,
+            self.MANAGE_SDS_EDIT_HISTORY.value,
         ]
 
 
