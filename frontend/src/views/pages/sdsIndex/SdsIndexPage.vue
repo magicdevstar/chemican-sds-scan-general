@@ -201,6 +201,7 @@
       :departments.sync="activeSds.departments"
       :company-departments="companyDepartments"
       :active-sds.sync="activeSds"
+      :sds-edit-histories="editHistories"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
@@ -445,6 +446,7 @@ export default defineComponent({
       pdfBlob,
       wholeSds,
       pdfDownloadCount,
+      editHistories,
       fetchCompanySds,
       fetchCompanySdses,
       fetchSdsPdf,
@@ -456,6 +458,7 @@ export default defineComponent({
       uploadSelectedSdsesCSV,
       fetchDownloadPdfCount,
       downloadSelectedSdsesPDF,
+      fetchSdsEditHistories,
     } = useSdsComposable();
     const { users, getCompanyUsers } = useUserComposable();
     const { getCompanyDepartments, companyDepartments } =
@@ -623,6 +626,7 @@ export default defineComponent({
     const showSdsDetail = async (item: Sds, index: number): Promise<void> => {
       await doFetchCompanySds(item.uuid);
       await doFetchPdf(item.uuid);
+      await doFetchSdsEditHistories(item.uuid);
 
       showSdsDetailView.value = true;
       activeSds.value = { ...sds.value };
@@ -685,6 +689,15 @@ export default defineComponent({
       await fetchCompanySds({
         sdsId: sdsId,
       });
+    };
+
+    const doFetchSdsEditHistories = async (sdsId: string): Promise<void> => {
+      if (isFeatureActive(COMPANY_FEATURES.MANAGE_SDS_EDIT_HISTORY)) {
+        await fetchSdsEditHistories({
+          companyId: readCompanyId(store),
+          sdsId: sdsId,
+        });
+      }
     };
 
     const doDeleteCompanySdses = async (): Promise<void> => {
@@ -1817,6 +1830,7 @@ export default defineComponent({
       keywordList,
       pdfBlob,
       pdfName,
+      editHistories,
       limit,
       total,
       page,
@@ -1882,6 +1896,7 @@ export default defineComponent({
       fetchSdses,
       doFetchCompanySds,
       doFetchPdf,
+      doFetchSdsEditHistories,
       exportCreateSimple,
       exportCreateSimpleV3,
       dialogShow,
