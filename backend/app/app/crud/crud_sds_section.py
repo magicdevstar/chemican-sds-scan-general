@@ -14,7 +14,8 @@ from app.models import (Sds, SdsProduct, SdsSection1Importer,
                         SdsSection8JSOHMaterial, SdsSection9,
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
-                        SdsSection15Material)
+                        SdsSection15Material, SdsSection3ImpurityMaterial,
+                        SdsSection3ImpurityCas)
 from app.schemas.sds import SdsCreate, SdsUpdate
 from app.schemas.sds_product import SdsProductCreate, SdsProductUpdate
 from app.schemas.sds_section1 import (SdsSection1ImporterUpdate,
@@ -110,6 +111,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 subqueryload(SdsProduct.sds_section3).options(
                     subqueryload(SdsSection3.material_list).options(
                         subqueryload(SdsSection3Material.cas_list)
+                    ),
+                    subqueryload(SdsSection3.impurity_list).options(
+                        subqueryload(SdsSection3ImpurityMaterial.cas_list)
                     )
                 )
             )
@@ -187,6 +191,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             query.options(
                 subqueryload(SdsSection3.material_list).options(
                     subqueryload(SdsSection3Material.cas_list)
+                ),
+                subqueryload(SdsSection3.impurity_list).options(
+                    subqueryload(SdsSection3ImpurityMaterial.cas_list)
                 )
             )
             .filter(SdsSection3.sds_id == uuid)
@@ -478,6 +485,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_product_id=obj_in.sds_section3.sds_product_id,
                 composition_id=obj_in.sds_section3.composition_id,
                 material_list=[],
+                impurity_list=[],
             ),
             sds_section1_importers=[],
             sds_section1_manufacturers=[],
@@ -493,6 +501,44 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.add_all(sds_products)
         db.flush()
 
+        # Add impurities after flush
+        impurity_objs = []
+        cas_objs = []
+        for obj_in, product in zip(list_obj_in, sds_products):
+            section3 = product.sds_section3
+            for imp in (obj_in.sds_section3.impurity_list or []):
+                impurity = SdsSection3ImpurityMaterial(
+                    id=imp.id,
+                    sds_id=imp.sds_id,
+                    sds_section3_id=section3.id,
+                    material_name=imp.material_name,
+                    concentration=imp.concentration,
+                    encs_number=imp.encs_number,
+                    ishl_number=imp.ishl_number,
+                    is_stated=imp.is_stated,
+                    concentration_inequality_sign=imp.concentration_inequality_sign,
+                    concentration_unit=imp.concentration_unit,
+                    concentration_min=imp.concentration_min,
+                    concentration_max=imp.concentration_max,
+                    deleted_at=imp.deleted_at,
+                )
+                impurity_objs.append(impurity)
+        db.add_all(impurity_objs)
+        db.flush()
+
+        # Add impurity CAS after impurity flush
+        for imp, impurity_obj in zip([imp for obj_in in list_obj_in for imp in (obj_in.sds_section3.impurity_list or [])], impurity_objs):
+            for cas in (imp.cas_list or []):
+                cas_obj = SdsSection3ImpurityCas(
+                    id=cas.id,
+                    sds_id=cas.sds_id,
+                    sds_section3_impurity_material_id=impurity_obj.id,
+                    cas_number=cas.cas_number,
+                    deleted_at=cas.deleted_at,
+                )
+                cas_objs.append(cas_obj)
+        db.add_all(cas_objs)
+        db.flush()
         return sds_products
 
     def create_section1_manufacturers(
@@ -1144,6 +1190,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         db.query(SdsSection3Cas).filter(
             SdsSection3Cas.sds_id == sds_id).delete()
+        db.query(SdsSection3ImpurityCas).filter(
+            SdsSection3ImpurityCas.sds_id == sds_id).delete()
         db.flush()
 
         stmt = insert(SdsSection3)
@@ -1176,6 +1224,25 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             ),
         )
 
+        stmt_impurity = insert(SdsSection3ImpurityMaterial)
+        update_stmt_impurity = stmt_impurity.on_conflict_do_update(
+            index_elements=["id"],
+            set_=dict(
+                sds_id=stmt_impurity.excluded.sds_id,
+                sds_section3_id=stmt_impurity.excluded.sds_section3_id,
+                material_name=stmt_impurity.excluded.material_name,
+                concentration=stmt_impurity.excluded.concentration,
+                encs_number=stmt_impurity.excluded.encs_number,
+                ishl_number=stmt_impurity.excluded.ishl_number,
+                is_stated=stmt_impurity.excluded.is_stated,
+                concentration_inequality_sign=stmt_impurity.excluded.concentration_inequality_sign,
+                concentration_unit=stmt_impurity.excluded.concentration_unit,
+                concentration_min=stmt_impurity.excluded.concentration_min,
+                concentration_max=stmt_impurity.excluded.concentration_max,
+                deleted_at=stmt_impurity.excluded.deleted_at,
+            ),
+        )
+
         stmt_cas = insert(SdsSection3Cas)
         update_stmt_cas = stmt_cas.on_conflict_do_update(
             index_elements=["id"],
@@ -1187,9 +1254,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             ),
         )
 
+        stmt_impurity_cas = insert(SdsSection3ImpurityCas)
+        update_stmt_impurity_cas = stmt_impurity_cas.on_conflict_do_update(
+            index_elements=["id"],
+            set_=dict(
+                sds_id=stmt_impurity_cas.excluded.sds_id,
+                sds_section3_impurity_material_id=stmt_impurity_cas.excluded.sds_section3_impurity_material_id,
+                cas_number=stmt_impurity_cas.excluded.cas_number,
+                deleted_at=stmt_impurity_cas.excluded.deleted_at,
+            ),
+        )
+
         sds_section3_list = []
         sds_section3_material_list = []
         cas_list = []
+        sds_section3_impurity_material_list = []
+        impurity_cas_list = []
 
         for section3 in obj_in:
             section3_id = section3.id
@@ -1243,6 +1323,43 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                     )
 
+            for impurity in section3.impurity_list:
+                impurity_id = impurity.id
+                if impurity_id == 0:
+                    seq_section3_impurity_material = Sequence(
+                        "sds_section3_impurity_material_id_seq", start=1)
+                    impurity_id = db.execute(seq_section3_impurity_material)
+                sds_section3_impurity_material_list.append(
+                    dict(
+                        id=impurity_id,
+                        sds_id=sds_id,
+                        sds_section3_id=section3_id,
+                        material_name=impurity.material_name,
+                        concentration=impurity.concentration,
+                        encs_number=impurity.encs_number,
+                        ishl_number=impurity.ishl_number,
+                        is_stated=impurity.is_stated,
+                        concentration_inequality_sign=impurity.concentration_inequality_sign,  # noqa E501
+                        concentration_unit=impurity.concentration_unit,
+                        concentration_min=impurity.concentration_min,
+                        concentration_max=impurity.concentration_max,
+                        deleted_at=impurity.deleted_at,
+                    )
+                )
+                for cas in impurity.cas_list:
+                    seq_cas = Sequence("sds_section3_impurity_cas_id_seq", start=1)
+                    cas_id = db.execute(seq_cas)
+
+                    impurity_cas_list.append(
+                        dict(
+                            id=cas_id,
+                            sds_id=sds_id,
+                            sds_section3_impurity_material_id=impurity_id,
+                            cas_number=cas.cas_number,
+                            deleted_at=cas.deleted_at,
+                        )
+                    )
+
         if len(sds_section3_list) > 0:
             db.execute(update_stmt, sds_section3_list)
             db.flush()
@@ -1253,6 +1370,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         if len(cas_list) > 0:
             db.execute(update_stmt_cas, cas_list)
+            db.flush()
+
+        if len(sds_section3_impurity_material_list) > 0:
+            db.execute(update_stmt_impurity, sds_section3_impurity_material_list)
+            db.flush()
+
+        if len(impurity_cas_list) > 0:
+            db.execute(update_stmt_impurity_cas, impurity_cas_list)
             db.flush()
 
         section3_list = [
@@ -1289,6 +1414,34 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         ],
                     )
                     for material in section3.material_list
+                ],
+                impurity_list=[
+                    SdsSection3ImpurityMaterial(
+                        id=impurity.id,
+                        sds_id=sds_id,
+                        sds_section3_id=impurity.sds_section3_id,
+                        material_name=impurity.material_name,
+                        concentration=impurity.concentration,
+                        encs_number=impurity.encs_number,
+                        ishl_number=impurity.ishl_number,
+                        is_stated=impurity.is_stated,
+                        concentration_inequality_sign=impurity.concentration_inequality_sign,
+                        concentration_unit=impurity.concentration_unit,
+                        concentration_min=impurity.concentration_min,
+                        concentration_max=impurity.concentration_max,
+                        deleted_at=impurity.deleted_at,
+                        cas_list=[
+                            SdsSection3ImpurityCas(
+                                id=ic.id,
+                                sds_id=sds_id,
+                                sds_section3_impurity_material_id=ic.sds_section3_impurity_material_id,
+                                cas_number=ic.cas_number,
+                                deleted_at=ic.deleted_at,
+                            )
+                            for ic in getattr(impurity, "cas_list", []) or []
+                        ],
+                    )
+                    for impurity in getattr(section3, "impurity_list", []) or []
                 ]
             )
             for section3 in obj_in

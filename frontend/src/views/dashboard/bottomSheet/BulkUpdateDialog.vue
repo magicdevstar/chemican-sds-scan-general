@@ -38,7 +38,10 @@
                         "
                         :options="
                           convertAnyListToSelectList(
-                            companyDepartments,
+                            companyDepartments.filter(
+                              (department) =>
+                                !handleDepartmentItemDisabled(department)
+                            ),
                             'uuid',
                             'name'
                           )
@@ -302,7 +305,6 @@ const currentStep = ref<'select' | 'confirm'>('select');
 const isSelected = computed(() => {
   return selectedDepartments.value.length > 0 || selectedTags.value.length > 0;
 });
-
 const existingDepartments = computed(() => {
   const hashMap = new Map<string, Department>();
   props.selectedSdses.forEach((sds) => {
