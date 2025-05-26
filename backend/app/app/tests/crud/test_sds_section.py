@@ -136,6 +136,9 @@ def test_sds_section3_impurities(
                 sds_id=create_sds_second_check_done.uuid,
                 sds_product_id=0,
                 composition_id=100,
+                synonyms=[],
+                aliases=[],
+                chemical_properties=[],
                 deleted_at=None,
                 material_list=[],
                 impurity_list=[
