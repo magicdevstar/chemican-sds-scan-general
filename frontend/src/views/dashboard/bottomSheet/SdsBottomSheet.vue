@@ -312,7 +312,6 @@ const isBulkUpdateDialogVisible = ref(false);
 const isCsvUploadDownloadDialogVisible = ref(false);
 const isDownloadDialogVisible = ref(false);
 const isVisible = ref(false);
-const isOperationVisible = props.is_operation_visible;
 
 watch(
   () => props.selectedSdses.length,
