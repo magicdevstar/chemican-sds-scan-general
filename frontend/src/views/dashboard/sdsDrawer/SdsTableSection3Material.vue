@@ -1,8 +1,5 @@
 <template>
   <div>
-    <!-- <div class="text-subtitle-1 font-weight-bold mb-2 mt-4 pl-5">
-      {{ $t(m.mainSection) }}
-    </div> -->
     <v-data-table
       :headers="headerSection3"
       :items="section3.material_list"
