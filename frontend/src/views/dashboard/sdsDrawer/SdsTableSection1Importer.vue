@@ -23,6 +23,13 @@
           {{ item.address }}
         </span>
       </template>
+      <template #item.department="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{ item.department }}
+        </span>
+      </template>
       <template #item.phone="{ item }">
         <span
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
@@ -181,6 +188,7 @@
             :is-editing="isEditing"
             :name.sync="newImporter.name"
             :address.sync="newImporter.address"
+            :department.sync="newImporter.department"
             :phone.sync="newImporter.phone"
             :email.sync="newImporter.email"
           />
@@ -220,6 +228,7 @@
             :is-editing="isEditing"
             :name.sync="updatedImporter.name"
             :address.sync="updatedImporter.address"
+            :department.sync="updatedImporter.department"
             :phone.sync="updatedImporter.phone"
             :email.sync="updatedImporter.email"
           />
@@ -282,6 +291,11 @@ const headerSection1 = [
   { text: $t(sharedMessages.name), value: 'name', sortable: false },
   { text: $t(sharedMessages.address), value: 'address', sortable: false },
   {
+    text: $t(sharedMessages.section1Department),
+    value: 'department',
+    sortable: false,
+  },
+  {
     text: $t(sharedMessages.contactPhoneNumber),
     value: 'phone',
     sortable: false,
@@ -317,6 +331,7 @@ const bindImporter = (index: number): void => {
   updatedImporter.sds_product_id = props.importers[index].sds_product_id;
   updatedImporter.name = props.importers[index].name;
   updatedImporter.address = props.importers[index].address;
+  updatedImporter.department = props.importers[index].department;
   updatedImporter.phone = props.importers[index].phone;
   updatedImporter.email = props.importers[index].email;
   updatedImporter.created_at = props.importers[index].created_at;
@@ -366,6 +381,7 @@ const addImporter = (): void => {
 const clearNewSection1Importer = () => {
   newImporter.name = '';
   newImporter.address = '';
+  newImporter.department = '';
   newImporter.phone = '';
   newImporter.email = '';
   newImporter.deleted_at = null;
@@ -375,6 +391,7 @@ const editImporter = () => {
   const data = structuredClone(props.importers);
   data[importerIndex.value].name = updatedImporter.name;
   data[importerIndex.value].address = updatedImporter.address;
+  data[importerIndex.value].department = updatedImporter.department;
   data[importerIndex.value].phone = updatedImporter.phone;
   data[importerIndex.value].email = updatedImporter.email;
   data[importerIndex.value].deleted_at = updatedImporter.deleted_at;
