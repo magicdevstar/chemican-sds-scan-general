@@ -585,7 +585,7 @@
   "views.dashboard.sdsDrawer.SdsTableEditHistory.exampleLastName": "山田",
   "views.dashboard.sdsDrawer.SdsTableEditHistory.exampleUpdateColumnName": "ガスボンベ(gas)",
   "views.dashboard.sdsDrawer.SdsTableEditHistory.noticeEmpty": "編集履歴がありません",
-  "views.dashboard.sdsDrawer.SdsTableEditHistory.noticeMessage": "「SDS変更履歴表示オプション」を追加購入いただいたお客様がご利用になれる機能です。お求めの場合は、ケミカメニューバー右上の「お問い合わせ」からお問い合わせください。",
+  "views.dashboard.sdsDrawer.SdsTableEditHistory.noticeMessage": "「SDS変更履歴表示オプション」を追加購入いただいたお客様がご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。",
   "views.dashboard.sdsDrawer.SdsTableSection0.addProduct": "製品を追加する",
   "views.dashboard.sdsDrawer.SdsTableSection0.creationDate": "SDS作成日",
   "views.dashboard.sdsDrawer.SdsTableSection0.inputProductName": "製品名を入力してください",
