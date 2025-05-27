@@ -49,7 +49,7 @@
             chips
             small-chips
             deletable-chips
-            :label="$t(m.encsNumber)"
+            :label="$t(sharedMessages.encsNumberForm)"
             hide-details
             @change="updateEncsNumber"
           />
@@ -69,7 +69,7 @@
             chips
             small-chips
             deletable-chips
-            :label="$t(m.ishlNumber)"
+            :label="$t(sharedMessages.ishlNumberForm)"
             hide-details
             @change="updateIshlNumber"
           />
@@ -79,7 +79,7 @@
         <v-col>
           <v-checkbox
             v-model="isMaterialConcentrationSecret"
-            :label="$t(m.concentrationSecret)"
+            :label="$t(sharedMessages.concentrationSecretForm)"
             color="primary"
             @change="updateConcentrationSecret"
           />
@@ -90,7 +90,7 @@
           <v-checkbox
             v-model="isNotStated"
             style="margin-top: 0px"
-            :label="$t(m.sdsNotStated)"
+            :label="$t(sharedMessages.sdsNotStatedForm)"
             color="primary"
             @change="updateisStated"
           />
@@ -104,7 +104,7 @@
             :items="getConcentrationInequalityList()"
             :value="concentrationInequalitySign"
             name="concentrationInequality"
-            :label="$t(m.concentration)"
+            :label="$t(sharedMessages.concentrationForm)"
             outlined
             hide-details
             class="concentrationInequalitySelect"
@@ -120,7 +120,9 @@
             type="number"
             hide-details
             :label="
-              concentrationInequalitySign == 1 ? $t(m.value) : $t(m.minValue)
+              concentrationInequalitySign == 1
+                ? $t(sharedMessages.valueForm)
+                : $t(sharedMessages.minValueForm)
             "
             :suffix="
               concentrationUnit +
@@ -138,7 +140,7 @@
             outlined
             type="number"
             hide-details
-            :label="$t(m.maxValue)"
+            :label="$t(sharedMessages.maxValueForm)"
             :suffix="
               concentrationUnit +
               ' ' +
@@ -166,7 +168,6 @@
 
 <script setup lang="ts">
 import { PropType, onMounted, ref } from 'vue';
-import { defineMessages } from '@/lib/i18n';
 
 import { FormItem } from '@/interfaces/lib/model';
 import { SdsSection3Cas } from '@/interfaces/model/general/sds';
@@ -187,19 +188,6 @@ import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const $t = i18n.t.bind(i18n);
-
-const m = defineMessages({
-  encsNumber:
-    '官報公示番号・官報公示番号（化審法）・化審法番号 / ENCS Number・CSCL Number',
-  ishlNumber:
-    '官報公示番号（安衛法番号）・安衛法番号 / ISHL Number・ISHA Number',
-  concentrationSecret: '含有量が非公開または不明の場合はチェック',
-  sdsNotStated: 'SDS記載なし',
-  concentration: '重量%・含有割合・含有量・濃度 / Concentration・Content %',
-  value: '値',
-  minValue: '最小値',
-  maxValue: '最大値',
-});
 
 const props = defineProps({
   isEditing: {

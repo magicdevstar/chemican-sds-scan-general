@@ -163,6 +163,7 @@ watch(
     userForm.email = newValue.email;
     userForm.departments = newValue.departments;
     userForm.position = newValue.position;
+    userForm.isSubscribe = newValue.is_subscribe;
     userForm.phone = newValue.phone;
     userForm.roleId = newValue.role_id;
   }

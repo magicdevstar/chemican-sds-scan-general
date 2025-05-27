@@ -104,6 +104,25 @@ export const useDepartmentComposable = () => {
     );
   };
 
+  const isOwnDepartmentOrVisibleByRole = (departmentId: string): boolean => {
+    const currentUser = readUserProfile(store);
+
+    return (
+      currentUser.departments.some(
+        (userDepartment) => userDepartment.uuid === departmentId
+      ) ||
+      currentUser.role.permissions.some(
+        (permission) => permission.id === 'SDS_EDIT_OTHER_DEPARTMENT'
+      )
+    );
+  };
+
+  const visibleCompanyDepartmentsByOwnOrRole = computed(() => {
+    return companyDepartments.value.filter((department) =>
+      isOwnDepartmentOrVisibleByRole(department.uuid)
+    );
+  });
+
   return {
     isFetching,
     isCreating,
@@ -116,5 +135,7 @@ export const useDepartmentComposable = () => {
     companyDepartments,
     ownDepartments,
     isOwnDepartment,
+    isOwnDepartmentOrVisibleByRole,
+    visibleCompanyDepartmentsByOwnOrRole,
   };
 };
