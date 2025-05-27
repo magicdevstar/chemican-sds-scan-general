@@ -62,7 +62,8 @@
             ><span class="text-emphasize">{{
               generateEditHistoryDetailTitle(detail)
             }}</span
-            >から<span class="text-emphasize"
+            ><span v-if="!isGroupingDeleteEntity(detail)">から</span
+            ><span class="text-emphasize"
               >{{ generateEditHistoryDetailTarget(detail) }}
               {{ generateEditHistoryDetailText(detail) }}</span
             >を削除しました。</v-list-item-title
@@ -141,7 +142,10 @@ import { store } from '@/store/index';
 import { readUserLocale } from '@/store/main/getters';
 import { i18n } from '@/plugins/vue-i18n';
 import { formatToDateTime } from '@/utils/datetime';
-import { groupingRules } from '@/lib/sds-edit-history/rule';
+import {
+  groupingRules,
+  groupingDeleteEntities,
+} from '@/lib/sds-edit-history/rule';
 
 const props = defineProps({
   entry: {
@@ -238,18 +242,26 @@ const generateEditHistoryDetailTarget = (detail: SdsEditHistoryDetail) => {
 
 const generateEditHistoryDetailText = (detail: SdsEditHistoryDetail) => {
   if (detail.action === 'delete') {
+    if (groupingRules[detail.edit_entity]) {
+      return detail.value_prefix;
+    }
     return detail.before_value;
   }
   if (detail.action === 'insert' && groupingRules[detail.edit_entity]) {
-    return detail.after_value;
+    return detail.value_prefix;
   }
 
   if (detail.column_type === 'boolean') {
     return detail.after_value === 'true' ? $t(m.booleanOn) : $t(m.booleanOff);
   }
-  return detail.value_prefix
-    ? `${detail.value_prefix} - ${detail.after_value}`
-    : detail.after_value;
+  if (detail.value_prefix && detail.value_prefix !== detail.after_value) {
+    return `${detail.value_prefix} - ${detail.after_value}`;
+  }
+  return detail.after_value;
+};
+
+const isGroupingDeleteEntity = (detail: SdsEditHistoryDetail) => {
+  return groupingDeleteEntities.includes(detail.edit_entity);
 };
 </script>
 
