@@ -840,6 +840,7 @@
   "views.pages.ipAddressRestriction.IpAddressRestrictionPageDemo.noticeItem": "This feature is available to customers who have purchased the \"IP Address Restriction Option.\" If you wish to purchase it, please contact us via \"Contact Us\" at the top right of the Chemican menu bar.",
   "views.pages.ipAddressRestriction.IpAddressTable.actions": "Delete Button",
   "views.pages.login.LoginPage.forgotPassword": "Forgot Password?",
+  "views.pages.login.LoginPage.inactiveAccount": "Your account is inactive. Please contact refer to the activation email or contact support.",
   "views.pages.login.LoginPage.loginToContinue": "Please log in to continue.",
   "views.pages.login.LoginPage.logoutSuccessful": "You have been logged out",
   "views.pages.login.LoginPage.noAccount": "Don't have an account?",

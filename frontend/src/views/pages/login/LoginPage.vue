@@ -81,6 +81,8 @@ const m = defineMessages({
   sessionExpired:
     'セッションが期限切れになりました。再度ログインしてください。',
   loginToContinue: 'ログインして続行してください。',
+  inactiveAccount:
+    'アカウントが無効になっています。アクティベーションメールを参照するか、管理者にお問い合わせください。',
 });
 
 const isValidForm = ref<boolean>(false);
@@ -116,6 +118,9 @@ if (state.logout) {
   displayedMessageType = 'success';
 } else if (state.tokenInvalidated) {
   displayedMessage = m.sessionExpired;
+  displayedMessageType = 'error';
+} else if (state.inactiveUser) {
+  displayedMessage = m.inactiveAccount;
   displayedMessageType = 'error';
 } else if (hasRedirectQuery.value) {
   displayedMessage = m.loginToContinue;

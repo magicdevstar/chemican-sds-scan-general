@@ -271,7 +271,7 @@ const router = new Router({
       ],
     },
     {
-      path: '/2fa/enroll/:mode(totp|sms)',
+      path: '/2fa/enroll/:mode(totp|phone_code)',
       name: 'twoFactorSetup',
       beforeEnter: ensureLoggedIn,
       component: () =>

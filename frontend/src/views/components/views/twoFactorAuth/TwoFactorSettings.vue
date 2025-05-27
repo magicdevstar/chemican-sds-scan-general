@@ -171,8 +171,8 @@ const handleToggle = (type: 'totp' | 'phone_code' | 'email') => {
 };
 
 const moveToNext = async (): Promise<void> => {
-  router.push({ name: 'twoFactorSetup', params: { mode: currentType.value } });
   isConfirmDialogOpen.value = { ...isConfirmDialogOpen.value, isOpen: false };
+  router.push({ name: 'twoFactorSetup', params: { mode: currentType.value } });
 };
 
 const reverifyAuth = async (): Promise<void> => {

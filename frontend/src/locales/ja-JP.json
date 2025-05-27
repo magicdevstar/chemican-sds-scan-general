@@ -841,6 +841,7 @@
   "views.pages.ipAddressRestriction.IpAddressRestrictionPageDemo.noticeItem": "「IPアドレス制限オプション」を追加購入いただいたお客様がご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。",
   "views.pages.ipAddressRestriction.IpAddressTable.actions": "削除ボタン",
   "views.pages.login.LoginPage.forgotPassword": "パスワードを忘れた方はこちら",
+  "views.pages.login.LoginPage.inactiveAccount": "アカウントが無効になっています。アクティベーションメールを参照するか、管理者にお問い合わせください。",
   "views.pages.login.LoginPage.loginToContinue": "ログインして続行してください。",
   "views.pages.login.LoginPage.logoutSuccessful": "ログアウトしました",
   "views.pages.login.LoginPage.noAccount": "アカウントをお持ちでない方は",

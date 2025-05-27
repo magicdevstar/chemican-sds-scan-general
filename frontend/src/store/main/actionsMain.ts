@@ -155,8 +155,22 @@ export const actionsMain = {
 
       // Fetch the user if it wasn't in the persisted state.
       if (!user) {
-        await dispatchGetCurrentUser(context);
-        user = readUserProfile(context);
+        try {
+          await dispatchGetCurrentUser(context);
+          user = readUserProfile(context);
+        } catch (error) {
+          const axiosError = error as AxiosError<ApiErrorResponse>;
+          await dispatchCheckApiError(context, axiosError);
+          if (axiosError?.response?.status === 400) {
+            if (
+              axiosError?.response?.data?.detail === 'Inactive user.' ||
+              axiosError?.response?.data?.detail === '非アクティブユーザー'
+            ) {
+              await dispatchLogOut(context, { inactiveUser: true });
+            }
+          }
+          throw axiosError;
+        }
       }
 
       // Fetch the company and departments if they weren't in the persisted state.
@@ -325,7 +339,14 @@ export const actionsMain = {
       }
     }
   },
-  async actionLogOut(context: MainContext, flags?: { tfaCompleted: boolean }) {
+  async actionLogOut(
+    context: MainContext,
+    payload: {
+      tfaCompleted?: boolean;
+      inactiveUser?: boolean;
+      logout?: boolean;
+    } = { logout: true }
+  ) {
     if (clerk.session && clerk.session.status === 'active') {
       await clerk.signOut();
 
@@ -336,11 +357,8 @@ export const actionsMain = {
       // Set login state to show the success message on the login page.
       sessionStorage.setItem(
         'loginState',
-        JSON.stringify(
-          flags?.tfaCompleted ? { tfaCompleted: true } : { logout: true }
-        )
+        JSON.stringify(payload || { logout: true })
       );
-      window.location.href = '/#/login';
       window.location.reload();
     }
   },

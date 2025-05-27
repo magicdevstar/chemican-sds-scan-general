@@ -11,7 +11,16 @@ export const ensureLoggedIn = async (
   if (readIsLoggedIn(store)) {
     next();
   } else {
-    next({ name: 'login', query: { redirect: from.fullPath } });
+    const state =
+      JSON.parse(sessionStorage.getItem('loginState') || '{}') || {};
+    if (!state.logout && !state.tfaCompleted) {
+      // Unless the user has explicitly logged out or completed 2FA,
+      // add a redirect to the original page they were trying to access
+      // so that they can return there after logging in.
+      next({ name: 'login', query: { redirect: from.fullPath } });
+    } else {
+      next({ name: 'login' });
+    }
   }
 };
 
