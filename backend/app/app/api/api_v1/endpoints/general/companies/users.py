@@ -744,7 +744,7 @@ async def post_company_users_csv(
                 if has_department_error:
                     continue
 
-                isSubscribe = AnalaysisEmailRequestStatus.to_value(row["is_subscribe"])
+                is_subscribe = AnalaysisEmailRequestStatus.to_value(row["is_subscribe"])
 
                 if is_new:
                     user_in = UserCreate(
@@ -757,7 +757,7 @@ async def post_company_users_csv(
                         phone=row["phone"],
                         company_id=company_id,
                         password=get_random_password_string(10),
-                        is_subscribe=isSubscribe,
+                        is_subscribe=is_subscribe,
                         is_active=False,
                         role_id=role_id,
                     )
@@ -776,7 +776,7 @@ async def post_company_users_csv(
                         position=row["position"],
                         phone=row["phone"],
                         role_id=role_id,
-                        is_subscribe=isSubscribe,
+                        is_subscribe=is_subscribe,
                         # 以下の項目は更新しない
                         uuid=user.uuid,
                         email=user.email,
@@ -906,7 +906,7 @@ def generate_create_user_mail_body(
     password: str,
     activation_token: str,
 ) -> str:
-    return textwrap.dedent(Translator.t('messages.registration_email').format(last_name, settings.ORIGIN_URL, activation_token, password, settings.ORIGIN_URL))
+    return textwrap.dedent(Translator.t('messages.registration_email').format(last_name, settings.ORIGIN_URL, activation_token, password, settings.ORIGIN_URL, activation_token, settings.ORIGIN_URL))
 
 
 @router.get("/{user_id}/search-criteria", response_model=List[UserSearchCriteriaResponse])

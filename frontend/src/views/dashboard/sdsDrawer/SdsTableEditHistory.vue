@@ -62,7 +62,7 @@ const $t = i18n.t.bind(i18n);
 const m = defineMessages({
   editHistory: '編集履歴',
   noticeMessage:
-    '「SDS変更履歴表示オプション」を追加購入いただいたお客様がご利用になれる機能です。お求めの場合は、ケミカメニューバー右上の「お問い合わせ」からお問い合わせください。',
+    '「SDS変更履歴表示オプション」を追加購入いただいたお客様がご利用になれる機能です。お求めの場合は、ケミカンメニューバー右上の「お問い合わせ」からお問い合わせください。',
   noticeEmpty: '編集履歴がありません',
   exampleFirstName: '太郎',
   exampleLastName: '山田',

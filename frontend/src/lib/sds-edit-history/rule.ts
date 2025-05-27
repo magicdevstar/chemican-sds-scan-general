@@ -18,3 +18,11 @@ export const groupingRules: Record<string, { editEntities: string[] }> = {
     editEntities: ['section8_jsoh_material', 'section8_jsoh_cas'],
   },
 };
+
+export const groupingDeleteEntities: string[] = [
+  'section8_acgih',
+  'section8_dnel_dmel',
+  'section8_jsoh',
+  'sds_section9_boiling_point',
+  'sds_section9_flash_point',
+];
