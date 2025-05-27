@@ -25,8 +25,14 @@ from app.schemas.sds_section2 import SdsSection2Create
 from app.schemas.sds_section3 import (
     SdsSection3Create,
     SdsSection3MaterialCreate,
-    SdsSection3CasCreate,
-)
+    SdsSection3CasCreate,)
+from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3,
+                        SdsSection3Material, SdsSection3ImpurityMaterial,
+                        SdsSection8ACGIH, SdsSection8ACGIHMaterial,
+                        SdsSection8DNELDMEL, SdsSection8DNELDMELMaterial,
+                        SdsSection8JSOH, SdsSection8JSOHMaterial,
+                        SdsSection15, SdsSection15Material,
+                        SdsSection1Manufacturer)
 from sqlalchemy.orm import Session, subqueryload
 
 
@@ -213,6 +219,9 @@ def test_delete_company_sds(
         subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
             subqueryload(SdsSection3.material_list).options(
                 subqueryload(SdsSection3Material.cas_list)
+            ),
+            subqueryload(SdsSection3.impurity_list).options(
+                subqueryload(SdsSection3ImpurityMaterial.cas_list)
             )
         )
     )
@@ -383,6 +392,7 @@ def test_create_sds_with_hash_value(db: Session, client: TestClient):
                         sds_id=sds_id,
                         name="Manufacturer",
                         address="123 St",
+                        department="",
                         phone="555-0000",
                         email="m@example.com"
                     )
@@ -414,6 +424,9 @@ def test_create_sds_with_hash_value(db: Session, client: TestClient):
                 sds_section3=SdsSection3Create(
                     sds_id=sds_id,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         SdsSection3MaterialCreate(
                             sds_id=sds_id,
@@ -471,6 +484,7 @@ def test_create_sds_with_hash_value(db: Session, client: TestClient):
                         sds_id=sds_id,
                         name="Manufacturer",
                         address="123 St",
+                        department="",
                         phone="555-0000",
                         email="m@example.com"
                     )
@@ -502,6 +516,9 @@ def test_create_sds_with_hash_value(db: Session, client: TestClient):
                 sds_section3=SdsSection3Create(
                     sds_id=sds_id,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         SdsSection3MaterialCreate(
                             sds_id=sds_id,
@@ -575,6 +592,7 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
                         sds_id=sds_id1,
                         name="Manufacturer1",
                         address="123 St",
+                        department="",
                         phone="555-0000",
                         email="m1@example.com"
                     )
@@ -606,6 +624,9 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
                 sds_section3=SdsSection3Create(
                     sds_id=sds_id1,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         SdsSection3MaterialCreate(
                             sds_id=sds_id1,
@@ -659,6 +680,7 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
                         sds_id=sds_id2,
                         name="Manufacturer2",
                         address="456 Ave",
+                        department="",
                         phone="555-1111",
                         email="m2@example.com"
                     )
@@ -690,6 +712,9 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
                 sds_section3=SdsSection3Create(
                     sds_id=sds_id2,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         SdsSection3MaterialCreate(
                             sds_id=sds_id2,
@@ -742,6 +767,7 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
                         sds_id=sds_id3,
                         name="Manufacturer3",
                         address="789 Blvd",
+                        department="",
                         phone="555-2222",
                         email="m3@example.com"
                     )
@@ -773,6 +799,9 @@ def test_create_bulk_sds_with_hash_value(db: Session, client: TestClient):
                 sds_section3=SdsSection3Create(
                     sds_id=sds_id3,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         SdsSection3MaterialCreate(
                             sds_id=sds_id3,

@@ -1219,6 +1219,9 @@ def test_delete_company_sdses(
                     sds_product_id=0,
                     deleted_at=None,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -1249,6 +1252,7 @@ def test_delete_company_sdses(
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -1259,6 +1263,7 @@ def test_delete_company_sdses(
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),
@@ -1533,6 +1538,9 @@ def test_update_company_sds(
                     sds_product_id=0,
                     deleted_at=None,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -1556,6 +1564,29 @@ def test_update_company_sds(
                             ],
                         )
                     ],
+                    impurity_list=[
+                        schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
+                            id=0,
+                            sds_id=sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            is_stated=True,
+                            concentration_inequality_sign=9,
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3ImpurityCasCreate(
+                                    sds_id=sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
                 ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
@@ -1563,6 +1594,7 @@ def test_update_company_sds(
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -1573,6 +1605,7 @@ def test_update_company_sds(
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),
@@ -1802,6 +1835,7 @@ def test_update_company_sds(
                         "name": f"山下多商事株式会社0{i}",
                         "phone": f"01223000010{i}",
                         "address": f"東京都千代田区中央1-1-0{i}",
+                        "department": f"{i}",
                         "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
@@ -1815,6 +1849,7 @@ def test_update_company_sds(
                         "name": f"山下工業株式会社0{i}",
                         "phone": f"01201112220{i}",
                         "address": f"千葉県千葉市西区1-22-0{i}",
+                        "department": f"{i}",
                         "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
@@ -1861,6 +1896,9 @@ def test_update_company_sds(
                     "sds_id": product.sds_section3.sds_id,
                     "sds_product_id": product.sds_section3.sds_product_id,
                     "composition_id": 100,
+                    "synonyms": ["a", "b", "c"],
+                    "aliases": ["d", "e", "f"],
+                    "chemical_properties": ["g", "h", "i"],
                     "material_list": [
                         {
                             "id": material.id,
@@ -1888,6 +1926,34 @@ def test_update_company_sds(
                             ],
                         }
                         for i, material in enumerate(product.sds_section3.material_list)
+                    ],
+                    "impurity_list": [
+                        {
+                            "id": impurity.id,
+                            "sds_id": impurity.sds_id,
+                            "sds_section3_id": impurity.sds_section3_id,
+                            "material_name": f"生石灰0{i}",
+                            "concentration": f"0{i}%",
+                            "encs_number": f"190{i}",
+                            "ishl_number": f"190{i}",
+                            "is_stated": True,
+                            "concentration_inequality_sign": 9,
+                            "concentration_unit": "%",
+                            "concentration_min": 9.5,
+                            "concentration_max": 80.5,
+                            "deleted_at": None,
+                            "cas_list": [
+                                {
+                                    "id": cas.id,
+                                    "sds_id": cas.sds_id,
+                                    "sds_section3_impurity_material_id": cas.sds_section3_impurity_material_id,
+                                    "cas_number": f"12-00-0{j}",
+                                    "deleted_at": None,
+                                }
+                                for j, cas in enumerate(impurity.cas_list)
+                            ],
+                        }
+                        for i, impurity in enumerate(product.sds_section3.impurity_list)
                     ],
                 },
                 "sds_section8_acgih_list": [
@@ -2153,6 +2219,7 @@ def test_update_company_sds(
             assert importer.id == data["products"][i]["sds_section1_importers"][j]["id"]
             assert importer.name == f"山下多商事株式会社{i}{j}"
             assert importer.address == f"東京都千代田区中央1-1-{i}{j}"
+            assert importer.department == f"{i}"
             assert importer.phone == f"0122300001{i}{j}"
             assert importer.email == f"{i}@example.com"
 
@@ -2162,6 +2229,7 @@ def test_update_company_sds(
             assert manufacturer.id == data["products"][i]["sds_section1_manufacturers"][j]["id"]
             assert manufacturer.name == f"山下工業株式会社{i}{j}"
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
+            assert manufacturer.department == f"{i}"
             assert manufacturer.phone == f"0120111222{i}{j}"
             assert manufacturer.email == f"{i}@example.com"
 
@@ -2177,10 +2245,37 @@ def test_update_company_sds(
             else:
                 assert len(section2.sds_section2_hazard_list) == 0
 
+        assert product.sds_section3.synonyms[0] == "a"
+        assert product.sds_section3.synonyms[1] == "b"
+        assert product.sds_section3.synonyms[2] == "c"
+        assert product.sds_section3.aliases[0] == "d"
+        assert product.sds_section3.aliases[1] == "e"
+        assert product.sds_section3.aliases[2] == "f"
+        assert product.sds_section3.chemical_properties[0] == "g"
+        assert product.sds_section3.chemical_properties[1] == "h"
+        assert product.sds_section3.chemical_properties[2] == "i"
         assert len(product.sds_section3.material_list) == 1
         product.sds_section3.material_list.sort(key=lambda x: x.material_name)
         for j, section3 in enumerate(product.sds_section3.material_list):
             assert section3.id == data["products"][i]["sds_section3"]["material_list"][j]["id"]
+            assert section3.material_name == f"生石灰{i}{j}"  # noqa
+            assert section3.concentration == f"{i}{j}%"
+            assert section3.encs_number == f"19{i}{j}"
+            assert section3.ishl_number == f"19{i}{j}"
+            assert section3.concentration_inequality_sign == 9
+            assert section3.concentration_unit == "%"
+            assert section3.concentration_min == 9.5
+            assert section3.concentration_max == 80.5
+
+            assert len(section3.cas_list) == 1
+            section3.cas_list.sort(key=lambda x: x.cas_number)
+            for k, cas in enumerate(section3.cas_list):
+                assert cas.cas_number == f"12-{i}{j}-{j}{k}"
+        
+        assert len(product.sds_section3.impurity_list) == 1
+        product.sds_section3.impurity_list.sort(key=lambda x: x.material_name)
+        for j, section3 in enumerate(product.sds_section3.impurity_list):
+            assert section3.id == data["products"][i]["sds_section3"]["impurity_list"][j]["id"]
             assert section3.material_name == f"生石灰{i}{j}"  # noqa
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"
@@ -3175,6 +3270,9 @@ def get_sds_create_params(
                     sds_product_id=0,
                     deleted_at=None,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -3208,6 +3306,7 @@ def get_sds_create_params(
                     sds_product_id=0,
                     name=manufacturer_name,
                     address="静岡県大和1-3-3",
+                    department="福岡支部",
                     phone="084-587-8201",
                     email="example@example.com",
                 ),

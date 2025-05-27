@@ -73,7 +73,7 @@ export const useUserComposable = () => {
   };
 
   const createCompanyUser = async (
-    form: Omit<CompanyUserFormData, 'isSubscribe'>
+    form: CompanyUserFormData
   ): Promise<void> => {
     await dispatchCreateCompanyUser(store, {
       payload: {
@@ -84,6 +84,7 @@ export const useUserComposable = () => {
         departments: form.departments.map((d) => d.uuid),
         position: form.position,
         phone: form.phone,
+        is_subscribe: form.isSubscribe,
         role_id: form.roleId,
       },
       companyId: readCompanyId(store),

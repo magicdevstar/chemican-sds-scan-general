@@ -121,6 +121,9 @@ def test_export_create_simple_files(
                     sds_product_id=0,
                     deleted_at=None,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -151,6 +154,7 @@ def test_export_create_simple_files(
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -161,6 +165,7 @@ def test_export_create_simple_files(
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),
@@ -476,6 +481,9 @@ def test_export_create_simple_files_v3(
                     sds_product_id=0,
                     deleted_at=None,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -506,6 +514,7 @@ def test_export_create_simple_files_v3(
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -516,6 +525,7 @@ def test_export_create_simple_files_v3(
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),

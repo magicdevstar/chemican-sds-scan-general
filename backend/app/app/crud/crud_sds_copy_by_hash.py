@@ -9,6 +9,7 @@ from app.models import (
     Sds, SdsProduct, SdsSection1Manufacturer, SdsSection1Importer,
     SdsSection2, SdsSection2Hazard, SdsSection2Label,
     SdsSection3, SdsSection3Material, SdsSection3Cas,
+    SdsSection3ImpurityMaterial, SdsSection3ImpurityCas,
     SdsSection8, SdsSection8ACGIH, SdsSection8ACGIHMaterial, SdsSection8ACGIHCas,
     SdsSection8JSOH, SdsSection8JSOHMaterial, SdsSection8JSOHCas,
     SdsSection8DNELDMEL, SdsSection8DNELDMELMaterial, SdsSection8DNELDMELCas,
@@ -136,6 +137,22 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
                         SdsSection3Cas.sds_id == sds_id,
                         SdsSection3Cas.sds_section3_material_id == material.id,
                         SdsSection3Cas.deleted_at.is_(None)
+                    ).all()
+
+                # Load impurity_list for Section 3
+                product.sds_section3.impurity_list = db.query(SdsSection3ImpurityMaterial).filter(
+                    SdsSection3ImpurityMaterial.is_stated.is_(True),
+                    SdsSection3ImpurityMaterial.sds_id == sds_id,
+                    SdsSection3ImpurityMaterial.sds_section3_id == product.sds_section3.id,
+                    SdsSection3ImpurityMaterial.deleted_at.is_(None)
+                ).all()
+
+                # For each impurity, load its CAS numbers
+                for impurity in product.sds_section3.impurity_list:
+                    impurity.cas_list = db.query(SdsSection3ImpurityCas).filter(
+                        SdsSection3ImpurityCas.sds_id == sds_id,
+                        SdsSection3ImpurityCas.sds_section3_impurity_material_id == impurity.id,
+                        SdsSection3ImpurityCas.deleted_at.is_(None)
                     ).all()
             
             # Section 8 ACGIH relationships
@@ -311,6 +328,7 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
                     sds_product_id=target_products[i].id,
                     name=getattr(manufacturer, "name", ""),
                     address=getattr(manufacturer, "address", ""),
+                    department=getattr(manufacturer, "department", ""),
                     phone=getattr(manufacturer, "phone", ""),
                     email=getattr(manufacturer, "email", "")
                 )
@@ -353,6 +371,7 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
                     sds_product_id=target_products[i].id,
                     name=getattr(importer, "name", ""),
                     address=getattr(importer, "address", ""),
+                    department=getattr(importer, "department", ""),
                     phone=getattr(importer, "phone", ""),
                     email=getattr(importer, "email", "")
                 )
@@ -516,7 +535,10 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
             new_section3 = SdsSection3(
                 sds_id=target_sds.uuid,
                 sds_product_id=target_products[i].id,
-                composition_id=getattr(section3, "composition_id", 0)
+                composition_id=getattr(section3, "composition_id", 0),
+                synonyms=getattr(section3, "synonyms", []),
+                aliases=getattr(section3, "aliases", []),
+                chemical_properties=getattr(section3, "chemical_properties", []),
             )
             db.add(new_section3)
             db.flush()
@@ -575,6 +597,51 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
             if cas_numbers_to_add:
                 db.add_all(cas_numbers_to_add)
                 db.flush()
+
+            if hasattr(section3, 'impurity_list') and section3.impurity_list:
+                impurities = [
+                    impurity for impurity in section3.impurity_list
+                    if getattr(impurity, "deleted_at", None) is None
+                ]
+                impurity_mapping = {}
+                impurities_to_add = []
+                for impurity in impurities:
+                    new_impurity = SdsSection3ImpurityMaterial(
+                        sds_id=target_sds.uuid,
+                        sds_section3_id=new_section3.id,
+                        material_name=getattr(impurity, "material_name", ""),
+                        concentration=getattr(impurity, "concentration", ""),
+                        encs_number=getattr(impurity, "encs_number", ""),
+                        ishl_number=getattr(impurity, "ishl_number", ""),
+                        is_stated=getattr(impurity, "is_stated", False),
+                        concentration_inequality_sign=getattr(impurity, "concentration_inequality_sign", 0),
+                        concentration_unit=getattr(impurity, "concentration_unit", ""),
+                        concentration_min=getattr(impurity, "concentration_min", None),
+                        concentration_max=getattr(impurity, "concentration_max", None)
+                    )
+                    impurities_to_add.append(new_impurity)
+                    impurity_mapping[impurity.id] = new_impurity
+                if impurities_to_add:
+                    db.add_all(impurities_to_add)
+                    db.flush()
+                impurity_cas_numbers_to_add = []
+                for impurity in impurities:
+                    if impurity.id not in impurity_mapping:
+                        continue
+                    if not hasattr(impurity, 'cas_list') or not impurity.cas_list:
+                        continue
+                    impurity_cas_numbers_to_add.extend([
+                        SdsSection3ImpurityCas(
+                            sds_id=target_sds.uuid,
+                            sds_section3_impurity_material_id=impurity_mapping[impurity.id].id,
+                            cas_number=getattr(cas, "cas_number", "")
+                        )
+                        for cas in impurity.cas_list
+                        if getattr(cas, "deleted_at", None) is None
+                    ])
+                if impurity_cas_numbers_to_add:
+                    db.add_all(impurity_cas_numbers_to_add)
+                    db.flush()
     
     def copy_section8_base(
         self, 

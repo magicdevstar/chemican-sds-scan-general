@@ -13,17 +13,19 @@ describe('Smoke Tests', () => {
           score: 0.9,
         },
       },
-      'app.api.api_v1.endpoints.general.signup.send_email': {
-        status: 'success',
-      },
+    });
+
+    // Mock email sending to save them as artifact instead
+    cy.request('POST', 'http://localhost:8000/api/v1/test/mock-email', {
+      path: 'app.api.api_v1.endpoints.general.signup.send_email',
     });
 
     cy.visit('/#/signup');
 
+    const email = 'test2@example.com';
+
     // Enter signup credentials
-    cy.findByTextElementThatActsAsLabel('メールアドレス').type(
-      'test2@example.com'
-    );
+    cy.findByTextElementThatActsAsLabel('メールアドレス').type(email);
     cy.findByText('氏名').next().find('input').eq(0).type('Doe');
     cy.findByText('氏名').next().find('input').eq(1).type('John');
     cy.findByTextElementThatActsAsLabel('企業名').type('Test Company');
@@ -49,6 +51,32 @@ describe('Smoke Tests', () => {
     cy.findByRole('button', { name: /ケミカンを無料で使う/ }).should(
       'not.exist'
     );
+
+    // Read the mail and extract the initial password to do the first login
+    cy.getEmailText().then((emailText) => {
+      cy.log('Email text:', emailText);
+      // Extract the password reset URL from the Email, finding:
+      // <b>Initial Password:</b> {}<br>
+      // or <b>初期パスワード:</b> {}<br>
+      const password = emailText.match(/<b>初期パスワード:<\/b> (.*)<br>/)[1];
+      cy.log(`Extracted password: ${password}`);
+
+      // Activate the user programmatically by updating the database
+      cy.runSql(
+        `UPDATE "user" SET "is_active" = TRUE WHERE "email" = '${email}';`
+      ).then(() => {
+        cy.log(`User ${email} activated directly in database`);
+
+        // Verify the signup was successful, by attempting to log in
+        cy.visit('/#/login');
+        cy.findByTextElementThatActsAsLabel('メールアドレス').type(email);
+        cy.findByTextElementThatActsAsLabel('パスワード').type(password);
+        cy.findByRole('button', { name: /ログイン/ }).click();
+
+        // Verify navigation to SDS Index page or a known post-login element
+        cy.findByTextContent(/SDS登録時の注意事項/).should('be.visible');
+      });
+    });
   });
 
   it('handles password reset', () => {
@@ -81,9 +109,9 @@ describe('Smoke Tests', () => {
     });
 
     // Enter new password
-    cy.findByTextElementThatActsAsLabel('パスワード').type('StrongP@ssw0rd');
+    cy.findByTextElementThatActsAsLabel('パスワード').type('Test2!Test2!');
     cy.findByTextElementThatActsAsLabel('パスワード(確認用)').type(
-      'StrongP@ssw0rd'
+      'Test2!Test2!'
     );
     cy.findByRole('button', { name: /パスワード/ }).click();
     cy.findByText(/パスワードのリセット処理が完了しました/).should(
@@ -98,7 +126,7 @@ describe('Smoke Tests', () => {
     cy.findByTextElementThatActsAsLabel('メールアドレス').type(
       'test+client@example.com'
     );
-    cy.findByTextElementThatActsAsLabel('パスワード').type('StrongP@ssw0rd');
+    cy.findByTextElementThatActsAsLabel('パスワード').type('Test2!Test2!');
     cy.findByRole('button', { name: /ログイン/ }).click();
     cy.wait('@loginRequest');
 
@@ -116,7 +144,7 @@ describe('Smoke Tests', () => {
     cy.findByTextElementThatActsAsLabel('メールアドレス').type(
       'test+client@example.com'
     );
-    cy.findByTextElementThatActsAsLabel('パスワード').type('StrongP@ssw0rd');
+    cy.findByTextElementThatActsAsLabel('パスワード').type('Test1!Test1!');
     cy.findByRole('button', { name: /ログイン/ }).click();
     cy.wait('@loginRequest');
 
@@ -186,7 +214,7 @@ describe('Smoke Tests', () => {
     cy.findByTextElementThatActsAsLabel('メールアドレス').type(
       'test+client@example.com'
     );
-    cy.findByTextElementThatActsAsLabel('パスワード').type('StrongP@ssw0rd');
+    cy.findByTextElementThatActsAsLabel('パスワード').type('Test1!Test1!');
     cy.findByRole('button', { name: /ログイン/ }).click();
 
     cy.wait('@loginRequest', { timeout: 10000 }); // Can occasionally take a while
@@ -258,6 +286,7 @@ describe('Smoke Tests', () => {
     });
     cy.findByText('基本情報').click();
     cy.findByTextElementThatActsAsLabel('企業名').should('be.visible');
+    cy.pause();
 
     // Navigate to the whitelist IPs page
     cy.get('button[data-cy="user-menu-button"]').click();
@@ -434,9 +463,7 @@ describe('Smoke Tests', () => {
         cy.findByRole('columnheader', { name: /PDFアップロード日/ }).should(
           'exist'
         );
-        cy.findByRole('columnheader', { name: /担当ユーザー/ }).should(
-          'exist'
-        );
+        cy.findByRole('columnheader', { name: /担当ユーザー/ }).should('exist');
         cy.findByRole('columnheader', { name: /担当部署/ }).should('exist');
         cy.findByRole('columnheader', { name: /タグ/ }).should('exist');
       });
@@ -457,7 +484,9 @@ describe('Smoke Tests', () => {
         cy.findByRole('cell', { name: /分析完了/ }).should('exist'); // Status
         cy.findByRole('cell', { name: /2024年10月22日/ }).should('exist'); // SDS revision date
         cy.findByRole('cell', { name: /2025年03月05日/ }).should('exist'); // PDF upload date
-        cy.findByRole('cell', { name: /ユーザー クライアント/}).should('exist'); // Assignee
+        cy.findByRole('cell', { name: /ユーザー クライアント/ }).should(
+          'exist'
+        ); // Assignee
       });
 
     // There should be 50 rows in the table +1 header row
