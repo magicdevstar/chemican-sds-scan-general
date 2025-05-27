@@ -3,7 +3,7 @@
     <BaseBottomSheet :show="selectedSdses.length > 0">
       <div class="d-flex align-center">
         <v-btn
-          v-if="isOperationVisible"
+          v-if="is_operation_visible"
           :color="isVisible ? 'transparent' : ''"
           :borderless="isVisible"
           :depressed="isVisible"
@@ -236,7 +236,7 @@ const props = defineProps({
     default: false,
     required: false,
   },
-  isOperationVisible: {
+  is_operation_visible: {
     type: Boolean,
   },
   isDisableSdsBulkCsvDialog: {
