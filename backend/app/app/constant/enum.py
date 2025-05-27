@@ -3585,7 +3585,7 @@ class AnalaysisEmailRequestStatus(str, Enum):
         elif data == cls.UNSUBSCRIBE.value:
             return False
         else:
-            raise ValueError(Translator.t('messages.middle_name'))
+            raise ValueError(Translator.t('messages.error_invalid_subcribe_status'))
     
     @classmethod
     def to_str(cls, data: bool) -> str:
