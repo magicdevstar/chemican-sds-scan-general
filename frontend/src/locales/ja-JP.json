@@ -619,7 +619,6 @@
   "views.dashboard.sdsDrawer.SdsTableSection2GHS.toxicity": "毒性",
   "views.dashboard.sdsDrawer.SdsTableSection3.composition": "構成",
   "views.dashboard.sdsDrawer.SdsTableSection3Impurity.impurities": "不純物",
-  "views.dashboard.sdsDrawer.SdsTableSection3Material.mainSection": "主成分",
   "views.dashboard.sdsDrawer.SdsTableSection8.deletedItem": "削除するアイテム",
   "views.dashboard.sdsDrawer.SdsTableSection8ACGIH.addDataTitle": "暴露限界値に追加するデータを入力してください",
   "views.dashboard.sdsDrawer.SdsTableSection8DNELDMEL.categoryDustRoute": "経路",
