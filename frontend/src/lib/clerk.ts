@@ -9,9 +9,9 @@ import { i18n } from '@/plugins/vue-i18n';
 const m = defineMessages({
   invalidCode: '無効なコードです。もう一度お試しください。',
   tooManyRequests:
-    'ログイン試行の回数が上限に達しました。現在、SMS認証コードは一時的に送信できません。しばらく待ってから再試行してください。',
+    '認証の試行回数が上限に達しました。15分後に再度お試しいただくか、サポートまでご連絡ください。',
   tooManyFailedAttempts:
-    'SMS認証コードの入力回数が上限に達しました。SMS認証を再開するには、もう一度最初からやり直してください。',
+    '認証コードの入力回数が上限に達しました。15分後に再度お試しいただくか、サポートまでご連絡ください。',
   expiredCode:
     'コードの有効期限が切れました（コードは15分間有効です）。もう一度お試しください。',
   emailNotFoundOrWrongPassword:
