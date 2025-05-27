@@ -619,7 +619,6 @@
   "views.dashboard.sdsDrawer.SdsTableSection2GHS.toxicity": "Toxicity",
   "views.dashboard.sdsDrawer.SdsTableSection3.composition": "Configuration",
   "views.dashboard.sdsDrawer.SdsTableSection3Impurity.impurities": "Impurity",
-  "views.dashboard.sdsDrawer.SdsTableSection3Material.mainSection": "Main Component",
   "views.dashboard.sdsDrawer.SdsTableSection8.deletedItem": "Deleted Item",
   "views.dashboard.sdsDrawer.SdsTableSection8ACGIH.addDataTitle": "Please enter data to add to Exposure Limits",
   "views.dashboard.sdsDrawer.SdsTableSection8DNELDMEL.categoryDustRoute": "Route",
