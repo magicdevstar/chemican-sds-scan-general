@@ -34,6 +34,7 @@ import {
   actionGetCompanyTags,
   actionUpdateCompanyTag,
 } from '@/store/main/actions/actionCompanyTag';
+import { actionGetEditHistories } from '@/store/main/actions/actionSdsEditHistory';
 import {
   actionCreateCompanyUser,
   actionDeleteCompanyUser,
@@ -1785,6 +1786,7 @@ export const actionsMain = {
   actionCreateCompanyTag,
   actionUpdateCompanyTag,
   actionDeleteCompanyTag,
+  actionGetEditHistories,
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -2020,4 +2022,8 @@ export const dispatchUpdateUserSearchCriteria = dispatch(
 );
 export const dispatchDeleteUserSearchCriteria = dispatch(
   actionsMain.actionDeleteUserSearchCriteria
+);
+
+export const dispatchGetEditHistories = dispatch(
+  actionsMain.actionGetEditHistories
 );

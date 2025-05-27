@@ -179,6 +179,9 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
                     sds_product_id=i+1,
                     deleted_at=None,
                     composition_id=COMPOSITION_ID,
+                    synonyms=["a"],
+                    aliases=["b"],
+                    chemical_properties=["c"],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=m+1,
@@ -234,6 +237,7 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
                         sds_product_id=i+1,
                         name=f"Importer {i+1}-{im+1}",
                         address=f"Importer Address {i+1}-{im+1}",
+                        department=f"Importer Department {i+1}",
                         phone=f"012-333-33{i+1}{im+1}",
                         email=f"importer{i+1}{im+1}@example.com",
                         id=im+1
@@ -245,6 +249,7 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
                         sds_product_id=i+1,
                         name=f"Manufacturer {i+1}-{ma+1}",
                         address=f"Manufacturer Address {i+1}-{ma+1}",
+                        department=f"Manufacturer Department {i+1}",
                         phone=f"084-587-82{i+1:02}{ma+1}",
                         email=f"manufacturer{i+1}{ma+1}@example.com",
                         id=ma+1
@@ -476,6 +481,7 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
     for src, tgt in zip(sorted(manufacturers_src, key=lambda x: x.id), sorted(manufacturers_tgt, key=lambda x: x.id)):
         assert src.name == tgt.name
         assert src.address == tgt.address
+        assert src.department == tgt.department
         assert src.phone == tgt.phone
         assert src.email == tgt.email
 
@@ -486,6 +492,7 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
     for src, tgt in zip(sorted(importers_src, key=lambda x: x.id), sorted(importers_tgt, key=lambda x: x.id)):
         assert src.name == tgt.name
         assert src.address == tgt.address
+        assert src.department == tgt.department
         assert src.phone == tgt.phone
         assert src.email == tgt.email
 
@@ -527,6 +534,9 @@ def test_perform_sds_deep_copy(db: Session, client: TestClient):
     assert len(section3_tgt) == len(section3_src)
     for src, tgt in zip(sorted(section3_src, key=lambda x: x.id), sorted(section3_tgt, key=lambda x: x.id)):
         assert src.composition_id == tgt.composition_id
+        assert src.synonyms[0] == tgt.synonyms[0]
+        assert src.aliases[0] == tgt.aliases[0]
+        assert src.chemical_properties[0] == tgt.chemical_properties[0]
 
     # Assert SdsSection3Material
     section3_material_src = db.query(models.SdsSection3Material).filter(models.SdsSection3Material.sds_id == sds_uuid).all()

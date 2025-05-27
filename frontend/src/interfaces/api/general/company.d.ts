@@ -6,6 +6,7 @@ import { ActiveFeature } from '@/interfaces/vuex/company';
 import { SdsResponse } from './sds';
 import { SortState } from '@/composables/useSds';
 import { SdsesFilterParams } from '@/composables/useSdsFilter';
+import { SdsEditHistoryResponse } from '@/interfaces/model/general/sds';
 
 export interface CompanyShowResponse {
   uuid: string;
@@ -362,6 +363,7 @@ export interface UpdateCompanySdsRequestBody {
       name: string;
       phone: string;
       address: string;
+      department: string;
       email: string;
       deleted_at: string | null;
     }>;
@@ -372,6 +374,7 @@ export interface UpdateCompanySdsRequestBody {
       name: string;
       phone: string;
       address: string;
+      department: string;
       email: string;
       deleted_at: string | null;
     }>;
@@ -411,6 +414,9 @@ export interface UpdateCompanySdsRequestBody {
       sds_id: string;
       sds_product_id: number;
       composition_id: number;
+      synonyms: string[];
+      aliases: string[];
+      chemical_properties: string[];
       deleted_at: string | null;
       material_list: Array<{
         id: number;
@@ -776,3 +782,5 @@ type UserSearchCriteria = {
 export type GetUserSearchCriteriaResponse = UserSearchCriteria[];
 export type PostUserSearchCriteriaResponse = UserSearchCriteria;
 export type PutUserSearchCriteriaResponse = UserSearchCriteria;
+
+export type GetEditHistoriesResponse = SdsEditHistoryResponse;
