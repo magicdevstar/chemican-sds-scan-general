@@ -69,6 +69,7 @@
       <SdsBottomSheet
         :selected-sdses="selectedSdses"
         :is-downloadable="false"
+        :isOperationVisible="false"
         @delete="deleteSelectedSds"
       />
     </v-main>
