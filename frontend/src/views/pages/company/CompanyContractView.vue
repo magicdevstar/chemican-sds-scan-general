@@ -46,15 +46,16 @@ const props = defineProps<{
 const getPlanDetail = (planId: number) => {
   const plan = PlanId.fromPlanId(planId);
 
-  if (plan.value > 0) {
-    // paid plan
-    return $t(sharedMessages.documentCounter, {
-      count: plan.maxUpload,
-    });
-  } else {
-    // free plan
-    return $t(sharedMessages.freePlan);
-  }
+  const maxUpload =
+    plan.maxUpload === Infinity
+      ? $t(sharedMessages.unlimited)
+      : $t(sharedMessages.documentCounter, {
+          count: plan.maxUpload,
+        });
+
+  const planExplanation = plan.value === 0 ? `（${$t(sharedMessages.freePlan)}）` : '';
+
+  return `${maxUpload}${planExplanation}`;
 };
 
 const formatDate = (at: string | undefined): string => {
