@@ -53,7 +53,8 @@ const getPlanDetail = (planId: number) => {
           count: plan.maxUpload,
         });
 
-  const planExplanation = plan.value === 0 ? `（${$t(sharedMessages.freePlan)}）` : '';
+  const planExplanation =
+    plan.value === 0 ? `（${$t(sharedMessages.freePlan)}）` : '';
 
   return `${maxUpload}${planExplanation}`;
 };
