@@ -556,7 +556,7 @@ def test_post_company_user_csv(
         "position": ["", "", "position"],
         "phone": [user.phone, "+819012345678", "+819012345678"],
         "role": [role_id.to_name(), RoleId.USER_VIEWER.to_name(), RoleId.USER_VIEWER.to_name()],
-        "is_subscribe": [True, False, False],
+        "is_subscribe": ["配信する", "配信しない", "配信しない"],
         "is_new": ["", "新規", ""],
     }).to_csv(header=["email", "last_name", "first_name", "middle_name", "departments", "position", "phone", "role", "is_subscribe", "is_new"])
     files = {'file': ('test.csv', csv_data, 'text/csv')}
