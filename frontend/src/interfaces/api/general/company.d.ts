@@ -363,6 +363,7 @@ export interface UpdateCompanySdsRequestBody {
       name: string;
       phone: string;
       address: string;
+      department: string;
       email: string;
       deleted_at: string | null;
     }>;
@@ -373,6 +374,7 @@ export interface UpdateCompanySdsRequestBody {
       name: string;
       phone: string;
       address: string;
+      department: string;
       email: string;
       deleted_at: string | null;
     }>;
@@ -412,6 +414,9 @@ export interface UpdateCompanySdsRequestBody {
       sds_id: string;
       sds_product_id: number;
       composition_id: number;
+      synonyms: string[];
+      aliases: string[];
+      chemical_properties: string[];
       deleted_at: string | null;
       material_list: Array<{
         id: number;
