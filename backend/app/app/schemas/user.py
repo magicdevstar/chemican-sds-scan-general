@@ -132,14 +132,12 @@ class UserUpdate(UserRequest):
     company_id: str
     is_active: bool
     is_subscribe: bool
+    login_at: datetime
     tfa_phone_number: Optional[str] = None
 
 
 class UserUpdatePassword(BaseSchema):
     password: str
-
-class UserUpdateLoginAt(BaseSchema):
-    login_at: datetime
 
 
 class UserDelete(UserBase):
@@ -168,3 +166,6 @@ class UserLanguageUpdate(BaseSchema):
     @field_validator("locale")
     def validate_language_code(cls, value):
         return is_valid_language_code(value)
+    
+class UserLoginAtUpdate(BaseSchema):
+    login_at: datetime

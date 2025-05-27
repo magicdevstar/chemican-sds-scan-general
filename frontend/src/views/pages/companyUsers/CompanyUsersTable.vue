@@ -16,6 +16,9 @@
           <th v-if="hasPermission(P.USER_READ_2FA_INFO)" class="text-left">
             {{ $t(sharedMessages.twoFactorAuthentication) }}
           </th>
+          <th v-if="hasPermission(P.USER_READ_LOGIN_AT)" class="text-left">
+            {{ $t(sharedMessages.lastLoginAt) }}
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -81,6 +84,9 @@
             <span v-if="user.tfa_phone_number" class="text-active d-flex"
               ><v-icon start>mdi-check</v-icon>{{ $t(m.set) }}</span
             ><span v-else class="text-inactive">{{ $t(m.notSet) }}</span>
+          </td>
+          <td v-if="hasPermission(P.USER_READ_LOGIN_AT)">
+            {{ formatUserLoginAt(user) }}
           </td>
 
           <!-- Action buttons overlay (absolutely positioned) -->
@@ -172,7 +178,7 @@ import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 import { User } from '@/interfaces/vuex/user';
 import { getJoinedDepartmentName } from '@/utils/string';
-import { formatToDate } from '@/utils/datetime';
+import { formatToDate, formatToDateTime } from '@/utils/datetime';
 import { RoleId } from '@/lib/enum';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Department } from '@/interfaces/model/general/department';
@@ -282,6 +288,12 @@ const formatDeliveryRequestStatus = (
   return isAnlaysisEmailDeliveryRequested
     ? $t(sharedMessages.subscribe)
     : $t(sharedMessages.unsubscribe);
+};
+
+const formatUserLoginAt = (user: User) => {
+  if (user.login_at == null) return '';
+
+  return formatToDateTime(user.login_at);
 };
 </script>
 

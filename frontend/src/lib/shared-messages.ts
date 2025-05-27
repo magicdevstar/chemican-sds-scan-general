@@ -269,6 +269,7 @@ export default defineMessages({
   time: '時間',
   totalItems: '全{total}件',
   twoFactorAuthentication: '二要素認証',
+  lastLoginAt: '最終ログイン日時',
   unit: '単位',
   unlimited: '上限なし',
   unNumber: 'UN番号',
