@@ -76,6 +76,9 @@ class UserResponse(UserBase):
     updated_at: datetime
     deleted_at: Optional[datetime] = None
 
+class UserWithLoginAtResponse(UserResponse):
+    login_at: Optional[datetime] = None
+
 
 class UserSimpleResponse(BaseSchema):
     uuid: str
@@ -133,6 +136,9 @@ class UserUpdate(UserRequest):
 
 class UserUpdatePassword(BaseSchema):
     password: str
+
+class UserUpdateLoginAt(BaseSchema):
+    login_at: datetime
 
 
 class UserDelete(UserBase):

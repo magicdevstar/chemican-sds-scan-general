@@ -1,6 +1,6 @@
 import os
+import datetime
 from datetime import timedelta
-from datetime import datetime, timedelta
 from typing import Any
 
 from app import crud, schemas
@@ -14,6 +14,7 @@ from app.core.security import (generate_jwt_token, get_password_hash,
                                verify_jwt_token)
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
+from app.schemas.user import UserUpdateLoginAt
 from fastapi import APIRouter, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -93,6 +94,18 @@ def login_access_token(
         )
 
         db.commit()
+
+        # update login at
+        # it does not affect to login process
+        try:
+            update_login_at = UserUpdateLoginAt(datetime.datetime.now())
+            crud.user.update(db, db_obj=user, obj_in=update_login_at)
+            db.commit()
+        except Exception as e:
+            print(e)
+            print(f"failed to update login_at; (user_uuid: {user.uuid})")
+        
+        print("UPDATE")
 
         return {
             "access_token": access_token,
