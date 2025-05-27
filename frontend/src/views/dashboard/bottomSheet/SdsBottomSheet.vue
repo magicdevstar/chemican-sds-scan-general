@@ -3,7 +3,7 @@
     <BaseBottomSheet :show="selectedSdses.length > 0">
       <div class="d-flex align-center">
         <v-btn
-          v-if="is_operation_visible"
+          v-if="isOperationVisible"
           :color="isVisible ? 'transparent' : ''"
           :borderless="isVisible"
           :depressed="isVisible"
@@ -312,6 +312,7 @@ const isBulkUpdateDialogVisible = ref(false);
 const isCsvUploadDownloadDialogVisible = ref(false);
 const isDownloadDialogVisible = ref(false);
 const isVisible = ref(false);
+const isOperationVisible = props.is_operation_visible;
 
 watch(
   () => props.selectedSdses.length,
