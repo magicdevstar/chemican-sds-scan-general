@@ -202,6 +202,7 @@ const handlePasswordConfirmation = async (password: string): Promise<void> => {
     });
     passwordConfirmResolver.value();
     passwordConfirmResolver.value = undefined;
+    isPasswordDialogOpen.value = false;
   } catch (error) {
     commitAddNotification(store, {
       content: getMessageKeyByClerkError(error),

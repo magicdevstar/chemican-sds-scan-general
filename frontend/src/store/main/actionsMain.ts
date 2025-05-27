@@ -163,9 +163,13 @@ export const actionsMain = {
           await dispatchCheckApiError(context, axiosError);
           if (axiosError?.response?.status === 400) {
             if (
+              // TODO: We should really work with error codes instead...
               axiosError?.response?.data?.detail === 'Inactive user.' ||
               axiosError?.response?.data?.detail === '非アクティブユーザー'
             ) {
+              // typesafe-vuex has an issue with optional parameters
+              // so we need to ignore the type error here.
+              // @ts-ignore
               await dispatchLogOut(context, { inactiveUser: true });
             }
           }
@@ -341,11 +345,13 @@ export const actionsMain = {
   },
   async actionLogOut(
     context: MainContext,
-    payload: {
-      tfaCompleted?: boolean;
-      inactiveUser?: boolean;
-      logout?: boolean;
-    } = { logout: true }
+    payload?:
+      | {
+          tfaCompleted?: boolean;
+          inactiveUser?: boolean;
+          logout?: boolean;
+        }
+      | undefined
   ) {
     if (clerk.session && clerk.session.status === 'active') {
       await clerk.signOut();

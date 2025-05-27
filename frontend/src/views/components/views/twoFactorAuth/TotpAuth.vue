@@ -151,7 +151,7 @@ const m = defineMessages({
   setupInstructions: '認証アプリに表示される6桁のコードを入力してください',
   verifyCode: 'コードを確認',
   backupCodesInstructions:
-    'アカウントからロックアウトされた場合に復元できるように、リカバリーコードを安全な場所に保存してください。すべての認証手段が失われた場合、バックアップコードを使用してユーザーアカウントを復元できます。',
+    'アカウントからロックアウトされた場合に復元できるように、リカバリーコードを安全な場所に保存してください。すべての認証手段が失われた場合、バックアップコードを使用してユーザーアカウントを復元できます。以前に生成されたリカバリーコードがあれば、すべて無効になっている。',
   finishSetup: 'セットアップを完了',
   recoveryCodeTitle: 'リカバリーコードを保存しましたか？',
   recoveryCodeMessage:
@@ -201,7 +201,7 @@ const submitIfComplete = () => {
   if (!totpCode.value.match(/^[0-9]*$/)) {
     totpCode.value = totpCode.value.replace(/[^0-9]/g, '');
   }
-  if (totpCode.value.length === 6) {
+  if (totpCode.value.length === 6 && !verificationPending.value) {
     verifyTotpCode();
   }
 };
@@ -249,15 +249,23 @@ const verifyTotpCode = async () => {
   verificationPending.value = true;
 
   try {
-    await clerk.user.verifyTOTP({ code: totpCode.value });
+    const verifyRes = await clerk.user.verifyTOTP({ code: totpCode.value });
 
-    // Generate backup codes
-    const codeRes = await clerk.user.createBackupCode();
-    if (!codeRes.codes) {
-      throw new Error('No backup codes returned from Clerk');
+    if (!verifyRes) {
+      throw new Error('No response returned from Clerk');
     }
-    backupCodes.value = codeRes.codes;
-
+    if (!verifyRes.backupCodes || verifyRes.backupCodes.length === 0) {
+      // No backup codes were returned, this means that the codes have already been
+      // generated at an earlier TFA setup and are still active. In this case, we
+      // should explicitly generate new backup codes.
+      const codeRes = await clerk.user.createBackupCode();
+      if (!codeRes.codes) {
+        throw new Error('No backup codes returned from Clerk');
+      }
+      backupCodes.value = codeRes.codes;
+    } else {
+      backupCodes.value = verifyRes.backupCodes;
+    }
     currentStep.value = 'backupcodes';
   } catch (error) {
     console.error(error);

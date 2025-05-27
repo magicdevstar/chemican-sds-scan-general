@@ -455,7 +455,7 @@
   "views.components.views.twoFactorAuth.SmsAuth.selectCountry": "Please select a country",
   "views.components.views.twoFactorAuth.SmsAuth.sendCode": "Send Code",
   "views.components.views.twoFactorAuth.TotpAuth.addStepInstruction": "In your authenticator app, scan the QR code or enter the key manually to obtain a 6-digit code and enter it below",
-  "views.components.views.twoFactorAuth.TotpAuth.backupCodesInstructions": "Please save your recovery codes in a secure location to restore account access if locked out. Backup codes can be used to restore your user account if all authentication methods are lost.",
+  "views.components.views.twoFactorAuth.TotpAuth.backupCodesInstructions": "Please save your recovery codes in a secure location to restore account access if locked out. Backup codes can be used to restore your user account if all authentication methods are lost. Any previously generated backup codes have been invalidated.",
   "views.components.views.twoFactorAuth.TotpAuth.finishSetup": "Complete Setup",
   "views.components.views.twoFactorAuth.TotpAuth.print": "Print",
   "views.components.views.twoFactorAuth.TotpAuth.recoveryCodeButton": "Code saved",
@@ -952,5 +952,8 @@
   "views.pages.signUpComplete.SignUpCompletePage.emailSentMessage2": "Please check your mailbox and complete the account registration by accessing the link in the email within 24 hours",
   "views.pages.signUpComplete.SignUpCompletePage.emailSentTitle": "Registration email has been sent",
   "views.pages.unregister.UnregisterPage.thankYouMessage": "Thank you for visiting. Redirecting to the home page in 10 seconds.",
-  "views.pages.user.UserProfileEditForm.changeEmailSupport": "If you wish to change your email address, please contact support"
+  "views.pages.user.UserProfileEditForm.changeEmailSupport": "If you wish to change your email address, please contact support",
+  "views.pages.user.UserProfileEditForm.newsletterPreference": "Request delivery of analysis results email",
+  "views.pages.user.UserProfileEditForm.subscribe": "Subscribe",
+  "views.pages.user.UserProfileEditForm.unsubscribe": "Unsubscribe"
 }

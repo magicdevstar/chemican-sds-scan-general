@@ -456,7 +456,7 @@
   "views.components.views.twoFactorAuth.SmsAuth.selectCountry": "国を選択してください",
   "views.components.views.twoFactorAuth.SmsAuth.sendCode": "コードを送信",
   "views.components.views.twoFactorAuth.TotpAuth.addStepInstruction": "QRコードをスキャンするか、キーを認証アプリに入力して6桁のコードを取得し、以下に入力してください",
-  "views.components.views.twoFactorAuth.TotpAuth.backupCodesInstructions": "アカウントからロックアウトされた場合に復元できるように、リカバリーコードを安全な場所に保存してください。すべての認証手段が失われた場合、バックアップコードを使用してユーザーアカウントを復元できます。",
+  "views.components.views.twoFactorAuth.TotpAuth.backupCodesInstructions": "アカウントからロックアウトされた場合に復元できるように、リカバリーコードを安全な場所に保存してください。すべての認証手段が失われた場合、バックアップコードを使用してユーザーアカウントを復元できます。以前に生成されたリカバリーコードがあれば、すべて無効になっている。",
   "views.components.views.twoFactorAuth.TotpAuth.finishSetup": "セットアップを完了",
   "views.components.views.twoFactorAuth.TotpAuth.print": "印刷",
   "views.components.views.twoFactorAuth.TotpAuth.recoveryCodeButton": "コードを保存しました",
