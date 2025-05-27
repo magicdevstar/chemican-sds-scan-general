@@ -480,6 +480,9 @@ export default defineComponent({
               updated_at: x.sds_section3.updated_at,
               deleted_at: x.sds_section3.deleted_at,
               composition_id: x.sds_section3.composition_id,
+              synonyms: x.sds_section3.synonyms,
+              aliases: x.sds_section3.aliases,
+              chemical_properties: x.sds_section3.chemical_properties,
               material_list: x.sds_section3.material_list.map((s3) => {
                 return {
                   id: s3.id,

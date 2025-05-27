@@ -122,6 +122,8 @@ Please click <a href='{}/#/signup/activation?token={}'>this link</a> to complete
 Initial password: {}<br/>
 <br/>
 The URL is valid for 24 hours.<br/>
+If you can't click the above link, please access the following URL to complete your registration.<br>
+{}/#/signup/activation?token={}<br>
 <br/>
 Please start quickly, so we can help you out!<br/>
 <br/>
@@ -447,6 +449,8 @@ Please click <a href='{}/#/signup/activation?token={}'>this link</a> to complete
 <b>Initial Password:</b> {}<br>
 <br>
 The URL will be valid for 24 hours.<br>
+If you can't click the above link, please access the following URL to complete your registration.<br>
+{}/#/signup/activation?token={}<br>
 <br>
 ※ This email was sent to customers using Chemican.<br>
 As this is a no-reply address, we are unable to respond to any replies.<br>
