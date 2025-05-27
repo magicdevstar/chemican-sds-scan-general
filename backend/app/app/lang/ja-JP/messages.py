@@ -98,6 +98,7 @@ https://chemican.com/ja/contact <br/>
   'invalid_parameter': "不正な{}です。",
   'invalid_properties': "{}行目: {}が不正です。",
   'error_message': "{}行目: {}",
+  'error_invalid_subcribe_status': "「配信する」又は「配信しない」のいずれかを指定してください。",
   'csv_upload_summary': "全{}件中\n新規: {}件\n更新: {}件\n未変更のためスキップ{}件",
   'csv_upload_result': "{} がユーザーCSVアップロードを実行しました。{}",
   'send_pdf_download_email': """

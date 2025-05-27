@@ -83,6 +83,7 @@ https://chemican.com/ja/contact <br/>
   'invalid_parameter': "{} is invalid.",
   'invalid_properties': "{} line: {} is invalid.",
   'error_message': "{} line: {}.",
+  'error_invalid_subcribe_status': "Please enter「配信する」 or 「配信しない」",
   'csv_upload_summary': "In Total {}. \nNew: {}. \nUpdate: {}. \nSkip {} for unchanged.",
   'csv_upload_result': "{} performed user CSV upload. {}.",
   'pdf_download_plan_limit': "This function is only available to customers with a paid plan. If you would like to use this function, please contact us by clicking 'Contact Us' in the upper right corner of the Kemikan menu bar. ",
