@@ -303,7 +303,7 @@
 import { cloneDeep } from 'lodash';
 import { now } from '@/utils/datetime';
 import { PropType, ref, reactive, onMounted } from 'vue';
-import { defineMessages } from '@/lib/i18n';
+// import { defineMessages } from '@/lib/i18n';
 
 import {
   SdsProduct,
@@ -318,9 +318,9 @@ import sharedMessages from '@/lib/shared-messages';
 
 const $t = i18n.t.bind(i18n);
 
-const m = defineMessages({
-  mainSection: '主成分',
-});
+// const m = defineMessages({
+//   mainSection: '主成分',
+// });
 
 const props = defineProps({
   isEditing: {
