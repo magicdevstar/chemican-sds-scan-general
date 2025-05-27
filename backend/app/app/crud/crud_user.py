@@ -94,6 +94,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             role_id=obj_in.role_id,
             position=obj_in.position,
             phone=obj_in.phone,
+            is_subscribe=obj_in.is_subscribe,
             is_active=obj_in.is_active,
             locale=obj_in.locale,
         )
@@ -147,6 +148,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             deleted_at=obj_in.deleted_at,
             role_id=obj_in.role_id,
             position=obj_in.position,
+            is_subscribe=obj_in.is_subscribe,
             phone=obj_in.phone,
             is_active=obj_in.is_active,
             locale=obj_in.locale,

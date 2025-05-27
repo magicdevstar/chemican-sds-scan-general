@@ -1,7 +1,7 @@
 import { store } from '@/store/index';
 import { ref, Ref } from 'vue';
 
-import { Sds } from '@/interfaces/model/general/sds';
+import { Sds, SdsEditHistoryResponse } from '@/interfaces/model/general/sds';
 import { User } from '@/interfaces/vuex/user';
 import { NewSds } from '@/lib/constructor/model/general/sds';
 import { readCompany, readCompanyId } from '@/store/main/getters';
@@ -30,6 +30,7 @@ import {
   dispatchUploadCompanySdsesCSV,
   dispatchDownloadCompanySdsesPDF,
   dispatchGetPdfDownloadCount,
+  dispatchGetEditHistories,
 } from '@/store/main/actionsMain';
 import { DepartmentsState } from '@/interfaces/vuex/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
@@ -79,6 +80,7 @@ export const useSdsComposable = (): UseSdsComposable => {
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
   const pdfDownloadCount = ref<number>(0);
+  const editHistories = ref<Array<SdsEditHistoryResponse>>([]);
 
   const fetchDownloadPdfCount = async (data: {
     companyId: string;
@@ -123,6 +125,16 @@ export const useSdsComposable = (): UseSdsComposable => {
     });
     if (res) {
       pdfBlob.value = `data:application/pdf;base64,${res.data.data}`;
+    }
+  };
+
+  const fetchSdsEditHistories = async (data: {
+    companyId: string;
+    sdsId: string;
+  }): Promise<void> => {
+    const res = await dispatchGetEditHistories(store, data);
+    if (res) {
+      editHistories.value = res.data;
     }
   };
 
@@ -234,6 +246,7 @@ export const useSdsComposable = (): UseSdsComposable => {
               name: im.name,
               phone: im.phone,
               address: im.address,
+              department: im.department,
               email: im.email,
               created_at: im.created_at,
               updated_at: im.updated_at,
@@ -248,6 +261,7 @@ export const useSdsComposable = (): UseSdsComposable => {
               name: im.name,
               phone: im.phone,
               address: im.address,
+              department: im.department,
               email: im.email,
               created_at: im.created_at,
               updated_at: im.updated_at,
@@ -283,6 +297,9 @@ export const useSdsComposable = (): UseSdsComposable => {
             updated_at: x.sds_section3.updated_at,
             deleted_at: x.sds_section3.deleted_at,
             composition_id: x.sds_section3.composition_id,
+            synonyms: x.sds_section3.synonyms,
+            aliases: x.sds_section3.aliases,
+            chemical_properties: x.sds_section3.chemical_properties,
             material_list: x.sds_section3.material_list.map((s3) => {
               return {
                 id: s3.id,
@@ -631,6 +648,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     pdfBlob,
     wholeSds,
     pdfDownloadCount,
+    editHistories,
     fetchCompanySds,
     fetchCompanySdses,
     fetchSdsPdf,
@@ -643,6 +661,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     uploadSelectedSdsesCSV,
     fetchDownloadPdfCount,
     downloadSelectedSdsesPDF,
+    fetchSdsEditHistories,
   };
 };
 
@@ -690,6 +709,7 @@ const convertSdsToSdsRequestBody = (
       name: im.name,
       phone: im.phone,
       address: im.address,
+      department: im.department,
       email: im.email,
       deleted_at: im.deleted_at,
     })),
@@ -700,6 +720,7 @@ const convertSdsToSdsRequestBody = (
       name: im.name,
       phone: im.phone,
       address: im.address,
+      department: im.department,
       email: im.email,
       deleted_at: im.deleted_at,
     })),
@@ -739,6 +760,9 @@ const convertSdsToSdsRequestBody = (
       sds_id: x.sds_section3.sds_id,
       sds_product_id: x.sds_section3.sds_product_id,
       composition_id: x.sds_section3.composition_id,
+      synonyms: x.sds_section3.synonyms,
+      aliases: x.sds_section3.aliases,
+      chemical_properties: x.sds_section3.chemical_properties,
       deleted_at: x.sds_section3.deleted_at,
       material_list: x.sds_section3.material_list.map((s3) => ({
         id: s3.id,

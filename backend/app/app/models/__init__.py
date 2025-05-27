@@ -61,3 +61,4 @@ from .sds_tag import SdsTag #noqa
 from .sds_attachment import SdsAttachment #noqa
 from .sds_product_code import SdsProductCode #noqa
 from .bulk_download_log import BulkDownloadLog #noqa
+from .sds_edit_history import SdsEditHistory, SdsEditHistoryDetail #noqa

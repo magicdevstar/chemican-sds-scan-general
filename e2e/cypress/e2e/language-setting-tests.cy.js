@@ -1,4 +1,3 @@
-// language-setting-tests.cy.js
 describe('Language Setting Tests', () => {
   beforeEach(() => {
     // Listen for uncaught exceptions and ignore "Company ID is not set" errors
@@ -88,7 +87,6 @@ describe('Language Setting Tests', () => {
 
   // Helper function to sign up a new user
   const signUpUser = (email, language) => {
-    const password = 'StrongP@ssw0rd';
     cy.log(
       `[STEP] Starting signup process for ${email} with language ${language}`
     );
@@ -99,17 +97,17 @@ describe('Language Setting Tests', () => {
           score: 0.9,
         },
       },
-      'app.api.api_v1.endpoints.general.signup.send_email': {
-        status: 'success',
-      },
+    });
+    cy.request('POST', 'http://localhost:8000/api/v1/test/mock-email', {
+      path: 'app.api.api_v1.endpoints.general.signup.send_email',
     });
 
     cy.visit('/#/signup');
 
     if (language === 'ja-JP') {
-      signUpUserJp(email, password);
+      signUpUserJp(email);
     } else {
-      signUpUserEn(email, password);
+      signUpUserEn(email);
     }
 
     // Activate the user directly in the database
@@ -119,10 +117,22 @@ describe('Language Setting Tests', () => {
       cy.log(`User ${email} activated directly in database`);
     });
     cy.log(`[SUCCESS] Signup completed for ${email}`);
+
+    return cy.getEmailText().then((emailText) => {
+      cy.log('Email text:', emailText);
+      // Extract the password reset URL from the Email, finding:
+      // <b>Initial Password:</b> {}<br>
+      // or <b>初期パスワード:</b> {}<br>
+      const password = emailText.match(
+        /<b>(Initial Password|初期パスワード):<\/b> (.*)<br>/
+      )[2];
+      cy.log(`Extracted password: ${password}`);
+      cy.wrap(password).as('currentPassword');
+    });
   };
 
   // Helper function for logging in based on language
-  const loginUser = (email, password, language) => {
+  const loginUser = (email, language) => {
     cy.log(
       `[STEP] Starting login process for ${email} with language ${language}`
     );
@@ -133,13 +143,17 @@ describe('Language Setting Tests', () => {
       cy.log(`[INFO] Using Japanese selectors`);
       // Japanese selectors
       cy.findByTextElementThatActsAsLabel('メールアドレス').type(email);
-      cy.findByTextElementThatActsAsLabel('パスワード').type(password);
+      cy.get('@currentPassword').then((currentPassword) => {
+        cy.findByTextElementThatActsAsLabel('パスワード').type(currentPassword);
+      });
       cy.findByRole('button', { name: /ログイン/ }).click();
     } else {
       cy.log(`[INFO] Using English selectors`);
       // English selectors (default for other languages)
       cy.findByTextElementThatActsAsLabel('Email Address').type(email);
-      cy.findByTextElementThatActsAsLabel('Password').type(password);
+      cy.get('@currentPassword').then((currentPassword) => {
+        cy.findByTextElementThatActsAsLabel('Password').type(currentPassword);
+      });
       cy.findByRole('button', { name: /Login/ }).click();
     }
     cy.log(`[INFO] Login request submitted for ${email}`);
@@ -253,7 +267,6 @@ describe('Language Setting Tests', () => {
     // Generate a unique email for this test
     const now = new Date().getTime();
     const email = `language_${browserLanguage.toLowerCase().replace('-', '')}_${now}@example.com`;
-    const password = 'StrongP@ssw0rd';
 
     cy.log(`[TEST START] Testing with ${browserLanguage} browser language`);
 
@@ -273,7 +286,7 @@ describe('Language Setting Tests', () => {
     cy.log(
       `[STEP 2] Logging in with new user, should use default language ${defaultLanguage}`
     );
-    loginUser(email, password, defaultLanguage);
+    loginUser(email, defaultLanguage);
 
     // STEP 3: Verify login success and check default language content
     cy.log(`[STEP 3] Verifying login and checking default language content`);
@@ -316,7 +329,7 @@ describe('Language Setting Tests', () => {
 
     // STEP 6: Login again to verify language preference persisted
     cy.log(`[STEP 6] Logging in again to verify language preference persisted`);
-    loginUser(email, password, defaultLanguage);
+    loginUser(email, defaultLanguage);
 
     // Verify login completed
     verifyLogin(targetLanguageUI.language);
