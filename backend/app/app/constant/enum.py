@@ -1,7 +1,7 @@
 from enum import IntEnum, Enum
 from typing import List
 
-from app.core.config import settings
+from app.utils.translator import Translator
 
 
 class PlanId(IntEnum):
@@ -3585,7 +3585,7 @@ class AnalaysisEmailRequestStatus(str, Enum):
         elif data == cls.UNSUBSCRIBE.value:
             return False
         else:
-            raise ValueError("invalid request status")
+            raise ValueError(Translator.t('messages.error_invalid_subcribe_status'))
     
     @classmethod
     def to_str(cls, data: bool) -> str:
