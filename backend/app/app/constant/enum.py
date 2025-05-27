@@ -1,7 +1,7 @@
 from enum import IntEnum, Enum
 from typing import List
 
-from app.core.config import settings
+from app.utils.translator import Translator
 
 
 class PlanId(IntEnum):
@@ -103,7 +103,7 @@ class AttachmentLimitId(IntEnum):
     LIMIT_1 = 1
     LIMIT_10 = 10
     LIMIT_50 = 50
-    
+
     def to_max_upload(self) -> int:
         if self is self.LIMIT_1:
             return 1
@@ -199,6 +199,7 @@ class CompanyFeatureId(Enum):
     MANAGE_USER_PERMISSION = "MANAGE_USER_PERMISSION"
     CREATE_CHECKLIST = "CREATE_CHECKLIST"
     MANAGE_SEARCH_CRITERIA = "MANAGE_SEARCH_CRITERIA"
+    MANAGE_SDS_EDIT_HISTORY = "MANAGE_SDS_EDIT_HISTORY"
 
     @classmethod
     def get_values(self) -> List[str]:
@@ -207,6 +208,7 @@ class CompanyFeatureId(Enum):
             self.MANAGE_USER_PERMISSION.value,
             self.CREATE_CHECKLIST.value,
             self.MANAGE_SEARCH_CRITERIA.value,
+            self.MANAGE_SDS_EDIT_HISTORY.value,
         ]
 
 
@@ -3572,3 +3574,20 @@ class UsedTokenType(IntEnum):
     PASSWORD_RESET = 1
     ACTIVATION = 2
     TFA_TOKEN = 3
+
+class AnalaysisEmailRequestStatus(str, Enum):
+    SUBSCRIBE = "配信する"
+    UNSUBSCRIBE = "配信しない"
+
+    @classmethod
+    def to_value(cls, data: str) -> bool:
+        if data == cls.SUBSCRIBE.value:
+            return True
+        elif data == cls.UNSUBSCRIBE.value:
+            return False
+        else:
+            raise ValueError(Translator.t('messages.error_invalid_subcribe_status'))
+    
+    @classmethod
+    def to_str(cls, data: bool) -> str:
+        return AnalaysisEmailRequestStatus.SUBSCRIBE.value if data else AnalaysisEmailRequestStatus.UNSUBSCRIBE.value

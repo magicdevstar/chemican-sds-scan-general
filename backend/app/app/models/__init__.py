@@ -36,7 +36,7 @@ from .sds_section1 import SdsSection1Importer, SdsSection1Manufacturer  # noqa
 from .sds_section2 import SdsSection2, SdsSection2Hazard  # noqa
 from .sds_section2_label import SdsSection2Label  # noqa
 from .sds_section3 import (SdsSection3, SdsSection3Cas,  # noqa
-                           SdsSection3Material)
+                           SdsSection3Material, SdsSection3ImpurityMaterial, SdsSection3ImpurityCas)
 from .sds_section8 import SdsSection8ACGIH  # noqa
 from .sds_section8 import (SdsSection8, SdsSection8ACGIHCas,  # noqa
                            SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
@@ -61,3 +61,4 @@ from .sds_tag import SdsTag #noqa
 from .sds_attachment import SdsAttachment #noqa
 from .sds_product_code import SdsProductCode #noqa
 from .bulk_download_log import BulkDownloadLog #noqa
+from .sds_edit_history import SdsEditHistory, SdsEditHistoryDetail #noqa

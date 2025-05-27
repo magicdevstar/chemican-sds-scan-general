@@ -133,7 +133,7 @@
         <v-divider></v-divider>
 
         <v-card-text class="mt-5">
-          {{ $t(m.clickDeleteFlag) }}<br />
+          {{ $t(sharedMessages.clickDeleteFlag) }}<br />
           {{ $t(sharedMessages.materialName) }}:
           {{ section3.material_list[section3Index].material_name }}
         </v-card-text>
@@ -163,13 +163,13 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ $t(m.confirmRescueFlag) }}
+          {{ $t(sharedMessages.confirmRescueFlag) }}
         </v-card-title>
 
         <v-divider></v-divider>
 
         <v-card-text class="mt-5">
-          {{ $t(m.clickRescueFlag) }}<br />
+          {{ $t(sharedMessages.clickRescueFlag) }}<br />
           {{ $t(sharedMessages.materialName) }}:
           {{ section3.material_list[section3Index].material_name }}
         </v-card-text>
@@ -187,7 +187,7 @@
               closeRescueSection3Modal();
             "
           >
-            {{ $t(m.rescueFlag) }}
+            {{ $t(sharedMessages.rescueFlag) }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -199,7 +199,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ $t(m.enterData) }}
+          {{ $t(sharedMessages.enterData) }}
         </v-card-title>
 
         <v-divider></v-divider>
@@ -300,7 +300,7 @@
 import { cloneDeep } from 'lodash';
 import { now } from '@/utils/datetime';
 import { PropType, ref, reactive, onMounted } from 'vue';
-import { defineMessages } from '@/lib/i18n';
+// import { defineMessages } from '@/lib/i18n';
 
 import {
   SdsProduct,
@@ -315,19 +315,9 @@ import sharedMessages from '@/lib/shared-messages';
 
 const $t = i18n.t.bind(i18n);
 
-const m = defineMessages({
-  clickDeleteFlag:
-    '「削除する」をクリックすると、選択されたデータに削除フラグを付与します。',
-  encsNumber: '化審法番号',
-  ishlNumber: '安衛法番号',
-  concentration: '含有割合・含有量・濃度',
-  isStated: 'SDS記載',
-  confirmRescueFlag: '削除フラグを取り消しますか',
-  clickRescueFlag:
-    '「削除フラグを取り消す」をクリックすると、選択されたデータに削除フラグを取り消します。',
-  rescueFlag: '削除フラグを取り消す',
-  enterData: 'データを入力してください',
-});
+// const m = defineMessages({
+//   mainSection: '主成分',
+// });
 
 const props = defineProps({
   isEditing: {
@@ -355,10 +345,14 @@ const headerSection3 = [
     sortable: false,
   },
   { text: $t(sharedMessages.casNumber), value: 'casNumber', sortable: false },
-  { text: $t(m.encsNumber), value: 'encsNumber', sortable: false },
-  { text: $t(m.ishlNumber), value: 'ishlNumber', sortable: false },
-  { text: $t(m.concentration), value: 'concentration', sortable: false },
-  { text: $t(m.isStated), value: 'is_stated', sortable: false },
+  { text: $t(sharedMessages.encsNumber), value: 'encsNumber', sortable: false },
+  { text: $t(sharedMessages.ishlNumber), value: 'ishlNumber', sortable: false },
+  {
+    text: $t(sharedMessages.concentration),
+    value: 'concentration',
+    sortable: false,
+  },
+  { text: $t(sharedMessages.isStated), value: 'is_stated', sortable: false },
   { text: '', value: 'action', sortable: false },
 ];
 

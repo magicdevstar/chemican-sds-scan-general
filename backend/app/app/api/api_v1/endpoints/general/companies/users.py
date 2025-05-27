@@ -9,7 +9,7 @@ from sqlalchemy.sql.functions import current_user
 
 from app import crud, schemas
 from app.api import deps
-from app.constant.enum import RoleId, Permission, UsedTokenType
+from app.constant.enum import RoleId, Permission, UsedTokenType, AnalaysisEmailRequestStatus
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string, get_password_hash
@@ -85,6 +85,7 @@ class CreateCompanyUserBody(BaseModel):
     middle_name: str = Field(default="", pattern=disallow_characters([","]))
     email: EmailStr = Field(default=None)
     departments: List[str] = Field(default=[])
+    is_subscribe: bool
     position: str = Field(default="", pattern=POSITION_PATTERN)
     phone: str = Field(default="", pattern=PHONE_NUMBER_PATTERN)
     role_id: int = Field(default=RoleId.USER_VIEWER, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN)
@@ -136,6 +137,7 @@ def create_company_user(
         departments(List[str]): 招待したユーザーのdepartment uuid list
         position(str): 招待したユーザーのposition
         phone(str): 招待したユーザーのphone
+        is_subscribe(bool): 分析結果配信メール配信希望
         role_id(int): 招待したユーザーのrole_id
     Returns:
         None
@@ -153,7 +155,7 @@ def create_company_user(
                 status_code=400,
                 content=Translator.t('messages.username_already_exists'),
             )
-
+        
         user_id = str(uuid.uuid4())
         password = get_random_password_string(10)
         user_in = UserCreate(
@@ -166,6 +168,7 @@ def create_company_user(
             phone=body.phone,
             company_id=company_id,
             password=password,
+            is_subscribe=body.is_subscribe,
             is_active=False,
             role_id=body.role_id,
         )
@@ -303,6 +306,7 @@ class UpdateCompanyUserBody(BaseModel):
     position: str = Field(default="", pattern=POSITION_PATTERN)
     phone: str = Field(default="", pattern=PHONE_NUMBER_PATTERN)
     department_id_list: List[str] = Field(default=[])
+    is_subscribe: bool
     role_id: int = Field(default=RoleId.USER_VIEWER, embed=True, ge=RoleId.USER_VIEWER, le=RoleId.USER_ADMIN)
 
     @field_validator("first_name")
@@ -407,11 +411,11 @@ def update_company_user(
             position=body.position,
             phone=body.phone,
             role_id=body.role_id,
+            is_subscribe=body.is_subscribe,
             # 以下の項目は更新しない
             uuid=user.uuid,
             company_id=user.company_id,
             is_active=user.is_active,
-            is_subscribe=user.is_subscribe,
             tfa_phone_number=user.tfa_phone_number,
             email=user.email,
         )
@@ -505,6 +509,7 @@ def get_company_users_csv(
             "役職": user.position,
             "電話番号": format_number(parse(user.phone, "JP"), PhoneNumberFormat.NATIONAL) if user.phone else "",
             "権限": RoleId(user.role_id).to_name(),
+            "分析結果メール": AnalaysisEmailRequestStatus.to_str(user.is_subscribe),
             "新規登録時は新規と入力": "",
         } for user in users]
         # NOTES: 文字コードの変換はフロントエンドで行う
@@ -678,8 +683,8 @@ async def post_company_users_csv(
               .read_csv(file.file,
                         encoding=encoding,
                         header=0,
-                        names=["email", "last_name", "first_name", "middle_name", "departments", "position", "phone", "role", "is_new"],
-                        dtype={"email": str, "last_name": str, "first_name": str, "middle_name": str, "departments": str, "position": str, "phone": str, "role": str, "is_new": str})
+                        names=["email", "last_name", "first_name", "middle_name", "departments", "position", "phone", "role", "is_subscribe", "is_new"],
+                        dtype={"email": str, "last_name": str, "first_name": str, "middle_name": str, "departments": str, "position": str, "phone": str, "role": str, "is_subscribe": str, "is_new": str})
               .fillna(""))
 
         emails = df["email"].to_list()
@@ -723,6 +728,9 @@ async def post_company_users_csv(
             try:
                 user_uuid = user.uuid if not is_new else str(uuid.uuid4())
                 role_id = RoleId.from_name(row["role"])
+                if role_id == -1:
+                    errors.append(Translator.t('messages.invalid_role_name').format(row_num))
+                    continue
                 if not is_active_user_permission_feature and role_id != RoleId.USER_ADMIN:
                     errors.append(Translator.t('messages.invalid_role').format(row_num))
                     continue
@@ -743,6 +751,8 @@ async def post_company_users_csv(
                 if has_department_error:
                     continue
 
+                is_subscribe = AnalaysisEmailRequestStatus.to_value(row["is_subscribe"])
+
                 if is_new:
                     user_in = UserCreate(
                         uuid=user_uuid,
@@ -754,6 +764,7 @@ async def post_company_users_csv(
                         phone=row["phone"],
                         company_id=company_id,
                         password=get_random_password_string(10),
+                        is_subscribe=is_subscribe,
                         is_active=False,
                         role_id=role_id,
                     )
@@ -772,12 +783,12 @@ async def post_company_users_csv(
                         position=row["position"],
                         phone=row["phone"],
                         role_id=role_id,
+                        is_subscribe=is_subscribe,
                         # 以下の項目は更新しない
                         uuid=user.uuid,
                         email=user.email,
                         company_id=user.company_id,
                         is_active=user.is_active,
-                        is_subscribe=user.is_subscribe,
                         tfa_phone_number=user.tfa_phone_number,
                     )
 
@@ -807,6 +818,8 @@ async def post_company_users_csv(
                         error_properties.append(Translator.t('messages.phone_number'))
                     elif error['loc'][0] == "role_id":
                         error_properties.append(Translator.t('messages.role'))
+                    elif error['loc'][0] == "is_subscribe":
+                        error_properties.append(Translator.t('messages.is_subscribe'))
 
                 errors.append(Translator.t('messages.invalid_properties').format(row_num, ", ".join(error_properties)))
             except Exception as e:
@@ -890,7 +903,9 @@ def is_changed_user(
             or user.middle_name != update_user.middle_name
             or user.position != update_user.position
             or user.phone != update_user.phone
-            or user.role_id != update_user.role_id)
+            or user.role_id != update_user.role_id
+            or user.is_subscribe != update_user.is_subscribe
+            )
 
 
 def generate_create_user_mail_body(
@@ -898,7 +913,7 @@ def generate_create_user_mail_body(
     password: str,
     activation_token: str,
 ) -> str:
-    return textwrap.dedent(Translator.t('messages.registration_email').format(last_name, settings.ORIGIN_URL, activation_token, password, settings.ORIGIN_URL))
+    return textwrap.dedent(Translator.t('messages.registration_email').format(last_name, settings.ORIGIN_URL, activation_token, password, settings.ORIGIN_URL, activation_token, settings.ORIGIN_URL))
 
 
 @router.get("/{user_id}/search-criteria", response_model=List[UserSearchCriteriaResponse])

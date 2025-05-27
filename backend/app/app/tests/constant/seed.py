@@ -58,6 +58,7 @@ customer_company_other_user_name = "木下藤吉郎"
 customer_company_other_user_phone = "+1234567890"
 customer_company_other_user_position = "課長代理"
 customer_company_other_user_department = "営業2課"
+customer_company_other_user_is_subscribe = True
 customer_company_other_tag_name = "2024年3月追加分"
 customer_company_other_tag_color = 0
 customer_company_other_update_tag_name = "2024年4月追加分"
