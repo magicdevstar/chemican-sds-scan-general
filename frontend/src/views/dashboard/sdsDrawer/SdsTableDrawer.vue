@@ -340,7 +340,7 @@
                       @update:section3="updateSection3"
                     />
                     <SdsTableSection3Impurity
-                      v-if="products.length"
+                      v-if="products.length && false"
                       :product-index.sync="productIndex"
                       :products="products"
                       :section3="products[productIndex].sds_section3"
