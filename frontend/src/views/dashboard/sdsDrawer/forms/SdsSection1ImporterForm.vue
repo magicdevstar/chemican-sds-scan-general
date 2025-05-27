@@ -25,7 +25,9 @@
             class="sds-input"
             @input="updateAddress"
           ></v-text-field>
+          <!-- Hide department column for now because of bussiness side matters -->
           <v-text-field
+            v-if="false"
             :readonly="!isEditing"
             :value="department"
             :label="$t(sharedMessages.section1Department)"
