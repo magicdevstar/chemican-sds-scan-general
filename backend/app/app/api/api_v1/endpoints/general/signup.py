@@ -310,7 +310,8 @@ async def create_company_with_user(
                 'messages.account_registration_reminder').format(body.last_name),
             mime_type="html",
             content=Translator.t('messages.account_registration_reminder_email').format(
-                body.last_name, settings.ORIGIN_URL, activation_token, validated_password),
+                body.last_name, settings.ORIGIN_URL, activation_token, validated_password,
+                settings.ORIGIN_URL, activation_token),
         )
 
         db.commit()

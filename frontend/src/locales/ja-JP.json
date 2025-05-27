@@ -257,7 +257,6 @@
   "lib.shared-messages.operationIrreversible": "この操作は取り消すことができません",
   "lib.shared-messages.other": "その他",
   "lib.shared-messages.pageSelect": "ページ選択",
-  "lib.shared-messages.paidPlan": "スタンダード",
   "lib.shared-messages.password": "パスワード",
   "lib.shared-messages.passwordConfirmation": "パスワード(確認用)",
   "lib.shared-messages.passwordFormatInfo": "8文字以上かつ半角英大文字・半角英小文字・半角数字・記号(!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~)をそれぞれ最低1回以上使用してください",

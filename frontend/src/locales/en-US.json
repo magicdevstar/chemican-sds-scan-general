@@ -257,7 +257,6 @@
   "lib.shared-messages.operationIrreversible": "This operation cannot be undone",
   "lib.shared-messages.other": "Other",
   "lib.shared-messages.pageSelect": "Page Select",
-  "lib.shared-messages.paidPlan": "Standard",
   "lib.shared-messages.password": "Password",
   "lib.shared-messages.passwordConfirmation": "Password (Confirm)",
   "lib.shared-messages.passwordFormatInfo": "Use at least 8 characters, including at least one uppercase letter, one lowercase letter, one number, and one symbol (!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~)",
