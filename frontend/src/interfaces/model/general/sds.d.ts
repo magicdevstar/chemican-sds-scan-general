@@ -71,6 +71,7 @@ export interface SdsSection1Importer {
   sds_product_id: number;
   name: string;
   address: string;
+  department: string;
   phone: string;
   email: string;
   created_at: string;
@@ -84,6 +85,7 @@ export interface SdsSection1Manufacturer {
   sds_product_id: number;
   name: string;
   address: string;
+  department: string;
   phone: string;
   email: string;
   created_at: string;
@@ -166,6 +168,9 @@ export interface SdsSection3 {
   sds_id: string;
   sds_product_id: number;
   composition_id: number;
+  synonyms: string[];
+  aliases: string[];
+  chemical_properties: string[];
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

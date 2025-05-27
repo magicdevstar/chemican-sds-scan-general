@@ -23,6 +23,13 @@
           {{ item.address }}
         </span>
       </template>
+      <template #item.department="{ item }">
+        <span
+          :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
+        >
+          {{ item.department }}
+        </span>
+      </template>
       <template #item.phone="{ item }">
         <span
           :style="{ textDecoration: item.deleted_at ? 'line-through' : 'none' }"
@@ -185,6 +192,7 @@
             :is-editing="isEditing"
             :name.sync="newManufacturer.name"
             :address.sync="newManufacturer.address"
+            :department.sync="newManufacturer.department"
             :phone.sync="newManufacturer.phone"
             :email.sync="newManufacturer.email"
           />
@@ -228,6 +236,7 @@
             :is-editing="isEditing"
             :name.sync="updatedManufacturer.name"
             :address.sync="updatedManufacturer.address"
+            :department.sync="updatedManufacturer.department"
             :phone.sync="updatedManufacturer.phone"
             :email.sync="updatedManufacturer.email"
           />
@@ -290,6 +299,11 @@ const headerSection1 = [
   { text: $t(sharedMessages.name), value: 'name', sortable: false },
   { text: $t(sharedMessages.address), value: 'address', sortable: false },
   {
+    text: $t(sharedMessages.section1Department),
+    value: 'department',
+    sortable: false,
+  },
+  {
     text: $t(sharedMessages.phoneNumber),
     value: 'phone',
     sortable: false,
@@ -326,6 +340,7 @@ const bindManufacturer = (index: number): void => {
     props.manufacturers[index].sds_product_id;
   updatedManufacturer.name = props.manufacturers[index].name;
   updatedManufacturer.address = props.manufacturers[index].address;
+  updatedManufacturer.department = props.manufacturers[index].department;
   updatedManufacturer.phone = props.manufacturers[index].phone;
   updatedManufacturer.email = props.manufacturers[index].email;
   updatedManufacturer.created_at = props.manufacturers[index].created_at;
@@ -368,6 +383,7 @@ const closeRescueManufacturerModal = (): void => {
 const clearNewSection1ManufacturerForm = () => {
   newManufacturer.name = '';
   newManufacturer.address = '';
+  newManufacturer.department = '';
   newManufacturer.phone = '';
   newManufacturer.email = '';
   newManufacturer.deleted_at = null;
@@ -377,6 +393,7 @@ const editManufacturer = () => {
   const data = structuredClone(props.manufacturers);
   data[manufacturerIndex.value].name = updatedManufacturer.name;
   data[manufacturerIndex.value].address = updatedManufacturer.address;
+  data[manufacturerIndex.value].department = updatedManufacturer.department;
   data[manufacturerIndex.value].phone = updatedManufacturer.phone;
   data[manufacturerIndex.value].email = updatedManufacturer.email;
   data[manufacturerIndex.value].deleted_at = updatedManufacturer.deleted_at;

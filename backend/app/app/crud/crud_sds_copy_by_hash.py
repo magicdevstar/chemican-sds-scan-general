@@ -328,6 +328,7 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
                     sds_product_id=target_products[i].id,
                     name=getattr(manufacturer, "name", ""),
                     address=getattr(manufacturer, "address", ""),
+                    department=getattr(manufacturer, "department", ""),
                     phone=getattr(manufacturer, "phone", ""),
                     email=getattr(manufacturer, "email", "")
                 )
@@ -370,6 +371,7 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
                     sds_product_id=target_products[i].id,
                     name=getattr(importer, "name", ""),
                     address=getattr(importer, "address", ""),
+                    department=getattr(importer, "department", ""),
                     phone=getattr(importer, "phone", ""),
                     email=getattr(importer, "email", "")
                 )
@@ -533,7 +535,10 @@ class CRUDSdsCopyByHash(CRUDBase[Sds, Any, Any]):
             new_section3 = SdsSection3(
                 sds_id=target_sds.uuid,
                 sds_product_id=target_products[i].id,
-                composition_id=getattr(section3, "composition_id", 0)
+                composition_id=getattr(section3, "composition_id", 0),
+                synonyms=getattr(section3, "synonyms", []),
+                aliases=getattr(section3, "aliases", []),
+                chemical_properties=getattr(section3, "chemical_properties", []),
             )
             db.add(new_section3)
             db.flush()
