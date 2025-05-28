@@ -9,6 +9,7 @@ async def save_utm_properties_if_first_time(contact: dict, email: str, contact_i
     更新後の最新 contact を email で再取得して返す。
     """
     try:
+        await asyncio.sleep(3)
         search_result = await asyncio.to_thread(api_search_contact_utm_by_email, email)
         if search_result.total == 0:
             logger.info(f"[HubSpot] Contact not found for email={email}")

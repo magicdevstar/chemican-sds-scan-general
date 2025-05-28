@@ -336,7 +336,7 @@ async def inquiry_contact(
         # Zendesk 処理
         background_tasks.add_task(
             process_zendesk_request_in_background,
-            deepcopy(body.dict()),
+            body.dict(),
             SubmitInquiryFormBody,
             subject,
             description,
@@ -549,7 +549,7 @@ async def inquiry_estimate(
         # Zendesk 処理
         background_tasks.add_task(
             process_zendesk_request_in_background,
-            deepcopy(body.dict()),
+            body.dict(),
             SubmitInquiryFormBody,
             subject,
             description,
