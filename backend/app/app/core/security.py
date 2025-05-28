@@ -90,7 +90,7 @@ def get_random_password_string(length: int):
 
     # A-Za-z0-9 と !"#$%&'()*+,-./:;=?@[\]^_`{|}~ （< > を除いた記号）
     filtered_punctuation = ''.join(c for c in string.punctuation if c not in excluded_symbols)
-
+    
     pass_chars = string.ascii_letters + string.digits + filtered_punctuation
     password = random.choice(string.ascii_lowercase)
     password += random.choice(string.ascii_uppercase)
