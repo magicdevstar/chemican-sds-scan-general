@@ -128,7 +128,7 @@
         :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
         :is-disable-sds-bulk-csv-dialog="isDisableSdsBulkCsvDialog"
         :is-visible-csv-validation-dialog="isVisibleCSVValidationDialog"
-        :is-operationvisible="true"
+        :is-operation-visible="true"
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
         @downloadCSV="doDownloadSelectedSdsesCSV"
