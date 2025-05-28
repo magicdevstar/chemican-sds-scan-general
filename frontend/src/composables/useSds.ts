@@ -1,7 +1,7 @@
 import { store } from '@/store/index';
 import { ref, Ref } from 'vue';
 
-import { Sds } from '@/interfaces/model/general/sds';
+import { Sds, SdsEditHistoryResponse } from '@/interfaces/model/general/sds';
 import { User } from '@/interfaces/vuex/user';
 import { NewSds } from '@/lib/constructor/model/general/sds';
 import { readCompany, readCompanyId } from '@/store/main/getters';
@@ -30,6 +30,7 @@ import {
   dispatchUploadCompanySdsesCSV,
   dispatchDownloadCompanySdsesPDF,
   dispatchGetPdfDownloadCount,
+  dispatchGetEditHistories,
 } from '@/store/main/actionsMain';
 import { DepartmentsState } from '@/interfaces/vuex/department';
 import { TagResponse } from '@/interfaces/model/general/tag';
@@ -79,6 +80,7 @@ export const useSdsComposable = (): UseSdsComposable => {
   const total = ref<number>(0);
   const pdfBlob = ref<string>('');
   const pdfDownloadCount = ref<number>(0);
+  const editHistories = ref<Array<SdsEditHistoryResponse>>([]);
 
   const fetchDownloadPdfCount = async (data: {
     companyId: string;
@@ -123,6 +125,16 @@ export const useSdsComposable = (): UseSdsComposable => {
     });
     if (res) {
       pdfBlob.value = `data:application/pdf;base64,${res.data.data}`;
+    }
+  };
+
+  const fetchSdsEditHistories = async (data: {
+    companyId: string;
+    sdsId: string;
+  }): Promise<void> => {
+    const res = await dispatchGetEditHistories(store, data);
+    if (res) {
+      editHistories.value = res.data;
     }
   };
 
@@ -234,6 +246,7 @@ export const useSdsComposable = (): UseSdsComposable => {
               name: im.name,
               phone: im.phone,
               address: im.address,
+              department: im.department,
               email: im.email,
               created_at: im.created_at,
               updated_at: im.updated_at,
@@ -248,6 +261,7 @@ export const useSdsComposable = (): UseSdsComposable => {
               name: im.name,
               phone: im.phone,
               address: im.address,
+              department: im.department,
               email: im.email,
               created_at: im.created_at,
               updated_at: im.updated_at,
@@ -283,6 +297,9 @@ export const useSdsComposable = (): UseSdsComposable => {
             updated_at: x.sds_section3.updated_at,
             deleted_at: x.sds_section3.deleted_at,
             composition_id: x.sds_section3.composition_id,
+            synonyms: x.sds_section3.synonyms,
+            aliases: x.sds_section3.aliases,
+            chemical_properties: x.sds_section3.chemical_properties,
             material_list: x.sds_section3.material_list.map((s3) => {
               return {
                 id: s3.id,
@@ -313,6 +330,38 @@ export const useSdsComposable = (): UseSdsComposable => {
                 }),
               };
             }),
+            impurity_list: x.sds_section3.impurity_list
+              ? x.sds_section3.impurity_list.map((imp) => ({
+                  id: imp.id,
+                  sds_id: imp.sds_id,
+                  sds_section3_id: imp.sds_section3_id,
+                  material_name: imp.material_name,
+                  concentration: imp.concentration,
+                  encs_number: imp.encs_number,
+                  ishl_number: imp.ishl_number,
+                  is_stated: imp.is_stated,
+                  concentration_inequality_sign:
+                    imp.concentration_inequality_sign,
+                  concentration_min: imp.concentration_min,
+                  concentration_max: imp.concentration_max,
+                  concentration_unit: imp.concentration_unit,
+                  created_at: imp.created_at,
+                  updated_at: imp.updated_at,
+                  deleted_at: imp.deleted_at,
+                  cas_list: imp.cas_list
+                    ? imp.cas_list.map((cas) => ({
+                        id: cas.id,
+                        sds_id: cas.sds_id,
+                        sds_section3_impurity_material_id:
+                          cas.sds_section3_impurity_material_id,
+                        cas_number: cas.cas_number,
+                        created_at: cas.created_at,
+                        updated_at: cas.updated_at,
+                        deleted_at: cas.deleted_at,
+                      }))
+                    : [],
+                }))
+              : [],
           },
           sds_section8_acgih_list: x.sds_section8_acgih_list.map((section8) => {
             return {
@@ -599,6 +648,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     pdfBlob,
     wholeSds,
     pdfDownloadCount,
+    editHistories,
     fetchCompanySds,
     fetchCompanySdses,
     fetchSdsPdf,
@@ -611,6 +661,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     uploadSelectedSdsesCSV,
     fetchDownloadPdfCount,
     downloadSelectedSdsesPDF,
+    fetchSdsEditHistories,
   };
 };
 
@@ -658,6 +709,7 @@ const convertSdsToSdsRequestBody = (
       name: im.name,
       phone: im.phone,
       address: im.address,
+      department: im.department,
       email: im.email,
       deleted_at: im.deleted_at,
     })),
@@ -668,6 +720,7 @@ const convertSdsToSdsRequestBody = (
       name: im.name,
       phone: im.phone,
       address: im.address,
+      department: im.department,
       email: im.email,
       deleted_at: im.deleted_at,
     })),
@@ -707,6 +760,9 @@ const convertSdsToSdsRequestBody = (
       sds_id: x.sds_section3.sds_id,
       sds_product_id: x.sds_section3.sds_product_id,
       composition_id: x.sds_section3.composition_id,
+      synonyms: x.sds_section3.synonyms,
+      aliases: x.sds_section3.aliases,
+      chemical_properties: x.sds_section3.chemical_properties,
       deleted_at: x.sds_section3.deleted_at,
       material_list: x.sds_section3.material_list.map((s3) => ({
         id: s3.id,
@@ -726,6 +782,29 @@ const convertSdsToSdsRequestBody = (
           id: s3.id,
           sds_id: s3.sds_id,
           sds_section3_material_id: cas.sds_section3_material_id,
+          cas_number: cas.cas_number,
+          deleted_at: cas.deleted_at,
+        })),
+      })),
+      impurity_list: x.sds_section3.impurity_list.map((impurity) => ({
+        id: impurity.id,
+        sds_id: impurity.sds_id,
+        sds_section3_id: impurity.sds_section3_id,
+        material_name: impurity.material_name,
+        concentration: impurity.concentration,
+        concentration_inequality_sign: impurity.concentration_inequality_sign,
+        concentration_unit: impurity.concentration_unit,
+        concentration_min: impurity.concentration_min,
+        concentration_max: impurity.concentration_max,
+        encs_number: impurity.encs_number,
+        ishl_number: impurity.ishl_number,
+        is_stated: impurity.is_stated,
+        deleted_at: impurity.deleted_at,
+        cas_list: impurity.cas_list.map((cas) => ({
+          id: impurity.id,
+          sds_id: impurity.sds_id,
+          sds_section3_impurity_material_id:
+            cas.sds_section3_impurity_material_id,
           cas_number: cas.cas_number,
           deleted_at: cas.deleted_at,
         })),

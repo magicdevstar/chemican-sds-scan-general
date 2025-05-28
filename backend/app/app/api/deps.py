@@ -663,3 +663,15 @@ def is_active_user_search_criteria_feature(
     )
     active_feature_ids = [feature.id for feature in company.active_features]
     return CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value in active_feature_ids
+
+
+def is_active_sds_edit_history_feature(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> bool:
+    company = crud.company.get_by_uuid(
+        db=db,
+        uuid=current_user.company_id,
+    )
+    active_feature_ids = [feature.id for feature in company.active_features]
+    return CompanyFeatureId.MANAGE_SDS_EDIT_HISTORY.value in active_feature_ids

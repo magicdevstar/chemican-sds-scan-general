@@ -25,6 +25,16 @@
             class="sds-input"
             @input="updateAddress"
           ></v-text-field>
+          <!-- Hide department column for now because of bussiness side matters -->
+          <v-text-field
+            v-if="false"
+            :readonly="!isEditing"
+            :value="department"
+            :label="$t(sharedMessages.section1Department)"
+            outlined
+            class="sds-input"
+            @input="updateDepartment"
+          ></v-text-field>
           <v-text-field
             :readonly="!isEditing"
             :value="email"
@@ -68,32 +78,15 @@ import {
 import { VForm } from 'vuetify/lib/components';
 import sharedMessages from '@/lib/shared-messages';
 
-defineProps({
-  isEditing: {
-    type: Boolean,
-    required: true,
-  },
-  isValid: {
-    type: Boolean,
-    required: true,
-  },
-  name: {
-    type: String,
-    required: true,
-  },
-  address: {
-    type: String,
-    required: true,
-  },
-  phone: {
-    type: String,
-    required: true,
-  },
-  email: {
-    type: String,
-    required: true,
-  },
-});
+defineProps<{
+  isEditing: boolean;
+  isValid: boolean;
+  name: string;
+  address: string;
+  department: string;
+  phone: string;
+  email: string;
+}>();
 
 const form = ref<InstanceType<typeof VForm> | null>(null);
 
@@ -101,6 +94,7 @@ const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
   (e: 'update:name', data: string): void;
   (e: 'update:address', data: string): void;
+  (e: 'update:department', data: string): void;
   (e: 'update:phone', data: string): void;
   (e: 'update:email', data: string): void;
 }>();
@@ -119,6 +113,10 @@ const updateName = (e: string): void => {
 
 const updateAddress = (e: string): void => {
   emits('update:address', e);
+};
+
+const updateDepartment = (e: string) => {
+  emits('update:department', e);
 };
 
 const updatePhone = (e: Array<string | FormItem>): void => {

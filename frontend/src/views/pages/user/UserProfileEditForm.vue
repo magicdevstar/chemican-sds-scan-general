@@ -92,15 +92,23 @@
       @input="updatePhone(formatPhoneNumber($event, 'JP'))"
     />
 
-    <p class="mb-1 text-caption">{{ $t(m.newsletterPreference) }}</p>
+    <p class="mb-1 text-caption">
+      {{ $t(sharedMessages.newsletterPreference) }}
+    </p>
     <v-radio-group
       class="mt-0 mb-2"
       row
       :value="isSubscribe ? 'subscribe' : 'unsubscribe'"
       @change="updateIsSubscribe"
     >
-      <v-radio :label="$t(m.subscribe)" value="subscribe"></v-radio>
-      <v-radio :label="$t(m.unsubscribe)" value="unsubscribe"></v-radio>
+      <v-radio
+        :label="$t(sharedMessages.subscribe)"
+        value="subscribe"
+      ></v-radio>
+      <v-radio
+        :label="$t(sharedMessages.unsubscribe)"
+        value="unsubscribe"
+      ></v-radio>
     </v-radio-group>
 
     <v-text-field
@@ -127,9 +135,6 @@ import { required, phoneNumber, isPositionName, hasNoComma } from '@/lib/rule';
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
-  newsletterPreference: '分析結果メールの配信希望',
-  subscribe: '配信する',
-  unsubscribe: '配信しない',
   changeEmailSupport: 'メールアドレスの変更はサポートにお問い合わせください',
 });
 

@@ -61,6 +61,7 @@ https://chemican.com/ja/contact <br/>
   'already_registered_user': "{} line: already registered user.",
   'user_to_update_not_found': "{} line: The user to be updated does not exist.",
   'invalid_role': "{} line: invalid role.",
+  'invalid_role_name': "{} line: contains a nonexistent permission name.",
   'invalid_department_name': "{} line: contains a nonexistent department name.",
   'unchanged_user_skipped': "{} line: skipped because the user information to be updated has not changed.",
   'description': "Description",
@@ -74,6 +75,7 @@ https://chemican.com/ja/contact <br/>
   'position': "Post/Position.",
   'phone_number': "Phone Number.",
   'role': "Authorization.",
+  'is_subscribe': "Analysis Email Delivery Subscription.",
   'not_set_value': "{} is not set.",
   'over_length': "{} is greater than {} characters.",
   'over_cc_users': "Recipient to be Added in CC is greater than {}.",
@@ -81,6 +83,7 @@ https://chemican.com/ja/contact <br/>
   'invalid_parameter': "{} is invalid.",
   'invalid_properties': "{} line: {} is invalid.",
   'error_message': "{} line: {}.",
+  'error_invalid_subcribe_status': "Please enter「配信する」 or 「配信しない」",
   'csv_upload_summary': "In Total {}. \nNew: {}. \nUpdate: {}. \nSkip {} for unchanged.",
   'csv_upload_result': "{} performed user CSV upload. {}.",
   'pdf_download_plan_limit': "This function is only available to customers with a paid plan. If you would like to use this function, please contact us by clicking 'Contact Us' in the upper right corner of the Kemikan menu bar. ",
@@ -120,6 +123,8 @@ Please click <a href='{}/#/signup/activation?token={}'>this link</a> to complete
 Initial password: {}<br/>
 <br/>
 The URL is valid for 24 hours.<br/>
+If you can't click the above link, please access the following URL to complete your registration.<br>
+{}/#/signup/activation?token={}<br>
 <br/>
 Please start quickly, so we can help you out!<br/>
 <br/>
@@ -445,6 +450,8 @@ Please click <a href='{}/#/signup/activation?token={}'>this link</a> to complete
 <b>Initial Password:</b> {}<br>
 <br>
 The URL will be valid for 24 hours.<br>
+If you can't click the above link, please access the following URL to complete your registration.<br>
+{}/#/signup/activation?token={}<br>
 <br>
 ※ This email was sent to customers using Chemican.<br>
 As this is a no-reply address, we are unable to respond to any replies.<br>

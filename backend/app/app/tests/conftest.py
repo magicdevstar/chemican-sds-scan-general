@@ -31,6 +31,7 @@ from app.models.department import Department
 from app.models.department_user import DepartmentUser
 from app.models.dynamic_list import DynamicList
 from app.models.dynamic_list_result import DynamicListResult
+from app.models.sds_edit_history import SdsEditHistory, SdsEditHistoryDetail
 from app.models.sds import Sds
 from app.models.sds_attachment import SdsAttachment
 from app.models.sds_department import SdsDepartment
@@ -883,6 +884,9 @@ def create_sds_second_check_processing(db: Session, worker_id) -> Sds:
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -913,6 +917,7 @@ def create_sds_second_check_processing(db: Session, worker_id) -> Sds:
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -923,6 +928,7 @@ def create_sds_second_check_processing(db: Session, worker_id) -> Sds:
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),
@@ -1126,6 +1132,9 @@ def create_sdses_assort_done(db: Session, worker_id):
                         sds_id=str(i),
                         sds_product_id=0,
                         composition_id=0,
+                        synonyms=[],
+                        aliases=[],
+                        chemical_properties=[],
                         material_list=[
                             schemas.sds_section3.SdsSection3MaterialCreate(
                                 id=0,
@@ -1156,6 +1165,7 @@ def create_sdses_assort_done(db: Session, worker_id):
                             sds_product_id=0,
                             name="田中商事株式会社",
                             address="東京都中央区築地1-2-3",
+                            department="福岡支部",
                             phone="012-333-333",
                             email="example@example.com",
                         ),
@@ -1166,6 +1176,7 @@ def create_sdses_assort_done(db: Session, worker_id):
                             sds_product_id=0,
                             name="富士陶業株式会社",
                             address="静岡県大和1-3-3",
+                            department="福岡支部",
                             phone="084-587-8201",
                             email="example@example.com",
                         ),
@@ -1372,6 +1383,9 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -1402,6 +1416,7 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -1412,6 +1427,7 @@ def create_sds_assort(db: Session, worker_id) -> Sds:
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),
@@ -1733,6 +1749,7 @@ def create_sds_first_check_processing(db: Session, worker_id):
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -1743,6 +1760,7 @@ def create_sds_first_check_processing(db: Session, worker_id):
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),
@@ -1771,6 +1789,9 @@ def create_sds_first_check_processing(db: Session, worker_id):
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -2063,6 +2084,9 @@ def create_sds_product_from_ai(db: Session, worker_id):
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[],
                 ),
                 sds_section1_importers=[],
@@ -2172,6 +2196,9 @@ def create_sds_before_assort_with_product(db: Session, worker_id):
                 sds_id=customer_company_sds_uuid,
                 sds_product_id=0,
                 composition_id=0,
+                synonyms=[],
+                aliases=[],
+                chemical_properties=[],
                 material_list=[],
             ),
             sds_section8_jsoh_list=[],
@@ -2278,6 +2305,9 @@ def create_sds_first_check_done(db: Session, worker_id):
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -2308,6 +2338,7 @@ def create_sds_first_check_done(db: Session, worker_id):
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -2318,6 +2349,7 @@ def create_sds_first_check_done(db: Session, worker_id):
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),
@@ -2545,6 +2577,9 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
                     sds_product_id=0,
                     deleted_at=None,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -2575,6 +2610,7 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -2585,6 +2621,7 @@ def create_sds_second_check_done(db: Session, worker_id) -> Sds:
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),
@@ -2844,6 +2881,9 @@ def create_sds_same_company_different_uuid(db: Session, worker_id) -> Sds:
                     sds_product_id=0,
                     deleted_at=None,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -2874,6 +2914,7 @@ def create_sds_same_company_different_uuid(db: Session, worker_id) -> Sds:
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -2884,6 +2925,7 @@ def create_sds_same_company_different_uuid(db: Session, worker_id) -> Sds:
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),
@@ -3122,6 +3164,9 @@ def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
                     sds_product_id=0,
                     deleted_at=None,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -3152,6 +3197,7 @@ def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -3162,6 +3208,7 @@ def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),
@@ -3461,6 +3508,9 @@ def create_other_company_sds_assort_done(db: Session, worker_id):
                     sds_id=other_customer_company_sds_uuid,
                     sds_product_id=0,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -3491,6 +3541,7 @@ def create_other_company_sds_assort_done(db: Session, worker_id):
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -3501,6 +3552,7 @@ def create_other_company_sds_assort_done(db: Session, worker_id):
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),
@@ -3827,6 +3879,10 @@ def create_assistant_log_assort(db: Session, worker_id) -> AssistantLogAssort:
 
 @pytest.fixture(scope="function")
 def teardown_before_test(db: Session, worker_id):
+    db.query(SdsEditHistoryDetail).delete()
+
+    db.query(SdsEditHistory).delete()
+
     db.query(UserReanalysisComment).delete()
 
     db.query(DynamicListResult).delete()
@@ -3942,6 +3998,10 @@ def teardown_before_test(db: Session, worker_id):
 @pytest.fixture(scope="function")
 def teardown(db: Session, worker_id):
     yield
+    db.query(SdsEditHistoryDetail).delete()
+
+    db.query(SdsEditHistory).delete()
+
     db.query(UserReanalysisComment).delete()
 
     db.query(DynamicListResult).delete()
