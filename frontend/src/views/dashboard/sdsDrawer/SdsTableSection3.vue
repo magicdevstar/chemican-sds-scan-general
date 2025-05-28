@@ -65,8 +65,9 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-
+    <!-- Hide Section3 Synonyms for now because of bussiness side matters -->
     <v-data-table
+      v-if="false"
       :headers="headerSection3Synonyms"
       :items="[section3]"
       hide-default-footer
@@ -132,8 +133,9 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-
+    <!-- Hide Section3 Aliases for now because of bussiness side matters -->
     <v-data-table
+      v-if="false"
       :headers="headerSection3Aliases"
       :items="[section3]"
       hide-default-footer
@@ -199,8 +201,9 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
-
+    <!-- Hide Section3 ChemicalProperties for now because of bussiness side matters -->
     <v-data-table
+      v-if="false"
       :headers="headerSection3ChemicalProperties"
       :items="[section3]"
       hide-default-footer

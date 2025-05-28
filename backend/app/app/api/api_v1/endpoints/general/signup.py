@@ -48,7 +48,8 @@ class CreateCompanyWithUserBody(BaseModel):
     last_name: str = Field(..., min_length=1,
                            pattern=disallow_characters([","]))
     middle_name: str = Field(None, pattern=disallow_characters([","]))
-    department: str = Field(..., min_length=1, pattern=disallow_characters([","]))
+    department: str = Field(..., min_length=1,
+                            pattern=disallow_characters([","]))
     position: str = Field(..., pattern=POSITION_PATTERN)
     phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
     company_name: str = Field(..., min_length=1)
@@ -112,7 +113,8 @@ def generate_password_by_spec(length: int = 12) -> str:
 
     while True:
         password = ''.join(
-            secrets.choice(string.ascii_letters + string.digits + special_characters)
+            secrets.choice(string.ascii_letters +
+                           string.digits + special_characters)
             for _ in range(length)
         )
 
@@ -123,6 +125,7 @@ def generate_password_by_spec(length: int = 12) -> str:
             any(c in special_characters for c in password)
         ):
             return password
+
 
 @router.post("", response_model=schemas.company.CompanyResponse)
 async def create_company_with_user(
@@ -137,12 +140,11 @@ async def create_company_with_user(
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
                 status_code=400,
-                content={"message": Translator.t('messages.recaptcha_failed_error')},
+                content={"message": Translator.t(
+                    'messages.recaptcha_failed_error')},
             )
 
-        validated_password = (
-            'StrongP@ssw0rd' if settings.ENV == "e2e" else generate_password_by_spec()
-        )
+        validated_password = generate_password_by_spec()
 
         user = crud.user.get_by_email(db, email=body.email)
         if user:
@@ -271,7 +273,8 @@ async def create_company_with_user(
                             properties=properties,
                         )
 
-                        hs_lead_status = contact.properties.get("hs_lead_status")
+                        hs_lead_status = contact.properties.get(
+                            "hs_lead_status")
                         # hs_lead_statusがNoneの場合のみステータスをNEWに変更する
                         if hs_lead_status is None:
                             contact = api_update_contact_status(
@@ -303,9 +306,12 @@ async def create_company_with_user(
         )
         send_email(
             toList=[body.email],
-            subject=Translator.t('messages.account_registration_reminder').format(body.last_name),
+            subject=Translator.t(
+                'messages.account_registration_reminder').format(body.last_name),
             mime_type="html",
-            content=Translator.t('messages.account_registration_reminder_email').format(body.last_name, settings.ORIGIN_URL, activation_token, validated_password),
+            content=Translator.t('messages.account_registration_reminder_email').format(
+                body.last_name, settings.ORIGIN_URL, activation_token, validated_password,
+                settings.ORIGIN_URL, activation_token),
         )
 
         db.commit()
@@ -346,7 +352,8 @@ def activate_user(
         if expired_at < datetime.now(timezone.utc):
             return JSONResponse(
                 status_code=400,
-                content=Translator.t('messages.token_expired_retry_registration'),
+                content=Translator.t(
+                    'messages.token_expired_retry_registration'),
             )
 
         user = crud.user.get_by_uuid(db, uuid=uuid)
@@ -366,9 +373,11 @@ def activate_user(
         if not used_user_token:
             return JSONResponse(
                 status_code=400,
-                content=Translator.t('messages.token_expired_retry_registration'),
+                content=Translator.t(
+                    'messages.token_expired_retry_registration'),
             )
-        crud.used_user_token.delete_activation_token_by_user_id(db, user_id=uuid)
+        crud.used_user_token.delete_activation_token_by_user_id(
+            db, user_id=uuid)
 
         obj_in_user = UserUpdate(
             uuid=user.uuid,
@@ -388,10 +397,12 @@ def activate_user(
 
         send_email(
             toList=[user.email],
-            subject=Translator.t('messages.account_registration_completed').format(user.last_name),
+            subject=Translator.t(
+                'messages.account_registration_completed').format(user.last_name),
             mime_type="html",
-            content=Translator.t('messages.account_registration_completed_email').format(user.last_name, settings.ORIGIN_URL, user.email, settings.ORIGIN_URL),
-)
+            content=Translator.t('messages.account_registration_completed_email').format(
+                user.last_name, settings.ORIGIN_URL, user.email, settings.ORIGIN_URL),
+        )
 
         db.commit()
 

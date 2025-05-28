@@ -98,6 +98,7 @@ https://chemican.com/ja/contact <br/>
   'invalid_parameter': "不正な{}です。",
   'invalid_properties': "{}行目: {}が不正です。",
   'error_message': "{}行目: {}",
+  'error_invalid_subcribe_status': "「配信する」又は「配信しない」のいずれかを指定してください。",
   'csv_upload_summary': "全{}件中\n新規: {}件\n更新: {}件\n未変更のためスキップ{}件",
   'csv_upload_result': "{} がユーザーCSVアップロードを実行しました。{}",
   'send_pdf_download_email': """
@@ -136,7 +137,9 @@ https://chemican.com/ja/contact <br/>
 初期パスワード: {}<br/>
 <br/>
 URLの有効期限は24時間です。<br/>
-<br/>
+上記リンクがクリックできない方は以下のURLから登録の完了をお願い致します。<br>
+{}/#/signup/activation?token={}<br>
+<br>
 ぜひご利用くださいませ。<br/>
 <br/>
 <br/>
@@ -502,6 +505,8 @@ https://b-book.run/@chemican_aeall<br>
  <b>初期パスワード:</b> {}<br>
  <br>
  URLの有効期限は24時間です。<br>
+ 上記リンクがクリックできない方は以下のURLから登録の完了をお願い致します。<br>
+ {}/#/signup/activation?token={}<br>
  <br>
  ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
  送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
