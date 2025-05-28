@@ -85,11 +85,17 @@ def verify_password(plain_password, hashed_password):
 def get_random_password_string(length: int):
     # A-Za-z0-9!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~の中からランダムにlength文字選択してパスワードを生成する
     # 半角大文字、小文字、数字、記号をそれぞれ1文字以上含む
-    pass_chars = string.ascii_letters + string.digits + string.punctuation
+    # 除外対象の記号
+    excluded_symbols = {'<', '>'}
+
+    # A-Za-z0-9 と !"#$%&'()*+,-./:;=?@[\]^_`{|}~ （< > を除いた記号）
+    filtered_punctuation = ''.join(c for c in string.punctuation if c not in excluded_symbols)
+
+    pass_chars = string.ascii_letters + string.digits + filtered_punctuation
     password = random.choice(string.ascii_lowercase)
     password += random.choice(string.ascii_uppercase)
     password += random.choice(string.digits)
-    password += random.choice(string.punctuation)
+    password += random.choice(filtered_punctuation)
 
     for i in range(length - 4):
         password += random.choice(pass_chars)
