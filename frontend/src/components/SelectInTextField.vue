@@ -115,7 +115,7 @@ onMounted(() => {
     resizeObserver.value = new ResizeObserver((entries) => {
       for (let entry of entries) {
         const width = entry.contentRect.width;
-        const coef = width < 250 ? 1.2 : 1;
+        const coef = width < 250 ? 2 : 1;
         truncateMaxLength.value = Math.trunc(width / (15 * coef)); // NOTE: 150pxより小さくなるにつれてレイアウトが崩れ始める
       }
     });
