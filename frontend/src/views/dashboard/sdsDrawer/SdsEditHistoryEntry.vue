@@ -141,6 +141,7 @@ import {
 import { store } from '@/store/index';
 import { readUserLocale } from '@/store/main/getters';
 import { i18n } from '@/plugins/vue-i18n';
+import sharedMessages from '@/lib/shared-messages';
 import { formatToDateTime } from '@/utils/datetime';
 import {
   groupingRules,
@@ -183,6 +184,7 @@ const m = defineMessages({
   sdsSection15: '15.適用法令',
   booleanOn: '有効',
   booleanOff: '無効',
+  booleanNotApplicable: '該当しない',
 });
 
 const iconAndColorMapping: Record<string, { icon: string; color: string }> = {
@@ -226,6 +228,15 @@ const messageMapping = {
   section15: $t(m.sdsSection15),
 };
 
+const booleanRules = {
+  section15: {
+    applicable: {
+      true: $t(sharedMessages.applicable),
+      false: $t(m.booleanNotApplicable),
+    },
+  },
+};
+
 const generateEditHistoryDetailTitle = (detail: SdsEditHistoryDetail) => {
   return messageMapping[detail.edit_entity as keyof typeof messageMapping];
 };
@@ -252,6 +263,14 @@ const generateEditHistoryDetailText = (detail: SdsEditHistoryDetail) => {
   }
 
   if (detail.column_type === 'boolean') {
+    if (booleanRules[detail.edit_entity as keyof typeof booleanRules]) {
+      const rule =
+        booleanRules[detail.edit_entity as keyof typeof booleanRules];
+      if (rule[detail.raw_column_name as keyof typeof rule]) {
+        const value = rule[detail.raw_column_name as keyof typeof rule];
+        return value[detail.after_value as keyof typeof value];
+      }
+    }
     return detail.after_value === 'true' ? $t(m.booleanOn) : $t(m.booleanOff);
   }
   if (detail.value_prefix && detail.value_prefix !== detail.after_value) {
