@@ -11,6 +11,7 @@ from fastapi.security import OAuth2PasswordBearer
 from jose import jwt
 from pydantic import ValidationError
 from pydantic.networks import IPv4Address, IPv6Address
+from ipaddress import ip_address
 from sqlalchemy.orm import Session
 from app.utils.translator import Translator
 
@@ -132,12 +133,21 @@ async def get_client_ip(request: Request) -> str:
         # Fastlyがリクエストを受信した場合は、fastly-client-ipヘッダーからIPアドレスを取得する
         client_ip = request.headers.get("fastly-client-ip")
         if not client_ip:
-            # プロキシ経由の場合は、X-Forwarded-ForヘッダーからIPアドレスを取得する
-            if request.headers.get("X-Forwarded-For"):
-                client_ip = (
-                    request.headers.get("X-Forwarded-For").split(",")[0].strip()
-                )
-            # プロキシ経由でない場合は、リクエストからIPアドレスを取得する
+            # X-Forwarded-For ヘッダーの処理
+            xff = request.headers.get("X-Forwarded-For")
+            if xff:
+                ip_list = [ip.strip() for ip in xff.split(",") if ip.strip()]
+                for ip_candidate in ip_list:
+                    try:
+                        ip_obj = ip_address(ip_candidate)
+                        if not ip_obj.is_private:
+                            client_ip = ip_candidate
+                            break
+                    except ValueError:
+                        continue
+                # どれもグローバルIPでなければ、最後のIPを採用（Zscaler SIPA対策）
+                if not client_ip and ip_list:
+                    client_ip = ip_list[-1]
             else:
                 client_ip = request.client.host
         # IPアドレスの形式であるかをチェックする
