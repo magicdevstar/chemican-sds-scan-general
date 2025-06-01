@@ -2260,16 +2260,23 @@ ul.checklist-info {
 .update-header {
   color: #2c3e50;
   text-align: left;
+  flex-shrink: 0;
+  width: 350px;
+  margin-right: 20px;
 }
 
 .version-name {
   font-weight: bold;
-  margin-right: 20px;
+  display: block;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .update-details {
   display: flex;
   flex-direction: column;
+  flex-grow: 1;
+  min-width: 0;
 }
 
 .update-date {
