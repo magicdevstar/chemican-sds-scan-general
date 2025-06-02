@@ -115,6 +115,8 @@ jobs:
           VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=$(gcloud secrets versions access latest --secret='VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY')
           echo "VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=${VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY}" >> $GITHUB_ENV
           echo "VUE_APP_SITE_KEY=${VUE_APP_SITE_KEY}" >> $GITHUB_ENV
+          # re-override local database
+          echo "SDS_SCAN_DB_HOST=localhost:5432" >> $GITHUB_ENV
 
       - name: Install dependencies all
         run: |
