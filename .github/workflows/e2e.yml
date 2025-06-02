@@ -97,13 +97,16 @@ jobs:
 
 
       # 環境変数の設定（固定値）
+      - name: Load .env file
+        uses: aarcangeli/load-dotenv@v1
+        with:
+          filenames: |
+            ./e2e/frontend.env
+            ./e2e/backend.env
+
       - name: Set environment variables
         run: |
           echo "VUE_APP_ENV=test" >> $GITHUB_ENV
-
-          echo "VUE_APP_SERVICE_HELP_DOCUMENT=https://support.chemican.com/hc/ja" >> $GITHUB_ENV
-          echo "VUE_APP_CONTACT_PAGE=https://chemican.com/ja/contact" >> $GITHUB_ENV
-          echo "VUE_APP_CONTACT_PAGE_EN=https://chemican.com/en/contact" >> $GITHUB_ENV
 
           # Secret Managerから取得
           VUE_APP_BACKEND_API_URL=$(gcloud secrets versions access latest --secret='DEV_BACKEND_API_URL')
@@ -111,15 +114,7 @@ jobs:
 
           VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=$(gcloud secrets versions access latest --secret='VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY')
           echo "VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=${VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY}" >> $GITHUB_ENV
-
           echo "VUE_APP_SITE_KEY=${VUE_APP_SITE_KEY}" >> $GITHUB_ENV
-
-          echo "VUE_APP_FIREBASE_API_KEY="AIzaSyC5mwtn3kNw52bz_lfDyR_F35eEYc-oaSg" >> $GITHUB_ENV
-          echo "VUE_APP_FIREBASE_AUTH_DOMAIN="dev-chemican.firebaseapp.com" >> $GITHUB_ENV
-          echo "VUE_APP_FIREBASE_PROJECT_ID="dev-chemican" >> $GITHUB_ENV
-          echo "VUE_APP_FIREBASE_STORAGE_BUCKET="dev-chemican.firebasestorage.app" >> $GITHUB_ENV
-          echo "VUE_APP_FIREBASE_MESSAGING_SENDER_ID="254410853300" >> $GITHUB_ENV
-          echo "VUE_APP_FIREBASE_APP_ID="1:254410853300:web:af919a96b7bdfd5e4f80e1" >> $GITHUB_ENV
 
       - name: Install dependencies all
         run: |
@@ -127,9 +122,12 @@ jobs:
           npm run cicd:setup
 
       - name: startup services
-        run: npm run cicd:e2e:up
+        run: npm run cicd:e2e:up&
 
-      - name: Wait for services to Start
+      - name: Wait for services to Start(frontend)
+        run: npx wait-on http://localhost:8080
+        working-directory: e2e
+      - name: Wait for services to Start(backend)
         run: npx wait-on http://localhost:8080
         working-directory: e2e
 
