@@ -84,6 +84,8 @@ jobs:
             frontend/package-lock.json
             e2e/package-lock.json
       # Setup python and cache
+      - name: Install poetry
+        run: pipx install poetry
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -93,8 +95,6 @@ jobs:
             backend/app/poetry.lock
             sds_scan_database/poetry.lock
 
-      - name: Install poetry
-        run: pipx install poetry
 
       # 環境変数の設定（固定値）
       - name: Set environment variables
