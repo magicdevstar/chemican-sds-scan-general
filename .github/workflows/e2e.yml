@@ -93,6 +93,9 @@ jobs:
             backend/app/poetry.lock
             sds_scan_database/poetry.lock
 
+      - name: Install poetry
+        run: pipx install poetry
+
       # 環境変数の設定（固定値）
       - name: Set environment variables
         run: |
@@ -119,7 +122,9 @@ jobs:
           echo "VUE_APP_FIREBASE_APP_ID="1:254410853300:web:af919a96b7bdfd5e4f80e1" >> $GITHUB_ENV
 
       - name: Install dependencies all
-        run: npm run cicd:setup
+        run: |
+          npm install
+          npm run cicd:setup
 
       - name: startup services
         run: npm run cicd:e2e:up
