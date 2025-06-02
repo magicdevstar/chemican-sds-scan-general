@@ -14,10 +14,10 @@
     "cicd:setup:frontend": "cd frontend && npm install && npm run build:dll",
     "cicd:setup:database": "cd sds_scan_database && poetry install && poetry run alembic upgrade head && cd ../backend/app && poetry run python app/db/init.py test@example.com Test1!Test1!",
     "cicd:setup:e2e": "cd e2e && npm install && npm run setup:init",
+    "cicd:setup": "run-p cicd:setup:*",
     "cicd:e2e:up:frontend": "cd frontend && npm run serve&",
     "cicd:e2e:up:backend": "cd backend/app/scripts && ./serve.dev.sh&",
-    "cicd:e2e:up": "run-p cicd:e2e:up:*",
-    "cicd:e2e:down": "fore"
+    "cicd:e2e:up": "run-p cicd:e2e:up:*"
   },
   "devDependencies": {
     "npm-run-all2": "^8.0.4"
