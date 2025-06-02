@@ -190,70 +190,44 @@ Inquiries: https://chemican.com/contact<br/>
   'recaptcha_failed_error': "Invalid or failed reCAPTCHA. Please try again.",
   'hubspot_api_call_failed': "HubSpot API call failed\nProcessing: Request for material(JA)\nCompany name: {}\nPerson who inquired:{} {}",
   'services_materials_inquiry': "You have inquired about our services materials\nCompany Name: {}\nName: {}\nEmail: {}\nDepartment: {}\nPosition: {}\nPhone number: {}\nHubspot URL: {}",
-  'chemican_materials_overview': "[Chemican] Sending overview materials - Dear {}",
+  'chemican_materials_overview': "[Chemican] Sending overview materials",
   'product_code_already_exists': "Product code already exists.",
   'chemican_overview_materials_email': """
- 
- {}様<br>
- 
- <br>
- 
- Thank you for your attention. This is Chemican System Operator. <br>
- 
- We appreciate your interest in Cemican. <br>
- 
- Please inspect the outline materials we are sending you. <br>
- 
- <br>
- 
- With Chemican, you can convert up to 10 SDSs into data for free when you create a free account. <br>
- 
- We invite you to create a free account and try it out for yourself. <br>
- 
- <br>
- 
- Create you free account.<br>
- 
- {}/#/signup<br>
- 
- <br>
- 
- <br>
- 
- <br>
- 
- <br>
- 
- <br>
- 
- -----<br>
- 
-For more information on how to use Chemican, please refer to the following link.<br>
- 
-  https://chemican.com/contact<br>
- 
+  Dear {},<br>
   <br>
- 
-Please note that Chemican's professional staffs make final checks on the data scanned by AI.<br>
- 
-  Therefore, please note that in some cases, it may take 5-7 business days to complete data conversion.<br>
- 
- <br>
- 
-We can also provide you with more information about Chemican online.<br>
- Please use the scheduling tool below to select one date and time that is convenient for you.<br>
- <br>
-https://b-book.run/@chemican_aeall<br>
- <br>
+  Thank you for your interest. <br>
+  This is Chemican.<br>
+  <br>
+  Thank you very much for downloading the overview materials of Chemican SDS Management.<br>
+  <br>
+  Please download the materials from the following link:<br>
+  <a href="https://7072149.fs1.hubspotusercontent-na1.net/hubfs/7072149/%E3%83%A1%E3%83%BC%E3%83%AB%E3%83%86%E3%83%B3%E3%83%97%E3%83%AC%E3%83%BC%E3%83%88%E4%BD%BF%E7%94%A8%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB/3%E5%88%86%E3%81%A7%E3%82%8F%E3%81%8B%E3%82%8B%E3%82%B1%E3%83%9F%E3%82%AB%E3%83%B3SDS%E7%AE%A1%E7%90%86%20Ver.5.2.pdf" target="_blank">Download the materials</a><br>
+  <br>
+  In addition, Chemican SDS Management offers a free trial.<br>
+  By signing up through the link below, you can try converting 10 SDSs into data for free.<br>
+  <br>
+  ▼ Try the free trial ▼<br>
+  <a href="{}/en/signup" target="_blank">{}/en/signup</a><br>
+  <br>
+  -----<br>
+  <br>
+  For more detailed instructions on how to use Chemican SDS Management, please refer to the link below:<br>
+  <a href="https://support.chemican.com/hc/ja" target="_blank">https://support.chemican.com/hc/ja</a><br>
+  <br>
+  Please note that the data scanned by AI will be finally reviewed by our professional staff.<br>
+  Therefore, it may take about 5 to 7 business days to complete the data conversion.<br>
+  <br>
+  We are also available to explain more about Chemican online.<br>
+  Please choose a convenient date and time using the scheduling tool below:<br>
+  <a href="https://b-book.run/@chemican_aeall" target="_blank">https://b-book.run/@chemican_aeall</a><br>
+  <br>
   Thank you for your cooperation.<br>
- <br>
-  ※This e-mail is sent to all Chemican users.<br>
- 
-  We will not be able to reply to your inquiry as this is a send-only address.<br>
   <br>
-If you have any questions, please contact us at the following inquiry desk.<br>
- 
- <br> 
+  ※ This email is sent to Chemican users.<br>
+  Please note that replies cannot be answered as this is a send-only address.<br>
+  <br>
+  If you have any questions, please contact us at the inquiry desk below.<br>
+  <br>
  
   ===================================<br>
  
