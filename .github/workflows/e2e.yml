@@ -6,6 +6,7 @@ on:
       - frontend/** # frontendディレクトリ以下のファイルに変更があった時に実行
       - backend/** # backendディレクトリ以下のファイルに変更があった時に実行
       - e2e/** # e2eディレクトリ以下のファイルに変更があった時に実行
+      - .github/workflows/e2e.yml # このワークフロー自体に変更があった時に実行
   push:
     branches:
       - main
@@ -117,14 +118,6 @@ jobs:
           echo "VUE_APP_FIREBASE_MESSAGING_SENDER_ID="254410853300" >> $GITHUB_ENV
           echo "VUE_APP_FIREBASE_APP_ID="1:254410853300:web:af919a96b7bdfd5e4f80e1" >> $GITHUB_ENV
 
-
-      - name: Restore Database dump cache
-        id: restore-database-dump
-        uses: actions/cache@v4
-        with:
-          path: e2e/seed.sql
-          key: ${{ runner.os }}-database-dump-${{ hashFiles('sds_scan_database/**/*', '!sds_scan_database/.git/**') }}
-
       - name: Install dependencies all
         run: npm run cicd:setup
 
@@ -137,18 +130,6 @@ jobs:
 
       - name: Run Cypress tests
         run: npm run e2e cy:run
-
-      - name: Save Docker logs
-        if: always()
-        run: |
-          docker compose -f docker-compose.yml -f docker-compose.e2e.yml logs > docker-logs.txt
-
-      - name: Upload Docker logs artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: docker-logs
-          path: ./docker-logs.txt
 
       - name: Upload Cypress screenshots
         if: always()
