@@ -22,19 +22,30 @@ jobs:
       BUILDX_BAKE_ENTITLEMENTS_FS: 0
       FRONTEND_CONTEXT: .
       BACKEND_CONTEXT: .
+      SDS_SCAN_DB_DATABASE: SDS_SCAN_DB_DATABASE
+      SDS_SCAN_DB_USER_NAME: postgres
+      SDS_SCAN_DB_PASSWORD: postgres
+      SDS_SCAN_DB_HOST: localhost:5432
 
+    services:
+      postgres:
+        image: postgres:13
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app_e2e_tests
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       # Checkout with submodules
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # fetch all history so we can access tags
-
-      # Set up Docker Buildx
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Create Cache Directory (if not exists)
-        run: mkdir -p /tmp/.buildx-cache-frontend /tmp/.buildx-cache-backend
 
       - name: Add SSH private key for database repo
         uses: webfactory/ssh-agent@v0.9.1
@@ -68,7 +79,18 @@ jobs:
         with:
           node-version: '18'
           cache: 'npm'
-          cache-dependency-path: e2e/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            e2e/package-lock.json
+      # Setup python and cache
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9.x'
+          cache: 'poetry'
+          cache-dependency-path: |
+            backend/app/poetry.lock
+            sds_scan_database/poetry.lock
 
       # 環境変数の設定（固定値）
       - name: Set environment variables
@@ -95,60 +117,19 @@ jobs:
           echo "VUE_APP_FIREBASE_MESSAGING_SENDER_ID="254410853300" >> $GITHUB_ENV
           echo "VUE_APP_FIREBASE_APP_ID="1:254410853300:web:af919a96b7bdfd5e4f80e1" >> $GITHUB_ENV
 
-      - name: Initialize e2e setup
-        run: npm run e2e setup:init
-
-      # Restore Backend Docker Cache
-      - name: Restore Backend Docker Cache
-        uses: actions/cache@v4
-        with:
-          path: /tmp/.buildx-cache-backend
-          key: ${{ runner.os }}-docker-compose-backend-${{ hashFiles('backend/**/*') }}
-          restore-keys: |
-            ${{ runner.os }}-docker-compose-backend-${{ hashFiles('backend/**/*') }}-
-            ${{ runner.os }}-docker-compose-backend-
-
-      # Restore Frontend Docker Cache
-      - name: Restore Frontend Docker Cache
-        uses: actions/cache@v4
-        with:
-          path: /tmp/.buildx-cache-frontend
-          key: ${{ runner.os }}-docker-compose-frontend-${{ hashFiles('frontend/**/*') }}
-          restore-keys: |
-            ${{ runner.os }}-docker-compose-frontend-${{ hashFiles('frontend/**/*') }}-
-            ${{ runner.os }}-docker-compose-frontend-
 
       - name: Restore Database dump cache
         id: restore-database-dump
         uses: actions/cache@v4
         with:
           path: e2e/seed.sql
-          key: ${{ runner.os }}-database-dump-${{ hashFiles('sds_scan_database/**/*') }}
+          key: ${{ runner.os }}-database-dump-${{ hashFiles('sds_scan_database/**/*', '!sds_scan_database/.git/**') }}
 
-      - name: Build Docker Images with BuildKit
-        run: |
-          touch frontend/.dev.shared.env
-          docker compose -f docker-compose.yml -f docker-compose.e2e.yml config > docker-compose-merged.yml
-          export DOCKER_BUILDKIT=1
-          docker buildx bake --file docker-compose-merged.yml \
-            --set general_frontend.cache-from=type=local,src=/tmp/.buildx-cache-frontend \
-            --set general_frontend.cache-to=type=local,dest=/tmp/.buildx-cache-frontend,mode=max \
-            --set general_server.cache-from=type=local,src=/tmp/.buildx-cache-backend \
-            --set general_server.cache-to=type=local,dest=/tmp/.buildx-cache-backend,mode=max \
+      - name: Install dependencies all
+        run: npm run cicd:setup
 
-      - name: Start services
-        run: docker compose -f docker-compose.yml -f docker-compose.e2e.yml up general_server general_frontend -d
-
-      - name: Install dependencies
-        run: npm install
-        working-directory: e2e
-
-      - name: Initialize the database
-        run: if [ ! -f ./seed.sql ]; then docker compose -f docker-compose.yml -f docker-compose.e2e.yml up database_init; else npm run e2e db:wait && npm run e2e db:restore; fi
-
-      - name: Obtain database seed
-        if: steps.restore-database-dump.outputs.cache-hit != 'true'
-        run: npm run e2e db:dump
+      - name: startup services
+        run: npm run cicd:e2e:up
 
       - name: Wait for services to Start
         run: npx wait-on http://localhost:8080
