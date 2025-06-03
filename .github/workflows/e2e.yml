@@ -135,7 +135,7 @@ jobs:
           echo "check frontend connection"
           npx wait-on -l -t 150s http://localhost:8080
           echo "check backend connection"
-          npx wait-on -l -t 120s http://localhost:8000
+          npx wait-on -l -t 120s tcp:localhost:8000
           echo "run test"
           npm run e2e cy:run
 
