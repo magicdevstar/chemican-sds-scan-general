@@ -100,7 +100,8 @@ jobs:
       - name: make dist dll dir
         run: mkdir -p frontend/dist/dll
       - name: Restore frontend build dll Cache
-        uses: actions/cache@v4
+        id: cache_dll
+        uses: actions/cache/restore@v4
         with:
           path: frontend/dist/dll
           key: ${{ runner.os }}-frontend-dll-${{ hashFiles('frontend/package-lock.json') }}
@@ -148,6 +149,13 @@ jobs:
           echo "run test"
           npm run e2e cy:run
 
+      - name: cashe dll always
+        id: cache-prime-numbers-save
+        if: always() && steps.cache_dll.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          key: ${{ steps.cache_dll.outputs.cache-primary-key }}
+          path: frontend/dist/dll
 
       - name: Upload Cypress screenshots
         if: always()
