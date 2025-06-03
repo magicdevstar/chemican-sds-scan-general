@@ -135,7 +135,9 @@ jobs:
 
       - name: Run Cypress tests
         run: |
-
+          # share artifacts dir
+          mkdir -p artifacts
+          export E2E_ARTIFACTS_DIR=$(pwd)/artifacts
           cd frontend/dist
           superstatic . -p 8080 --host 127.0.0.1 &
           cd ../../backend/app
