@@ -122,13 +122,22 @@ jobs:
         run: |
           npm install
           npm run cicd:setup
-          
+
       - name: Run Cypress tests
         run: |
-          npm run cicd:e2e:up:frontend > frontend.log &
-          npm run cicd:e2e:up:backend > backend.log &
+
+          ls frontend/dist
+          which python3
+          cd frondend/dist
+          python3 -m http.server 8080 > frontend.log &
+          cd ../../backend/app
+          poetry run uvicorn app.main:app --host 0.0.0.0 --timeout-keep-alive 300 > backend.log &
+          cd ../..
+          echo "check frontend connection"
           npx wait-on -l -t 150s http://localhost:8080
+          echo "check backend connection"
           npx wait-on -l -t 120s http://localhost:8000
+          echo "run test"
           npm run e2e cy:run
 
       - name: Upload app logs artifact
