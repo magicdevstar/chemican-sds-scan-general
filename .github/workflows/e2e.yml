@@ -48,8 +48,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # fetch all history so we can access tags
-      - name: Install fonts-noto for cypress character rendering
-        run: sudo apt install fonts-noto
+
       - name: Add SSH private key for database repo
         uses: webfactory/ssh-agent@v0.9.1
         with:
