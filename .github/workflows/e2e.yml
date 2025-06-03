@@ -127,9 +127,9 @@ jobs:
         run: |
 
           cd frontend/dist
-          python3 -m http.server 8080 > ../../frontend.log &
+          python3 -m http.server 8080 &
           cd ../../backend/app
-          poetry run uvicorn app.main:app --host 0.0.0.0 --timeout-keep-alive 300 > ../../backend.log &
+          poetry run uvicorn app.main:app --host 0.0.0.0 --timeout-keep-alive 300 &
           cd ../..
           echo "check frontend connection"
           npx wait-on -l -t 150s http://localhost:8080
@@ -138,14 +138,7 @@ jobs:
           echo "run test"
           npm run e2e cy:run
 
-      - name: Upload app logs artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-logs
-          path: |
-            frontend.log
-            backend.log
+
       - name: Upload Cypress screenshots
         if: always()
         uses: actions/upload-artifact@v4
