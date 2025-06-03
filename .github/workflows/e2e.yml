@@ -123,11 +123,13 @@ jobs:
           npm install
           npm run cicd:setup
 
-      - name: startup services
-        run: npm run cicd:e2e:up &
+      - name: startup service frontend
+        run: npm run cicd:e2e:up:frontend > frontend.log &
+      - name: startup service backend
+        run: npm run cicd:e2e:up:backend > backend.log &
 
       - name: Wait for services to Start(frontend)
-        run: npx wait-on -t 300s http://localhost:8080
+        run: npx wait-on -t 150s http://localhost:8080
         working-directory: e2e
       - name: Wait for services to Start(backend)
         run: npx wait-on  -t 120s http://localhost:8000
