@@ -133,7 +133,7 @@ jobs:
           poetry run uvicorn app.main:app --timeout-keep-alive 300 &
           cd ../..
           echo "check frontend connection"
-          npx wait-on -l -t 150s http://localhost:8080
+          npx wait-on -l -t 150s http://127.0.0.1:8080
           echo "check backend connection"
           npx wait-on -l -t 120s tcp:127.0.0.1:8000
           echo "run test"
