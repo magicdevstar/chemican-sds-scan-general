@@ -201,7 +201,7 @@ Inquiries: https://chemican.com/contact<br/>
   Thank you very much for downloading the overview materials of Chemican SDS Management.<br>
   <br>
   Please download the materials from the following link:<br>
-  <a href="https://7072149.fs1.hubspotusercontent-na1.net/hubfs/7072149/%E3%83%A1%E3%83%BC%E3%83%AB%E3%83%86%E3%83%B3%E3%83%97%E3%83%AC%E3%83%BC%E3%83%88%E4%BD%BF%E7%94%A8%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB/3%E5%88%86%E3%81%A7%E3%82%8F%E3%81%8B%E3%82%8B%E3%82%B1%E3%83%9F%E3%82%AB%E3%83%B3SDS%E7%AE%A1%E7%90%86%20Ver.5.2.pdf" target="_blank">Download the materials</a><br>
+  <a href="https://7072149.fs1.hubspotusercontent-na1.net/hubfs/7072149/%E3%83%A1%E3%83%BC%E3%83%AB%E3%83%86%E3%83%B3%E3%83%97%E3%83%AC%E3%83%BC%E3%83%88%E4%BD%BF%E7%94%A8%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB/3mins-chemican-sds-management.ver.5.3.pdf" target="_blank">Download the materials</a><br>
   <br>
   In addition, Chemican SDS Management offers a free trial.<br>
   By signing up through the link below, you can try converting 10 SDSs into data for free.<br>
