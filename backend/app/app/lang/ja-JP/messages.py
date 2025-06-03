@@ -216,7 +216,7 @@ https://b-book.run/@chemican_aeall<br/>
   この度は、ケミカンSDS管理の概要資料をダウンロードいただき誠にありがとうございます。<br>
   <br>
   以下より資料をダウンロードいただければと思います。<br>
-  <a href="https://7072149.fs1.hubspotusercontent-na1.net/hubfs/7072149/%E3%83%A1%E3%83%BC%E3%83%AB%E3%83%86%E3%83%B3%E3%83%97%E3%83%AC%E3%83%BC%E3%83%88%E4%BD%BF%E7%94%A8%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB/3mins-chemican-sds-management.ver.5.3.pdf" target="_blank">資料をダウンロード</a><br>
+  <a href="{}" target="_blank">Download the materials</a><br>
   <br>
   またケミカンSDS管理は、無料トライアルを提供しております。<br>
   以下よりご登録いただくと、SDS10件のデータ化をお試しいただけます。<br>

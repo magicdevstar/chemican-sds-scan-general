@@ -71,3 +71,5 @@ export ACCESS_LOG_SHUTDOWN_TIMEOUT=10
 export ACCESS_LOG_PUBSUB_TOPIC_ID="test-accesslog-topic"
 
 export ACCESS_LOG_PUBSUB_TOPIC_ID=$(gcloud secrets versions access latest --secret="DEV_GENERAL_ACCESS_LOG_PUBSUB_TOPIC_ID")
+
+export DOCUMENT_REQUEST_URL=$(gcloud secrets versions access latest --secret="DOCUMENT_REQUEST_URL")

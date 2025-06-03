@@ -197,7 +197,7 @@ async def inquiry_document(
             toList=[body.email],
             subject=Translator.t('messages.chemican_materials_overview'),
             mime_type="html",
-            content=Translator.t('messages.chemican_overview_materials_email').format(body.last_name, settings.ORIGIN_URL, body.email)
+            content=Translator.t('messages.chemican_overview_materials_email').format(body.last_name, settings.DOCUMENT_REQUEST_URL, settings.ORIGIN_URL, settings.ORIGIN_URL)
         )
 
         res = jsonable_encoder({"message": Translator.t('messages.success_message')})
