@@ -52,12 +52,12 @@ const m = defineMessages({
   enterPhoneOtpMessage:
     '{phoneNumber} に送信された認証コードを入力してください',
   enterTotpMessage:
-    '認証コードを生成するためにAuthenticator Appを使用してください',
+    '認証アプリ（Google Authenticatorなど）に表示された6桁のコードを入力してください',
   otpValidity: '認証コードは10分間有効です',
   recoveryCodeLabel: 'リカバリーコード',
   enterBackupCodeMessage:
     '二要素認証を完了するために、以前保存したリカバリーコードのいずれかを使用してください',
-  onlyOnce: '各バックアップコードは1回のみ使用できます',
+  onlyOnce: '各リカバリーコードは1回のみ使用できます',
 });
 
 const props = defineProps({

@@ -71,16 +71,16 @@ const $t = i18nModule.t.bind(i18nModule);
 const m = defineMessages({
   enable: '有効にする',
   disable: '無効にする',
-  reloginRequired: 'ログアウトされ、再度ログインする必要があります',
-  dialogActivationMessage: '二要素認証を設定完了した後に、{loginInfo}',
+  reloginRequired: '再度ログインする必要があります',
+  dialogActivationMessage: '二要素認証を設定し、{loginInfo}',
   dialogDeactivateTfa:
     '二要素認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
   dialogDeactivateSmsAuth:
     'SMS認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
   dialogDeactivateTotpAuth:
-    'Authenticator App認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
+    'アプリ認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
   disableSmsAuth: 'SMS認証を無効にする',
-  disableTotpAuth: 'Authenticator App認証を無効にする',
+  disableTotpAuth: 'アプリ認証を無効にする',
 });
 
 const props = defineProps({

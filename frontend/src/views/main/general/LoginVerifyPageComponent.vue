@@ -167,7 +167,7 @@ const m = defineMessages({
   supportLink: 'サポートに連絡してください。',
   useSmsCode: 'SMSコードを使う',
   lostAccessToDevice: 'デバイスへのアクセスを失いましたか？',
-  useBackupCode: 'バックアップコードを使う',
+  useBackupCode: 'リカバリーコードを使う',
   goBackToNormalTfa: '通常の二要素認証に戻る',
 });
 

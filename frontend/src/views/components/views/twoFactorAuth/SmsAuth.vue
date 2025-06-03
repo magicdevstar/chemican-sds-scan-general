@@ -124,7 +124,7 @@
     </v-row>
     <LogoutConfirmDialog
       :is-open="isOpenDialog"
-      :title-text="$t(sharedMessages.loggingOut)"
+      :title-text="$t(sharedMessages.tfaCompleted)"
       @openDialog="handleLogoutConfirmation"
     />
   </v-col>

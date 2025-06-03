@@ -100,19 +100,20 @@
     <!-- Logout Confirmation Dialog -->
     <LogoutConfirmDialog
       :is-open="showLogoutConfirmDialog"
-      :title-text="$t(sharedMessages.loggingOut)"
+      :title-text="$t(sharedMessages.tfaCompleted)"
       @openDialog="handleLogoutConfirmation"
     />
 
     <!-- Recovery code warning dialog -->
-    <v-dialog v-model="showRecoveryCodeWarningDialog" max-width="500">
-      <v-card>
-        <v-card-title class="text-h5 lighten-2 title">{{
+    <v-dialog v-model="showRecoveryCodeWarningDialog" width="680">
+      <v-card style="color: #000 !important">
+        <v-card-title class="text-h5 lighten-2 modal-title">{{
           $t(m.recoveryCodeTitle)
         }}</v-card-title>
         <v-card-text class="py-5">
           <p>{{ $t(m.recoveryCodeMessage) }}</p>
         </v-card-text>
+        <v-divider></v-divider>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
@@ -151,11 +152,11 @@ const m = defineMessages({
   setupInstructions: '認証アプリに表示される6桁のコードを入力してください',
   verifyCode: 'コードを確認',
   backupCodesInstructions:
-    'アカウントからロックアウトされた場合に復元できるように、リカバリーコードを安全な場所に保存してください。すべての認証手段が失われた場合、バックアップコードを使用してユーザーアカウントを復元できます。以前に生成されたリカバリーコードがあれば、すべて無効になっている。',
-  finishSetup: 'セットアップを完了',
+    'アカウントからロックアウトされた場合に復元できるように、リカバリーコードを安全な場所に保存してください',
+  finishSetup: '設定を完了する',
   recoveryCodeTitle: 'リカバリーコードを保存しましたか？',
   recoveryCodeMessage:
-    '回復キーを安全な場所に保存してください。この画面の後、再取得はできません。',
+    'リカバリーコードを安全な場所に保存してください。この画面の後、再取得はできません。',
   recoveryCodeButton: 'コードを保存しました',
   secretKey: 'キー',
   print: '印刷',
@@ -438,5 +439,11 @@ createTotp();
 }
 .error-alert {
   margin: 0;
+}
+
+.modal-title {
+  background-color: #e9e9e9;
+  color: #3d7a64;
+  font-weight: 700 !important;
 }
 </style>
