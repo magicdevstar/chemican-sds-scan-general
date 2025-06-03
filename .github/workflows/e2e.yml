@@ -95,13 +95,13 @@ jobs:
             backend/app/poetry.lock
             sds_scan_database/poetry.lock
 
-      - name: make dist dir
-        run: mkdir -p frontend/dist/ddl
-      - name: Restore frontend build ddl Cache
+      - name: make dist dll dir
+        run: mkdir -p frontend/dist/dll
+      - name: Restore frontend build dll Cache
         uses: actions/cache@v4
         with:
-          path: frontend/dist/ddl
-          key: ${{ runner.os }}-frontend-ddl-${{ hashFiles('frontend/package-lock.json') }}
+          path: frontend/dist/dll
+          key: ${{ runner.os }}-frontend-dll-${{ hashFiles('frontend/package-lock.json') }}
 
       # 環境変数の設定（固定値）
       - name: Load .env file
