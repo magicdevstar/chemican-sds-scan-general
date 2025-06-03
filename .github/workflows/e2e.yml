@@ -126,12 +126,10 @@ jobs:
       - name: Run Cypress tests
         run: |
 
-          ls frontend/dist
-          which python3
           cd frontend/dist
-          python3 -m http.server 8080 > frontend.log &
+          python -m http.server 8080 > ../../frontend.log &
           cd ../../backend/app
-          poetry run uvicorn app.main:app --host 0.0.0.0 --timeout-keep-alive 300 > backend.log &
+          poetry run uvicorn app.main:app --host 0.0.0.0 --timeout-keep-alive 300 > ../../backend.log &
           cd ../..
           echo "check frontend connection"
           npx wait-on -l -t 150s http://localhost:8080
