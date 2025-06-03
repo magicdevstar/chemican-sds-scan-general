@@ -217,12 +217,14 @@ const editHistories = computed(() => {
       return actionDiff !== 0 ? actionDiff : a.section - b.section;
     });
 
-    // Filter out details that are in ignoreDeleteEntities
     const filteredDetails = newDetails.filter((detail) => {
-      return !(
-        detail.action === 'delete' &&
-        ignoreDeleteEntities.includes(detail.edit_entity)
-      );
+      if (detail.action === 'delete') {
+        return !ignoreDeleteEntities.includes(detail.edit_entity);
+      }
+      if (detail.action === 'update') {
+        return detail.before_value !== detail.after_value;
+      }
+      return true;
     });
 
     newSdsEditHistories.push({
