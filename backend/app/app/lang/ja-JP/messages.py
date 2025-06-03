@@ -208,8 +208,8 @@ https://b-book.run/@chemican_aeall<br/>
   'product_code_already_exists': "製品コードに重複があります.",
   'chemican_overview_materials_email': """
 
- {}様<br>
   {}様<br>
+  <br>
   お世話になります。<br>
   ケミカンです。<br>
   <br>
