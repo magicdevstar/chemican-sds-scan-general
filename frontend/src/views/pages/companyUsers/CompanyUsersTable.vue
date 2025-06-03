@@ -78,18 +78,9 @@
           <td>{{ formatDeliveryRequestStatus(user.is_subscribe) }}</td>
           <td>{{ formatToDate(user.created_at) }}</td>
           <td v-if="hasPermission(P.USER_READ_2FA_INFO)">
-            <span v-if="user.sms_code_enabled" class="tfa-tag">
-              {{ $t(m.smsAuthEnabled) }}
-            </span>
-            <span v-if="user.totp_enabled" class="tfa-tag">
-              {{ $t(m.totpEnabled) }}
-            </span>
-            <span
-              v-if="!user.sms_code_enabled && !user.totp_enabled"
-              class="no-tfa-tag"
-            >
-              {{ $t(sharedMessages.disabled) }}
-            </span>
+            <span v-if="user.two_factor_enabled" class="text-active d-flex"
+              ><v-icon start>mdi-check</v-icon>{{ $t(m.set) }}</span
+            ><span v-else class="text-inactive">{{ $t(m.notSet) }}</span>
           </td>
 
           <!-- Action buttons overlay (absolutely positioned) -->
@@ -202,8 +193,8 @@ const m = defineMessages({
   deleteUser: 'このユーザーを削除',
   editingUserInfo: 'ユーザー情報の編集',
   deleteUserAction: 'ユーザーの削除',
-  smsAuthEnabled: 'SMS認証設定済み',
-  totpEnabled: '認証アプリ設定済み',
+  set: '設定済み',
+  notSet: '未設定',
 });
 
 defineProps<{
@@ -389,20 +380,5 @@ const formatDeliveryRequestStatus = (
 
 .text-inactive {
   color: rgba(0, 0, 0, 0.38);
-}
-
-.tfa-tag,
-.no-tfa-tag {
-  font-size: 12px;
-  font-weight: 400;
-  padding: 2px 4px;
-  margin-right: 6px;
-  border-radius: 4px;
-}
-.tfa-tag {
-  background-color: #d3f0e6;
-}
-.no-tfa-tag {
-  background-color: #f0d3d3;
 }
 </style>
