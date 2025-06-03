@@ -127,7 +127,7 @@ jobs:
         run: |
 
           cd frontend/dist
-          python -m http.server 8080 > ../../frontend.log &
+          python3 -m http.server 8080 > ../../frontend.log &
           cd ../../backend/app
           poetry run uvicorn app.main:app --host 0.0.0.0 --timeout-keep-alive 300 > ../../backend.log &
           cd ../..
