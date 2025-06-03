@@ -120,6 +120,7 @@ jobs:
 
       - name: Install dependencies all
         run: |
+          npm install -g superstatic
           npm install
           npm run cicd:setup
 
@@ -127,7 +128,7 @@ jobs:
         run: |
 
           cd frontend/dist
-          npx superstatic . -p 8080 &
+          superstatic . -p 8080 &
           cd ../../backend/app
           poetry run uvicorn app.main:app --host 0.0.0.0 --timeout-keep-alive 300 &
           cd ../..
