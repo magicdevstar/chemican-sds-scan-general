@@ -149,9 +149,8 @@ jobs:
           echo "run test"
           npm run e2e cy:run
 
-      - name: cashe dll always
-        id: cache-prime-numbers-save
-        if: always() && steps.cache_dll.outputs.cache-hit != 'true'
+      - name: cache dll always
+        if: always()
         uses: actions/cache/save@v4
         with:
           key: ${{ steps.cache_dll.outputs.cache-primary-key }}
