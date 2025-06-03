@@ -1762,7 +1762,7 @@ export default defineComponent({
     const filterSdsesAndShowSdsDetail = async (uuid: string): Promise<void> => {
       // preload sds detail to add the name to keywordList
       await doFetchCompanySds(uuid);
-      keywordList.value.push(sds.value.name);
+      keywordList.value.push(sds.value.uuid);
       currentIndex.value = sdses.value.findIndex((x) => x.uuid === uuid);
 
       // fetch a filtered sdses list after sds.value.name is added to keywordList filter
@@ -1795,6 +1795,8 @@ export default defineComponent({
 
         const uuid = router.currentRoute.query.uuid;
         if (uuid && typeof uuid === 'string') {
+          // remove 同一判定 filter to show if sds.uuid is not the latest
+          updateFormFilterParam('isLatestOnly', false);
           await filterSdsesAndShowSdsDetail(uuid);
         } else {
           await fetchSdses();
