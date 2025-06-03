@@ -15,8 +15,8 @@
     "cicd:setup:database": "cd sds_scan_database && poetry install && poetry run alembic upgrade head &&  poetry run python app/db/init.py test@example.com Test1!Test1!",
     "cicd:setup:e2e": "cd e2e && npm install && npm run setup:init",
     "cicd:setup": "run-p cicd:setup:*",
-    "cicd:e2e:up:frontend": "cd frontend/dist && python -m http.server 8080",
-    "cicd:e2e:up:backend": "cd backend/app && poetry run uvicorn app.main:app --host 0.0.0.0 --timeout-keep-alive 300",
+    "cicd:e2e:up:frontend": "cd frontend/dist && exec python4 -m http.server 8080",
+    "cicd:e2e:up:backend": "cd backend/app && exec poetry run uvicorn app.main:app --host 0.0.0.0 --timeout-keep-alive 300",
     "cicd:e2e:up": "run-p cicd:e2e:up:*"
   },
   "devDependencies": {
