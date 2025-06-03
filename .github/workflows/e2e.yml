@@ -103,8 +103,10 @@ jobs:
         id: cache_dll
         uses: actions/cache/restore@v4
         with:
-          path: frontend/dist/dll
-          key: ${{ runner.os }}-frontend-dll-cache-${{ hashFiles('frontend/package-lock.json') }}
+          path: |
+            frontend/dist/dll
+            frontend/vendor-manifest.json
+          key: ${{ runner.os }}-frontend-dll-cache2-${{ hashFiles('frontend/package-lock.json') }}
 
       # 環境変数の設定（固定値）
       - name: Load .env file
@@ -154,7 +156,9 @@ jobs:
         uses: actions/cache/save@v4
         with:
           key: ${{ steps.cache_dll.outputs.cache-primary-key }}
-          path: frontend/dist/dll
+          path: |
+            frontend/dist/dll
+            frontend/vendor-manifest.json
 
       - name: Upload Cypress screenshots
         if: always()
