@@ -16,7 +16,7 @@
     "cicd:setup:e2e": "cd e2e && npm install && npm run setup:init",
     "cicd:setup": "run-p cicd:setup:*",
     "cicd:e2e:up:frontend": "cd frontend/dist && python -m http.server 8080",
-    "cicd:e2e:up:backend": "cd backend/app/scripts && touch ../.dev.env && ./serve.dev.sh",
+    "cicd:e2e:up:backend": "cd backend/app && poetry run uvicorn app.main:app --host 0.0.0.0 --timeout-keep-alive 300",
     "cicd:e2e:up": "run-p cicd:e2e:up:*"
   },
   "devDependencies": {
