@@ -168,16 +168,44 @@ def get_clerk_users_by_uuid(user_uuids: list[str]):
     Retrieves Clerk users by their UUIDs.
 
     Args:
-        user_ids (list[str]): The list of UUIDs of the users to be retrieved.
+        user_uuids (list[str]): The list of UUIDs of the users to be retrieved.
 
     Returns:
         list[models.User]: The list of Clerk users.
     """
-    clerk_users = clerk.users.list(request={"external_id": user_uuids})
-    assert clerk_users is not None
-    if len(clerk_users) != len(user_uuids):
-        cloud_logger.log(
-            "warn",
-            f"(Some) Clerk user associated with uuids {user_uuids} not found. This should not happen and suggests that there is a discrepancy between the Clerk and the database.",
+    all_clerk_users = []
+    max_ids_per_request = 100  # Maximum external_ids allowed by Clerk API
+
+    # Process user_uuids in batches of 100
+    for i in range(0, len(user_uuids), max_ids_per_request):
+        uuid_batch = user_uuids[i:i + max_ids_per_request]
+
+        clerk_users = clerk.users.list(
+            request={"external_id": uuid_batch, "limit": 500}
         )
-    return clerk_users
+
+        assert clerk_users is not None
+
+        if clerk_users:
+            all_clerk_users.extend(clerk_users)
+
+    if len(all_clerk_users) != len(user_uuids):
+        if len(all_clerk_users) < len(user_uuids):
+            not_found_uuids = set(user_uuids) - \
+                {user.external_id for user in all_clerk_users}
+            cloud_logger.log(
+                "warn",
+                f"Fewer Clerk users found than expected. "
+                f"Expected {len(user_uuids)} users, but found {len(all_clerk_users)}. "
+                f"Missing UUIDs: {not_found_uuids}. "
+                f"This suggests users exist in the database but not in Clerk.",
+            )
+        else:
+            cloud_logger.log(
+                "warn",
+                f"More Clerk users found than expected. "
+                f"Expected {len(user_uuids)} users, but found {len(all_clerk_users)}. "
+                f"This suggests that there are multiple Clerk users with the same Chemican UUIDs.",
+            )
+
+    return all_clerk_users
