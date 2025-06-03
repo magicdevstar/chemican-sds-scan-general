@@ -122,22 +122,23 @@ jobs:
         run: |
           npm install
           npm run cicd:setup
-
-      - name: startup service frontend
-        run: npm run cicd:e2e:up:frontend > frontend.log &
-      - name: startup service backend
-        run: npm run cicd:e2e:up:backend > backend.log &
-
-      - name: Wait for services to Start(frontend)
-        run: npx wait-on -t 150s http://localhost:8080
-        working-directory: e2e
-      - name: Wait for services to Start(backend)
-        run: npx wait-on  -t 120s http://localhost:8000
-        working-directory: e2e
-
+          
       - name: Run Cypress tests
-        run: npm run e2e cy:run
+        run: |
+          npm run cicd:e2e:up:frontend > frontend.log &
+          npm run cicd:e2e:up:backend > backend.log &
+          npx wait-on -l -t 150s http://localhost:8080
+          npx wait-on -l -t 120s http://localhost:8000
+          npm run e2e cy:run
 
+      - name: Upload app logs artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-logs
+          path: |
+            frontend.log
+            backend.log
       - name: Upload Cypress screenshots
         if: always()
         uses: actions/upload-artifact@v4
