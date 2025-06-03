@@ -104,7 +104,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: frontend/dist/dll
-          key: ${{ runner.os }}-frontend-dll-${{ hashFiles('frontend/package-lock.json') }}
+          key: ${{ runner.os }}-frontend-dll-cache-${{ hashFiles('frontend/package-lock.json') }}
 
       # 環境変数の設定（固定値）
       - name: Load .env file
