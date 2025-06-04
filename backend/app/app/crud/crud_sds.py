@@ -2,6 +2,7 @@ import copy
 import datetime
 import re
 import uuid
+import unicodedata
 
 from typing import List, Optional, Tuple
 
@@ -28,9 +29,88 @@ from app.models import (AdminUser, AssistantLog, AssistantLogCrossCheck, Company
                         SdsType, SdsAssignee)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId, SdsUpdateName, SdsUpdateAssessedDate, SdsUpdateSupplierConfirmedDate
 from sqlalchemy import asc, desc, func, text
-from sqlalchemy.orm import Session, joinedload, noload, subqueryload, aliased
+from sqlalchemy.orm import Session, joinedload, noload, subqueryload, aliased, Query
 from sqlalchemy.sql.expression import and_, case, collate, or_
 from sqlalchemy.sql import exists
+
+
+def get_keyword_list_filter_query(
+    keyword_list: List[str],
+    query: Query,
+    db: Session,
+    company_id: str,
+) -> Query:
+    for keyword in keyword_list:
+        normalized_keyword = unicodedata.normalize("NFKC", keyword).lower()
+        escaped_keyword = re.escape(normalized_keyword)
+
+        law_id_row_list = db\
+            .query(MLaw.id).\
+            filter(
+                func.lower(func.normalize(MLaw.name, text("NFKC")))
+                .regexp_match(generateRegex(escaped_keyword))
+            ).all()
+        law_ids = set(x.id for x in law_id_row_list)
+        if len(law_ids) == 0:
+            law_ids = [999999999]
+
+        regulation_id_row_list = db.query(MRegulation.id)\
+            .filter(
+                func.lower(func.normalize(MRegulation.name, text("NFKC")))
+                .regexp_match(generateRegex(escaped_keyword))
+            ).all()
+        regulation_ids = set(x.id for x in regulation_id_row_list)
+        if len(regulation_ids) == 0:
+            regulation_ids = [999999999]
+
+        inner_sds = aliased(Sds)
+
+        section15_list = db.query(SdsSection15).filter(
+            or_(
+                SdsSection15.law_id.in_(law_ids),
+                SdsSection15.regulation1_id.in_(regulation_ids),
+                SdsSection15.regulation2_id.in_(regulation_ids),
+                SdsSection15.regulation3_id.in_(regulation_ids),
+                SdsSection15.regulation4_id.in_(regulation_ids),
+            ),
+            exists().where(Sds.uuid == SdsSection15.sds_id)
+                    .where(Sds.company_id == company_id)
+                    .where(SdsSection15.deleted_at.is_(None))
+        )
+        section15_id_list = [x.sds_id for x in section15_list]
+
+        query = query.filter(or_(
+            exists().where(inner_sds.uuid == Sds.uuid)
+                    .where(
+                        func.lower(func.normalize(inner_sds.name, text("NFKC")))
+                        .regexp_match(generateRegex(escaped_keyword)))
+                    .where(inner_sds.deleted_at.is_(None)),
+            exists().where(SdsProduct.sds_id == Sds.uuid)
+                    .where(
+                        func.lower(func.normalize(SdsProduct.name, text("NFKC")))
+                        .regexp_match(generateRegex(escaped_keyword)))
+                    .where(SdsProduct.deleted_at.is_(None)),
+            exists().where(SdsSection3Material.sds_id == Sds.uuid)
+                    .where(
+                        func.lower(
+                            func.normalize(
+                                SdsSection3Material.material_name, text("NFKC")
+                            )
+                        )
+                        .regexp_match(generateRegex(escaped_keyword)))
+                    .where(SdsSection3Material.deleted_at.is_(None)),
+            exists().where(SdsSection3Cas.sds_id == Sds.uuid)
+                    .where(
+                        func.lower(
+                            func.normalize(SdsSection3Cas.cas_number, text("NFKC"))
+                        )
+                        .regexp_match(generateRegex(escaped_keyword)))
+                    .where(SdsSection3Cas.deleted_at.is_(None)),
+            Sds.uuid.in_(section15_id_list),
+            Sds.uuid == keyword,
+        ))
+
+    return query
 
 
 def get_latest_only_sds_ids(db: Session, company_id: str) -> set[int]:
@@ -302,43 +382,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     SdsAssignee.user_id.in_(user_id_list)
                 )
             )
-
         if keyword_list:
-            for keyword in keyword_list:
-                escaped_keyword = re.escape(keyword.lower())
-                law_id_row_list = db\
-                    .query(MLaw.id).\
-                    filter(func.lower(MLaw.name).regexp_match(generateRegex(escaped_keyword))).\
-                    all()
-                law_ids = set(x.id for x in law_id_row_list)
-                if len(law_ids) == 0:
-                    law_ids = [999999999]
-                regulation_id_row_list = (db.query(MRegulation.id)
-                                            .filter(func.lower(MRegulation.name).regexp_match(generateRegex(escaped_keyword))).all())
-                regulation_ids = set(x.id for x in regulation_id_row_list)
-                if len(regulation_ids) == 0:
-                    regulation_ids = [999999999]
-                inner_sds = aliased(Sds)
-
-                section15_list = db.query(SdsSection15).filter(
-                    or_(
-                        SdsSection15.law_id.in_(law_ids),
-                        SdsSection15.regulation1_id.in_(regulation_ids),
-                        SdsSection15.regulation2_id.in_(regulation_ids),
-                        SdsSection15.regulation3_id.in_(regulation_ids),
-                        SdsSection15.regulation4_id.in_(regulation_ids),
-                    ),
-                    exists().where(Sds.uuid == SdsSection15.sds_id).where(Sds.company_id == company_id).where(SdsSection15.deleted_at.is_(None))
-                )
-                section15_id_list = [x.sds_id for x in section15_list]
-                subquery = subquery.filter(or_(
-                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(escaped_keyword))).where(inner_sds.deleted_at.is_(None)),
-                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(escaped_keyword))).where(SdsProduct.deleted_at.is_(None)),
-                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(escaped_keyword))).where(SdsSection3Material.deleted_at.is_(None)),
-                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(escaped_keyword))).where(SdsSection3Cas.deleted_at.is_(None)),
-                    Sds.uuid.in_(section15_id_list),
-                    Sds.uuid == keyword,
-                ))
+            subquery = get_keyword_list_filter_query(keyword_list, subquery, db, company_id)
 
         if sds_name:
             subquery = subquery.filter(Sds.name.ilike(f"%{sds_name}%"))
@@ -682,86 +727,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             )
 
         if len(keyword_list) > 0:
-            for keyword in keyword_list:
-                escaped_keyword = re.escape(keyword.lower())
-                law_id_row_list = (
-                    db.query(MLaw.id)
-                    .filter(
-                        func.lower(MLaw.name).regexp_match(
-                            generateRegex(escaped_keyword)
-                        )
-                    )
-                    .all()
-                )
-                law_ids = set(x.id for x in law_id_row_list)
-                if len(law_ids) == 0:
-                    law_ids = [999999999]
-                regulation_id_row_list = (
-                    db.query(MRegulation.id)
-                    .filter(
-                        func.lower(MRegulation.name).regexp_match(
-                            generateRegex(escaped_keyword)
-                        )
-                    )
-                    .all()
-                )
-                regulation_ids = set(x.id for x in regulation_id_row_list)
-                if len(regulation_ids) == 0:
-                    regulation_ids = [999999999]
-                inner_sds = aliased(Sds)
-
-                section15_list = db.query(SdsSection15).filter(
-                    or_(
-                        SdsSection15.law_id.in_(law_ids),
-                        SdsSection15.regulation1_id.in_(regulation_ids),
-                        SdsSection15.regulation2_id.in_(regulation_ids),
-                        SdsSection15.regulation3_id.in_(regulation_ids),
-                        SdsSection15.regulation4_id.in_(regulation_ids),
-                    ),
-                    exists()
-                    .where(Sds.uuid == SdsSection15.sds_id)
-                    .where(Sds.company_id == company_id)
-                    .where(SdsSection15.deleted_at.is_(None)),
-                )
-                section15_id_list = [x.sds_id for x in section15_list]
-                subquery = subquery.filter(
-                    or_(
-                        exists()
-                        .where(inner_sds.uuid == Sds.uuid)
-                        .where(
-                            (func.lower(inner_sds.name)).regexp_match(
-                                generateRegex(escaped_keyword)
-                            )
-                        )
-                        .where(inner_sds.deleted_at.is_(None)),
-                        exists()
-                        .where(SdsProduct.sds_id == Sds.uuid)
-                        .where(
-                            (func.lower(SdsProduct.name)).regexp_match(
-                                generateRegex(escaped_keyword)
-                            )
-                        )
-                        .where(SdsProduct.deleted_at.is_(None)),
-                        exists()
-                        .where(SdsSection3Material.sds_id == Sds.uuid)
-                        .where(
-                            (
-                                func.lower(SdsSection3Material.material_name)
-                            ).regexp_match(generateRegex(escaped_keyword))
-                        )
-                        .where(SdsSection3Material.deleted_at.is_(None)),
-                        exists()
-                        .where(SdsSection3Cas.sds_id == Sds.uuid)
-                        .where(
-                            (func.lower(SdsSection3Cas.cas_number)).regexp_match(
-                                generateRegex(escaped_keyword)
-                            )
-                        )
-                        .where(SdsSection3Cas.deleted_at.is_(None)),
-                        Sds.uuid.in_(section15_id_list),
-                        Sds.uuid == keyword,
-                    )
-                )
+            subquery = get_keyword_list_filter_query(keyword_list, subquery, db, company_id)
 
         if sds_name:
             subquery = subquery.filter(Sds.name.ilike(f"%{sds_name}%"))
@@ -973,41 +939,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             )
 
         if keyword_list:
-            for _, keyword in enumerate(keyword_list):
-                escaped_keyword = re.escape(keyword.lower())
-                law_id_row_list = db\
-                    .query(MLaw.id).\
-                    filter(func.lower(MLaw.name).regexp_match(generateRegex(escaped_keyword))).\
-                    all()
-                law_ids = set(x.id for x in law_id_row_list)
-                if len(law_ids) == 0:
-                    law_ids = [999999999]
-                regulation_id_row_list = (db.query(MRegulation.id)
-                                            .filter(func.lower(MRegulation.name).regexp_match(generateRegex(escaped_keyword))).all())
-                regulation_ids = set(x.id for x in regulation_id_row_list)
-                if len(regulation_ids) == 0:
-                    regulation_ids = [999999999]
-
-                section15_list = db.query(SdsSection15).filter(
-                    or_(
-                        SdsSection15.law_id.in_(law_ids),
-                        SdsSection15.regulation1_id.in_(regulation_ids),
-                        SdsSection15.regulation2_id.in_(regulation_ids),
-                        SdsSection15.regulation3_id.in_(regulation_ids),
-                        SdsSection15.regulation4_id.in_(regulation_ids),
-                    ),
-                    exists().where(Sds.uuid == SdsSection15.sds_id).where(Sds.company_id == company_id).where(SdsSection15.deleted_at.is_(None))
-                )
-                section15_id_list = [x.sds_id for x in section15_list]
-                inner_sds = aliased(Sds)
-                query = query.filter(or_(
-                    exists().where(inner_sds.uuid == Sds.uuid).where((func.lower(inner_sds.name)).regexp_match(generateRegex(escaped_keyword))).where(inner_sds.deleted_at.is_(None)),
-                    exists().where(SdsProduct.sds_id == Sds.uuid).where((func.lower(SdsProduct.name)).regexp_match(generateRegex(escaped_keyword))).where(SdsProduct.deleted_at.is_(None)),
-                    exists().where(SdsSection3Material.sds_id == Sds.uuid).where((func.lower(SdsSection3Material.material_name)).regexp_match(generateRegex(escaped_keyword))).where(SdsSection3Material.deleted_at.is_(None)),
-                    exists().where(SdsSection3Cas.sds_id == Sds.uuid).where((func.lower(SdsSection3Cas.cas_number)).regexp_match(generateRegex(escaped_keyword))).where(SdsSection3Cas.deleted_at.is_(None)),
-                    Sds.uuid.in_(section15_id_list),
-                    Sds.uuid == keyword,
-                ))
+            query = get_keyword_list_filter_query(keyword_list, query, db, company_id)
 
         if sds_name:
             query = query.filter(Sds.name.ilike(f"%{sds_name}%"))
