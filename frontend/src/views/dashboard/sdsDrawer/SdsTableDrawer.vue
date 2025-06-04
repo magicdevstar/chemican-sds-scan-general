@@ -1269,7 +1269,7 @@ const checkProps = computed(() => {
   const {
     revision_status,
     sds_products,
-    revised_at,
+    revised_at: activeSdsRevisedAt,
     same_name_sds_info,
     supplier_confirmed_at,
   } = props.activeSds;
@@ -1294,7 +1294,7 @@ const checkProps = computed(() => {
     },
     revision_date: {
       title: $t(m.revisionDate),
-      value: formatToDate(revised_at),
+      value: formatToDate(activeSdsRevisedAt),
     },
     supplier_confirmed_at: {
       title: $t(sharedMessages.supplierConfirmedAt),
@@ -1318,10 +1318,10 @@ const checkProps = computed(() => {
           },
           index
         ) => ({
-          name,
+          name: revised_at,
           revised_at,
           url: generateUrl(uuid),
-          isLatest: index === 0 && revision_status !== 'REVISED',
+          isLatest: index === 0 && activeSdsRevisedAt <= revised_at,
         })
       ),
     },
