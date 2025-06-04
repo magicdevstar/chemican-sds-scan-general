@@ -34,63 +34,39 @@ from sqlalchemy.sql import exists
 
 
 def get_latest_only_sds_ids(db: Session, company_id: str) -> set[int]:
-    # select and group SDS with versions sorted by revised
-    subquery = (
+    row_number_subq = (
         db.query(
-            Sds.id.label("id"),
-            func.rank().over(
-                partition_by=func.concat(
-                    Sds.company_id,
-                    SdsProduct.name,
-                    SdsSection1Manufacturer.name
-                ),
-                order_by=[
-                    Sds.revised_at.desc().nullslast(),
-                    Sds.id.desc()
-                ]
-            ).label('sort'),
-        )
-        # only group entries with complete relationship and names
-        .filter(
-            Sds.company_id == company_id,
-            and_(
-                SdsProduct.name != "",
-                SdsSection1Manufacturer.name != "",
+            Sds.id,
+            Sds.revision_group_uuid,
+            Sds.revised_at,
+            func.row_number()
+            .over(
+                partition_by=Sds.revision_group_uuid,
+                order_by=desc(Sds.revised_at)
             )
+            .label("sort")
         )
-        .join(SdsProduct)
-        .join(SdsSection1Manufacturer)
+        .filter(
+            Sds.revision_group_uuid.isnot(None),
+            Sds.deleted_at.is_(None)
+        )
         .cte()
     )
 
-    # filter latest which is sort == 1
-    ranked_sds_query = (
-        db.query(
-            subquery.c.id,
-        )
-        .filter(subquery.c.sort == 1)
+    has_revision_sds_ids = db.query(row_number_subq.c.id).filter(
+        row_number_subq.c.sort == 1
     )
 
-    # select SDS with no product/manufacturer or empty product/manufacturer name
-    # no grouping parameters (product name and manufacturer name)
-    no_product_sds_query = (
+    no_revision_sds_ids = (
         db.query(
-            Sds.id.label("id"),
+            Sds.id
         )
-        .outerjoin(SdsProduct)
-        .outerjoin(SdsSection1Manufacturer)
-        .filter(
-            Sds.company_id == company_id,
-            or_(
-                SdsProduct.id.is_(None),
-                SdsProduct.name == "",
-                SdsSection1Manufacturer.id.is_(None),
-                SdsSection1Manufacturer.name == "",
-            )
-        )
+        .filter(Sds.revision_group_uuid.is_(None))
+        .filter(Sds.company_id == company_id)
+        .filter(Sds.deleted_at.is_(None))
     )
+    return has_revision_sds_ids.union(no_revision_sds_ids).subquery()
 
-    return ranked_sds_query.union(no_product_sds_query).subquery()
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     def get_sds(
