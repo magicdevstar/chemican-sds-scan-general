@@ -2,7 +2,7 @@ import os
 
 from hubspot import HubSpot
 from hubspot.crm.contacts import (PublicObjectSearchRequest,
-                                  SimplePublicObjectInput)
+                                  SimplePublicObjectInput, FilterGroup, Filter)
 
 HUBSPOT_TOKEN = os.getenv("HUBSPOT_TOKEN")
 api_client = HubSpot(access_token=HUBSPOT_TOKEN)
@@ -16,6 +16,28 @@ def api_search_contact_by_email(mail):
         public_object_search_request=public_object_search_request
     )
 
+def api_search_contact_utm_by_email(email: str):
+    public_object_search_request = PublicObjectSearchRequest(
+        filter_groups=[
+            FilterGroup(
+                filters=[
+                    Filter(property_name="email", operator="EQ", value=email)
+                ]
+            )
+        ],
+        properties=[
+            "email",
+            "utm_source",
+            "utm_medium",
+            "utm_campaign",
+            "utm_term",
+            "utm_content"
+        ],
+        limit=1
+    )
+    return api_client.crm.contacts.search_api.do_search(
+            public_object_search_request=public_object_search_request
+    )
 
 def create_new_contact(
     mail, company, phone, firstname, lastname, department, position, service_name

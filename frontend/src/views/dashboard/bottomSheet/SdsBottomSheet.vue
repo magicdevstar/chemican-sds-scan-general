@@ -38,7 +38,7 @@
           >
             {{ $t(sharedMessages.bulkEditWithCsv) }}
           </v-btn>
-          <templete v-if="false">
+          <templete>
             <v-tooltip
               v-if="!hasPermission(P.SDS_DOWNLOAD)"
               bottom

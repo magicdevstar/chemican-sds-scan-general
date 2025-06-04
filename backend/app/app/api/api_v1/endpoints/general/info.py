@@ -26,6 +26,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from app.utils.hubspot import save_utm_properties_if_first_time
+from copy import deepcopy
 
 
 router = APIRouter()
@@ -84,9 +85,18 @@ class SendDocumentBody(BaseModel):
 @router.post("/inquiry/document", response_model=schemas.Msg, status_code=201)
 async def inquiry_document(
     body: SendDocumentBody,
+    background_tasks: BackgroundTasks,
 ) -> Any:
     hubspot_url = "Error：詳細を確認してください"
     # HubSpot関連処理（業務エラーにしない）
+    data = body.dict()
+    utm_values = deepcopy({
+        "utm_source": data.get("utm_source"),
+        "utm_medium": data.get("utm_medium"),
+        "utm_campaign": data.get("utm_campaign"),
+        "utm_term": data.get("utm_term"),
+        "utm_content": data.get("utm_content"),
+    })
     try:
         recaptcha_result = create_recaptcha_assessment(body.g_recaptcha_response, "signup")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
@@ -115,16 +125,17 @@ async def inquiry_document(
                     properties=properties
                 )
 
-            contact = await save_utm_properties_if_first_time(
+            background_tasks.add_task(
+                save_utm_properties_if_first_time,
                 contact=contact,
                 email=body.email,
                 contact_id=contact_id,
                 utm_values={
-                    "utm_source": body.utm_source,
-                    "utm_medium": body.utm_medium,
-                    "utm_campaign": body.utm_campaign,
-                    "utm_term": body.utm_term,
-                    "utm_content": body.utm_content,
+                    "utm_source": utm_values.get("utm_source"),
+                    "utm_medium": utm_values.get("utm_medium"),
+                    "utm_campaign": utm_values.get("utm_campaign"),
+                    "utm_term": utm_values.get("utm_term"),
+                    "utm_content": utm_values.get("utm_content"),
                 }
             )
             hubspot_url = (
@@ -143,26 +154,30 @@ async def inquiry_document(
                 service_name=service_name,
             )
             contact_id = contact.id
-            contact = await save_utm_properties_if_first_time(
+            background_tasks.add_task(
+                save_utm_properties_if_first_time,
                 contact=contact,
                 email=body.email,
                 contact_id=contact_id,
                 utm_values={
-                    "utm_source": body.utm_source,
-                    "utm_medium": body.utm_medium,
-                    "utm_campaign": body.utm_campaign,
-                    "utm_term": body.utm_term,
-                    "utm_content": body.utm_content,
+                    "utm_source": utm_values.get("utm_source"),
+                    "utm_medium": utm_values.get("utm_medium"),
+                    "utm_campaign": utm_values.get("utm_campaign"),
+                    "utm_term": utm_values.get("utm_term"),
+                    "utm_content": utm_values.get("utm_content"),
                 }
             )
             if contact is not None:
                 contact_id = contact.id
-                hs_lead_status = contact.properties.get("hs_lead_status")
-                # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
-                if hs_lead_status is None:
-                    contact = api_update_contact_status(
-                        contact_id=contact_id, status="PAPER"
-                    )
+                try:
+                    hs_lead_status = contact.properties.get("hs_lead_status")
+                    # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
+                    if hs_lead_status is None:
+                        contact = api_update_contact_status(
+                            contact_id=contact_id, status="PAPER"
+                        )
+                except Exception as e:
+                    cloud_logger.log_exception(e)
 
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
@@ -348,7 +363,8 @@ async def inquiry_contact(
                     properties=properties
                 )
 
-            contact = await save_utm_properties_if_first_time(
+            background_tasks.add_task(
+                save_utm_properties_if_first_time,
                 contact=contact,
                 email=body.email,
                 contact_id=contact_id,
@@ -375,7 +391,8 @@ async def inquiry_contact(
                 service_name="お問い合わせ",
             )
             contact_id = contact.id
-            contact = await save_utm_properties_if_first_time(
+            background_tasks.add_task(
+                save_utm_properties_if_first_time,
                 contact=contact,
                 email=body.email,
                 contact_id=contact_id,
@@ -387,15 +404,17 @@ async def inquiry_contact(
                     "utm_content": utm_content,
                 }
             )
-
             if contact is not None:
                 contact_id = contact.id
-                hs_lead_status = contact.properties.get("hs_lead_status")
-                # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
-                if hs_lead_status is None:
-                    contact = api_update_contact_status(
-                        contact_id=contact_id, status="PAPER"
-                    )
+                try:
+                    hs_lead_status = contact.properties.get("hs_lead_status")
+                    # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
+                    if hs_lead_status is None:
+                        contact = api_update_contact_status(
+                            contact_id=contact_id, status="PAPER"
+                        )
+                except Exception as e:
+                    cloud_logger.log_exception(e)
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
@@ -558,7 +577,8 @@ async def inquiry_estimate(
                     properties=properties
                 )
 
-            contact = await save_utm_properties_if_first_time(
+            background_tasks.add_task(
+                save_utm_properties_if_first_time,
                 contact=contact,
                 email=body.email,
                 contact_id=contact_id,
@@ -585,7 +605,8 @@ async def inquiry_estimate(
                 service_name="お見積もり",
             )
             contact_id = contact.id
-            contact = await save_utm_properties_if_first_time(
+            background_tasks.add_task(
+                save_utm_properties_if_first_time,
                 contact=contact,
                 email=body.email,
                 contact_id=contact_id,
@@ -600,12 +621,15 @@ async def inquiry_estimate(
 
             if contact is not None:
                 contact_id = contact.id
-                hs_lead_status = contact.properties.get("hs_lead_status")
-                # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
-                if hs_lead_status is None:
-                    contact = api_update_contact_status(
-                        contact_id=contact_id, status="PAPER"
-                    )
+                try:
+                    hs_lead_status = contact.properties.get("hs_lead_status")
+                    # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
+                    if hs_lead_status is None:
+                        contact = api_update_contact_status(
+                            contact_id=contact_id, status="PAPER"
+                        )
+                except Exception as e:
+                    cloud_logger.log_exception(e)
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
@@ -761,12 +785,15 @@ def en_send_document(
 
             if contact is not None:
                 contact_id = contact.id
-                hs_lead_status = contact.properties.get("hs_lead_status")
-                # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
-                if hs_lead_status is None:
-                    contact = api_update_contact_status(
-                        contact_id=contact_id, status="PAPER"
-                    )
+                try:
+                    hs_lead_status = contact.properties.get("hs_lead_status")
+                    # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
+                    if hs_lead_status is None:
+                        contact = api_update_contact_status(
+                            contact_id=contact_id, status="PAPER"
+                        )
+                except Exception as e:
+                    cloud_logger.log_exception(e)
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
