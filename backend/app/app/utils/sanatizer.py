@@ -21,4 +21,5 @@ def escape_html_for_outlook(text: str) -> str:
             .replace("|", "&#124;")
             .replace("~", "&#126;")
             .replace("\\", "&#92;")
+            .replace(".", "&#46;")
     )

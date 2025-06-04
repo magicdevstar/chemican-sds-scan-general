@@ -13,6 +13,7 @@ from app.utils.sanatizer import escape_html_for_outlook
         pytest.param("11aaAA||", "11aaAA&#124;&#124;", id="Escape pipe"),
         pytest.param("11aaAA~~", "11aaAA&#126;&#126;", id="Escape tilde"),
         pytest.param("11aaAA\\\\", "11aaAA&#92;&#92;", id="Escape backslash"),
+        pytest.param("11aaAA..", "11aaAA&#46;&#46;", id="Escape dot"),
         pytest.param("11aaAA!!", "11aaAA!!", id="No escape needed"),
     ],
 )
