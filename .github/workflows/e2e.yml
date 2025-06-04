@@ -85,6 +85,15 @@ jobs:
             frontend/package-lock.json
             e2e/package-lock.json
             package-lock.json
+      - uses: actions/cache@v4
+        id: node_modules_cache
+        with:
+          path: |
+            frontend/node_modules
+            e2e/node_modules
+            node_modules
+          key: ${{ runner.os }}-npm-cache-${{ hashFiles('frontend/package-lock.json', 'e2e/package-lock.json', 'package-lock.json') }}
+
       # Setup python and cache
       - name: Install poetry
         run: pipx install poetry
@@ -129,7 +138,7 @@ jobs:
 
       - name: Install dependencies all
         run: |
-          npm ci
+          npm install
           npm run cicd:setup
 
       - name: Run Cypress tests
