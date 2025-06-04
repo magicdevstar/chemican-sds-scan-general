@@ -129,7 +129,7 @@ jobs:
 
       - name: Install dependencies all
         run: |
-          npm install
+          npm ci
           npm run cicd:setup
 
       - name: Run Cypress tests
@@ -137,9 +137,8 @@ jobs:
           # share artifacts dir
           mkdir -p artifacts
           export E2E_ARTIFACTS_DIR=$(pwd)/artifacts
-          cd frontend/dist
-          python3 -m http.server --bind 127.0.0.1 8080 &
-          cd ../../backend/app
+          npm run e2e static:frontend &
+          cd backend/app
           poetry run uvicorn app.main:app --timeout-keep-alive 300 &
           cd ../..
           echo "check frontend connection"
