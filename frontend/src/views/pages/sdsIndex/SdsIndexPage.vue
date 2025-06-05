@@ -80,6 +80,7 @@
 
         <CompanySdsTable
           class="mt-2"
+          :suppress-pagination-fetch="suppressPaginationFetch"
           :sort-state="sortState"
           :toggle-sort="toggleSort"
           :toggle-selected-sds="toggleSelectedSds"
@@ -225,7 +226,7 @@
 <script lang="ts">
 import { readCompanyId, readUserProfile } from '@/store/main/getters';
 import { commitAddNotification } from '@/store/main/mutations';
-import { computed, defineComponent, onMounted, ref, watch } from 'vue';
+import { computed, defineComponent, onMounted, ref, watch, nextTick } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
@@ -622,8 +623,14 @@ export default defineComponent({
       showSdsDetail(sdses.value[index], index);
     };
 
-    const resetPagenation = (): void => {
+    const suppressPaginationFetch = ref<boolean>(false);
+    
+    const resetPagenation = (shouldSuppress = false): void => {
+      suppressPaginationFetch.value = shouldSuppress;
       page.value = 1;
+      nextTick(() => {
+        suppressPaginationFetch.value = false;
+      });
     };
 
     const showSdsDetail = async (item: Sds, index: number): Promise<void> => {
@@ -1676,13 +1683,13 @@ export default defineComponent({
       }
     };
 
-    const resetStatuses = () => {
+    const resetStatuses = (shouldSuppress = false) => {
       resetSelectedSdses();
-      resetPagenation();
+      resetPagenation(shouldSuppress);
     };
 
     const handleChangeKeywords = async () => {
-      resetStatuses();
+      resetStatuses(true);
       await fetchSdses();
     };
 
@@ -1731,7 +1738,7 @@ export default defineComponent({
         activeMyFilter.value = undefined;
       }
       applyFormFilterParams();
-      resetStatuses();
+      resetStatuses(true);
       isSdsFilterOpen.value = false;
       isLoading.value = true;
       try {
@@ -1946,6 +1953,7 @@ export default defineComponent({
       handleApplyMyFilter,
       activeMyFilter,
       handleSetMyFilter,
+      suppressPaginationFetch,
     };
   },
 });

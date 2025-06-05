@@ -12,9 +12,9 @@
       :footer-props="footerProps"
       fixed-header
       @update:page="
-        toggleWholeSelectedSdses(false), updatePage($event), fetchItems()
+        toggleWholeSelectedSdses(false), updatePage($event)
       "
-      @update:items-per-page="updateItemsPerPage($event), fetchItems()"
+      @update:items-per-page="updateItemsPerPage($event)"
     >
       <template #header.check>
         <v-simple-checkbox
@@ -406,7 +406,7 @@ import { FormItem } from '@/interfaces/lib/model';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { SortState } from '@/composables/useSds';
-import { PropType, computed, nextTick, onMounted, onUnmounted } from 'vue';
+import { PropType, computed, nextTick, onMounted, onUnmounted, watch } from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { Department } from '@/interfaces/model/general/department';
@@ -453,6 +453,10 @@ const props = defineProps({
       },
     ],
     required: true,
+  },
+  suppressPaginationFetch: {
+    type: Boolean,
+    default: false,
   },
   total: {
     type: Number,
@@ -554,6 +558,12 @@ const emits = defineEmits<{
   (e: 'exportCreateSimple', sdsId: string): void;
   (e: 'exportCreateSimpleV3', sdsId: string): void;
 }>();
+
+watch([() => props.page, () => props.itemsPerPage], () => {
+  if (!props.suppressPaginationFetch) {
+    fetchItems();
+  }
+});
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 const { isOwnDepartment } = useDepartmentComposable();
