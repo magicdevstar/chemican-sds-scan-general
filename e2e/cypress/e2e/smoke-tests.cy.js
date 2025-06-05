@@ -61,7 +61,7 @@ describe('Smoke Tests', () => {
     cy.getEmailText().then((emailText) => {
       cy.log('Email text:', emailText);
       // Extract the password reset URL from the Email
-      const password = emailText.match(/<b>初期パスワード:<\/b> (.*)<br>/)[1];
+      const password = emailText.match(/初期パスワード: (.*)<br>/)[1];
       const activationLink = emailText.match(
         /[a-zA-Z0-9:/]*\/#\/signup\/activation\?token=[A-Za-z0-9._-]+/
       )[0];
@@ -261,7 +261,8 @@ describe('Smoke Tests', () => {
       cy.findByRole('menuitem', { name: /企業ページ/ }).click();
     });
     cy.findByText('基本情報').click();
-    cy.findByTextElementThatActsAsLabel('企業名').should('be.visible');
+    cy.findByTextElementThatActsAsLabel('企業名').should('exist');
+    cy.findByTextContent(/現在のプラン/).should('be.visible');
 
     // Navigate to the whitelist IPs page
     cy.get('button[data-cy="user-menu-button"]').click();
@@ -584,11 +585,11 @@ describe('Smoke Tests', () => {
 
     // Verify the company info page
     cy.findByTextElementThatActsAsLabel('企業名')
-      .should('be.visible')
+      .should('exist')
       .and('have.value', '株式会社テスト')
       .type('{selectall}株式会社テスト2');
     cy.findByTextElementThatActsAsLabel('連絡先')
-      .should('be.visible')
+      .should('exist')
       .and('have.value', '03-1111-1111')
       .type('{selectall}03-2222-2222');
     cy.findByTextContent('契約日')

@@ -175,24 +175,29 @@ const showLogoutConfirmDialog = ref(false);
 const showRecoveryCodeWarningDialog = ref(false);
 const backupCodes = ref<string[]>([]);
 
+const emits = defineEmits<{
+  (e: 'sendCode'): void;
+}>();
+
 const createTotp = async () => {
   try {
     const totp = await clerk.user.createTOTP();
     totpUri.value = totp.uri || null;
     totpSecret.value = totp.secret || null;
   } catch (error) {
-    console.error(error);
     if (
       isClerkAPIResponseError(error) &&
       error.errors[0].code === 'totp_already_enabled'
     ) {
       currentStep.value = 'backupcodes';
+      emits('sendCode');
       const codeRes = await clerk.user.createBackupCode();
       if (!codeRes.codes) {
         throw new Error('No backup codes returned from Clerk');
       }
       backupCodes.value = codeRes.codes;
     } else {
+      console.error(error);
       errorAlert.value = getMessageKeyByClerkError(error);
     }
   }
@@ -268,6 +273,7 @@ const verifyTotpCode = async () => {
       backupCodes.value = verifyRes.backupCodes;
     }
     currentStep.value = 'backupcodes';
+    emits('sendCode');
   } catch (error) {
     console.error(error);
     totpInput.value?.focus();

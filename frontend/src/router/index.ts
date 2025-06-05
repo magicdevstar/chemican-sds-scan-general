@@ -69,17 +69,13 @@ const router = new Router({
           }),
         },
         {
-          path: '/login/verify/:mode(totp|phone_code|backup_code)',
+          path: '/login/verify',
           name: 'loginVerify',
           beforeEnter: ensureLoggedOut,
           component: () =>
             import(
               /* webpackChunkName: "two-factor-verify" */ '../views/main/general/LoginVerifyPageComponent.vue'
             ),
-          props: (route) => ({
-            mode: route.params.mode,
-            tfaPhoneNumber: route.params.tfaPhoneNumber,
-          }),
         },
         {
           path: 'signup/activation',

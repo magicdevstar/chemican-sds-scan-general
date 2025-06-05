@@ -77,21 +77,22 @@
       @closeDialog="resetToggle"
       @openDialog="handleConfirmation"
     />
-    <PasswordDialog
-      :is-open="isPasswordDialogOpen"
-      @closeDialog="isPasswordDialogOpen = false"
-      @openDialog="isPasswordDialogOpen = true"
-      @submit="handlePasswordConfirmation"
-      @cancel="handlePasswordCancellation"
+    <VerifyDialog
+      :is-open="isTfaVerifyDialogOpen"
+      :tfa-phone-number="mfaPhoneNumbers[0]"
+      :available-tfa-methods="availableMethodsForTfa"
+      @verificationSuccess="handleTfaVerifySuccess"
+      @cancel="isTfaVerifyDialogOpen = false"
+      @modeChange="handleTfaVerifyModeChange"
     />
   </v-row>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import clerk, { getMessageKeyByClerkError } from '@/lib/clerk';
+import clerk from '@/lib/clerk';
 import ConfirmDialog from './ConfirmDialog.vue';
-import PasswordDialog from '@/views/pages/login/PasswordDialog.vue';
+import VerifyDialog from '@/views/pages/login/VerifyDialog.vue';
 import router from '@/router';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import { commitAddNotification } from '@/store/main/mutations';
@@ -115,14 +116,16 @@ const m = defineMessages({
   smsAuth: 'SMS認証',
   recommended: '推奨',
   tfaUpdated: '二要素認証の設定を更新しました',
-  authenticatorEnabledInfo: 'Authenticator App認証が有効になっています。',
+  authenticatorEnabledInfo:
+    '認証アプリ（Google Authenticatorなど）に表示されるコードで認証を行います',
 });
 
 const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
   useCompanyFeatureComposable();
 const isConfirmDialogOpen = ref({});
-const isPasswordDialogOpen = ref(false);
-const passwordConfirmResolver = ref<() => void | undefined>(undefined);
+const isTfaVerifyDialogOpen = ref(false);
+const tfaVerifyConfirmResolver = ref<() => void | undefined>(undefined);
+const availableMethodsForTfa = ref<string[]>([]);
 const currentType = ref('');
 const clerkUser = ref(clerk.user);
 const mayUseSmsTfa = computed(() =>
@@ -176,39 +179,20 @@ const moveToNext = async (): Promise<void> => {
 };
 
 const reverifyAuth = async (): Promise<void> => {
-  // Prompt for the password if the session is older than 10 minutes
-  if (!clerk.session || clerk.session.factorVerificationAge[0] >= 10) {
-    await clerk.session.startVerification({
-      status: 'pending',
-      level: 'first_factor',
-    });
-    await new Promise((resolve) => {
-      isPasswordDialogOpen.value = true;
-      passwordConfirmResolver.value = resolve;
-    });
-  }
+  // Prompt for reverification for TFA actions.
+  // Clerk will refuse TFA actions if the verification is older than 10 minutes.
+  // However there are other conditions that are impossible to check from the frontend
+  // before making a request, so we resort to always requiring re-verification.
+  await new Promise((resolve) => {
+    isTfaVerifyDialogOpen.value = true;
+    tfaVerifyConfirmResolver.value = resolve;
+  });
 };
 
-const handlePasswordCancellation = (): void => {
-  isPasswordDialogOpen.value = false;
-  passwordConfirmResolver.value = undefined;
-};
-
-const handlePasswordConfirmation = async (password: string): Promise<void> => {
-  try {
-    await clerk.session.attemptFirstFactorVerification({
-      strategy: 'password',
-      password,
-    });
-    passwordConfirmResolver.value();
-    passwordConfirmResolver.value = undefined;
-    isPasswordDialogOpen.value = false;
-  } catch (error) {
-    commitAddNotification(store, {
-      content: getMessageKeyByClerkError(error),
-      color: 'error',
-    });
-  }
+const handleTfaVerifySuccess = async (): Promise<void> => {
+  tfaVerifyConfirmResolver.value();
+  tfaVerifyConfirmResolver.value = undefined;
+  isTfaVerifyDialogOpen.value = false;
 };
 
 const handleConfirmation = async (): void => {

@@ -156,6 +156,7 @@ export default defineMessages({
   greaterThanOrEqualLess: '以上(≧)、未満(<)',
   greaterThanOrEqualLessOrEqual: '以上(≧)、以下(≦)',
   hasNewerSdsRevision: 'このSDSには改訂日の新しいものが登録されています',
+  incorrectPassword: 'パスワードが正しくありません',
   invalidEmail: 'メールアドレスが正しくありません。',
   invite: '招待',
   itemsPerPageText: '行/ページ:',
@@ -316,4 +317,12 @@ export default defineMessages({
   bulkEditProcessModalBodyLText:
     '※このウィンドウを閉じても処理は継続されます。',
   numberYears: '{year}年',
+
+  verifyingAccount: 'アカウントを確認しますので、しばらくお待ちください。',
+  codeResent: 'コードが再送信されました。',
+  resendWait: '再送信まで {seconds} 秒',
+  useSmsCode: 'SMSコードを使う',
+  lostAccessToDevice: 'デバイスへのアクセスを失いましたか？',
+  useBackupCode: 'リカバリーコードを使う',
+  goBackToNormalTfa: '通常の二要素認証に戻る',
 });

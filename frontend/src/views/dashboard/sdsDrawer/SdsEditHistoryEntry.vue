@@ -147,7 +147,6 @@ import {
   groupingRules,
   groupingDeleteEntities,
 } from '@/lib/sds-edit-history/rule';
-import sharedMessages from '@/lib/shared-messages';
 
 const props = defineProps({
   entry: {
@@ -271,7 +270,9 @@ const generateEditHistoryDetailText = (detail: SdsEditHistoryDetail) => {
         return value[detail.after_value as keyof typeof value];
       }
     }
-    return detail.after_value === 'true' ? $t(m.booleanOn) : $t(sharedMessages.disabled);
+    return detail.after_value === 'true'
+      ? $t(m.booleanOn)
+      : $t(sharedMessages.disabled);
   }
   if (detail.value_prefix && detail.value_prefix !== detail.after_value) {
     return `${detail.value_prefix} - ${detail.after_value}`;

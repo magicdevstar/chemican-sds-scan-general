@@ -17,6 +17,8 @@ const m = defineMessages({
   emailNotFoundOrWrongPassword:
     'メールアドレスまたはパスワードが間違っています。',
   phoneNumberExists: 'この電話番号はすでに登録されています。',
+  reverificationRequired:
+    'セッション認証の有効期限が切れました。もう一度手続きをやり直してください。',
 });
 
 if (!process.env.VUE_APP_CLERK_PUBLISHABLE_KEY) {
@@ -48,6 +50,13 @@ clerk.addListener((resources) => {
   }
 });
 
+const getClerkErrorCode = (error: Error | undefined): string => {
+  if (isClerkAPIResponseError(error)) {
+    return error.errors[0].code;
+  }
+  return 'unknown_error';
+};
+
 const getMessageKeyByClerkError = (error: Error | undefined): string => {
   const $t = i18n.tc.bind(i18n);
   const locale = readUserLocale(store);
@@ -64,6 +73,8 @@ const getMessageKeyByClerkError = (error: Error | undefined): string => {
         return $t(m.expiredCode);
       case 'verification_failed':
         return $t(m.tooManyFailedAttempts);
+      case 'session_reverification_required':
+        return $t(m.reverificationRequired);
       case 'form_identifier_not_found':
       case 'form_password_incorrect':
         return $t(m.emailNotFoundOrWrongPassword);
@@ -84,4 +95,9 @@ const getMessageKeyByClerkError = (error: Error | undefined): string => {
   return $t(sharedMessages.genericError);
 };
 
-export { clerk as default, isClerkReady, getMessageKeyByClerkError };
+export {
+  clerk as default,
+  isClerkReady,
+  getMessageKeyByClerkError,
+  getClerkErrorCode,
+};
