@@ -19,7 +19,12 @@ TEMPERATURE_UNIT_ID = 100
 INEQUALITY_SIGN_ID = 0
 
 
-def test_deep_copy_deletes_existing_data(db: Session, client: TestClient):
+def test_deep_copy_deletes_existing_data(
+    db: Session,
+    teardown_before_test,
+    client: TestClient,
+    teardown,
+):
     """Test that perform_deep_copy deletes existing data in target SDS before copying new data."""
     # Create test company
     company_uuid = str(uuid.uuid4())

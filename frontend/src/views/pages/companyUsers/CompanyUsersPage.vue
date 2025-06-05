@@ -219,7 +219,7 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 
 const m = defineMessages({
-  addMember: 'メンバーを追加する',
+  addMember: 'ユーザーを招待する',
   inviteSameCompanyMembers: '同じ企業のメンバーを招待します',
   downloadAllUsersCsv: '同じ企業の全ユーザーをCSVファイルでダウンロードします',
   csvUpload: 'CSVアップロード',

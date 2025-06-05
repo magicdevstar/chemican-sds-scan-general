@@ -18,7 +18,7 @@ from app.libs.date_utils import parse_date
 from app.api import deps
 from app.api.api_v1.endpoints.general.companies import users
 from app.api.api_v1.endpoints.general.bulk_pdf_download import (send_email_with_pdf_download_link, delay)
-from app.api.api_v1.endpoints.general.companies import periodic_export, sdses_export, users, tags
+from app.api.api_v1.endpoints.general.companies import periodic_export, sdses_export, users, tags, sdses_edit_history
 from app.constant.constant import LIMIT, BULK_PDF_DOWNLOAD_MONTHLY_LIMIT, MAX_BULK_PDF_DOWNLOAD_FILE_NUMBER
 from app.constant.enum import LanguageId, Permission, PlanId, StatusId, RoleId
 from app.core.config import settings
@@ -63,6 +63,7 @@ router.include_router(users.router, prefix="/{company_id}/users", tags=["company
 router.include_router(tags.router, prefix="/{company_id}/tags", tags=["company_tags"])
 router.include_router(periodic_export.router, prefix="/{company_id}/periodic_export", tags=["company_periodic_export"])
 router.include_router(sdses_export.router, prefix="/{company_id}/sdses/export", tags=["company_sdses_export"])
+router.include_router(sdses_edit_history.router, prefix="/{company_id}/sdses/{sds_id}/edit_histories", tags=["company_sdses_edit_histories"])
 
 
 class GetCompanySdsResponse(BaseModel):
@@ -1429,7 +1430,11 @@ async def update_sds(
                         sds_id=sds_id,
                         sds_product_id=product.id,
                         composition_id=product.sds_section3.composition_id,
+                        synonyms=[],
+                        aliases=[],
+                        chemical_properties=[],
                         material_list=[],
+                        impurity_list=[],
                     ),
                     sds_section8_jsoh_list=[],
                     sds_section8_dnel_dmel_list=[],
@@ -1450,6 +1455,7 @@ async def update_sds(
                     sds_product_id=orm_products[i].id,
                     name=importer.name,
                     address=importer.address,
+                    department=importer.department,
                     phone=importer.phone,
                     email=importer.email,
                     deleted_at=importer.deleted_at,
@@ -1469,6 +1475,7 @@ async def update_sds(
                     sds_product_id=orm_products[i].id,
                     name=manufacturer.name,
                     address=manufacturer.address,
+                    department=manufacturer.department,
                     phone=manufacturer.phone,
                     email=manufacturer.email,
                     deleted_at=manufacturer.deleted_at,
@@ -1541,6 +1548,9 @@ async def update_sds(
                     sds_product_id=orm_products[i].id,
                     deleted_at=product.sds_section3.deleted_at,
                     composition_id=product.sds_section3.composition_id,
+                    synonyms=product.sds_section3.synonyms,
+                    aliases=product.sds_section3.aliases,
+                    chemical_properties=product.sds_section3.chemical_properties,
                     material_list=[
                         schemas.SdsSection3MaterialUpdate(
                             id=material.id,
@@ -1568,6 +1578,34 @@ async def update_sds(
                             ],
                         )
                         for material in product.sds_section3.material_list
+                    ],
+                    impurity_list=[
+                        schemas.SdsSection3ImpurityMaterialUpdate(
+                            id=impurity.id,
+                            sds_id=sds_id,
+                            sds_section3_id=impurity.sds_section3_id,
+                            material_name=impurity.material_name,
+                            concentration=impurity.concentration,
+                            encs_number=impurity.encs_number,
+                            ishl_number=impurity.ishl_number,
+                            is_stated=impurity.is_stated,
+                            concentration_inequality_sign=impurity.concentration_inequality_sign,
+                            concentration_unit=impurity.concentration_unit,
+                            concentration_min=impurity.concentration_min,
+                            concentration_max=impurity.concentration_max,
+                            deleted_at=impurity.deleted_at,
+                            cas_list=[
+                                schemas.SdsSection3ImpurityCasUpdate(
+                                    id=cas.id,
+                                    sds_id=sds_id,
+                                    sds_section3_impurity_material_id=cas.sds_section3_impurity_material_id,
+                                    cas_number=cas.cas_number,
+                                    deleted_at=cas.deleted_at,
+                                )
+                                for cas in getattr(impurity, 'cas_list', []) or []
+                            ],
+                        )
+                        for impurity in getattr(product.sds_section3, 'impurity_list', []) or []
                     ],
                 )
                 for i, product in enumerate(body.products)
@@ -3020,20 +3058,12 @@ def request_bulk_pdf_download_api(
         pdf_downlaod_temp_dir = mkdtemp(dir=gettempdir())
         os.makedirs(pdf_downlaod_temp_dir, exist_ok=True)
 
-        # muliple pdf file download from google storage
-        # file_path_array = []
-        # for timestamp, replaced_name in sds_data:
-        #     filepath = f"sds/{company_id}/{timestamp}.{replaced_name}"
-        #     file_path_array.append(filepath)
-
-        # cloud_pdf_download_result = crud.crud_storage.get_many_files(blob_names=file_path_array, destination_directory=pdf_downlaod_temp_dir)
-
-        for timestamp, replaced_name in sds_data:
-            filepath = f"sds/{company_id}/{timestamp}.{replaced_name}"
-            content = crud.crud_storage.get_file(filepath=filepath)
-            local_filepath = os.path.join(pdf_downlaod_temp_dir, replaced_name)
-            with open(local_filepath, "wb") as f:
-                f.write(content)
+        file_path_list = [f"sds/{company_id}/{timestamp}.{replaced_name}" for timestamp, replaced_name in sds_data]
+        crud.crud_storage.download_bulk(
+            bucket_name=settings.GOOGLE_STORAGE_BUCKET,
+            file_path_list=file_path_list,
+            destination_directory=pdf_downlaod_temp_dir,
+        )
 
         zip_filename = "SDS一括ダウンロード.zip"
         zip_path = os.path.join(pdf_downlaod_temp_dir, zip_filename)

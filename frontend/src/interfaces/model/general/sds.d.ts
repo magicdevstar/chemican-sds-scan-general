@@ -41,6 +41,7 @@ export interface Sds {
     revised_at: string;
     uuid: string;
   }>;
+  edit_histories: Array<SdsEditHistoryResponse>;
 }
 
 export interface SdsProduct {
@@ -70,6 +71,7 @@ export interface SdsSection1Importer {
   sds_product_id: number;
   name: string;
   address: string;
+  department: string;
   phone: string;
   email: string;
   created_at: string;
@@ -83,6 +85,7 @@ export interface SdsSection1Manufacturer {
   sds_product_id: number;
   name: string;
   address: string;
+  department: string;
   phone: string;
   email: string;
   created_at: string;
@@ -131,15 +134,48 @@ export interface SdsSection2Label {
   deleted_at: string | null;
 }
 
+export interface SdsSection3ImpurityMaterial {
+  id: number;
+  sds_id: string;
+  sds_section3_id: number;
+  material_name: string;
+  concentration: string;
+  encs_number: string;
+  ishl_number: string;
+  concentration_inequality_sign: number;
+  concentration_min: number | null;
+  concentration_max: number | null;
+  concentration_unit: string;
+  is_stated: boolean;
+  cas_list: Array<SdsSection3ImpurityCas>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface SdsSection3ImpurityCas {
+  id: number;
+  sds_id: string;
+  sds_section3_impurity_material_id: number;
+  cas_number: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
 export interface SdsSection3 {
   id: number;
   sds_id: string;
   sds_product_id: number;
   composition_id: number;
+  synonyms: string[];
+  aliases: string[];
+  chemical_properties: string[];
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
   material_list: Array<SdsSection3Material>;
+  impurity_list: Array<SdsSection3ImpurityMaterial>;
 }
 
 export interface SdsSection3Material {
@@ -412,3 +448,55 @@ export type AssistantLogCrossCheck = {
   ended_at: string | null;
   deleted_at: string | null;
 };
+
+export interface SdsEditHistoryResponse {
+  uuid: string;
+  sds_id: string;
+  user_id: string;
+  edited_at: string;
+  details: Array<{
+    uuid: string;
+    sds_product_id: number | null;
+    section: number;
+    edit_entity: string;
+    action: string;
+    column_name: string;
+    column_type: string;
+    before_value: string;
+    after_value: string;
+    value_prefix: string;
+  }>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SdsEditHistory {
+  uuid: string;
+  sds_id: string;
+  user: {
+    uuid: string;
+    first_name: string;
+    last_name: string;
+    middle_name: string;
+  };
+  edited_at: string;
+  details: Array<SdsEditHistoryDetail>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SdsEditHistoryDetail {
+  uuid: string;
+  sds_product: {
+    id: number;
+    name: string;
+  } | null;
+  section: number;
+  edit_entity: string;
+  action: string;
+  column_name: string;
+  column_type: string;
+  before_value: string;
+  after_value: string;
+  value_prefix: string;
+}
