@@ -57,13 +57,21 @@ def get_text_filters_query(
 
     if sds_name:
         sds_name_normalized = unicodedata.normalize("NFKC", sds_name).lower()
-        query = query.filter(Sds.name.ilike(f"%{sds_name_normalized}%"))
+        query = query.filter(
+            func.lower(
+                func.normalize(Sds.name, text("NFKC"))
+            ).ilike(f"%{sds_name_normalized}%")
+        )
     if product_name:
         product_name_normalized = unicodedata.normalize("NFKC", product_name).lower()
         product_query = (
             db.query(SdsProduct)
             .filter(SdsProduct.sds_id == Sds.uuid)
-            .filter(SdsProduct.name.ilike(f"%{product_name_normalized}%"))
+            .filter(
+                func.lower(
+                    func.normalize(SdsProduct.name, text("NFKC"))
+                ).ilike(f"%{product_name_normalized}%")
+            )
         )
         query = query.filter(product_query.exists())
     if manufacturer_name:
@@ -71,7 +79,11 @@ def get_text_filters_query(
         manufacturer_query = (
             db.query(SdsSection1Manufacturer)
             .filter(SdsSection1Manufacturer.sds_id == Sds.uuid)
-            .filter(SdsSection1Manufacturer.name.ilike(f"%{manufacturer_name_normalized}%"))
+            .filter(
+                func.lower(
+                    func.normalize(SdsSection1Manufacturer.name, text("NFKC"))
+                ).ilike(f"%{manufacturer_name_normalized}%")
+            )
         )
         query = query.filter(manufacturer_query.exists())
     if product_code:
@@ -79,7 +91,11 @@ def get_text_filters_query(
         product_code_query = (
             db.query(SdsProductCode)
             .filter(SdsProductCode.sds_id == Sds.uuid)
-            .filter(SdsProductCode.product_code.ilike(f"%{product_code_normalized}%"))
+            .filter(
+                func.lower(
+                    func.normalize(SdsProductCode.product_code, text("NFKC"))
+                ).ilike(f"%{product_code_normalized}%")
+            )
         )
         query = query.filter(product_code_query.exists())
 
