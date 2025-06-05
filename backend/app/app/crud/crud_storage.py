@@ -12,6 +12,7 @@ import time
 import uuid
 
 from google.cloud import storage
+from google.cloud.storage import transfer_manager
 
 from app.core.config import settings
 
@@ -124,3 +125,31 @@ def test_create_zip_file(directory, zip_filename):
                 else:
                     error_files.append((f'replaced_name:{file},error:condition error'))
     return included_files, error_files
+
+def download_bulk(
+    bucket_name: str = settings.GOOGLE_STORAGE_BUCKET,
+    file_path_list: str = [],
+    destination_directory: str = "path/to/destination",
+) -> list:
+    """
+    Download files from Google Cloud Storage to a local directory.
+    https://cloud.google.com/storage/docs/samples/storage-transfer-manager-download-many?hl=en
+
+    :param bucket_name: The name of the Google Cloud Storage bucket.
+    :param file_path_list: List of file paths in the storage.
+    :param destination_directory: The local directory where files will be downloaded.
+
+    :return: A list of results corresponding to, in order, each item in the input list.
+    If an exception was received, it will be the result for that operation.
+    Otherwise, the return value from the successful download method is used (which will be None).
+    """
+    storage_client = storage.Client()  
+    bucket = storage_client.bucket(bucket_name)
+
+    results = transfer_manager.download_many_to_path(
+        bucket,
+        blob_names=file_path_list,
+        destination_directory=destination_directory,
+        max_workers=8,
+    )
+    return results
