@@ -26,6 +26,8 @@ from sqlalchemy.orm import Session
 from app.utils.sanatizer import escape_html
 import firebase_admin
 from firebase_admin import auth, credentials
+from app.api.api_v1.endpoints.general.signup import generate_password_by_spec
+from app.schemas.user import UserUpdate
 
 cred = credentials.Certificate(os.environ["FIREBASE_CREDENTIALS"])
 firebase_admin.initialize_app(cred)
@@ -320,6 +322,27 @@ def regenerate_activation_email(
                 content=Translator.t('messages.user_not_found'),
             )
 
+        # Generate new password
+        validated_password = generate_password_by_spec()
+
+        # Update user's password
+        obj_in_user = UserUpdate(
+            uuid=user.uuid,
+            first_name=user.first_name,
+            last_name=user.last_name,
+            middle_name=user.middle_name,
+            email=user.email,
+            company_id=user.company_id,
+            is_active=user.is_active,
+            role_id=user.role_id,
+            position=user.position,
+            phone=user.phone,
+            is_subscribe=user.is_subscribe,
+            tfa_phone_number=user.tfa_phone_number,
+            password=validated_password,
+        )
+        user = crud.user.update(db, db_obj=user, obj_in=obj_in_user)
+
         # 発行済のアクティベーション用トークンを削除してから再発行
         crud.used_user_token.delete_activation_token_by_user_id(db, user_id=user.uuid)
         activation_token = generate_jwt_token(
@@ -333,8 +356,11 @@ def regenerate_activation_email(
             toList=[body.email],
             subject=Translator.t('messages.account_registration_incomplete').format(user.last_name),
             mime_type="html",
-            content=Translator.t('messages.account_registration_activation_email').format(user.last_name, settings.ORIGIN_URL, activation_token)
-        )
+            content=Translator.t('messages.account_registration_activation_email').format(
+                user.last_name, settings.ORIGIN_URL, activation_token, validated_password,
+                settings.ORIGIN_URL, activation_token,
+                "https://support.chemican.com/hc/ja/articles/10985213389839-%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E6%99%82%E3%82%A8%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%83%E3%82%BB%E3%83%BC%E3%82%B8%E4%B8%80%E8%A6%A7-%E5%AF%BE%E5%87%A6%E6%B3%95")
+            )
 
         db.commit()
 
@@ -374,6 +400,27 @@ def activation_remind_email(
         count = 0
 
         for user in users:
+            # Generate new password
+            validated_password = generate_password_by_spec()
+
+            # Update user's password
+            obj_in_user = UserUpdate(
+                uuid=user.uuid,
+                first_name=user.first_name,
+                last_name=user.last_name,
+                middle_name=user.middle_name,
+                email=user.email,
+                company_id=user.company_id,
+                is_active=user.is_active,
+                role_id=user.role_id,
+                position=user.position,
+                phone=user.phone,
+                is_subscribe=user.is_subscribe,
+                tfa_phone_number=user.tfa_phone_number,
+                password=validated_password,
+            )
+            user = crud.user.update(db, db_obj=user, obj_in=obj_in_user)
+
             # 発行済みのアクティベーション用トークンを削除してから再発行
             crud.used_user_token.delete_activation_token_by_user_id(db, user_id=user.uuid)
             activation_token = generate_jwt_token(
@@ -387,8 +434,11 @@ def activation_remind_email(
                 toList=[user.email],
                 subject=Translator.t('messages.account_registration_incomplete'),
                 mime_type="html",
-                content=Translator.t('messages.account_registration_activation_email').format(user.last_name, settings.ORIGIN_URL, activation_token)
-            )
+                content=Translator.t('messages.account_registration_activation_email').format(
+                    user.last_name, settings.ORIGIN_URL, activation_token, validated_password,
+                    settings.ORIGIN_URL, activation_token,
+                    "https://support.chemican.com/hc/ja/articles/10985213389839-%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E6%99%82%E3%82%A8%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%83%E3%82%BB%E3%83%BC%E3%82%B8%E4%B8%80%E8%A6%A7-%E5%AF%BE%E5%87%A6%E6%B3%95")
+                )
             count += 1
         db.commit()
 
