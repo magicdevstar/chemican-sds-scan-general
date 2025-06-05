@@ -127,6 +127,7 @@ def get_latest_only_sds_ids(db: Session, company_id: str) -> set[int]:
             .label("sort")
         )
         .filter(
+            Sds.company_id == company_id,
             Sds.revision_group_uuid.isnot(None),
             Sds.deleted_at.is_(None)
         )
