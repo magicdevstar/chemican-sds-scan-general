@@ -466,9 +466,32 @@
                         v-if="products.length"
                         :product-index.sync="productIndex"
                         :products="products"
-                        :section15="currentSection15"
+                        :section15="section15WithoutMaterialList"
                         :is-editing="isEditing && canEdit"
-                        @update:section15="updateSection15"
+                        @update:section15="updateSection15WithoutMaterialList"
+                      />
+                    </div>
+                  </template>
+                </SdsTableSectionAccordion>
+                <SdsTableSectionAccordion :is-show="canEdit">
+                  <template #title>
+                    {{ $t(m.applicableLawsPerMaterial) }}
+                  </template>
+                  <template #content>
+                    <div elevation="0" class="mx-auto mb-5 ml-5">
+                      <SdsTableSection15Material
+                        v-if="products.length"
+                        :product-index.sync="productIndex"
+                        :products="products"
+                        :section15="section15WithMaterialList"
+                        :is-editing="isEditing && canEdit"
+                        :section3-material-list="[
+                          ...(products[productIndex].sds_section3
+                            .material_list ?? []),
+                          ...(products[productIndex].sds_section3
+                            .impurity_list ?? []),
+                        ]"
+                        @update:section15="updateSection15WithMaterialList"
                       />
                     </div>
                   </template>
@@ -864,6 +887,7 @@ import SdsTableSection0 from '@/views/dashboard/sdsDrawer/SdsTableSection0.vue';
 import SdsTableSection0DynamicList from '@/views/dashboard/sdsDrawer/SdsTableSection0DynamicList.vue';
 import SdsTableSection14 from '@/views/dashboard/sdsDrawer/SdsTableSection14.vue';
 import SdsTableSection15 from '@/views/dashboard/sdsDrawer/SdsTableSection15.vue';
+import SdsTableSection15Material from '@/views/dashboard/sdsDrawer/SdsTableSection15Material.vue';
 import SdsTableSection1Importer from '@/views/dashboard/sdsDrawer/SdsTableSection1Importer.vue';
 import SdsTableSection1Manufacturer from '@/views/dashboard/sdsDrawer/SdsTableSection1Manufacturer.vue';
 import SdsTableSection2Ghs from '@/views/dashboard/sdsDrawer/SdsTableSection2GHS.vue';
@@ -916,7 +940,8 @@ const m = defineMessages({
   dnelDmel: 'DNEL・DMEL',
   physicalAndChemicalProperties: '9. 物理的及び化学的性質',
   transportationPrecautions: '14. 輸送上の注意',
-  applicableLaws: '15. 適用法令',
+  applicableLaws: '15. 適用法令(含有成分)',
+  applicableLawsPerMaterial: '15. 適用法令(製品全体)',
   latest: '最新',
   revisionDate: '改訂日',
   viewDetails: '詳細を見る',
@@ -1337,6 +1362,17 @@ const checkProps = computed(() => {
   };
 });
 
+const section15WithoutMaterialList = computed(() => {
+  return (currentSection15.value || []).filter(
+    (s15) => !Array.isArray(s15.material_list) || s15.material_list.length === 0
+  );
+});
+const section15WithMaterialList = computed(() => {
+  return (currentSection15.value || []).filter(
+    (s15) => Array.isArray(s15.material_list) && s15.material_list.length > 0
+  );
+});
+
 const copyText = async () => {
   try {
     await navigator.clipboard.writeText(textToCopy.value);
@@ -1507,10 +1543,31 @@ const updateUnNumber = (e: string) => {
   emits('update:unNumber', e);
 };
 
-const updateSection15 = (e: Array<SdsSection15>) => {
+const updateSection15WithoutMaterialList = (e: Array<SdsSection15>) => {
   const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section15_list = e;
+  const productToUpdate = { ...updatedData[productIndex.value] };
 
+  // Keep items that have a non-empty material_list
+  const withMaterials = (productToUpdate.sds_section15_list || []).filter(
+    (s15) => Array.isArray(s15.material_list) && s15.material_list.length > 0
+  );
+  // Combine with new items (those without materials)
+  productToUpdate.sds_section15_list = [...withMaterials, ...e];
+  updatedData[productIndex.value] = productToUpdate;
+  emits('update:products', updatedData);
+};
+
+const updateSection15WithMaterialList = (e: Array<SdsSection15>) => {
+  const updatedData = [...props.products];
+  const productToUpdate = { ...updatedData[productIndex.value] };
+
+  // Keep items that have NO material_list or an empty one
+  const withoutMaterials = (productToUpdate.sds_section15_list || []).filter(
+    (s15) => !Array.isArray(s15.material_list) || s15.material_list.length === 0
+  );
+  // Combine with new items (those with materials)
+  productToUpdate.sds_section15_list = [...withoutMaterials, ...e];
+  updatedData[productIndex.value] = productToUpdate;
   emits('update:products', updatedData);
 };
 
