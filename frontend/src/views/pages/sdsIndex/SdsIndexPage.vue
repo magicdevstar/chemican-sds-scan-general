@@ -226,7 +226,14 @@
 <script lang="ts">
 import { readCompanyId, readUserProfile } from '@/store/main/getters';
 import { commitAddNotification } from '@/store/main/mutations';
-import { computed, defineComponent, onMounted, ref, watch, nextTick } from 'vue';
+import {
+  computed,
+  defineComponent,
+  onMounted,
+  ref,
+  watch,
+  nextTick,
+} from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
@@ -624,7 +631,7 @@ export default defineComponent({
     };
 
     const suppressPaginationFetch = ref<boolean>(false);
-    
+
     const resetPagenation = (shouldSuppress = false): void => {
       suppressPaginationFetch.value = shouldSuppress;
       page.value = 1;

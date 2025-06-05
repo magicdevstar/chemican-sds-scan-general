@@ -11,9 +11,7 @@
       :loading="isLoading"
       :footer-props="footerProps"
       fixed-header
-      @update:page="
-        toggleWholeSelectedSdses(false), updatePage($event)
-      "
+      @update:page="toggleWholeSelectedSdses(false), updatePage($event)"
       @update:items-per-page="updateItemsPerPage($event)"
     >
       <template #header.check>
@@ -406,7 +404,14 @@ import { FormItem } from '@/interfaces/lib/model';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { SortState } from '@/composables/useSds';
-import { PropType, computed, nextTick, onMounted, onUnmounted, watch } from 'vue';
+import {
+  PropType,
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  watch,
+} from 'vue';
 
 import { Sds } from '@/interfaces/model/general/sds';
 import { Department } from '@/interfaces/model/general/department';
