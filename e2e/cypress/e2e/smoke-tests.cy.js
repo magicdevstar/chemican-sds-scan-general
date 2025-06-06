@@ -58,7 +58,6 @@ describe('Smoke Tests', () => {
       // Extract the password reset URL from the Email, finding:
       // <b>Initial Password:</b> {}<br>
       // or <b>初期パスワード:</b> {}<br>
-      emailText = cy.decodeEscapedCharacter(emailText);
       cy.decodeEscapedCharacter(emailText).then((unescaped) => {
         const password = unescaped.match(/<b>初期パスワード:<\/b> (.*)<br>/)[1];
         cy.log(`Extracted password: ${password}`);
