@@ -3,6 +3,8 @@ import { defineMessages } from '@/lib/i18n';
 // Keep these sorted alphabetically.
 
 export default defineMessages({
+  type: 'タイプ',
+  regulationCount: '規則{count}',
   addLaw: '該当する法令を追加',
   addPrompt: '法令の入力を行なってください',
   chapter15Data: '第15章のデータ',
