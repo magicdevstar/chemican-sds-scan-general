@@ -125,8 +125,8 @@ describe('Language Setting Tests', () => {
       // or <b>初期パスワード:</b> {}<br>
       cy.decodeEscapedCharacter(emailText).then((unescaped) => {
         const password = unescaped.match(
-          /<b>(Initial Password|初期パスワード):<\/b> (.*)<br>/
-        )[2];
+          /(?:Initial password|初期パスワード): (.*?)(?:<br>|$)/
+        )[1];
         cy.log(`Extracted password: ${password}`);
         cy.wrap(password).as('currentPassword');
       });
