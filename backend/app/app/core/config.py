@@ -121,6 +121,8 @@ class Settings(BaseSettings):
 
     ASANA_ACCESS_TOKEN: str
     ASANA_CHECKLIST_PROJECT_ID: str
+    
+    DOCUMENT_REQUEST_URL: Optional[str] = None
 
 
 settings = Settings()

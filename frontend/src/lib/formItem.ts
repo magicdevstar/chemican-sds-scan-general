@@ -47,7 +47,6 @@ const m = defineMessages({
   class3: '第3種粉塵 ; Class3',
   respirableDust: '吸入性粉じん ; Respirable dust',
   total: '総粉じん ; Total',
-  applicable: '該当する',
   notApplicable: '該当しない（非該当）',
   weightPercentageMassPercentage: 'wt%・質量%・重量%',
 });
@@ -283,7 +282,7 @@ export const getSection9InequalityList = (): Array<FormItem> => [
 ];
 
 export const getSection15TypeList = (): Array<FormItem> => [
-  { value: true, text: $t(m.applicable) },
+  { value: true, text: $t(sharedMessages.applicable) },
   { value: false, text: $t(m.notApplicable) },
 ];
 

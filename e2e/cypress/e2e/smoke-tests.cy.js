@@ -58,23 +58,25 @@ describe('Smoke Tests', () => {
       // Extract the password reset URL from the Email, finding:
       // <b>Initial Password:</b> {}<br>
       // or <b>初期パスワード:</b> {}<br>
-      const password = emailText.match(/<b>初期パスワード:<\/b> (.*)<br>/)[1];
-      cy.log(`Extracted password: ${password}`);
+      cy.decodeEscapedCharacter(emailText).then((unescaped) => {
+        const password = unescaped.match(/<b>初期パスワード:<\/b> (.*)<br>/)[1];
+        cy.log(`Extracted password: ${password}`);
 
-      // Activate the user programmatically by updating the database
-      cy.runSql(
-        `UPDATE "user" SET "is_active" = TRUE WHERE "email" = '${email}';`
-      ).then(() => {
-        cy.log(`User ${email} activated directly in database`);
+        // Activate the user programmatically by updating the database
+        cy.runSql(
+          `UPDATE "user" SET "is_active" = TRUE WHERE "email" = '${email}';`
+        ).then(() => {
+          cy.log(`User ${email} activated directly in database`);
 
-        // Verify the signup was successful, by attempting to log in
-        cy.visit('/#/login');
-        cy.findByTextElementThatActsAsLabel('メールアドレス').type(email);
-        cy.findByTextElementThatActsAsLabel('パスワード').type(password);
-        cy.findByRole('button', { name: /ログイン/ }).click();
+          // Verify the signup was successful, by attempting to log in
+          cy.visit('/#/login');
+          cy.findByTextElementThatActsAsLabel('メールアドレス').type(email);
+          cy.findByTextElementThatActsAsLabel('パスワード').type(password);
+          cy.findByRole('button', { name: /ログイン/ }).click();
 
-        // Verify navigation to SDS Index page or a known post-login element
-        cy.findByTextContent(/SDS登録時の注意事項/).should('be.visible');
+          // Verify navigation to SDS Index page or a known post-login element
+          cy.findByTextContent(/SDS登録時の注意事項/).should('be.visible');
+        });
       });
     });
   });

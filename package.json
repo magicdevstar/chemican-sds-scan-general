@@ -9,6 +9,14 @@
     "init:backend": "./scripts/init_dev_env.sh",
     "init:e2e": "npm --prefix e2e install && npm run e2e setup",
     "pytest": "docker compose -f docker-compose.yml -f docker-compose.pytest.yml up pytest",
-    "init": "git submodule update --init --recursive && npm run init:frontend && npm run init:backend && npm run init:e2e && docker compose build"
+    "init": "git submodule update --init --recursive && npm run init:frontend && npm run init:backend && npm run init:e2e && docker compose build",
+    "cicd:setup:backend": "cd backend/app && poetry install",
+    "cicd:setup:frontend": "cd frontend && npm install && if [ ! -f dist/dll/vendor.dll.js ]; then npm run build:dll; else echo 'skip dll build'; fi && npm run build:dev",
+    "cicd:setup:database": "cd sds_scan_database && poetry install && poetry run alembic upgrade head && poetry run python app/db/init.py test@example.com Test1!Test1! && cd ../ && npm run e2e db:dump && ls -l e2e/seed.sql",
+    "cicd:setup:e2e": "cd e2e && npm install && npm run setup:init",
+    "cicd:setup": "run-p cicd:setup:*"
+  },
+  "devDependencies": {
+    "npm-run-all2": "^8.0.4"
   }
 }

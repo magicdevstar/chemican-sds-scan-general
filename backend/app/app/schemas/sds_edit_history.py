@@ -11,6 +11,7 @@ class SdsEditHistoryDetailBase(BaseSchema):
     section: int
     edit_entity: str
     action: str
+    raw_column_name: str
     column_name: str
     column_type: str
     before_value: Optional[str] = None
