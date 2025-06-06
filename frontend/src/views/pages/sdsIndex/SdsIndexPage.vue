@@ -1733,7 +1733,7 @@ export default defineComponent({
           signal: cancelFetchSdesesController.signal,
         }),
       ]).catch((e) => {
-        if (e.name !== 'AbortError') {
+        if (e.name === 'CanceledError') {
           console.log('Requests aborted');
         }
       });
