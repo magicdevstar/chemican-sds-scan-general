@@ -28,7 +28,7 @@ from app.utils.sanatizer import escape_html
 import firebase_admin
 from firebase_admin import auth, credentials
 from app.api.api_v1.endpoints.general.signup import generate_password_by_spec
-from app.schemas.user import UserUpdate
+from app.schemas.user import UserUpdatePassword
 
 cred = credentials.Certificate(os.environ["FIREBASE_CREDENTIALS"])
 firebase_admin.initialize_app(cred)
@@ -327,22 +327,8 @@ def regenerate_activation_email(
         validated_password = generate_password_by_spec()
 
         # Update user's password
-        obj_in_user = UserUpdate(
-            uuid=user.uuid,
-            first_name=user.first_name,
-            last_name=user.last_name,
-            middle_name=user.middle_name,
-            email=user.email,
-            company_id=user.company_id,
-            is_active=user.is_active,
-            role_id=user.role_id,
-            position=user.position,
-            phone=user.phone,
-            is_subscribe=user.is_subscribe,
-            tfa_phone_number=user.tfa_phone_number,
-            password=validated_password,
-        )
-        user = crud.user.update(db, db_obj=user, obj_in=obj_in_user)
+        user_in_update = UserUpdatePassword(password=validated_password)
+        user = crud.user.update_password(db, db_obj=user, obj_in=user_in_update)
 
         # 発行済のアクティベーション用トークンを削除してから再発行
         crud.used_user_token.delete_activation_token_by_user_id(db, user_id=user.uuid)
@@ -405,22 +391,8 @@ def activation_remind_email(
             validated_password = generate_password_by_spec()
 
             # Update user's password
-            obj_in_user = UserUpdate(
-                uuid=user.uuid,
-                first_name=user.first_name,
-                last_name=user.last_name,
-                middle_name=user.middle_name,
-                email=user.email,
-                company_id=user.company_id,
-                is_active=user.is_active,
-                role_id=user.role_id,
-                position=user.position,
-                phone=user.phone,
-                is_subscribe=user.is_subscribe,
-                tfa_phone_number=user.tfa_phone_number,
-                password=validated_password,
-            )
-            user = crud.user.update(db, db_obj=user, obj_in=obj_in_user)
+            user_in_update = UserUpdatePassword(password=validated_password)
+            user = crud.user.update_password(db, db_obj=user, obj_in=user_in_update)
 
             # 発行済みのアクティベーション用トークンを削除してから再発行
             crud.used_user_token.delete_activation_token_by_user_id(db, user_id=user.uuid)
