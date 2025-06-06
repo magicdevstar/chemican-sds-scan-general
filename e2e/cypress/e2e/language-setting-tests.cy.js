@@ -15,7 +15,7 @@ describe('Language Setting Tests', () => {
       return true;
     });
     // Reset the database before each test
-    cy.dropAndSeedDb();
+    //cy.dropAndSeedDb();
     // Clear any mocks
     cy.clearBackendMocks();
   });
