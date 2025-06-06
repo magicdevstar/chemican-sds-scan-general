@@ -370,7 +370,8 @@ export const generalApi = {
   async getCompanySdses(
     token: string,
     companyId: string,
-    data: GetCompanySdsesRequestQuery
+    data: GetCompanySdsesRequestQuery,
+    signal?: AbortSignal
   ) {
     const { sortState, ...body } = data;
     const query = qs.stringify(
@@ -390,20 +391,27 @@ export const generalApi = {
 
     return axios.get<CompanySdsIndexResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses?${query}`,
-      authHeaders(token)
+      {
+        ...authHeaders(token),
+        signal,
+      }
     );
   },
 
   async getCompanySdsesCount(
     token: string,
     companyId: string,
-    data: GetCompanySdsesCountRequestQuery
+    data: GetCompanySdsesCountRequestQuery,
+    signal?: AbortSignal
   ) {
     const query = qs.stringify(data, { indices: false });
 
     return axios.get<CompanySdsCountResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/count?${query}`,
-      authHeaders(token)
+      {
+        ...authHeaders(token),
+        signal,
+      }
     );
   },
   async getCompanySdsPdf(token: string, companyId: string, sdsUuid: string) {
@@ -505,10 +513,17 @@ export const generalApi = {
     );
   },
 
-  async downloadPdfCount(token: string, companyId: string) {
+  async downloadPdfCount(
+    token: string,
+    companyId: string,
+    signal?: AbortSignal
+  ) {
     return axios.get(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/download/pdf_count`,
-      authHeaders(token)
+      {
+        ...authHeaders(token),
+        signal,
+      }
     );
   },
 
