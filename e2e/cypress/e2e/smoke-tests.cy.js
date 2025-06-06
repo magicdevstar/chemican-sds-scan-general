@@ -1,5 +1,3 @@
-import { decodeEscapedCharacter } from '../support/sanitizer';
-
 // Basic smoke tests for critical application flows
 describe('Smoke Tests', () => {
   beforeEach(() => {
@@ -60,7 +58,7 @@ describe('Smoke Tests', () => {
       // Extract the password reset URL from the Email, finding:
       // <b>Initial Password:</b> {}<br>
       // or <b>初期パスワード:</b> {}<br>
-      emailText = decodeEscapedCharacter(emailText);
+      emailText = cy.decodeEscapedCharacter(emailText);
       const password = emailText.match(/<b>初期パスワード:<\/b> (.*)<br>/)[1];
       cy.log(`Extracted password: ${password}`);
 
