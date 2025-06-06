@@ -408,7 +408,7 @@ def activation_remind_email(
             )
             send_email(
                 toList=[user.email],
-                subject=Translator.t('messages.account_registration_incomplete'),
+                subject=Translator.t('messages.account_registration_incomplete').format(user.last_name),
                 mime_type="html",
                 content=Translator.t('messages.account_registration_activation_email').format(
                     last_name=user.last_name,
