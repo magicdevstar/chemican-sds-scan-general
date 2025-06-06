@@ -344,10 +344,13 @@ def regenerate_activation_email(
             subject=Translator.t('messages.account_registration_incomplete').format(user.last_name),
             mime_type="html",
             content=Translator.t('messages.account_registration_activation_email').format(
-                user.last_name, settings.ORIGIN_URL, activation_token, validated_password,
-                settings.ORIGIN_URL, activation_token,
-                SUPPORT_LOGIN_ERROR_URL)
+                last_name=user.last_name,
+                origin_url=settings.ORIGIN_URL,
+                token=activation_token,
+                password=validated_password,
+                support_url=SUPPORT_LOGIN_ERROR_URL
             )
+        )
 
         db.commit()
 
@@ -408,10 +411,13 @@ def activation_remind_email(
                 subject=Translator.t('messages.account_registration_incomplete'),
                 mime_type="html",
                 content=Translator.t('messages.account_registration_activation_email').format(
-                    user.last_name, settings.ORIGIN_URL, activation_token, validated_password,
-                    settings.ORIGIN_URL, activation_token,
-                    SUPPORT_LOGIN_ERROR_URL)
+                    last_name=user.last_name,
+                    origin_url=settings.ORIGIN_URL,
+                    token=activation_token,
+                    password=validated_password,
+                    support_url=SUPPORT_LOGIN_ERROR_URL
                 )
+            )
             count += 1
         db.commit()
 

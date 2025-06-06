@@ -114,27 +114,26 @@ https://chemican.com/ja/contact <br/>
       ==================================================<br>
     """,
   'registration_email': """
-Dear {}<br/>
-Thank you for your attention. This is Chemican System Operator. <br/>
+Dear {last_name}<br/>
+<br/>
+Thank you for your attention. This is Chemican System Operator.<br/>
 Chemican is a service that allows you to upload your SDS and AI-OCR will automatically scan and convert it into data.<br/>
 <br/>
-Please click <a href='{}/#/signup/activation?token={}'>this link</a> to complete your registration.<br/>
+Please click <a href='{origin_url}/#/signup/activation?token={token}'>this link</a> to complete your registration.<br/>
 <br/>
-Initial password: {}<br/>
+Initial password: {password}<br/>
 <br/>
 The URL is valid for 24 hours.<br/>
-If you can't click the above link, please access the following URL to complete your registration.<br>
-{}/#/signup/activation?token={}<br>
+If you can't click the above link, please access the following URL to complete your registration.<br/>
+{origin_url}/#/signup/activation?token={token}<br/>
 <br/>
-Please start quickly, so we can help you out!<br/>
+If the above activation link has expired, please contact your company's Chemican administrator and request them to resend the activation link.<br/>
 <br/>
-<br/>
-<br/>
-<br/>
+Help page: <a href='{support_url}'>Login Error Messages / Solutions</a> may also be helpful.<br/>
 <br/>
 -----<br/>
 SDS data conversion is a simple 2-step process.<br/>
-1. Login to {}/#/login<br/>
+1. Login to {origin_url}/#/login<br/>
 2. Upload the SDSs you want to convert to data (Free plan has a limit of 10 SDSs)<br/>
 <br/>
 For more information on how to use Chemican, please refer to the following link.<br/>
@@ -365,16 +364,21 @@ Support contact: https://chemican.com/contact<br>
   'password_update_success': "Password updated successfully",
   'account_registration_incomplete': "[Chemican]Please complete account registration - Dear {}",
   'account_registration_activation_email': """
-
-Dear {},<br>
+Dear {last_name}<br>
 
 <br>
 Thank you for registering with Chemican.<br>
 
-Please click <a href='{}/#/signup/activation?token={}'>This link</a> to complete your registration:<br>
+Please click <a href='{origin_url}/#/signup/activation?token={token}'>This link</a> to complete your registration:<br>
+
+<br>
+Initial password: {password}<br>
 
 <br>
 The URL will be valid for 24 hours.<br>
+
+If you can't click the above link, please access the following URL to complete your registration.<br>
+{origin_url}/#/signup/activation?token={token}<br>
 
 <br>
 ※ This email was sent to customers using Chemican.<br>

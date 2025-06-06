@@ -908,13 +908,11 @@ def generate_create_user_mail_body(
     activation_token: str,
 ) -> str:
     return textwrap.dedent(Translator.t('messages.registration_email').format(
-        last_name,
-        settings.ORIGIN_URL,
-        activation_token,
-        password,
-        settings.ORIGIN_URL,
-        activation_token,
-        SUPPORT_LOGIN_ERROR_URL
+        last_name=last_name,
+        origin_url=settings.ORIGIN_URL,
+        token=activation_token,
+        password=password,
+        support_url=SUPPORT_LOGIN_ERROR_URL
     ))
 
 

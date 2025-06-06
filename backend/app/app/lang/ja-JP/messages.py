@@ -132,24 +132,24 @@ https://chemican.com/ja/contact <br/>
 お世話になります。ケミカンです。<br/>
 ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。<br/>
 <br/>
-<a href='{}/#/signup/activation?token={}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br/>
+<a href='{origin_url}/#/signup/activation?token={token}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br/>
 <br/>
 URLの有効期限は24時間です。<br/>
-初期パスワード: {}<br/>
+初期パスワード: {password}<br/>
 <br/>
 上記リンクがクリックできない方は以下のURLから登録の完了をお願い致します。<br>
-{}/#/signup/activation?token={}<br>
+{origin_url}/#/signup/activation?token={token}<br>
 <br/>
 上記の承認リンクの有効期限が切れてしまった場合は、貴社のケミカン管理者の方にご連絡いただき、承認リンクを再送付いただくようにご依頼いただけますと幸いです。<br/>
 <br/>
-ヘルプページ：<a href='{}'>ログイン時エラーメッセージ一覧／対処法</a>もご参考にいただけますと幸いです。
+ヘルプページ：<a href='{support_url}'>ログイン時エラーメッセージ一覧／対処法</a>もご参考にいただけますと幸いです。
 <br/>
 <br/>
 <br/>
 <br/>
 -----<br/>
 SDSのデータ化は簡単２ステップです。<br/>
-1. {}/#/login にログイン<br/>
+1. {origin_url}/#/login にログイン<br/>
 2. データ化したいSDSをアップロード（無料プランは上限10件）<br/>
 <br/>
 ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br/>
@@ -392,7 +392,7 @@ https://b-book.run/@chemican_aeall<br>
   'account_registration_incomplete': "[ケミカン]アカウントの登録完了をお願いします - {}様",
   'account_registration_activation_email': """
  
- {}様<br>
+ {last_name}様<br>
  
  <br>
  
@@ -400,7 +400,7 @@ https://b-book.run/@chemican_aeall<br>
  
  この度はケミカンにご登録いただきありがとうございます。<br>
  
- <a href='{}/#/signup/activation?token={}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br>
+ <a href='{origin_url}/#/signup/activation?token={token}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br>
  
  <br>
  
@@ -410,20 +410,20 @@ https://b-book.run/@chemican_aeall<br>
 
  <br>
  
- 初期パスワード: {}
+ 初期パスワード: {password}
 
  <br>
 
  <br>
  URLの有効期限は24時間です。<br>
  上記リンクがクリックできない方は以下のURLから登録の完了をお願い致します。<br>
- {}/#/signup/activation?token={}<br>
+ {origin_url}/#/signup/activation?token={token}<br>
  <br>
 
  <br>
  上記の承認リンクの有効期限が切れてしまった場合は、貴社のケミカン管理者の方にご連絡いただき、承認リンクを再送付いただくようにご依頼いただけますと幸いです。
  <br>
- ヘルプページ：<a href='{}'>ログイン時エラーメッセージ一覧／対処法</a>もご参考にいただけますと幸いです。
+ ヘルプページ：<a href='{support_url}'>ログイン時エラーメッセージ一覧／対処法</a>もご参考にいただけますと幸いです。
  <br>
  
  ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
