@@ -26,7 +26,7 @@ from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate, UserUpdate
 from app.utils.create_recaptcha import create_recaptcha_assessment
 from app.utils.regex import disallow_characters
-from app.utils.sanatizer import escape_html
+from app.utils.sanatizer import escape_html, escape_html_for_outlook
 from fastapi import APIRouter, Depends, BackgroundTasks
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
@@ -327,7 +327,7 @@ async def create_company_with_user(
                 last_name=body.last_name,
                 origin_url=settings.ORIGIN_URL,
                 token=activation_token,
-                password=validated_password,
+                password=escape_html_for_outlook(validated_password),
                 support_url=SUPPORT_LOGIN_ERROR_URL
             )
         )
