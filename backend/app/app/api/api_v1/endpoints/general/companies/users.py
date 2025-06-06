@@ -39,6 +39,7 @@ from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from app.utils.translator import Translator
 from fastapi.encoders import jsonable_encoder
+from app.constant.constant import SUPPORT_LOGIN_ERROR_URL
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -913,7 +914,7 @@ def generate_create_user_mail_body(
         password,
         settings.ORIGIN_URL,
         activation_token,
-        "https://support.chemican.com/hc/ja/articles/10985213389839-%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E6%99%82%E3%82%A8%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%83%E3%82%BB%E3%83%BC%E3%82%B8%E4%B8%80%E8%A6%A7-%E5%AF%BE%E5%87%A6%E6%B3%95"
+        SUPPORT_LOGIN_ERROR_URL
     ))
 
 
