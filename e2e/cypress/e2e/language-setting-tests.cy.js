@@ -1,3 +1,5 @@
+import { decodeEscapedCharacter } from '../support/sanitizer';
+
 describe('Language Setting Tests', () => {
   beforeEach(() => {
     // Listen for uncaught exceptions and ignore "Company ID is not set" errors
@@ -123,6 +125,7 @@ describe('Language Setting Tests', () => {
       // Extract the password reset URL from the Email, finding:
       // <b>Initial Password:</b> {}<br>
       // or <b>初期パスワード:</b> {}<br>
+      emailText = decodeEscapedCharacter(emailText);
       const password = emailText.match(
         /<b>(Initial Password|初期パスワード):<\/b> (.*)<br>/
       )[2];
