@@ -43,7 +43,10 @@ import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
 import SdsEditHistoryEntry from './SdsEditHistoryEntry.vue';
 import { now } from '@/utils/datetime';
-import { groupingRules } from '@/lib/sds-edit-history/rule';
+import {
+  groupingRules,
+  ignoreDeleteEntities,
+} from '@/lib/sds-edit-history/rule';
 
 const props = defineProps({
   isActiveFeature: {
@@ -214,9 +217,19 @@ const editHistories = computed(() => {
       return actionDiff !== 0 ? actionDiff : a.section - b.section;
     });
 
+    const filteredDetails = newDetails.filter((detail) => {
+      if (detail.action === 'delete') {
+        return !ignoreDeleteEntities.includes(detail.edit_entity);
+      }
+      if (detail.action === 'update') {
+        return detail.before_value !== detail.after_value;
+      }
+      return true;
+    });
+
     newSdsEditHistories.push({
       ...history,
-      details: newDetails,
+      details: filteredDetails,
     });
   }
 
