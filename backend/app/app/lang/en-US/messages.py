@@ -201,7 +201,7 @@ Inquiries: https://chemican.com/contact<br/>
   Thank you very much for downloading the overview materials of Chemican SDS Management.<br>
   <br>
   Please download the materials from the following link:<br>
-  <a href="{}" target="_blank">Download the materials</a><br>
+  {}<br>
   <br>
   In addition, Chemican SDS Management offers a free trial.<br>
   By signing up through the link below, you can try converting 10 SDSs into data for free.<br>
