@@ -28,9 +28,6 @@ export SDS_SCAN_DB_DRIVER_NAME=$(gcloud secrets versions access latest --secret=
 export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API_STG")
 export SDS_EXPORT_CREATE_SIMPLE_API=$(gcloud secrets versions access latest --secret="SDS_EXPORT_CREATE_SIMPLE_API_STG")
 
-if [ -z "$GOOGLE_APPLICATION_CREDENTIALS" ]; then
-  export GOOGLE_APPLICATION_CREDENTIALS="serviceAccount/stg.json"
-fi
 export GOOGLE_STORAGE_BUCKET=$(gcloud secrets versions access latest --secret="STG_GOOGLE_STORAGE_BUCKET")
 export GOOGLE_STORAGE_BUCKET_SDS_ATTACHMENT=$(gcloud secrets versions access latest --secret="STG_GOOGLE_STORAGE_BUCKET_SDS_ATTACHMENT")
 export GOOGLE_STORAGE_BUCKET_BULK_PDF_DOWNLOAD=$(gcloud secrets versions access latest --secret="STG_GOOGLE_STORAGE_BUCKET_BULK_PDF_DOWNLOAD")
