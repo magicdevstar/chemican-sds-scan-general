@@ -114,27 +114,26 @@ https://chemican.com/ja/contact <br/>
       ==================================================<br>
     """,
   'registration_email': """
-Dear {}<br/>
-Thank you for your attention. This is Chemican System Operator. <br/>
+Dear {last_name}<br/>
+<br/>
+Thank you for your attention. This is Chemican System Operator.<br/>
 Chemican is a service that allows you to upload your SDS and AI-OCR will automatically scan and convert it into data.<br/>
 <br/>
-Please click <a href='{}/#/signup/activation?token={}'>this link</a> to complete your registration.<br/>
+Please click <a href='{origin_url}/#/signup/activation?token={token}'>this link</a> to complete your registration.<br/>
 <br/>
-Initial password: {}<br/>
+Initial password: {password}<br/>
 <br/>
 The URL is valid for 24 hours.<br/>
-If you can't click the above link, please access the following URL to complete your registration.<br>
-{}/#/signup/activation?token={}<br>
+If you can't click the above link, please access the following URL to complete your registration.<br/>
+{origin_url}/#/signup/activation?token={token}<br/>
 <br/>
-Please start quickly, so we can help you out!<br/>
+If the above activation link has expired, please contact your company's Chemican administrator and request them to resend the activation link.<br/>
 <br/>
-<br/>
-<br/>
-<br/>
+Help page: <a href='{support_url}'>Login Error Messages / Solutions</a> may also be helpful.<br/>
 <br/>
 -----<br/>
 SDS data conversion is a simple 2-step process.<br/>
-1. Login to {}/#/login<br/>
+1. Login to {origin_url}/#/login<br/>
 2. Upload the SDSs you want to convert to data (Free plan has a limit of 10 SDSs)<br/>
 <br/>
 For more information on how to use Chemican, please refer to the following link.<br/>
@@ -337,37 +336,37 @@ Support contact: https://chemican.com/contact<br>
 ===================================<br>
   """,
   'password_update_success': "Password updated successfully",
-  'account_registration_incomplete': "[Chemican]Please complete account registration - Dear {}",
+  'account_registration_incomplete': "[Chemican]Complete Your Chemican Registration - Dear {}",
   'account_registration_activation_email': """
-
-Dear {},<br>
+Dear {last_name}<br>
 
 <br>
 Thank you for registering with Chemican.<br>
 
-Please click <a href='{}/#/signup/activation?token={}'>This link</a> to complete your registration:<br>
+To complete your Chemican registration, please click <a href='{origin_url}/#/signup/activation?token={token}'>here</a>.<br>
 
 <br>
-The URL will be valid for 24 hours.<br>
+Your initial password is: {password}<br>
 
 <br>
-※ This email was sent to customers using Chemican.<br>
-As this is a no-reply address, we are unable to respond to any replies.<br>
+Please note that the activation link is valid for 24 hours.<br>
 
+If the link above does not work, you can also copy and paste the following URL into your browser:<br>
+{origin_url}/#/signup/activation?token={token}<br>
 <br>
-If you have any questions, please contact us through the support link below:<br>
-
+<br>
+For any questions or technical support, please reach out to us through our contact form:
+https://chemican.com/contact
+<br>
+Warm regards,<br>
+The Chemican Team
+<br>
+This is an automated message. Please do not reply to this email.
 <br>
 ===================================<br>
-
 Chemican Inc.<br>
-3-7-1 Tsukiji, Chuo-ku, Tokyo 104-0045<br>
-
-<br>
-Company website: https://chemican.com/corporate<br>
-Chemican website: https://chemican.com<br>
-Support contact: https://chemican.com/contact<br>
-
+3-7-1 Tsukiji, Chuo-ku, Tokyo 104-0045, Japan<br>
+Website: https://chemican.com<br>
 ===================================<br>
 
   """,
@@ -414,31 +413,56 @@ Support contact: https://chemican.com/contact<br>
   'incorrect_request': "Incorrect request",
   'company_mismatch_error': "Company does not match",
   'status_not_available_for_request': "Status is not available for request.",
-  'account_registration_reminder': '[Chemican]Please complete account registration - Dear {}',
+  'account_registration_reminder': '[Chemican]Complete Your Chemican Account Setup - Dear {}',
   'account_registration_reminder_email': """
-Dear {},<br>
+Dear {last_name},<br>
 <br>
-Thank you for registering with Chemican.<br>
-Please click <a href='{}/#/signup/activation?token={}'>this link</a> to complete your registration.<br>
+Thank you for choosing Chemican.
 <br>
-<b>Initial Password:</b> {}<br>
+Chemican is a platform that allows you to easily convert Safety Data Sheets (SDS) into structured digital data.<br>
+Simply upload your files — our AI-powered OCR will scan them automatically.<br>
+After that, our team of specialists will verify the results to ensure accuracy and reliability.<br>
 <br>
-The URL will be valid for 24 hours.<br>
-If you can't click the above link, please access the following URL to complete your registration.<br>
-{}/#/signup/activation?token={}<br>
 <br>
-※ This email was sent to customers using Chemican.<br>
-As this is a no-reply address, we are unable to respond to any replies.<br>
+
+To activate your Chemican account, please click <a href='{origin_url}/#/signup/activation?token={token}'>here</a>.<br>
 <br>
-If you have any questions, please contact us through the support link below:<br>
+Your initial password is: {password}<br>
+<br>
+Please note that the activation link is valid for 24 hours..<br>
+If the link above does not work, you can also activate your account by copying and pasting the following URL into your browser:<br>
+{origin_url}/#/signup/activation?token={token}<br>
+<br>
+If your activation link has expired, please contact the Chemican administrator within your organization to request a new link.
+<br>
+Help page: <a href='{support_url}'>Login Error Messages / Solutions</a> may also be helpful.<br>
+<br>
+Getting Started Is Easy<br>
+1. Log in at https://sdsocr.com/#/login<br>
+2. Upload the SDS files you'd like to convert<br>
+   Note: The free plan supports up to 10 files.<br>
+<br>
+Please note that while the initial scan is performed by AI, all data is manually reviewed by our professional team before finalization.<br>
+Because of this, processing may take 5 to 7 business days, depending on the volume of files.<br>
+<br>
+To learn more about Chemican, feel free to book a meeting using the link below:
+https://b-book.run/@chemican_aeall<br>
+<br>
+For any questions or technical support, please reach out to us through our contact form:<br>
+https://chemican.com/contact<br>
+<br>
+Thank you once again for choosing Chemican.<br>
+We look forward to helping you make the most of your SDS data.<br>
+<br>
+Warm regards,<br>
+The Chemican Team<br>
+<br>
+This is an automated message. Please do not reply to this email.<br>
 <br>
 ===================================<br>
 Chemican Inc.<br>
-3-7-1 Tsukiji, Chuo-ku, Tokyo 104-0045<br>
-<br>
-Company website: https://chemican.com/corporate<br>
-Chemican website: https://chemican.com<br>
-Support contact: https://chemican.com/contact<br>
+3-7-1 Tsukiji, Chuo-ku, Tokyo 104-0045, Japan<br>
+Website: https://chemican.com<br>
 ===================================<br>
   """,
   'incorrect_token': "Incorrect token",

@@ -59,7 +59,12 @@ describe('Smoke Tests', () => {
       // <b>Initial Password:</b> {}<br>
       // or <b>初期パスワード:</b> {}<br>
       cy.decodeEscapedCharacter(emailText).then((unescaped) => {
-        const password = unescaped.match(/<b>初期パスワード:<\/b> (.*)<br>/)[1];
+        // Extract password from the email text
+        const passwordMatch = unescaped.match(/(?:Your initial password is: |初期パスワード: )(.*?)(?:<br>|$)/);
+        const password = passwordMatch ? passwordMatch[1] : null;
+        if (!password) {
+          throw new Error('Could not extract password from email');
+        }
         cy.log(`Extracted password: ${password}`);
 
         // Activate the user programmatically by updating the database
