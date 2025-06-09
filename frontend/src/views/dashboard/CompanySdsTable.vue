@@ -241,10 +241,7 @@
         </div>
       </template>
       <template #[`item.assignee_users`]="{ item }">
-        <div
-          v-for="assignee in item.assignee_users"
-          :key="assignee.uuid"
-        >
+        <div v-for="assignee in item.assignee_users" :key="assignee.uuid">
           <button
             class="left-align-button"
             @click="onClickAssigneeUsers(assignee.uuid)"
