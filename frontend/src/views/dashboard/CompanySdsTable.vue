@@ -246,8 +246,8 @@
           :key="assignee.uuid"
         >
           <button
-            @click="onClickAssigneeUsers(assignee.uuid)"
             class="left-align-button"
+            @click="onClickAssigneeUsers(assignee.uuid)"
           >
             <v-tooltip right>
               <template #activator="{ on, attrs }">
@@ -806,9 +806,11 @@ onUnmounted(() => {
   line-height: 20px;
   white-space: nowrap;
 }
+
 .left-align-button {
   text-align: left;
 }
+
 .status-else-class {
   background-color: yellow;
   color: white;
