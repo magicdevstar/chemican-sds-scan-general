@@ -1,5 +1,8 @@
 .hoverRow {
   position: relative;
+  //ref: https://mtsknn.fi/blog/relative-tr-in-safari/#step-2-still-too-big
+  transform: translate(0);
+  clip-path: inset(0);
   height: 60px;
 
   td {
@@ -45,7 +48,7 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 100%;
+  height: 60px;
   display: flex;
   justify-content: flex-end;
   align-items: center;
