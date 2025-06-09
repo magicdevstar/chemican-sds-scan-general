@@ -128,6 +128,7 @@
         :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
         :is-disable-sds-bulk-csv-dialog="isDisableSdsBulkCsvDialog"
         :is-visible-csv-validation-dialog="isVisibleCSVValidationDialog"
+        :is-operation-visible="true"
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
         @downloadCSV="doDownloadSelectedSdsesCSV"
@@ -1686,10 +1687,13 @@ export default defineComponent({
       await fetchSdses();
     };
 
+    let cancelFetchSdesesController: AbortController | null = null;
     const fetchSdses = async () => {
       const requestFilterParams = convertFilterParamsToRequest(
         currentFilterParams.value
       );
+      if (cancelFetchSdesesController) cancelFetchSdesesController?.abort();
+      cancelFetchSdesesController = new AbortController();
 
       await Promise.all([
         //TODO: useSdsのanyが取れたら外す
@@ -1701,6 +1705,7 @@ export default defineComponent({
             ...requestFilterParams,
             keyword_list: keywordList.value,
           },
+          signal: cancelFetchSdesesController.signal,
         }),
 
         (fetchCompanySdses as ActualUseSdsComposable['fetchCompanySdses'])({
@@ -1712,6 +1717,7 @@ export default defineComponent({
             sortState: sortState.value,
             keyword_list: keywordList.value,
           },
+          signal: cancelFetchSdesesController.signal,
         }),
         (
           fetchCompanySdsesCountWithCondition as ActualUseSdsComposable['fetchCompanySdsesCountWithCondition']
@@ -1721,9 +1727,17 @@ export default defineComponent({
             ...requestFilterParams,
             keyword_list: keywordList.value,
           },
+          signal: cancelFetchSdesesController.signal,
         }),
-        fetchDownloadPdfCount({ companyId: readCompanyId(store) }),
-      ]);
+        fetchDownloadPdfCount({
+          companyId: readCompanyId(store),
+          signal: cancelFetchSdesesController.signal,
+        }),
+      ]).catch((e) => {
+        if (e.name === 'CanceledError') {
+          console.log('Requests aborted');
+        }
+      });
     };
 
     const applyFilterParams = async (resetMyFilter = true) => {

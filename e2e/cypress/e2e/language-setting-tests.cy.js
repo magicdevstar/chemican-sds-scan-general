@@ -15,7 +15,7 @@ describe('Language Setting Tests', () => {
       return true;
     });
     // Reset the database before each test
-    cy.dropAndSeedDb();
+    //cy.dropAndSeedDb();
     // Clear any mocks
     cy.clearBackendMocks();
   });
@@ -123,11 +123,13 @@ describe('Language Setting Tests', () => {
       // Extract the password reset URL from the Email, finding:
       // <b>Initial Password:</b> {}<br>
       // or <b>初期パスワード:</b> {}<br>
-      const password = emailText.match(
-        /<b>(Initial Password|初期パスワード):<\/b> (.*)<br>/
-      )[2];
-      cy.log(`Extracted password: ${password}`);
-      cy.wrap(password).as('currentPassword');
+      cy.decodeEscapedCharacter(emailText).then((unescaped) => {
+        const password = unescaped.match(
+          /<b>(Initial Password|初期パスワード):<\/b> (.*)<br>/
+        )[2];
+        cy.log(`Extracted password: ${password}`);
+        cy.wrap(password).as('currentPassword');
+      });
     });
   };
 

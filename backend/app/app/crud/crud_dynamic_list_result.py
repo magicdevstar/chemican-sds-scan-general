@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 from app.crud.base import CRUDBase
@@ -35,7 +35,8 @@ def filter_by_date(query, field, start_date, end_date):
     if start_date:
         query = query.filter(field >= start_date)
     if end_date:
-        query = query.filter(field <= end_date)
+        # end_date日も含めて検索
+        query = query.filter(field < (end_date + timedelta(days=1)))
     return query
 
 class CRUDDynamicListResult(

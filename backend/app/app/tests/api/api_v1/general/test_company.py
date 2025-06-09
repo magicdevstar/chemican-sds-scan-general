@@ -3548,3 +3548,84 @@ def test_get_company_sdses_latest_only(
 
         for index, sds in enumerate(sds_list):
             assert sds.name == result_names[index]
+
+
+def test_get_sdses_by_zen_han_kaku_text_filters(
+    client: TestClient,
+    teardown_before_test,
+    db: Session,
+    teardown,
+) -> None:
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=RoleId.USER_ADMIN,
+    )
+    user = user_info["user"]
+
+    sds_params = [
+        # SDS with product and manufacturer (should be grouped)
+        get_sds_create_params(
+            str(uuid.uuid4()),
+            company.uuid,
+            user.uuid,
+            StatusId.FIRST_CHECK_DONE,
+            "ネーム",
+            "プロダクト",
+            "マニュファクチャ"
+        ),
+        get_sds_create_params(
+            str(uuid.uuid4()),
+            company.uuid,
+            user.uuid,
+            StatusId.FIRST_CHECK_DONE,
+            "ﾈｰﾑ",
+            "ﾌﾟﾛﾀﾞｸﾄ",
+            "ﾏﾆｭﾌｧｸﾁｬ"
+        ),
+        # should not be included
+        get_sds_create_params(
+            str(uuid.uuid4()),
+            company.uuid,
+            user.uuid,
+            StatusId.FIRST_CHECK_DONE,
+            "ｱ alphabet",
+            "ねむ",
+            "プロ"
+        ),
+
+    ]
+
+    for sds_param in sds_params:
+        sds_in = schemas.sds.SdsCreateWithOrWithoutProduct(**sds_param)
+        sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+
+    db.commit()
+
+    # keyword_list filter should return both zenkaku and hankaku
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["プロダクト"])
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["ﾌﾟﾛﾀﾞｸﾄ"])
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["ネーム"])
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["ﾈｰﾑ"])
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["ALPHABET"])
+    assert len(sds_list) == 1
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["alphabet"])
+    assert len(sds_list) == 1
+
+    # product_name filter should return both zenkaku and hankaku
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, product_name="プロダクト")
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, product_name="ﾌﾟﾛﾀﾞｸﾄ")
+    assert len(sds_list) == 2
+
+    # manufacturer_name filter should return both zenkaku and hankaku
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, manufacturer_name="マニュファクチャ")
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, manufacturer_name="ﾏﾆｭﾌｧｸﾁｬ")
+    assert len(sds_list) == 2
