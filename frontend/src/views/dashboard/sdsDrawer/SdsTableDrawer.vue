@@ -485,6 +485,7 @@
                         :products="products"
                         :section15="section15WithMaterialList"
                         :is-editing="isEditing && canEdit"
+                        :sds-id="activeSds.uuid"
                         :section3-material-list="[
                           ...(products[productIndex].sds_section3
                             .material_list ?? []),
@@ -940,8 +941,8 @@ const m = defineMessages({
   dnelDmel: 'DNEL・DMEL',
   physicalAndChemicalProperties: '9. 物理的及び化学的性質',
   transportationPrecautions: '14. 輸送上の注意',
-  applicableLaws: '15. 適用法令(含有成分)',
-  applicableLawsPerMaterial: '15. 適用法令(製品全体)',
+  applicableLaws: '15. 適用法令(製品全体)',
+  applicableLawsPerMaterial: '15. 適用法令(含有成分)',
   latest: '最新',
   revisionDate: '改訂日',
   viewDetails: '詳細を見る',
@@ -1566,7 +1567,20 @@ const updateSection15WithMaterialList = (e: Array<SdsSection15>) => {
     (s15) => !Array.isArray(s15.material_list) || s15.material_list.length === 0
   );
   // Combine with new items (those with materials)
-  productToUpdate.sds_section15_list = [...withoutMaterials, ...e];
+
+  // Filter out SdsSection15 where all law_id, regulation1_id-5_id, and text are empty/falsy
+  const filteredE = e.filter((s15) => {
+    return !!(
+      s15.law_id ||
+      s15.regulation1_id ||
+      s15.regulation2_id ||
+      s15.regulation3_id ||
+      s15.regulation4_id ||
+      s15.regulation5_id ||
+      (s15.text && s15.text.trim())
+    );
+  });
+  productToUpdate.sds_section15_list = [...withoutMaterials, ...filteredE];
   updatedData[productIndex.value] = productToUpdate;
   emits('update:products', updatedData);
 };

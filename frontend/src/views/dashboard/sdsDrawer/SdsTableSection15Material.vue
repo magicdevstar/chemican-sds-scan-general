@@ -285,6 +285,7 @@
             :is-valid.sync="isValidAddForm"
             :is-editing="isEditing"
             :law-id.sync="newSection15.law_id"
+            :sds-id="sdsId"
             :regulation1-id.sync="newSection15.regulation1_id"
             :regulation2-id.sync="newSection15.regulation2_id"
             :regulation3-id.sync="newSection15.regulation3_id"
@@ -372,6 +373,10 @@ const props = defineProps({
   section3MaterialList: {
     type: Array as PropType<Array<SdsSection3Material>>,
     default: () => [],
+  },
+  sdsId: {
+    type: Number,
+    default: 0,
   },
 });
 
