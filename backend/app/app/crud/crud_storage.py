@@ -100,13 +100,28 @@ def delete_blob(bucket_name, blob_name):
     blob.delete()  
 
 def create_zip_file(directory, zip_filename):
+    name_count = {}
+
     with zipfile.ZipFile(zip_filename, 'w', zipfile.ZIP_DEFLATED, strict_timestamps=False) as zipf:
         for root, _, files in os.walk(directory):
             for file in files:
                 if file != os.path.basename(zip_filename):
                     file_path = os.path.join(root, file)
                     encoded_file_name = file.encode('utf-8', 'ignore').decode('utf-8')
-                    zipf.write(file_path, encoded_file_name)
+                    base_name  = re.sub(r'^\d+\.', '', encoded_file_name)
+
+
+                    if base_name in name_count:
+                        count = name_count[base_name]
+                        name, ext = os.path.splitext(base_name)
+                        new_name = f"{name} ({count}){ext}"
+                        name_count[base_name] += 1
+                        zip_name = new_name
+                    else:
+                        name_count[base_name] = 1
+                        zip_name = base_name
+
+                    zipf.write(file_path, zip_name)
 
 def test_create_zip_file(directory, zip_filename):
     included_files = []
