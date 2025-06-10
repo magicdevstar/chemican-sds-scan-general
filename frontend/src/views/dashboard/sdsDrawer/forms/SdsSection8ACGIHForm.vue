@@ -126,6 +126,7 @@ import { FormItem } from '@/interfaces/lib/model';
 import {
   SdsProduct,
   SdsSection3Material,
+  SdsSection3ImpurityMaterial,
   SdsSection8ACGIHCas,
   SdsSection8ACGIHMaterial,
 } from '@/interfaces/model/general/sds';
@@ -254,13 +255,26 @@ const filteredMaterialList = computed((): Array<SdsSection8ACGIHMaterial> => {
 
 const materialFormItems = computed((): Array<FormItem> => {
   const material_names: Array<FormItem> = [...getMaterialNameList()];
+  const nameSet = new Set(material_names.map((item) => item.value));
 
   for (const product of props.products) {
     for (const material of product.sds_section3.material_list) {
-      material_names.push({
-        text: material.material_name,
-        value: material.material_name,
-      });
+      if (!nameSet.has(material.material_name)) {
+        material_names.push({
+          text: material.material_name,
+          value: material.material_name,
+        });
+        nameSet.add(material.material_name);
+      }
+    }
+    for (const material of product.sds_section3.impurity_list) {
+      if (!nameSet.has(material.material_name)) {
+        material_names.push({
+          text: material.material_name,
+          value: material.material_name,
+        });
+        nameSet.add(material.material_name);
+      }
     }
   }
 
@@ -268,9 +282,15 @@ const materialFormItems = computed((): Array<FormItem> => {
 });
 
 const casFormItems = (mat: SdsSection8ACGIHMaterial): Array<FormItem> => {
-  const materialList: Array<SdsSection3Material> = [];
+  const materialList: Array<SdsSection3Material | SdsSection3ImpurityMaterial> =
+    [];
   for (const product of props.products) {
     for (const material of product.sds_section3.material_list) {
+      if (material.material_name === mat.material_name) {
+        materialList.push(material);
+      }
+    }
+    for (const material of product.sds_section3.impurity_list) {
       if (material.material_name === mat.material_name) {
         materialList.push(material);
       }
@@ -286,7 +306,15 @@ const casFormItems = (mat: SdsSection8ACGIHMaterial): Array<FormItem> => {
       });
     }
   }
-  return casList;
+  // Remove duplicates by CAS number that can happen because of materials and impurities
+  // Both having the same CAS number
+  const seen = new Set<string>();
+  const uniqueCasList = casList.filter((item) => {
+    if (seen.has(item.value)) return false;
+    seen.add(item.value);
+    return true;
+  });
+  return uniqueCasList;
 };
 
 const updateCas = (e: Array<string | FormItem>, index: number): void => {

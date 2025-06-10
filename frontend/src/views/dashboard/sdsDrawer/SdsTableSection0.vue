@@ -306,6 +306,12 @@ const deleteProduct = (): void => {
       y.deleted_at = now().toString();
     }
   }
+  for (const x of updatedData[props.productIndex].sds_section3.impurity_list) {
+    x.deleted_at = now().toString();
+    for (const y of x.cas_list) {
+      y.deleted_at = now().toString();
+    }
+  }
   for (const x of updatedData[props.productIndex].sds_section8_acgih_list) {
     x.deleted_at = now().toString();
     for (const y of x.material_list) {
@@ -428,7 +434,11 @@ const addProduct = (): void => {
       sds_id: '',
       sds_product_id: 0,
       composition_id: 0,
+      synonyms: [],
+      aliases: [],
+      chemical_properties: [],
       material_list: [],
+      impurity_list: [],
       created_at: '',
       updated_at: '',
       deleted_at: null,

@@ -929,7 +929,7 @@
       :file-tags="sds.tags"
       :attachments.sync="sds.attachments"
       :departments.sync="sds.departments"
-      :company-departments="companyDepartments"
+      :company-departments="visibleCompanyDepartmentsByOwnOrRole"
       :active-sds.sync="sds"
       :upload-user="sds.created_user"
       :assignee-users.sync="sds.assignee_users"
@@ -1216,7 +1216,7 @@ export default defineComponent({
       isFilterPanelVisible.value = false;
     };
 
-    const { getCompanyDepartments, companyDepartments } =
+    const { getCompanyDepartments, visibleCompanyDepartmentsByOwnOrRole } =
       useDepartmentComposable();
 
     const { tags, getCompanyTag } = useTagComposable();
@@ -2193,7 +2193,7 @@ export default defineComponent({
       departmentsLabel,
       StatusId,
       P,
-      companyDepartments,
+      visibleCompanyDepartmentsByOwnOrRole,
       sharedMessages,
       m,
       locale,
@@ -2260,16 +2260,23 @@ ul.checklist-info {
 .update-header {
   color: #2c3e50;
   text-align: left;
+  flex-shrink: 0;
+  width: 350px;
+  margin-right: 20px;
 }
 
 .version-name {
   font-weight: bold;
-  margin-right: 20px;
+  display: block;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .update-details {
   display: flex;
   flex-direction: column;
+  flex-grow: 1;
+  min-width: 0;
 }
 
 .update-date {

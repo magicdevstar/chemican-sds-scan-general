@@ -33,10 +33,12 @@ from pydantic import BaseModel, Field, field_validator
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from app.constant.constant import DEFAULT_LOCALE
+from typing import Any, Optional
 import secrets
 import string
 from app.utils.hubspot import save_utm_properties_if_first_time
 from app.utils.translator import Translator
+from copy import deepcopy
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -48,7 +50,8 @@ class CreateCompanyWithUserBody(BaseModel):
     last_name: str = Field(..., min_length=1,
                            pattern=disallow_characters([","]))
     middle_name: str = Field(None, pattern=disallow_characters([","]))
-    department: str = Field(..., min_length=1, pattern=disallow_characters([","]))
+    department: str = Field(..., min_length=1,
+                            pattern=disallow_characters([","]))
     position: str = Field(..., pattern=POSITION_PATTERN)
     phone: str = Field(..., pattern=PHONE_NUMBER_PATTERN)
     company_name: str = Field(..., min_length=1)
@@ -112,7 +115,8 @@ def generate_password_by_spec(length: int = 12) -> str:
 
     while True:
         password = ''.join(
-            secrets.choice(string.ascii_letters + string.digits + special_characters)
+            secrets.choice(string.ascii_letters +
+                           string.digits + special_characters)
             for _ in range(length)
         )
 
@@ -124,25 +128,34 @@ def generate_password_by_spec(length: int = 12) -> str:
         ):
             return password
 
+
 @router.post("", response_model=schemas.company.CompanyResponse)
 async def create_company_with_user(
     *,
     db: Session = Depends(deps.get_db),
     body: CreateCompanyWithUserBody,
+    background_tasks: BackgroundTasks,
 ) -> Any:
     # HubSpot関連処理（業務エラーにしない）
+    data = body.dict()
+    utm_values = deepcopy({
+        "utm_source": data.get("utm_source"),
+        "utm_medium": data.get("utm_medium"),
+        "utm_campaign": data.get("utm_campaign"),
+        "utm_term": data.get("utm_term"),
+        "utm_content": data.get("utm_content"),
+    })
     try:
         recaptcha_result = create_recaptcha_assessment(
             body.g_recaptcha_response, "signup")
         if not recaptcha_result or recaptcha_result.risk_analysis.score < 0.5:
             return JSONResponse(
                 status_code=400,
-                content={"message": Translator.t('messages.recaptcha_failed_error')},
+                content={"message": Translator.t(
+                    'messages.recaptcha_failed_error')},
             )
 
-        validated_password = (
-            'StrongP@ssw0rd' if settings.ENV == "e2e" else generate_password_by_spec()
-        )
+        validated_password = generate_password_by_spec()
 
         user = crud.user.get_by_email(db, email=body.email)
         if user:
@@ -223,16 +236,17 @@ async def create_company_with_user(
                             properties=properties,
                         )
 
-                    contact = await save_utm_properties_if_first_time(
+                    background_tasks.add_task(
+                        save_utm_properties_if_first_time,
                         contact=contact,
                         email=body.email,
                         contact_id=contact_id,
                         utm_values={
-                            "utm_source": body.utm_source,
-                            "utm_medium": body.utm_medium,
-                            "utm_campaign": body.utm_campaign,
-                            "utm_term": body.utm_term,
-                            "utm_content": body.utm_content,
+                            "utm_source": utm_values.get("utm_source"),
+                            "utm_medium": utm_values.get("utm_medium"),
+                            "utm_campaign": utm_values.get("utm_campaign"),
+                            "utm_term": utm_values.get("utm_term"),
+                            "utm_content": utm_values.get("utm_content"),
                         }
                     )
                     hubspot_url = f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
@@ -249,16 +263,17 @@ async def create_company_with_user(
                         service_name=service_name,
                     )
                     contact_id = contact.id
-                    contact = await save_utm_properties_if_first_time(
+                    background_tasks.add_task(
+                        save_utm_properties_if_first_time,
                         contact=contact,
                         email=body.email,
                         contact_id=contact_id,
                         utm_values={
-                            "utm_source": body.utm_source,
-                            "utm_medium": body.utm_medium,
-                            "utm_campaign": body.utm_campaign,
-                            "utm_term": body.utm_term,
-                            "utm_content": body.utm_content,
+                            "utm_source": utm_values.get("utm_source"),
+                            "utm_medium": utm_values.get("utm_medium"),
+                            "utm_campaign": utm_values.get("utm_campaign"),
+                            "utm_term": utm_values.get("utm_term"),
+                            "utm_content": utm_values.get("utm_content"),
                         }
                     )
 
@@ -271,7 +286,8 @@ async def create_company_with_user(
                             properties=properties,
                         )
 
-                        hs_lead_status = contact.properties.get("hs_lead_status")
+                        hs_lead_status = contact.properties.get(
+                            "hs_lead_status")
                         # hs_lead_statusがNoneの場合のみステータスをNEWに変更する
                         if hs_lead_status is None:
                             contact = api_update_contact_status(
@@ -303,15 +319,21 @@ async def create_company_with_user(
         )
         send_email(
             toList=[body.email],
-            subject=Translator.t('messages.account_registration_reminder').format(body.last_name),
+            subject=Translator.t(
+                'messages.account_registration_reminder').format(body.last_name),
             mime_type="html",
-            content=Translator.t('messages.account_registration_reminder_email').format(body.last_name, settings.ORIGIN_URL, activation_token, validated_password),
+            content=Translator.t('messages.account_registration_reminder_email').format(
+                body.last_name, settings.ORIGIN_URL, activation_token, validated_password,
+                settings.ORIGIN_URL, activation_token),
         )
 
         db.commit()
 
         # 動的リストをバックグラウンドタスク登録する
-        task_add_dynamic_list(company_id=company_id)
+        try:
+            task_add_dynamic_list(company_id=company_id)
+        except Exception as e:
+            CloudLogger().log_exception(e)
 
         res = crud.company.get_by_uuid(db, uuid=company_id)
         return res
@@ -346,7 +368,8 @@ def activate_user(
         if expired_at < datetime.now(timezone.utc):
             return JSONResponse(
                 status_code=400,
-                content=Translator.t('messages.token_expired_retry_registration'),
+                content=Translator.t(
+                    'messages.token_expired_retry_registration'),
             )
 
         user = crud.user.get_by_uuid(db, uuid=uuid)
@@ -366,9 +389,11 @@ def activate_user(
         if not used_user_token:
             return JSONResponse(
                 status_code=400,
-                content=Translator.t('messages.token_expired_retry_registration'),
+                content=Translator.t(
+                    'messages.token_expired_retry_registration'),
             )
-        crud.used_user_token.delete_activation_token_by_user_id(db, user_id=uuid)
+        crud.used_user_token.delete_activation_token_by_user_id(
+            db, user_id=uuid)
 
         obj_in_user = UserUpdate(
             uuid=user.uuid,
@@ -388,10 +413,12 @@ def activate_user(
 
         send_email(
             toList=[user.email],
-            subject=Translator.t('messages.account_registration_completed').format(user.last_name),
+            subject=Translator.t(
+                'messages.account_registration_completed').format(user.last_name),
             mime_type="html",
-            content=Translator.t('messages.account_registration_completed_email').format(user.last_name, settings.ORIGIN_URL, user.email, settings.ORIGIN_URL),
-)
+            content=Translator.t('messages.account_registration_completed_email').format(
+                user.last_name, settings.ORIGIN_URL, user.email, settings.ORIGIN_URL),
+        )
 
         db.commit()
 

@@ -9,6 +9,9 @@
           <th class="text-left">{{ $t(sharedMessages.position) }}</th>
           <th class="text-left">{{ $t(sharedMessages.phoneNumber) }}</th>
           <th class="text-left">{{ $t(sharedMessages.role) }}</th>
+          <th class="text-left">
+            {{ $t(sharedMessages.analaysisResultEmail) }}
+          </th>
           <th class="text-left">{{ $t(sharedMessages.creationDate) }}</th>
           <th v-if="hasPermission(P.USER_READ_2FA_INFO)" class="text-left">
             {{ $t(sharedMessages.twoFactorAuthentication) }}
@@ -72,6 +75,7 @@
           <td>{{ user.position }}</td>
           <td>{{ user.phone }}</td>
           <td>{{ $t(RoleId.fromRoleId(user.role.id).messageId) }}</td>
+          <td>{{ formatDeliveryRequestStatus(user.is_subscribe) }}</td>
           <td>{{ formatToDate(user.created_at) }}</td>
           <td v-if="hasPermission(P.USER_READ_2FA_INFO)">
             <span v-if="user.tfa_phone_number" class="text-active d-flex"
@@ -178,6 +182,9 @@ import UserSendActivationDialog from '@/views/pages/companyUsers/UserSendActivat
 import UserPasswordResetDialog from '@/views/pages/companyUsers/UserPasswordResetDialog.vue';
 import { useUserComposable } from '@/composables/useUser';
 import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   activatedUser: 'アクティベート済みのユーザー',
@@ -267,6 +274,14 @@ const showUserUpdateDialog = (user: User) => {
   }
   isUserUpdateDialogVisible.value = true;
   targetUser.value = { ...user };
+};
+
+const formatDeliveryRequestStatus = (
+  isAnlaysisEmailDeliveryRequested: boolean
+) => {
+  return isAnlaysisEmailDeliveryRequested
+    ? $t(sharedMessages.subscribe)
+    : $t(sharedMessages.unsubscribe);
 };
 </script>
 

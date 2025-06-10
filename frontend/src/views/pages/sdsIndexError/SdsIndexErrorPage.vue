@@ -101,7 +101,7 @@
       :file-tags="activeSds.tags"
       :attachments.sync="activeSds.attachments"
       :departments.sync="activeSds.departments"
-      :company-departments="companyDepartments"
+      :company-departments="visibleCompanyDepartmentsByOwnOrRole"
       :supplier-confirmed-at.sync="activeSds.supplier_confirmed_at"
       :assessed-at.sync="activeSds.assessed_at"
       :active-sds.sync="activeSds"
@@ -244,8 +244,11 @@ export default defineComponent({
     const isLoadingSdses = ref<boolean>(false);
     const isLoadingSds = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
-    const { getCompanyDepartments, companyDepartments } =
-      useDepartmentComposable();
+    const {
+      getCompanyDepartments,
+      companyDepartments,
+      visibleCompanyDepartmentsByOwnOrRole,
+    } = useDepartmentComposable();
 
     const { total, pdfBlob, updateCompanySds } = useSdsComposable();
     const [
@@ -476,6 +479,9 @@ export default defineComponent({
               updated_at: x.sds_section3.updated_at,
               deleted_at: x.sds_section3.deleted_at,
               composition_id: x.sds_section3.composition_id,
+              synonyms: x.sds_section3.synonyms,
+              aliases: x.sds_section3.aliases,
+              chemical_properties: x.sds_section3.chemical_properties,
               material_list: x.sds_section3.material_list.map((s3) => {
                 return {
                   id: s3.id,
@@ -934,6 +940,7 @@ export default defineComponent({
       doUpdateCompanySds,
       activeSds,
       companyDepartments,
+      visibleCompanyDepartmentsByOwnOrRole,
       sharedMessages,
       m,
       users,
