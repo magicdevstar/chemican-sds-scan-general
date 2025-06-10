@@ -11,10 +11,8 @@
       :loading="isLoading"
       :footer-props="footerProps"
       fixed-header
-      @update:page="
-        toggleWholeSelectedSdses(false), updatePage($event), fetchItems()
-      "
-      @update:items-per-page="updateItemsPerPage($event), fetchItems()"
+      @update:page="handleUpdatePage($event)"
+      @update:items-per-page="handleUpdateItemsPerPage($event)"
     >
       <template #header.check>
         <v-simple-checkbox
@@ -457,6 +455,10 @@ const props = defineProps({
     ],
     required: true,
   },
+  suppressPaginationFetch: {
+    type: Boolean,
+    default: false,
+  },
   total: {
     type: Number,
     default: 1,
@@ -585,6 +587,21 @@ const exportCreateSimpleV3 = (sdsId: string) => {
     return;
   }
   emits('exportCreateSimpleV3', sdsId);
+};
+
+const handleUpdatePage = (event) => {
+  props.toggleWholeSelectedSdses(false);
+  updatePage(event);
+  if (!props.suppressPaginationFetch) {
+    fetchItems();
+  }
+};
+
+const handleUpdateItemsPerPage = (event) => {
+  updateItemsPerPage(event);
+  if (!props.suppressPaginationFetch) {
+    fetchItems();
+  }
 };
 
 const headers = [
