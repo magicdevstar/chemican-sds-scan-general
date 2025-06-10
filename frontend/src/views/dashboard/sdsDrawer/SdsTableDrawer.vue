@@ -1571,6 +1571,7 @@ const updateSection15WithMaterialList = (e: Array<SdsSection15>) => {
   // Filter out SdsSection15 where all law_id, regulation1_id-5_id, and text are empty/falsy
   const filteredE = e.filter((s15) => {
     return !!(
+      (s15.material_list && s15.material_list.length > 0) ||
       s15.law_id ||
       s15.regulation1_id ||
       s15.regulation2_id ||

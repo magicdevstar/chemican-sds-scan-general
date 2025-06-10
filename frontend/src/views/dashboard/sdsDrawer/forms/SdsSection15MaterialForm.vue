@@ -132,7 +132,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch, PropType } from 'vue';
+import { computed, onMounted, ref, PropType } from 'vue';
 import type { FormItem } from '@/lib/formItem';
 import type { SdsSection3Material } from '@/interfaces/model/general/sds';
 
@@ -190,7 +190,7 @@ const props = defineProps({
     required: true,
   },
   section3MaterialList: {
-    type: Array as PropType<Array<SdsSection3Material>>,
+    type: Array as PropType<Array<SdsSection3Material | SdsSection15Material>>,
     required: true,
   },
   materialList: {
@@ -200,6 +200,10 @@ const props = defineProps({
   sdsId: {
     type: Number,
     required: true,
+  },
+  selectedMaterial: {
+    type: Object as PropType<SdsSection15Material | SdsSection3Material | null>,
+    default: null,
   },
 });
 
@@ -211,7 +215,7 @@ const searchRegulation1Value = ref<string>('');
 const searchRegulation2Value = ref<string>('');
 const searchRegulation3Value = ref<string>('');
 const searchRegulation4Value = ref<string>('');
-const selectedSection3Material = ref<string | number | null>(null);
+const selectedSection3Material = ref<string | FormItem | null>(null);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
@@ -233,7 +237,7 @@ const section3MaterialDropdownItems = computed(() => {
   }
   return materialList.map((c) => ({
     text: c.material_name,
-    value: c.id,
+    value: c.material_name,
   }));
 });
 
@@ -241,8 +245,9 @@ const casFormItems = computed((): Array<FormItem> => {
   if (!selectedSection3Material.value) return [];
   if (typeof selectedSection3Material.value !== 'object') return [];
   const material = props.section3MaterialList.find(
-    (c) => c.id === selectedSection3Material.value.value
+    (c) => c.material_name === selectedSection3Material.value.value
   );
+
   if (!material) return [];
   return (material.cas_list || []).map((cas) => ({
     text: cas.cas_number,
@@ -251,36 +256,18 @@ const casFormItems = computed((): Array<FormItem> => {
 });
 
 function onSection3MaterialChange(material: FormItem | string | null) {
-  cas.value = [];
-  let materialToInclude: SdsSection15Material | null = null;
   if (material && props.section3MaterialList) {
     if (typeof material === 'object') {
       const foundMaterial: SdsSection3Material | SdsSection15Material =
-        props.section3MaterialList.find((c) => c.id === material.value);
+        props.section3MaterialList.find(
+          (c) => c.material_name === material.value
+        );
       if (foundMaterial) {
-        materialToInclude = createSdsSection15Material(foundMaterial);
+        cas.value = foundMaterial.cas_list.map((c) => c.cas_number);
+      } else {
+        cas.value = [];
       }
-    } else if (typeof material === 'string') {
-      const foundMaterial = {
-        id: 0,
-        sds_id: props.sdsId,
-        sds_section15_id: 0,
-        material_name: material,
-        cas_list: [],
-        created_at: '',
-        updated_at: '',
-        deleted_at: null,
-      };
-      materialToInclude = createSdsSection15Material(foundMaterial);
     }
-  }
-  const material_list = materialToInclude ? [materialToInclude] : [];
-
-  emits('update:materialList', material_list);
-
-  // Repopulate CAS field with new material's CAS numbers if available
-  if (material_list && material_list[0] && material_list[0].cas_list) {
-    cas.value = material_list[0].cas_list.map((c) => c.cas_number);
   }
 }
 
@@ -291,10 +278,11 @@ const createSdsSection15Material = (
     typeof casItem === 'string' ? casItem : casItem.value || casItem.text || ''
   );
 
+  const material_id = props.selectedMaterial ? props.selectedMaterial.id : 0;
   const newCasList: SdsSection15Cas[] = normalizedCasList.map((casNumber) => ({
     id: 0,
     sds_id: material.sds_id,
-    sds_section15_material_id: 0,
+    sds_section15_material_id: material_id,
     cas_number: casNumber,
     created_at: '',
     updated_at: '',
@@ -302,7 +290,7 @@ const createSdsSection15Material = (
   }));
 
   return {
-    id: 0,
+    id: material_id,
     sds_id: material.sds_id,
     sds_section15_id: 0,
     material_name: material.material_name,
@@ -312,41 +300,6 @@ const createSdsSection15Material = (
     deleted_at: null,
   };
 };
-
-// Emit updated materialList whenever CAS changes (add/delete)
-watch(cas, () => {
-  if (selectedSection3Material.value) {
-    if (typeof selectedSection3Material.value === 'object') {
-      const foundMaterial = props.section3MaterialList.find(
-        (c) => c.id === selectedSection3Material.value.value
-      );
-      if (foundMaterial) {
-        const updatedMaterial = createSdsSection15Material(foundMaterial);
-        emits('update:materialList', [updatedMaterial]);
-      } else {
-        emits('update:materialList', []);
-      }
-    } else if (
-      selectedSection3Material.value &&
-      typeof selectedSection3Material.value === 'string'
-    ) {
-      const foundMaterial = {
-        id: 0,
-        sds_id: props.sdsId,
-        sds_section15_id: 0,
-        material_name: selectedSection3Material.value,
-        cas_list: [],
-        created_at: '',
-        updated_at: '',
-        deleted_at: null,
-      };
-      const updatedMaterial = createSdsSection15Material(foundMaterial);
-      emits('update:materialList', [updatedMaterial]);
-    }
-  } else {
-    emits('update:materialList', []);
-  }
-});
 
 const selectedLawRegulation1List = computed(() => {
   const list = [
@@ -436,5 +389,60 @@ onMounted((): void => {
   if (form.value) {
     form.value.validate();
   }
+
+  // Initialize with selectedMaterial from props if it exists
+  if (props.selectedMaterial && props.selectedMaterial.material_name) {
+    // Set the selected material
+    selectedSection3Material.value = {
+      text: props.selectedMaterial.material_name,
+      value: props.selectedMaterial.material_name,
+    };
+
+    // Set the CAS numbers
+    if (Array.isArray(props.selectedMaterial.cas_list)) {
+      cas.value = props.selectedMaterial.cas_list.map((c) => c.cas_number);
+    }
+  }
+});
+
+const syncMaterials = () => {
+  const material = selectedSection3Material.value;
+
+  if (!material) {
+    return false;
+  }
+
+  let materialToInclude: SdsSection15Material | null = null;
+  if (material && props.section3MaterialList) {
+    if (typeof material === 'object') {
+      const foundMaterial: SdsSection3Material | SdsSection15Material =
+        props.section3MaterialList.find(
+          (c) => c.material_name === material.value
+        );
+      if (foundMaterial) {
+        materialToInclude = createSdsSection15Material(foundMaterial);
+      }
+    } else if (typeof material === 'string') {
+      const foundMaterial = {
+        id: 0,
+        sds_id: props.sdsId,
+        sds_section15_id: 0,
+        material_name: material,
+        cas_list: [],
+        created_at: '',
+        updated_at: '',
+        deleted_at: null,
+      };
+      materialToInclude = createSdsSection15Material(foundMaterial);
+    }
+  }
+  const material_list = materialToInclude ? [materialToInclude] : [];
+
+  emits('update:materialList', material_list);
+  return true;
+};
+
+defineExpose({
+  syncMaterials,
 });
 </script>

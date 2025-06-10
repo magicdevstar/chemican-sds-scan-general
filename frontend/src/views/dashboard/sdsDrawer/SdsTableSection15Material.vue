@@ -45,7 +45,6 @@
               :items="section15MaterialRows"
               item-key="id"
               class="elevation-1"
-              :items-per-page="section15.length"
               hide-default-footer
               :no-data-text="$t(sharedMessages.noDataText)"
             >
@@ -234,17 +233,21 @@
           {{ $t(sharedMessages.editPrompt) }}
         </v-card-title>
         <v-divider></v-divider>
-        <SdsSection15Form
+        <SdsSection15MaterialForm
+          ref="materialUpdateFormRef"
+          :section3-material-list="getMaterials"
           :is-valid.sync="isValidUpdateForm"
           :is-editing="isEditing"
-          :applicable.sync="updatedSection15.applicable"
           :law-id.sync="updatedSection15.law_id"
+          :sds-id="sdsId"
           :regulation1-id.sync="updatedSection15.regulation1_id"
           :regulation2-id.sync="updatedSection15.regulation2_id"
           :regulation3-id.sync="updatedSection15.regulation3_id"
           :regulation4-id.sync="updatedSection15.regulation4_id"
           :regulation5-id.sync="updatedSection15.regulation5_id"
-          :text.sync="updatedSection15.text"
+          :material-list.sync="updatedSection15.material_list"
+          :applicable.sync="updatedSection15.applicable"
+          :selected-material="updatedSection15.material_list[0] || null"
         />
         <v-card-actions>
           <v-btn
@@ -263,8 +266,8 @@
             text
             :disabled="!isValidUpdateForm"
             @click="
-              closeEditSection15Modal();
               editSection15();
+              closeEditSection15Modal();
               clearNewSection15Form();
             "
           >
@@ -280,7 +283,8 @@
         </v-card-title>
         <v-divider></v-divider>
         <template v-if="isEditing">
-          <SdsSection15NewMaterialForm
+          <SdsSection15MaterialForm
+            ref="materialNewFormRef"
             :section3-material-list="section3MaterialList"
             :is-valid.sync="isValidAddForm"
             :is-editing="isEditing"
@@ -312,8 +316,8 @@
             text
             :disabled="!isValidAddForm"
             @click="
-              closeAddSection15Modal();
               addSection15();
+              closeAddSection15Modal();
               clearNewSection15Form();
             "
           >
@@ -339,8 +343,7 @@ import {
 } from '@/interfaces/model/general/sds';
 import { NewSdsSection15 } from '@/lib/constructor/model/general/sds';
 import { LawId, RegulationId } from '@/lib/enum';
-import SdsSection15Form from '@/views/dashboard/sdsDrawer/forms/SdsSection15Form.vue';
-import SdsSection15NewMaterialForm from '@/views/dashboard/sdsDrawer/forms/SdsSection15NewMaterialForm.vue';
+import SdsSection15MaterialForm from '@/views/dashboard/sdsDrawer/forms/SdsSection15MaterialForm.vue';
 import { VForm } from 'vuetify/lib/components';
 
 import { readUserLocale } from '@/store/main/getters';
@@ -380,6 +383,24 @@ const props = defineProps({
   },
 });
 
+const materialNewFormRef = ref(null);
+const materialUpdateFormRef = ref(null);
+
+const getMaterials = computed(() => {
+  if (updatedSection15.material_list.length > 0) {
+    const material = updatedSection15.material_list[0];
+    // Create a new array with filtered section3MaterialList
+    const filteredMaterialList = props.section3MaterialList.filter(
+      (m) => m.material_name !== material.material_name
+    );
+
+    // Return the current material first, then the filtered list
+    return [material, ...filteredMaterialList];
+  } else {
+    return [...props.section3MaterialList];
+  }
+});
+
 // Flatten section15 so each row is a material from a section15
 const section15MaterialRows = computed(() => {
   const rows = [];
@@ -388,7 +409,7 @@ const section15MaterialRows = computed(() => {
       for (const mat of s15.material_list) {
         rows.push({
           ...s15,
-          material_name: mat.material_name || mat.name || '',
+          material_name: mat.material_name || '',
           material: mat,
           cas_numbers: (mat.cas_list || [])
             .map((cas) => cas.cas_number)
@@ -433,44 +454,50 @@ const parseSection15 = (section15: SdsSection15): void => {
 };
 
 const editSection15 = () => {
-  const data = [...cloneDeep(props.section15)];
+  if (materialUpdateFormRef.value) {
+    materialUpdateFormRef.value.syncMaterials();
 
-  data[section15Index.value].applicable = updatedSection15.applicable;
-  data[section15Index.value].law_id = updatedSection15.law_id;
-  data[section15Index.value].regulation1_id = updatedSection15.regulation1_id;
-  data[section15Index.value].regulation2_id = updatedSection15.regulation2_id;
-  data[section15Index.value].regulation3_id = updatedSection15.regulation3_id;
-  data[section15Index.value].regulation4_id = updatedSection15.regulation4_id;
-  data[section15Index.value].regulation5_id = updatedSection15.regulation5_id;
-  data[section15Index.value].text = updatedSection15.text;
-  data[section15Index.value].material_list = structuredClone(
-    updatedSection15.material_list
-  );
-
-  emits('update:section15', data);
+    const data = [...cloneDeep(props.section15)];
+    data[section15Index.value].applicable = updatedSection15.applicable;
+    data[section15Index.value].law_id = updatedSection15.law_id;
+    data[section15Index.value].regulation1_id = updatedSection15.regulation1_id;
+    data[section15Index.value].regulation2_id = updatedSection15.regulation2_id;
+    data[section15Index.value].regulation3_id = updatedSection15.regulation3_id;
+    data[section15Index.value].regulation4_id = updatedSection15.regulation4_id;
+    data[section15Index.value].regulation5_id = updatedSection15.regulation5_id;
+    data[section15Index.value].text = updatedSection15.text;
+    data[section15Index.value].material_list = structuredClone(
+      updatedSection15.material_list
+    );
+    emits('update:section15', data);
+  }
 };
 
 const addSection15 = () => {
-  const data: Array<SdsSection15> = [...props.section15];
-  data.push({
-    ...structuredClone(newSection15),
-    sds_id: props.products[props.productIndex].sds_id,
-    sds_product_id: props.products[props.productIndex].id,
-    law_id: newSection15.law_id,
-    regulation1_id: newSection15.regulation1_id,
-    regulation2_id: newSection15.regulation2_id,
-    regulation3_id: newSection15.regulation3_id,
-    regulation4_id: newSection15.regulation4_id,
-    regulation5_id: newSection15.regulation5_id,
-    text: newSection15.text,
-    applicable: newSection15.applicable,
-    created_at: now().toString(),
-    updated_at: now().toString(),
-    deleted_at: null,
-    material_list: structuredClone(newSection15.material_list),
-  });
+  if (materialNewFormRef.value) {
+    materialNewFormRef.value.syncMaterials();
 
-  emits('update:section15', data);
+    const data: Array<SdsSection15> = [...props.section15];
+    data.push({
+      ...structuredClone(newSection15),
+      sds_id: props.products[props.productIndex].sds_id,
+      sds_product_id: props.products[props.productIndex].id,
+      law_id: newSection15.law_id,
+      regulation1_id: newSection15.regulation1_id,
+      regulation2_id: newSection15.regulation2_id,
+      regulation3_id: newSection15.regulation3_id,
+      regulation4_id: newSection15.regulation4_id,
+      regulation5_id: newSection15.regulation5_id,
+      text: newSection15.text,
+      applicable: newSection15.applicable,
+      created_at: now().toString(),
+      updated_at: now().toString(),
+      deleted_at: null,
+      material_list: structuredClone(newSection15.material_list),
+    });
+
+    emits('update:section15', data);
+  }
 };
 
 const clearNewSection15Form = () => {
