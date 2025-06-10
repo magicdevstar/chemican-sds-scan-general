@@ -242,7 +242,10 @@
       </template>
       <template #[`item.assignee_users`]="{ item }">
         <div v-for="assignee in item.assignee_users" :key="assignee.uuid">
-          <button @click="onClickAssigneeUsers(assignee.uuid)">
+          <button
+            class="left-align-button"
+            @click="onClickAssigneeUsers(assignee.uuid)"
+          >
             <v-tooltip right>
               <template #activator="{ on, attrs }">
                 <span v-bind="attrs" v-on="on">
@@ -799,6 +802,10 @@ onUnmounted(() => {
   font-weight: 400;
   line-height: 20px;
   white-space: nowrap;
+}
+
+.left-align-button {
+  text-align: left;
 }
 
 .status-else-class {

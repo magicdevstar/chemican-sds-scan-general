@@ -193,13 +193,11 @@ async def inquiry_document(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
             text=Translator.t('messages.services_materials_inquiry').format(body.company_name, body.last_name + body.first_name, body.email, body.department, body.position, body.phone, hubspot_url)
         )
-        file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
         send_email(
             toList=[body.email],
-            subject=Translator.t('messages.chemican_materials_overview').format(body.last_name),
-            files=[{"data": file, "name": "3minutes_chemican.pdf"}],
+            subject=Translator.t('messages.chemican_materials_overview'),
             mime_type="html",
-            content=Translator.t('messages.chemican_overview_materials_email').format(body.last_name, settings.ORIGIN_URL, body.email)
+            content=Translator.t('messages.chemican_overview_materials_email').format(body.last_name, settings.DOCUMENT_REQUEST_URL, settings.ORIGIN_URL, settings.ORIGIN_URL)
         )
 
         res = jsonable_encoder({"message": Translator.t('messages.success_message')})
