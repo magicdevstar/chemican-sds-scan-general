@@ -597,7 +597,7 @@ const handleUpdatePage = (event) => {
   }
 };
 
-const handleUpdateItemsPerPage = () => {
+const handleUpdateItemsPerPage = (event) => {
   updateItemsPerPage(event);
   if (!props.suppressPaginationFetch) {
     fetchItems();

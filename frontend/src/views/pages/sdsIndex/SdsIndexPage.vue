@@ -633,7 +633,7 @@ export default defineComponent({
 
     const suppressPaginationFetch = ref<boolean>(false);
 
-    const resetPagenation = (shouldSuppress = false): void => {
+    const resetPagination = (shouldSuppress = false): void => {
       suppressPaginationFetch.value = shouldSuppress;
       page.value = 1;
       nextTick(() => {
@@ -1693,7 +1693,7 @@ export default defineComponent({
 
     const resetStatuses = (shouldSuppress = false) => {
       resetSelectedSdses();
-      resetPagenation(shouldSuppress);
+      resetPagination(shouldSuppress);
     };
 
     const handleChangeKeywords = async () => {
@@ -1923,7 +1923,7 @@ export default defineComponent({
       doDeleteCompanySdses,
       doUpdateCompanySds,
       cancelEdit,
-      resetPagenation,
+      resetPagination,
       fetchSdses,
       doFetchCompanySds,
       doFetchPdf,
