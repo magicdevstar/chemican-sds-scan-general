@@ -1321,7 +1321,7 @@ const checkProps = computed(() => {
           name,
           revised_at,
           url: generateUrl(uuid),
-          isLatest: index === 0 && activeSdsRevisedAt <= revised_at,
+          isLatest: index === 0 && activeSdsRevisedAt < revised_at,
         })
       ),
     },
