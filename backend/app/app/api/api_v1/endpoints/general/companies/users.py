@@ -40,6 +40,7 @@ from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from app.utils.translator import Translator
 from fastapi.encoders import jsonable_encoder
+from app.constant.constant import SUPPORT_LOGIN_ERROR_URL
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -911,7 +912,13 @@ def generate_create_user_mail_body(
     password: str,
     activation_token: str,
 ) -> str:
-    return textwrap.dedent(Translator.t('messages.registration_email').format(last_name, settings.ORIGIN_URL, activation_token, password, settings.ORIGIN_URL, activation_token, settings.ORIGIN_URL))
+    return textwrap.dedent(Translator.t('messages.registration_email').format(
+        last_name=last_name,
+        origin_url=settings.ORIGIN_URL,
+        token=activation_token,
+        password=password,
+        support_url=SUPPORT_LOGIN_ERROR_URL
+    ))
 
 
 @router.get("/{user_id}/search-criteria", response_model=List[UserSearchCriteriaResponse])
