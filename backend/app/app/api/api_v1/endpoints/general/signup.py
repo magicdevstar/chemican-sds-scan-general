@@ -112,7 +112,7 @@ def generate_password_by_spec(length: int = 12) -> str:
     if length < 4:
         raise ValueError("Password length must be at least 4")
 
-    special_characters = "!#$%&*+-.:=?@^_"
+    special_characters = "!#$%&*+-:=?@^_"
 
     while True:
         password = ''.join(
