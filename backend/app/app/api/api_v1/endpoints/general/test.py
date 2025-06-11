@@ -1,5 +1,6 @@
 from typing import Any, Dict
 
+import os
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from unittest.mock import patch
@@ -63,7 +64,9 @@ async def mock_email(request: Request) -> Any:
             content = kwargs.get("content", "").replace("\\n", "\n")
             files = kwargs.get("files", [])
             email_message = f"To: {toList}\nCc: {ccList}\nBcc: {bccList}\nSubject: {subject}\nContent: {content}\nFiles: {files}\n\n"
-            file_path = "/app/artifacts/mock_emails.log"
+            
+            articats_dir =  os.environ.get("E2E_ARTIFACTS_DIR", "/app/artifacts")
+            file_path = articats_dir + "/mock_emails.log"
             with open(file_path, "a") as file:
                 file.write(email_message)
             CloudLogger().log("info", f"Email details written to {file_path}")
@@ -94,7 +97,8 @@ async def clear_mocks() -> Any:
         active_mocks.clear()
 
         # Delete the mock email log file if exists
-        file_path = "/app/artifacts/mock_emails.log"
+        articats_dir =  os.environ.get("E2E_ARTIFACTS_DIR", "/app/artifacts")
+        file_path = articats_dir + "/mock_emails.log"
         try:
             with open(file_path, "w") as file:
                 file.write("")

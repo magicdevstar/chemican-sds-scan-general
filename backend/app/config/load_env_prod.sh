@@ -74,3 +74,5 @@ export ASANA_ACCESS_TOKEN=$(gcloud secrets versions access latest --secret="ASAN
 export ASANA_CHECKLIST_PROJECT_ID=$(gcloud secrets versions access latest --secret="ASANA_CHECKLIST_PROJECT_ID")
 
 export ACCESS_LOG_PUBSUB_TOPIC_ID=$(gcloud secrets versions access latest --secret="PROD_GENERAL_ACCESS_LOG_PUBSUB_TOPIC_ID")
+
+export DOCUMENT_REQUEST_URL=$(gcloud secrets versions access latest --secret="DOCUMENT_REQUEST_URL")
