@@ -485,7 +485,7 @@
   "views.dashboard.bottomSheet.BulkDownloadDialog.pdfDownloadModalHeader": "選択中のSDSをダウンロードしますか？",
   "views.dashboard.bottomSheet.BulkDownloadDialog.pdfDownloadProcessModalBodyFText": "「実行する」をクリックすると、ご自身のメールアドレスにファイルダウンロードURLが記載されたメールが送信されます。",
   "views.dashboard.bottomSheet.BulkDownloadDialog.pdfDownloadProcessModalBodyLText": "ダウンロード残数",
-  "views.dashboard.bottomSheet.BulkDownloadDialog.pdfDownloadProcessModalBodySText": "※SDS一括ダウンロード機能は、1契約ごと内で月に10回までとなります。",
+  "views.dashboard.bottomSheet.BulkDownloadDialog.pdfDownloadProcessModalBodySText": "※SDS一括ダウンロード機能は、1契約ごとで月に10回までとなります。",
   "views.dashboard.bottomSheet.BulkDownloadDialog.pdfDownloadProcessModalBodyTText": "※一度の操作でダウンロードできるファイル数は最大3000件です。",
   "views.dashboard.bottomSheet.BulkDownloadDialog.pdfDownloadProcessStatus": "（今月）",
   "views.dashboard.bottomSheet.BulkResumeDynamicListDialog.resumeUpdateContent": "「実行する」をクリックすると、選択された{count}件のチェックリストの更新を再開します。",
