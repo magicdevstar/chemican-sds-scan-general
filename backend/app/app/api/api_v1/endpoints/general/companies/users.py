@@ -10,7 +10,7 @@ from sqlalchemy.sql.functions import current_user
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import RoleId, Permission, UsedTokenType, AnalaysisEmailRequestStatus
-from app.app.utils.permission import verify_permission
+from app.utils.permission import verify_permission
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string, get_password_hash
