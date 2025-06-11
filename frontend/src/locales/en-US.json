@@ -218,7 +218,7 @@
   "lib.shared-messages.ishlNumberForm": "Official Gazette Publication Number (ISHL Number) / ISHL Number・ISHA Number",
   "lib.shared-messages.itemsPerPageText": "Rows per page:",
   "lib.shared-messages.lastExecutionDate": "Most Recent Execution Date",
-  "lib.shared-messages.lastLoginAt": "",
+  "lib.shared-messages.lastLoginAt": "Last Login Date and Time",
   "lib.shared-messages.lastName": "Last Name",
   "lib.shared-messages.lastUpdatedDate": "Last Updated Date",
   "lib.shared-messages.latestOnly": "Display only the latest version of identical SDS products",
