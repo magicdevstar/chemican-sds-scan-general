@@ -71,7 +71,7 @@ const m = defineMessages({
   pdfDownloadProcessModalBodyFText:
     '「実行する」をクリックすると、ご自身のメールアドレスにファイルダウンロードURLが記載されたメールが送信されます。',
   pdfDownloadProcessModalBodySText:
-    '※SDS一括ダウンロード機能は、1テナント内で月に10回までとなります。',
+    '※SDS一括ダウンロード機能は、1契約ごと内で月に10回までとなります。',
   pdfDownloadProcessModalBodyTText:
     '※一度の操作でダウンロードできるファイル数は最大3000件です。',
   pdfDownloadProcessModalBodyLText: 'ダウンロード残数',
