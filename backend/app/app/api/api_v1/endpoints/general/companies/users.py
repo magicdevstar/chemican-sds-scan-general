@@ -10,6 +10,7 @@ from sqlalchemy.sql.functions import current_user
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import RoleId, Permission, UsedTokenType, AnalaysisEmailRequestStatus
+from app.app.utils.permission import verify_permission
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string, get_password_hash
@@ -60,16 +61,16 @@ def get_company_users(
         permissions = [p.id for p in current_user.role.permissions]
         res = crud.company.get_company_users(db=db, company_id=company_id)
 
-        has_user_read_2fa_info_permission = Permission.USER_READ_2FA_INFO.value in permissions or Permission.ALL_PRIVILEGES.value in permissions
-        has_user_read_login_at = Permission.USER_READ_LOGIN_AT.value in permissions or Permission.ALL_PRIVILEGES.value in permissions
-
-        if not has_user_read_login_at:
-            for user in res:
-                del user.login_at
+        has_user_read_2fa_info_permission = verify_permission([Permission.USER_READ_2FA_INFO], permissions)
+        has_user_read_login_at = verify_permission([Permission.USER_READ_LOGIN_AT], permissions)
 
         if not has_user_read_2fa_info_permission:
             for user in res:
                 del user.tfa_phone_number
+
+        if not has_user_read_login_at:
+            for user in res:
+                del user.login_at
 
         return res
 
