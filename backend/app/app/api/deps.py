@@ -140,7 +140,7 @@ async def get_client_ip(
             xff = request.headers.get("X-Forwarded-For")
             if xff:
                 ip_list = [ip.strip() for ip in xff.split(",") if ip.strip()]
-                if current_user.company_id == "5ef94ffc-12f3-4926-bbf0-86ad7803c90f":
+                if current_user.uuid == "5ef94ffc-12f3-4926-bbf0-86ad7803c90f":
                     client_ip = ip_list[-1]
                 else:
                     for ip_candidate in ip_list:
