@@ -125,7 +125,10 @@ def is_auth(
     return user
 
 
-async def get_client_ip(request: Request) -> str:
+async def get_client_ip(
+        request: Request,
+        current_user: models.User = Depends(get_current_user),
+    ) -> str:
     """
     Helper function to get the client's IP address
     """
@@ -137,17 +140,20 @@ async def get_client_ip(request: Request) -> str:
             xff = request.headers.get("X-Forwarded-For")
             if xff:
                 ip_list = [ip.strip() for ip in xff.split(",") if ip.strip()]
-                for ip_candidate in ip_list:
-                    try:
-                        ip_obj = ip_address(ip_candidate)
-                        if not ip_obj.is_private:
-                            client_ip = ip_candidate
-                            break
-                    except ValueError:
-                        continue
-                # どれもグローバルIPでなければ、最後のIPを採用（Zscaler SIPA対策）
-                if not client_ip and ip_list:
+                if current_user.company_id == "5ef94ffc-12f3-4926-bbf0-86ad7803c90f":
                     client_ip = ip_list[-1]
+                else:
+                    for ip_candidate in ip_list:
+                        try:
+                            ip_obj = ip_address(ip_candidate)
+                            if not ip_obj.is_private:
+                                client_ip = ip_candidate
+                                break
+                        except ValueError:
+                            continue
+                    # どれもグローバルIPでなければ、最後のIPを採用（Zscaler SIPA対策）
+                    if not client_ip and ip_list:
+                        client_ip = ip_list[-1]
             else:
                 client_ip = request.client.host
         # IPアドレスの形式であるかをチェックする
