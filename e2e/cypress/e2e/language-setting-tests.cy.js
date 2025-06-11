@@ -15,7 +15,7 @@ describe('Language Setting Tests', () => {
       return true;
     });
     // Reset the database before each test
-    cy.dropAndSeedDb();
+    //cy.dropAndSeedDb();
     // Clear any mocks
     cy.clearBackendMocks();
   });
@@ -98,6 +98,7 @@ describe('Language Setting Tests', () => {
         },
       },
     });
+
     cy.request('POST', 'http://localhost:8000/api/v1/test/mock-email', {
       path: 'app.api.api_v1.endpoints.general.signup.send_email',
     });
@@ -119,15 +120,39 @@ describe('Language Setting Tests', () => {
     cy.log(`[SUCCESS] Signup completed for ${email}`);
 
     return cy.getEmailText().then((emailText) => {
-      cy.log('Email text:', emailText);
-      // Extract the password reset URL from the Email, finding:
-      // <b>Initial Password:</b> {}<br>
-      // or <b>初期パスワード:</b> {}<br>
-      const password = emailText.match(
-        /<b>(Initial Password|初期パスワード):<\/b> (.*)<br>/
-      )[2];
-      cy.log(`Extracted password: ${password}`);
-      cy.wrap(password).as('currentPassword');
+      cy.log('[DEBUG] Raw email text:', emailText);
+      // Extract the password from the Email
+      return cy.decodeEscapedCharacter(emailText).then((unescaped) => {
+        cy.log('[DEBUG] Unescaped email text:', unescaped);
+        // Try both patterns for password extraction
+        const patterns = [
+          /Your initial password is: (.*?)<br>/,
+          /初期パスワード: (.*?)<br>/,
+          /Initial password: (.*?)<br>/,
+          /Your initial password is:\s*(.*?)(?:<br>|$)/,
+          /初期パスワード:\s*(.*?)(?:<br>|$)/
+        ];
+
+        let password = null;
+        for (const pattern of patterns) {
+          const match = unescaped.match(pattern);
+          if (match) {
+            password = match[1];
+            cy.log(`[DEBUG] Found password using pattern: ${pattern}:`, password);
+            break;
+          } else {
+            cy.log(`[DEBUG] Pattern ${pattern} did not match`);
+          }
+        }
+
+        if (!password) {
+          cy.log('[ERROR] Failed to extract password. Email content:', unescaped);
+          throw new Error('Could not find password in email text');
+        }
+
+        cy.log(`[INFO] Successfully extracted password: ${password}`);
+        return cy.wrap(password).as('currentPassword');
+      });
     });
   };
 
@@ -144,6 +169,7 @@ describe('Language Setting Tests', () => {
       // Japanese selectors
       cy.findByTextElementThatActsAsLabel('メールアドレス').type(email);
       cy.get('@currentPassword').then((currentPassword) => {
+        cy.log('[DEBUG] Using password for login:', currentPassword);
         cy.findByTextElementThatActsAsLabel('パスワード').type(currentPassword);
       });
       cy.findByRole('button', { name: /ログイン/ }).click();
@@ -152,6 +178,7 @@ describe('Language Setting Tests', () => {
       // English selectors (default for other languages)
       cy.findByTextElementThatActsAsLabel('Email Address').type(email);
       cy.get('@currentPassword').then((currentPassword) => {
+        cy.log('[DEBUG] Using password for login:', currentPassword);
         cy.findByTextElementThatActsAsLabel('Password').type(currentPassword);
       });
       cy.findByRole('button', { name: /Login/ }).click();
@@ -280,75 +307,78 @@ describe('Language Setting Tests', () => {
     cy.log(
       `[STEP 1] Creating new user with default language ${defaultLanguage}`
     );
-    signUpUser(email, defaultLanguage);
+    signUpUser(email, defaultLanguage).then((password) => {
+      cy.log('[DEBUG] Received password from signup:', password);
+      cy.wrap(password).as('currentPassword');
 
-    // STEP 2: Login with the newly created user
-    cy.log(
-      `[STEP 2] Logging in with new user, should use default language ${defaultLanguage}`
-    );
-    loginUser(email, defaultLanguage);
+      // STEP 2: Login with the newly created user
+      cy.log(
+        `[STEP 2] Logging in with new user, should use default language ${defaultLanguage}`
+      );
+      loginUser(email, defaultLanguage);
 
-    // STEP 3: Verify login success and check default language content
-    cy.log(`[STEP 3] Verifying login and checking default language content`);
-    verifyLogin(defaultLanguage);
+      // STEP 3: Verify login success and check default language content
+      cy.log(`[STEP 3] Verifying login and checking default language content`);
+      verifyLogin(defaultLanguage);
 
-    // Verify specific UI text for the default language
-    cy.log(`[INFO] Verifying UI shows text for ${defaultLanguage}`);
-    cy.findByTextContent(
-      getExpectedUITextForLanguage(defaultLanguage).planText
-    ).should('exist');
+      // Verify specific UI text for the default language
+      cy.log(`[INFO] Verifying UI shows text for ${defaultLanguage}`);
+      cy.findByTextContent(
+        getExpectedUITextForLanguage(defaultLanguage).planText
+      ).should('exist');
 
-    const defaultLangText =
-      defaultLanguage === 'ja-JP' ? 'Japanese' : 'English';
-    cy.log(
-      `[INFO] Verified default UI shows ${defaultLangText} content as expected`
-    );
+      const defaultLangText =
+        defaultLanguage === 'ja-JP' ? 'Japanese' : 'English';
+      cy.log(
+        `[INFO] Verified default UI shows ${defaultLangText} content as expected`
+      );
 
-    // Get expected UI for the target language
-    const targetLanguageUI = getExpectedUITextForLanguage(targetLanguage);
+      // Get expected UI for the target language
+      const targetLanguageUI = getExpectedUITextForLanguage(targetLanguage);
 
-    // STEP 4: Switch language to target language via UI
-    cy.log(
-      `[STEP 4] Switching language to ${targetLanguage === 'ja-JP' ? 'Japanese' : 'English'} via UI`
-    );
-    cy.get('button').find('.mdi-translate').click();
-    cy.findByText(targetLanguageUI.languageOption).click();
+      // STEP 4: Switch language to target language via UI
+      cy.log(
+        `[STEP 4] Switching language to ${targetLanguage === 'ja-JP' ? 'Japanese' : 'English'} via UI`
+      );
+      cy.get('button').find('.mdi-translate').click();
+      cy.findByText(targetLanguageUI.languageOption).click();
 
-    // Verify UI switched to target language
-    cy.findByTextContent(targetLanguageUI.planText).should('exist');
-    cy.log(
-      `[INFO] Verified UI switched to ${targetLanguage === 'ja-JP' ? 'Japanese' : 'English'}`
-    );
+      // Verify UI switched to target language
+      cy.findByTextContent(targetLanguageUI.planText).should('exist');
+      cy.log(
+        `[INFO] Verified UI switched to ${targetLanguage === 'ja-JP' ? 'Japanese' : 'English'}`
+      );
 
-    // STEP 5: Logout to test persistence
-    cy.log(`[STEP 5] Logging out to test language persistence`);
-    logoutUser(targetLanguage);
+      // STEP 5: Logout to test persistence
+      cy.log(`[STEP 5] Logging out to test language persistence`);
+      logoutUser(targetLanguage);
 
-    // Verify logout completed.After log out default language will be shown
-    verifyLogout(defaultLanguage);
+      // Verify logout completed.After log out default language will be shown
+      verifyLogout(defaultLanguage);
 
-    // STEP 6: Login again to verify language preference persisted
-    cy.log(`[STEP 6] Logging in again to verify language preference persisted`);
-    loginUser(email, defaultLanguage);
+      // STEP 6: Login again to verify language preference persisted
+      cy.log(`[STEP 6] Logging in again to verify language preference persisted`);
+      loginUser(email, defaultLanguage);
 
-    // Verify login completed
-    verifyLogin(targetLanguageUI.language);
+      // Verify login completed
+      verifyLogin(targetLanguageUI.language);
 
-    // STEP 7: Verify language preference persisted
-    cy.log(
-      `[STEP 7] Verifying UI is still in ${targetLanguage === 'ja-JP' ? 'Japanese' : 'English'} (persisted preference)`
-    );
-    cy.findByTextContent(targetLanguageUI.planText).should('exist');
-    cy.log(
-      `[SUCCESS] Verified ${targetLanguage === 'ja-JP' ? 'Japanese' : 'English'} UI is shown after logout/login (preference persisted)`
-    );
+      // STEP 7: Verify language preference persisted
+      cy.log(
+        `[STEP 7] Verifying UI is still in ${targetLanguage === 'ja-JP' ? 'Japanese' : 'English'} (persisted preference)`
+      );
+      cy.findByTextContent(targetLanguageUI.planText).should('exist');
+      cy.log(
+        `[SUCCESS] Verified ${targetLanguage === 'ja-JP' ? 'Japanese' : 'English'} UI is shown after logout/login (preference persisted)`
+      );
 
-    // STEP 8: Logout
-    cy.log(`[STEP 8] Logging out`);
-    logoutUser(targetLanguage);
+      // STEP 8: Logout
+      cy.log(`[STEP 8] Logging out`);
+      logoutUser(targetLanguage);
 
-    // Verify logout completed. After log out default language will be shown
-    verifyLogout(defaultLanguage);
+      // Verify logout completed. After log out default language will be shown
+      verifyLogout(defaultLanguage);
+    });
   };
 
   const setLanguageBeforeLoad = (language) => {

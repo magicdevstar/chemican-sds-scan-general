@@ -11,10 +11,8 @@
       :loading="isLoading"
       :footer-props="footerProps"
       fixed-header
-      @update:page="
-        toggleWholeSelectedSdses(false), updatePage($event), fetchItems()
-      "
-      @update:items-per-page="updateItemsPerPage($event), fetchItems()"
+      @update:page="handleUpdatePage($event)"
+      @update:items-per-page="handleUpdateItemsPerPage($event)"
     >
       <template #header.check>
         <v-simple-checkbox
@@ -242,7 +240,10 @@
       </template>
       <template #[`item.assignee_users`]="{ item }">
         <div v-for="assignee in item.assignee_users" :key="assignee.uuid">
-          <button @click="onClickAssigneeUsers(assignee.uuid)">
+          <button
+            class="left-align-button"
+            @click="onClickAssigneeUsers(assignee.uuid)"
+          >
             <v-tooltip right>
               <template #activator="{ on, attrs }">
                 <span v-bind="attrs" v-on="on">
@@ -454,6 +455,10 @@ const props = defineProps({
     ],
     required: true,
   },
+  suppressPaginationFetch: {
+    type: Boolean,
+    default: false,
+  },
   total: {
     type: Number,
     default: 1,
@@ -582,6 +587,21 @@ const exportCreateSimpleV3 = (sdsId: string) => {
     return;
   }
   emits('exportCreateSimpleV3', sdsId);
+};
+
+const handleUpdatePage = (event) => {
+  props.toggleWholeSelectedSdses(false);
+  updatePage(event);
+  if (!props.suppressPaginationFetch) {
+    fetchItems();
+  }
+};
+
+const handleUpdateItemsPerPage = (event) => {
+  updateItemsPerPage(event);
+  if (!props.suppressPaginationFetch) {
+    fetchItems();
+  }
 };
 
 const headers = [
@@ -799,6 +819,10 @@ onUnmounted(() => {
   font-weight: 400;
   line-height: 20px;
   white-space: nowrap;
+}
+
+.left-align-button {
+  text-align: left;
 }
 
 .status-else-class {

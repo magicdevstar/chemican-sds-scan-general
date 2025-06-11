@@ -301,6 +301,9 @@ const formatUserLoginAt = (user: User) => {
 .hover-row {
   cursor: pointer;
   position: relative;
+  //ref: https://mtsknn.fi/blog/relative-tr-in-safari/#step-2-still-too-big
+  transform: translate(0);
+  clip-path: inset(0);
 }
 
 .hover-row.hovered {
@@ -326,7 +329,7 @@ const formatUserLoginAt = (user: User) => {
   top: 0;
   left: 0;
   width: 100%;
-  height: 100%;
+  min-height: 48px;
   background-color: #d9f2ea;
   z-index: 1;
   display: flex;

@@ -43,7 +43,10 @@ import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
 import SdsEditHistoryEntry from './SdsEditHistoryEntry.vue';
 import { now } from '@/utils/datetime';
-import { groupingRules } from '@/lib/sds-edit-history/rule';
+import {
+  groupingRules,
+  ignoreDeleteEntities,
+} from '@/lib/sds-edit-history/rule';
 
 const props = defineProps({
   isActiveFeature: {
@@ -102,6 +105,7 @@ const editHistories = computed(() => {
               section: 1,
               edit_entity: 'section1_manufacturer',
               action: 'insert',
+              raw_column_name: 'name',
               column_name: String($t(sharedMessages.manufacturers).valueOf()),
               column_type: 'string',
               before_value: '',
@@ -114,6 +118,7 @@ const editHistories = computed(() => {
               section: 1,
               edit_entity: 'section2_label',
               action: 'update',
+              raw_column_name: 'gas',
               column_name: String($t(m.exampleUpdateColumnName).valueOf()),
               column_type: 'boolean',
               before_value: 'false',
@@ -126,6 +131,7 @@ const editHistories = computed(() => {
               section: 1,
               edit_entity: 'section8_acgih_material',
               action: 'delete',
+              raw_column_name: 'name',
               column_name: '',
               column_type: 'string',
               before_value: String($t(m.exampleDeleteValue).valueOf()),
@@ -214,9 +220,19 @@ const editHistories = computed(() => {
       return actionDiff !== 0 ? actionDiff : a.section - b.section;
     });
 
+    const filteredDetails = newDetails.filter((detail) => {
+      if (detail.action === 'delete') {
+        return !ignoreDeleteEntities.includes(detail.edit_entity);
+      }
+      if (detail.action === 'update') {
+        return detail.before_value !== detail.after_value;
+      }
+      return true;
+    });
+
     newSdsEditHistories.push({
       ...history,
-      details: newDetails,
+      details: filteredDetails,
     });
   }
 

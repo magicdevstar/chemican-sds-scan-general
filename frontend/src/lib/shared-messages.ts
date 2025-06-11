@@ -42,6 +42,7 @@ export default defineMessages({
   analaysisResultEmail: '分析結果メール',
   analyzing: '分析中',
   and: '及び',
+  applicable: '該当する',
   apply: '適用する',
   assignee: '担当ユーザー',
   back: '戻る',

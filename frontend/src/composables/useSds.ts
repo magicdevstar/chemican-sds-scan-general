@@ -84,17 +84,17 @@ export const useSdsComposable = (): UseSdsComposable => {
 
   const fetchDownloadPdfCount = async (data: {
     companyId: string;
+    signal?: AbortSignal;
   }): Promise<void> => {
     pdfDownloadCount.value = 0;
-    const res = await dispatchGetPdfDownloadCount(store, {
-      companyId: data.companyId,
-    });
+    const res = await dispatchGetPdfDownloadCount(store, data);
     pdfDownloadCount.value = res.data.download_count;
   };
 
   const fetchCompanySdsesCount = async (data: {
     companyId: string;
     data: GetCompanySdsesCountRequestQuery;
+    signal?: AbortSignal;
   }): Promise<void> => {
     const res = await dispatchGetCompanySdsesCount(store, data);
     if (res) {
@@ -108,6 +108,7 @@ export const useSdsComposable = (): UseSdsComposable => {
   const fetchCompanySdsesCountWithCondition = async (data: {
     companyId: string;
     data: GetCompanySdsesCountRequestQuery;
+    signal?: AbortSignal;
   }): Promise<void> => {
     const res = await dispatchGetCompanySdsesCount(store, data);
     if (res) {
@@ -141,6 +142,7 @@ export const useSdsComposable = (): UseSdsComposable => {
   const fetchCompanySdses = async (data: {
     companyId: string;
     data: GetCompanySdsesRequestQuery;
+    signal?: AbortSignal;
   }): Promise<void> => {
     if (data.data.limit > 500) {
       const limit = 500;

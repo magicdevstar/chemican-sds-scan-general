@@ -31,6 +31,7 @@ from app.plugin.slack import sendError, sendSlackNotification
 from app.schemas import DepartmentUserCreate
 from app.schemas.user import UserCreate, UserUpdate
 from app.utils.regex import disallow_characters
+from app.utils.sanatizer import escape_html_for_outlook
 from chardet import UniversalDetector
 from fastapi import APIRouter, BackgroundTasks, Depends, File, status, UploadFile
 from fastapi.responses import JSONResponse, Response
@@ -40,6 +41,7 @@ from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from app.utils.translator import Translator
 from fastapi.encoders import jsonable_encoder
+from app.constant.constant import SUPPORT_LOGIN_ERROR_URL
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -209,7 +211,11 @@ def create_company_user(
             toList=[body.email],
             subject=Translator.t('messages.user_invitation_message').format(current_user.last_name),
             mime_type="html",
-            content=generate_create_user_mail_body(body.last_name, password, activation_token),
+            content=generate_create_user_mail_body(
+                body.last_name,
+                escape_html_for_outlook(password),
+                activation_token,
+            ),
         )
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
@@ -628,7 +634,7 @@ def send_activation_mail_bulk(
         activation_link = f"{settings.ORIGIN_URL}/activate/{activation_token}"
         subject = Translator.t('messages.user_invitation_message').format(last_name)
         mime_type = "html"
-        content=generate_create_user_mail_body(last_name, password, activation_token)
+        content=generate_create_user_mail_body(last_name, escape_html_for_outlook(password), activation_token)
 
         send_email(
             toList=to_list,
@@ -914,7 +920,13 @@ def generate_create_user_mail_body(
     password: str,
     activation_token: str,
 ) -> str:
-    return textwrap.dedent(Translator.t('messages.registration_email').format(last_name, settings.ORIGIN_URL, activation_token, password, settings.ORIGIN_URL, activation_token, settings.ORIGIN_URL))
+    return textwrap.dedent(Translator.t('messages.registration_email').format(
+        last_name=last_name,
+        origin_url=settings.ORIGIN_URL,
+        token=activation_token,
+        password=password,
+        support_url=SUPPORT_LOGIN_ERROR_URL
+    ))
 
 
 @router.get("/{user_id}/search-criteria", response_model=List[UserSearchCriteriaResponse])

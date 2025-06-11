@@ -3058,20 +3058,12 @@ def request_bulk_pdf_download_api(
         pdf_downlaod_temp_dir = mkdtemp(dir=gettempdir())
         os.makedirs(pdf_downlaod_temp_dir, exist_ok=True)
 
-        # muliple pdf file download from google storage
-        # file_path_array = []
-        # for timestamp, replaced_name in sds_data:
-        #     filepath = f"sds/{company_id}/{timestamp}.{replaced_name}"
-        #     file_path_array.append(filepath)
-
-        # cloud_pdf_download_result = crud.crud_storage.get_many_files(blob_names=file_path_array, destination_directory=pdf_downlaod_temp_dir)
-
-        for timestamp, replaced_name in sds_data:
-            filepath = f"sds/{company_id}/{timestamp}.{replaced_name}"
-            content = crud.crud_storage.get_file(filepath=filepath)
-            local_filepath = os.path.join(pdf_downlaod_temp_dir, replaced_name)
-            with open(local_filepath, "wb") as f:
-                f.write(content)
+        file_path_list = [f"sds/{company_id}/{timestamp}.{replaced_name}" for timestamp, replaced_name in sds_data]
+        crud.crud_storage.download_bulk(
+            bucket_name=settings.GOOGLE_STORAGE_BUCKET,
+            file_path_list=file_path_list,
+            destination_directory=pdf_downlaod_temp_dir,
+        )
 
         zip_filename = "SDS一括ダウンロード.zip"
         zip_path = os.path.join(pdf_downlaod_temp_dir, zip_filename)

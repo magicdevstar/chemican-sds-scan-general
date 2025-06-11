@@ -3,6 +3,7 @@
     <BaseBottomSheet :show="selectedSdses.length > 0">
       <div class="d-flex align-center">
         <v-btn
+          v-if="isOperationVisible"
           :color="isVisible ? 'transparent' : ''"
           :borderless="isVisible"
           :depressed="isVisible"
@@ -38,7 +39,7 @@
           >
             {{ $t(sharedMessages.bulkEditWithCsv) }}
           </v-btn>
-          <templete v-if="false">
+          <templete>
             <v-tooltip
               v-if="!hasPermission(P.SDS_DOWNLOAD)"
               bottom
@@ -234,6 +235,9 @@ const props = defineProps({
     type: Boolean,
     default: false,
     required: false,
+  },
+  isOperationVisible: {
+    type: Boolean,
   },
   isDisableSdsBulkCsvDialog: {
     type: Boolean,
