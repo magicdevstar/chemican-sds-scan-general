@@ -79,16 +79,9 @@
                 >
                   {{ $t(sharedMessages.useSmsCode) }}
                 </v-btn>
-                <v-btn
-                  v-if="mode === 'phone_code'"
-                  text
-                  small
-                  color="primary"
-                  width="100%"
-                  @click="() => switchMode('totp')"
-                >
-                  {{ $t(sharedMessages.useTotp) }}
-                </v-btn>
+                <!-- Due to limitations with Clerk, it's currently not possible to
+                go back to TOTP once in phone_code and the SMS has been sent
+                without restarting the verification process from scratch -->
               </v-card-actions>
               <p
                 v-if="canUseBackupCodes && mode !== 'backup_code'"
