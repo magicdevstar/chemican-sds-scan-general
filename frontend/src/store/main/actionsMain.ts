@@ -1036,13 +1036,15 @@ export const actionsMain = {
     payload: {
       companyId: string;
       data: GetCompanySdsesRequestQuery;
+      signal?: AbortSignal;
     }
   ) {
     try {
       const response = await generalApi.getCompanySdses(
         context.state.token,
         payload.companyId,
-        payload.data
+        payload.data,
+        payload.signal
       );
 
       return response;
@@ -1137,13 +1139,15 @@ export const actionsMain = {
     payload: {
       companyId: string;
       data: GetCompanySdsesCountRequestQuery;
+      signal?: AbortSignal;
     }
   ) {
     try {
       const response = await generalApi.getCompanySdsesCount(
         context.state.token,
         payload.companyId,
-        payload.data
+        payload.data,
+        payload.signal
       );
 
       return response;
@@ -1380,13 +1384,15 @@ export const actionsMain = {
     context: MainContext,
     payload: {
       companyId: string;
+      signal?: AbortSignal;
     }
   ) {
     try {
-      const { companyId } = payload;
+      const { companyId, signal } = payload;
       const response = await generalApi.downloadPdfCount(
         context.state.token,
-        companyId
+        companyId,
+        signal
       );
       return response;
     } catch (error) {
