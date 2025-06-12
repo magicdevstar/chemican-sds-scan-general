@@ -19,6 +19,8 @@ const m = defineMessages({
   phoneNumberExists: 'この電話番号はすでに登録されています。',
   reverificationRequired:
     'セッション認証の有効期限が切れました。もう一度手続きをやり直してください。',
+  verificationSmsRequestedTooManyTimes:
+    'SMS認証コードのリクエスト回数が上限に達しました。15分後に再度お試しいただくか、サポートまでご連絡ください。',
 });
 
 if (!process.env.VUE_APP_CLERK_PUBLISHABLE_KEY) {
@@ -75,6 +77,8 @@ const getMessageKeyByClerkError = (error: Error | undefined): string => {
         return $t(m.tooManyFailedAttempts);
       case 'session_reverification_required':
         return $t(m.reverificationRequired);
+      case 'verification_code_too_many_requests':
+        return $t(m.verificationSmsRequestedTooManyTimes);
       case 'form_identifier_not_found':
       case 'form_password_incorrect':
         return $t(m.emailNotFoundOrWrongPassword);

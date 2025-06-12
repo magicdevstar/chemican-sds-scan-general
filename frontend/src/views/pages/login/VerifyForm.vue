@@ -71,9 +71,9 @@ const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   enterPhoneOtpMessage:
-    '{phoneNumber} に送信された認証コードを入力してください',
+    '続行するには、{phoneNumber} に送信された認証コードを入力してください',
   enterTotpMessage:
-    '認証アプリ（Google Authenticatorなど）に表示された6桁のコードを入力してください',
+    '続行するには、認証アプリ（Google Authenticatorなど）に表示された6桁のコードを入力してください',
   otpValidity: '認証コードは10分間有効です',
   recoveryCodeLabel: 'リカバリーコード',
   enterBackupCodeMessage:
