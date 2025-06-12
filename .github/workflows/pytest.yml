@@ -19,7 +19,7 @@ jobs:
 
   pytest:
     needs: detect_changes
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest-m
     # Skip if backend not changed
     if: (!failure()) && (needs.detect_changes.outputs.backend == 'true')
     services:
