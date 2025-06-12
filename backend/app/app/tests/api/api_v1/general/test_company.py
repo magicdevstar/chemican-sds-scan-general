@@ -3179,7 +3179,9 @@ def get_sds_create_params(
     status_id: int,
     sds_name: str,
     product_name: Optional[str] = None,
-    manufacturer_name: Optional[str] = None
+    manufacturer_name: Optional[str] = None,
+    revision_group_uuid: Optional[str] = None,
+    revised_at: Optional[date] = date(2020, 4, 14)
 ) -> Dict[str, Any]:
     customer_company_sds_note = "Customer note placeholder"
     params: Dict[str, Any] = {
@@ -3193,10 +3195,11 @@ def get_sds_create_params(
         "created_by": user_uuid,
         "updated_by": user_uuid,
         "published_at": date(2015, 4, 14),
-        "revised_at": date(2020, 4, 14),
+        "revised_at": revised_at,
         "status_id": status_id,
         "note": customer_company_sds_note,
         "admin_note": "管理者用メモ",
+        "revision_group_uuid": revision_group_uuid,
         "sds_section8_list": [
             schemas.sds_section8.SdsSection8Create(
                 id=0,
@@ -3439,26 +3442,29 @@ def test_get_company_sdses_latest_only(
     )
     user = user_info["user"]
 
-    sds_uuid = str(uuid.uuid4())
+    revision_group_uuid1 = str(uuid.uuid4())
+    revision_group_uuid2 = str(uuid.uuid4())
+    revision_group_uuid3 = str(uuid.uuid4())
+    revision_group_uuid4 = str(uuid.uuid4())
 
     sds_params = [
         # SDS with product and manufacturer (should be grouped)
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1", revision_group_uuid1),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1", revision_group_uuid1),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1", revision_group_uuid1),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1", revision_group_uuid1),
 
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer2"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer2"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer2"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer2", revision_group_uuid2, date(2025, 6, 11)),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS33", "product2", "manufacturer2", revision_group_uuid2),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS22", "product2", "manufacturer2", revision_group_uuid2),
 
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product1", "manufacturer2"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product1", "manufacturer2"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS3", "product1", "manufacturer2"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product1", "manufacturer2", revision_group_uuid3),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS3", "product1", "manufacturer2", revision_group_uuid3, date(2025, 6, 11)),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product1", "manufacturer2", revision_group_uuid3),
 
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS4", "product2", "manufacturer1"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer1", revision_group_uuid4),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer1", revision_group_uuid4),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS4", "product2", "manufacturer1", revision_group_uuid4, date(2025, 6, 11)),
 
         # SDS with empty product name and manufacturer (should not be grouped)
         get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "no product name, manufacturer", "", "manufacturer1"),
@@ -3497,54 +3503,129 @@ def test_get_company_sdses_latest_only(
 
     db.commit()
 
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses/delete",  # noqa
-        json={"sds_uuid_list": [sds_uuid]},
-        headers=user_info["token_headers"],
+    sds_list = crud.sds.get_sdses(
+        db=db,
+        company_id=company.uuid,
+        is_latest_only=True,
+        limit=100
     )
+    for sds in sds_list:
+        print(sds.name, sds.id)
+    assert len(sds_list) == 22
 
-    assert r.status_code == 200
-    if 200 == status.HTTP_200_OK:
-        sds_list = crud.sds.get_sdses(
-            db=db,
-            company_id=company.uuid,
-            is_latest_only=True,
-            limit=100
-        )
-        assert len(sds_list) == 22
+    result_names = [
+        # should be grouped
+        "SDS1",
+        "SDS2",
+        "SDS3",
+        "SDS4",
 
-        result_names = [
-            # should be grouped
-            "SDS1",
-            "SDS2",
-            "SDS3",
-            "SDS4",
+        # should not be grouped
+        "no product name, manufacturer",
+        "no product name, manufacturer",
+        "no product name, manufacturer",
 
-            # should not be grouped
-            "no product name, manufacturer",
-            "no product name, manufacturer",
-            "no product name, manufacturer",
+        "no product name and no manufacturer name",
+        "no product name and no manufacturer name",
+        "no product name and no manufacturer name",
 
-            "no product name and no manufacturer name",
-            "no product name and no manufacturer name",
-            "no product name and no manufacturer name",
+        "no product",
+        "no product",
+        "no product",
 
-            "no product",
-            "no product",
-            "no product",
+        "product but no manufacturer",
+        "product but no manufacturer",
+        "product but no manufacturer",
 
-            "product but no manufacturer",
-            "product but no manufacturer",
-            "product but no manufacturer",
+        "no manufacturer name",
+        "no manufacturer name",
+        "no manufacturer name",
 
-            "no manufacturer name",
-            "no manufacturer name",
-            "no manufacturer name",
+        "empty product no manufacturer",
+        "empty product no manufacturer",
+        "empty product no manufacturer"
+    ]
 
-            "empty product no manufacturer",
-            "empty product no manufacturer",
-            "empty product no manufacturer"
-        ]
+    for index, sds in enumerate(sds_list):
+        assert sds.name == result_names[index]
 
-        for index, sds in enumerate(sds_list):
-            assert sds.name == result_names[index]
+
+def test_get_sdses_by_zen_han_kaku_text_filters(
+    client: TestClient,
+    teardown_before_test,
+    db: Session,
+    teardown,
+) -> None:
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=RoleId.USER_ADMIN,
+    )
+    user = user_info["user"]
+
+    sds_params = [
+        # SDS with product and manufacturer (should be grouped)
+        get_sds_create_params(
+            str(uuid.uuid4()),
+            company.uuid,
+            user.uuid,
+            StatusId.FIRST_CHECK_DONE,
+            "ネーム",
+            "プロダクト",
+            "マニュファクチャ"
+        ),
+        get_sds_create_params(
+            str(uuid.uuid4()),
+            company.uuid,
+            user.uuid,
+            StatusId.FIRST_CHECK_DONE,
+            "ﾈｰﾑ",
+            "ﾌﾟﾛﾀﾞｸﾄ",
+            "ﾏﾆｭﾌｧｸﾁｬ"
+        ),
+        # should not be included
+        get_sds_create_params(
+            str(uuid.uuid4()),
+            company.uuid,
+            user.uuid,
+            StatusId.FIRST_CHECK_DONE,
+            "ｱ alphabet",
+            "ねむ",
+            "プロ"
+        ),
+
+    ]
+
+    for sds_param in sds_params:
+        sds_in = schemas.sds.SdsCreateWithOrWithoutProduct(**sds_param)
+        sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+
+    db.commit()
+
+    # keyword_list filter should return both zenkaku and hankaku
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["プロダクト"])
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["ﾌﾟﾛﾀﾞｸﾄ"])
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["ネーム"])
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["ﾈｰﾑ"])
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["ALPHABET"])
+    assert len(sds_list) == 1
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["alphabet"])
+    assert len(sds_list) == 1
+
+    # product_name filter should return both zenkaku and hankaku
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, product_name="プロダクト")
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, product_name="ﾌﾟﾛﾀﾞｸﾄ")
+    assert len(sds_list) == 2
+
+    # manufacturer_name filter should return both zenkaku and hankaku
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, manufacturer_name="マニュファクチャ")
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, manufacturer_name="ﾏﾆｭﾌｧｸﾁｬ")
+    assert len(sds_list) == 2
