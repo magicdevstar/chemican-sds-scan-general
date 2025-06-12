@@ -34,7 +34,7 @@ defineProps<{
 }>();
 
 const comboboxRef = ref();
-defineExpose({ comboboxRef }); 
+defineExpose({ comboboxRef });
 
 const emits = defineEmits<{
   (e: 'update:keywordList', data: string[]): void;
