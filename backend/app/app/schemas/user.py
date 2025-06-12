@@ -132,7 +132,6 @@ class UserUpdate(UserRequest):
     company_id: str
     is_active: bool
     is_subscribe: bool
-    login_at: datetime
     tfa_phone_number: Optional[str] = None
 
 
