@@ -6,6 +6,7 @@
     :label="$t(m.searchLabel)"
     :hint="$t(m.searchHint)"
     prepend-inner-icon="mdi-magnify"
+    clearable
     multiple
     outlined
     dense
