@@ -7,7 +7,7 @@ from app import crud, schemas
 from app.api import deps
 from app.constant.constant import (ACCESS_TOKEN_EXPIRE_MINUTES,
                                    LIMITED_LOGIN_WEEKS, TFA_TOKEN_EXPIRE_MINUTES,
-                                   SUPPORT_LOGIN_ERROR_URL)
+                                   SUPPORT_LOGIN_ERROR_URL, ACTIVATION_LINK_SUPPORT_URL)
 from app.constant.enum import BlockType, UsedTokenType
 from app.core import security
 from app.core.config import settings
@@ -348,6 +348,7 @@ def regenerate_activation_email(
                 origin_url=settings.ORIGIN_URL,
                 token=activation_token,
                 password=validated_password,
+                activation_link=ACTIVATION_LINK_SUPPORT_URL,
                 support_url=SUPPORT_LOGIN_ERROR_URL
             )
         )
@@ -415,6 +416,7 @@ def activation_remind_email(
                     origin_url=settings.ORIGIN_URL,
                     token=activation_token,
                     password=validated_password,
+                    activation_link=ACTIVATION_LINK_SUPPORT_URL,
                     support_url=SUPPORT_LOGIN_ERROR_URL
                 )
             )
