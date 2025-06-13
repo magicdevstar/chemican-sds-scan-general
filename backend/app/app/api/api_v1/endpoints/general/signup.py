@@ -39,7 +39,6 @@ import string
 from app.utils.hubspot import save_utm_properties_if_first_time
 from app.utils.translator import Translator
 from copy import deepcopy
-from app.constant.constant import SUPPORT_LOGIN_ERROR_URL, ACTIVATION_LINK_SUPPORT_URL
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -328,8 +327,6 @@ async def create_company_with_user(
                 origin_url=settings.ORIGIN_URL,
                 token=activation_token,
                 password=escape_html_for_outlook(validated_password),
-                activation_link=ACTIVATION_LINK_SUPPORT_URL,
-                support_url=SUPPORT_LOGIN_ERROR_URL
             )
         )
 
