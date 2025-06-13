@@ -16,6 +16,7 @@ from gcloud.aio.pubsub import PubsubMessage, PublisherClient
 
 from app import schemas
 from app.core import security
+from app.core import auth as core_auth
 from app.api.middleware.access_log_schema import schema
 from app.core.config import settings
 from app.plugin.cloud_logger import CloudLogger
@@ -61,22 +62,12 @@ class AccessLogMiddleware(BaseHTTPMiddleware):
         # Get user_id&company_id from token
         user_id = None
         company_id = None
-        if request.headers.get("authorization"):
-            token_parts = request.headers.get("authorization").split(" ")
-            if len(token_parts) == 2 and token_parts[0] == "Bearer" and len(token_parts[1]) > 0:
-                token = token_parts[1]
-                try:
-                    payload = jwt.decode(
-                        token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
-                    )
-                    token_data = schemas.TokenPayload(**payload)
-                    user_id = token_data.sub
-                    company_id = token_data.cid
-                except jwt.ExpiredSignatureError as e:
-                    print(e)
-                except (jwt.JWTError, ValidationError) as e:
-                    print(e)
-        
+        auth = core_auth.get_auth(request)
+        if (auth.is_signed_in and auth.payload and
+                "userId" in auth.payload and "companyId" in auth.payload):
+            user_id = auth.payload["userId"]
+            company_id = auth.payload["companyId"]
+
         response: Response = await call_next(request)
 
         process_time = int((time.time() - start_time) * 1_000_000)  # microsec
