@@ -442,7 +442,10 @@ If you have any questions, please contact us through the support link below:<br>
 ===================================<br>
 Chemican Inc.<br>
 3-7-1 Tsukiji, Chuo-ku, Tokyo 104-0045, Japan<br>
-Website: https://chemican.com<br>
+<br>
+Company website: https://chemican.com/corporate<br>
+Chemican website: https://chemican.com<br>
+Support contact: https://chemican.com/contact<br>
 ===================================<br>
   """,
   'incorrect_token': "Incorrect token",
