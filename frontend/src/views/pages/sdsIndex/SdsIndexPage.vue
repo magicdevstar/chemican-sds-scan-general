@@ -6,6 +6,7 @@
       >
         <div class="d-flex flex-row align-start">
           <SdsSearchForm
+            ref="sdsSearchFormRef"
             :keyword-list.sync="keywordList"
             :disabled="isLoading"
             @change="handleChangeKeywords"
@@ -1696,9 +1697,15 @@ export default defineComponent({
       resetPagination(shouldSuppress);
     };
 
+    const sdsSearchFormRef = ref();
     const handleChangeKeywords = async () => {
       resetStatuses(true);
+      isLoading.value = true;
       await fetchSdses();
+      isLoading.value = false;
+      nextTick(() => {
+        sdsSearchFormRef.value?.comboboxRef?.focus();
+      });
     };
 
     let cancelFetchSdesesController: AbortController | null = null;
@@ -1971,6 +1978,7 @@ export default defineComponent({
       activeMyFilter,
       handleSetMyFilter,
       suppressPaginationFetch,
+      sdsSearchFormRef,
     };
   },
 });

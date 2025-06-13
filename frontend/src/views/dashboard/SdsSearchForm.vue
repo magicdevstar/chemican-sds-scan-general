@@ -1,10 +1,12 @@
 <template>
   <v-combobox
+    ref="comboboxRef"
     :value="keywordList"
     class="custom-form-item"
     :label="$t(m.searchLabel)"
     :hint="$t(m.searchHint)"
     prepend-inner-icon="mdi-magnify"
+    clearable
     multiple
     outlined
     dense
@@ -18,6 +20,7 @@
 
 <script setup lang="ts">
 import { defineMessages } from '@/lib/i18n';
+import { ref } from 'vue';
 
 const m = defineMessages({
   searchLabel:
@@ -30,6 +33,9 @@ defineProps<{
   keywordList: string[];
   disabled?: boolean;
 }>();
+
+const comboboxRef = ref();
+defineExpose({ comboboxRef });
 
 const emits = defineEmits<{
   (e: 'update:keywordList', data: string[]): void;
