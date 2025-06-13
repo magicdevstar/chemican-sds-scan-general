@@ -100,8 +100,6 @@ class Settings(BaseSettings):
     GOOGLE_STORAGE_BUCKET_SDS_ATTACHMENT: str
     GOOGLE_STORAGE_BUCKET_BULK_PDF_DOWNLOAD: str
 
-    FIREBASE_CREDENTIALS: str
-
     BOT_USER_UUID: str
 
     ACCESS_LOG_BATCH_SIZE: int = 100
@@ -121,7 +119,7 @@ class Settings(BaseSettings):
 
     ASANA_ACCESS_TOKEN: str
     ASANA_CHECKLIST_PROJECT_ID: str
-    
+
     DOCUMENT_REQUEST_URL: Optional[str] = None
 
     CLERK_SECRET_KEY: str

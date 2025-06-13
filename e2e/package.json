@@ -5,9 +5,8 @@
   "scripts": {
     "docker": "docker compose -f ../docker-compose.yml -f ../docker-compose.e2e.yml",
     "setup:checkout": "scripts/checkout-repos.sh",
-    "setup:init": "scripts/init-repos.sh",
     "setup:reset": "npm run db:init && npm run build",
-    "setup": "npm run setup:init && npm run db:init",
+    "setup": "npm run db:init",
     "cy:open": "cypress open",
     "cy:run": "cypress run",
     "db:init": "npm run docker down && docker compose -f ../docker-compose.yml -f ../docker-compose.e2e.yml up -d general_database && npm run docker up database_init && npm run db:dump",
