@@ -40,7 +40,7 @@ from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from app.utils.translator import Translator
 from fastapi.encoders import jsonable_encoder
-from app.constant.constant import SUPPORT_LOGIN_ERROR_URL
+from app.constant.constant import SUPPORT_LOGIN_ERROR_URL, ACTIVATION_LINK_SUPPORT_URL
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -917,6 +917,7 @@ def generate_create_user_mail_body(
         origin_url=settings.ORIGIN_URL,
         token=activation_token,
         password=password,
+        activation_link=ACTIVATION_LINK_SUPPORT_URL,
         support_url=SUPPORT_LOGIN_ERROR_URL
     ))
 
