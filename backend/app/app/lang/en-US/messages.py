@@ -127,7 +127,7 @@ The URL is valid for 24 hours.<br/>
 If you can't click the above link, please access the following URL to complete your registration.<br/>
 {origin_url}/#/signup/activation?token={token}<br/>
 <br/>
-If the above activation link has expired, please contact your company's Chemican administrator and request them to resend the activation link.<br/>
+If the above activation link has expired, please contact your company's Chemican administrator and request them to resend the <a href='{activation_link}'>activation link</a>.<br/>
 <br/>
 Help page: <a href='{support_url}'>Login Error Messages / Solutions</a> may also be helpful.<br/>
 <br/>
@@ -355,6 +355,9 @@ If the link above does not work, you can also copy and paste the following URL i
 {origin_url}/#/signup/activation?token={token}<br>
 <br>
 <br>
+If the above activation link has expired, please contact your company’s Chemican administrator and request them to resend the <a href='{activation_link}'>activation link</a>.<br>
+For login errors and troubleshooting, please refer to our <a href='{support_url}'>Help Page: Common Login Error Messages and Solutions</a>.<br>
+<br>
 For any questions or technical support, please reach out to us through our contact form:
 https://chemican.com/contact
 <br>
@@ -433,31 +436,8 @@ Please note that the activation link is valid for 24 hours..<br>
 If the link above does not work, you can also activate your account by copying and pasting the following URL into your browser:<br>
 {origin_url}/#/signup/activation?token={token}<br>
 <br>
-If your activation link has expired, please contact the Chemican administrator within your organization to request a new link.
 <br>
-Help page: <a href='{support_url}'>Login Error Messages / Solutions</a> may also be helpful.<br>
-<br>
-Getting Started Is Easy<br>
-1. Log in at https://sdsocr.com/#/login<br>
-2. Upload the SDS files you'd like to convert<br>
-   Note: The free plan supports up to 10 files.<br>
-<br>
-Please note that while the initial scan is performed by AI, all data is manually reviewed by our professional team before finalization.<br>
-Because of this, processing may take 5 to 7 business days, depending on the volume of files.<br>
-<br>
-To learn more about Chemican, feel free to book a meeting using the link below:
-https://b-book.run/@chemican_aeall<br>
-<br>
-For any questions or technical support, please reach out to us through our contact form:<br>
-https://chemican.com/contact<br>
-<br>
-Thank you once again for choosing Chemican.<br>
-We look forward to helping you make the most of your SDS data.<br>
-<br>
-Warm regards,<br>
-The Chemican Team<br>
-<br>
-This is an automated message. Please do not reply to this email.<br>
+If you have any questions, please contact us through the support link below:<br>
 <br>
 ===================================<br>
 Chemican Inc.<br>
