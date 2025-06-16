@@ -2,7 +2,12 @@
   <v-col class="totp-auth-board">
     <!-- Step 1: Add TOTP -->
     <v-row v-if="currentStep === 'add'" class="totp-setup">
-      <span class="instruction-text">{{ $t(m.addStepInstruction) }}</span>
+      <p>
+        <span class="step-title">
+          {{ $t(m.addStepTitle) }}
+        </span>
+        {{ $t(m.addStepInstruction) }}
+      </p>
 
       <div class="qr-code-container">
         <qrcode-vue :value="totpUri" :size="150" level="L"></qrcode-vue>
@@ -33,7 +38,12 @@
       <hr class="separator" />
 
       <div class="otp-container">
-        <p>{{ $t(m.setupInstructions) }}</p>
+        <p>
+          <span class="step-title">
+            {{ $t(m.setupTitle) }}
+          </span>
+          {{ $t(m.setupInstructions) }}
+        </p>
         <v-otp-input
           ref="totpInput"
           v-model="totpCode"
@@ -67,7 +77,18 @@
     <!-- Step 2: Backup Codes -->
     <v-row v-if="currentStep === 'backupcodes'" class="backup-codes">
       <div class="backup-codes-container">
-        <p>{{ $t(m.backupCodesInstructions) }}</p>
+        <p>
+          <span class="step-title">{{ $t(m.backupCodesTitle) }}</span>
+          <strong>{{ $t(m.optionalRecoveryCodeSegment) }}</strong
+          ><br />
+          {{ $t(m.backupCodesInstructions) }}<br />
+          <i18n :path="m.looseBackupCodes" tag="span">
+            <strong>{{ $t(m.looseBackupCodesSegment) }}</strong>
+          </i18n>
+          <br />
+          {{ $t(m.keepInSecurePlace) }}<br />
+          {{ $t(m.onlyOnce) }}
+        </p>
         <div class="codes-list">
           <div v-for="(code, index) in backupCodes" :key="index">
             {{ code }}
@@ -135,24 +156,40 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import QrcodeVue from 'qrcode.vue';
+import router from '@/router';
 import { isClerkAPIResponseError } from '@clerk/clerk-js';
-import clerk, { getMessageKeyByClerkError } from '@/lib/clerk';
+import clerk, {
+  getMessageKeyByClerkError,
+  getClerkErrorCode,
+} from '@/lib/clerk';
 import { dispatchLogOut } from '@/store/main/actionsMain';
+import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
 import { defineMessages } from '@/lib/i18n';
-import { i18n } from '@/plugins/vue-i18n';
+import { i18n as i18nModule } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 import LogoutConfirmDialog from './LogoutConfirmDialog.vue';
 
-const $t = i18n.t.bind(i18n);
+const $t = i18nModule.t.bind(i18nModule);
 
 const m = defineMessages({
+  addStepTitle: '1.QRコードの読み取り',
   addStepInstruction:
-    'QRコードをスキャンするか、キーを認証アプリに入力して6桁のコードを取得し、以下に入力してください',
+    'QRコードをスキャンするか、キーを認証アプリに入力して6桁のコードを取得してください',
+  setupTitle: '2.認証コードの入力',
   setupInstructions: '認証アプリに表示される6桁のコードを入力してください',
   verifyCode: 'コードを確認',
+  optionalRecoveryCodeSegment:
+    'リカバリーコードの保存は任意ですが、強く推奨します。',
+  backupCodesTitle: '3.リカバリーコードの保存 (任意）',
+  looseBackupCodesSegment:
+    '他に復旧手段がない場合、アカウントにアクセスできなくなる可能性があります。',
   backupCodesInstructions:
-    'アカウントからロックアウトされた場合に復元できるように、リカバリーコードを安全な場所に保存してください',
+    'このコードは、スマートフォンの紛失や認証アプリが使えなくなった際にログインを復元するために利用できます。',
+  looseBackupCodes: '保存しなくても認証は可能ですが、{0}',
+  keepInSecurePlace:
+    'パスワード管理ツールや紙など、安全な場所に保管することをおすすめします。',
+  onlyOnce: '※この画面は一度しか表示されません。',
   finishSetup: '設定を完了する',
   recoveryCodeTitle: 'リカバリーコードを保存しましたか？',
   recoveryCodeMessage:
@@ -326,9 +363,12 @@ createTotp();
   flex: 0 0 auto;
 }
 
-.instruction-text {
-  font-size: 16px;
+.step-title {
+  font-size: 20px;
   color: #363636;
+  font-weight: bold;
+  display: block;
+  margin-bottom: 10px;
 }
 
 .totp-auth-board {
