@@ -913,7 +913,7 @@ export default defineComponent({
             .replace(/:/g, '');
 
           link.href = URL.createObjectURL(blob);
-          link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.1.zip`;
+          link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.1.1.zip`;
           link.click();
           URL.revokeObjectURL(link.href);
         }
