@@ -8,7 +8,13 @@
         :width="locale ? 180 : 140"
       />
 
-      <v-btn class="back-button" text color="#FFFFFF" @click="goBack">
+      <v-btn
+        v-if="!confirm"
+        class="back-button"
+        text
+        color="#FFFFFF"
+        @click="goBack"
+      >
         <v-icon left>mdi-arrow-left</v-icon>
         {{ $t(sharedMessages.back) }}
       </v-btn>

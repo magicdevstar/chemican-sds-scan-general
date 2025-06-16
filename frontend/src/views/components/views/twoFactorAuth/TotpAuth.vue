@@ -222,10 +222,7 @@ const createTotp = async () => {
     totpUri.value = totp.uri || null;
     totpSecret.value = totp.secret || null;
   } catch (error) {
-    if (
-      isClerkAPIResponseError(error) &&
-      error.errors[0].code === 'totp_already_enabled'
-    ) {
+    if (getClerkErrorCode(error) === 'totp_already_enabled') {
       currentStep.value = 'backupcodes';
       emits('sendCode');
       const codeRes = await clerk.user.createBackupCode();
@@ -233,6 +230,15 @@ const createTotp = async () => {
         throw new Error('No backup codes returned from Clerk');
       }
       backupCodes.value = codeRes.codes;
+    } else if (getClerkErrorCode(error) === 'session_reverification_required') {
+      commitAddNotification(store, {
+        content: getMessageKeyByClerkError(error),
+        color: 'error',
+      });
+      router.push({ name: 'user' });
+    } else if (isClerkAPIResponseError(error)) {
+      // Handle other Clerk API errors
+      errorAlert.value = getMessageKeyByClerkError(error);
     } else {
       console.error(error);
       errorAlert.value = getMessageKeyByClerkError(error);
@@ -263,6 +269,11 @@ const copySecretKey = () => {
   if (totpSecret.value) {
     navigator.clipboard.writeText(totpSecret.value);
   }
+};
+
+const refreshBlocker = (event: BeforeUnloadEvent) => {
+  event.preventDefault();
+  event.returnValue = '';
 };
 
 const downloadBackupCodes = () => {
@@ -310,8 +321,19 @@ const verifyTotpCode = async () => {
       backupCodes.value = verifyRes.backupCodes;
     }
     currentStep.value = 'backupcodes';
+    // Show a warning when refreshing the page after TOTP setup
+    window.addEventListener('beforeunload', refreshBlocker);
+
     emits('sendCode');
   } catch (error) {
+    if (getClerkErrorCode(error) === 'session_reverification_required') {
+      commitAddNotification(store, {
+        content: getMessageKeyByClerkError(error),
+        color: 'error',
+      });
+      router.push({ name: 'user' });
+      return;
+    }
     console.error(error);
     totpInput.value?.focus();
     errorAlert.value =
@@ -332,6 +354,7 @@ const handleRecoveryCodeAction = () => {
 };
 
 const handleLogoutConfirmation = (): void => {
+  window.removeEventListener('beforeunload', refreshBlocker);
   dispatchLogOut(store, { tfaCompleted: true });
 };
 
