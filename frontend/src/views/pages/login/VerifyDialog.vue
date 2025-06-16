@@ -91,7 +91,10 @@
         </v-card-text>
 
         <!-- Backup Codes Option -->
-        <v-card-text v-if="canUseBackupCodes" class="pt-2 pb-0">
+        <v-card-text
+          v-if="canUseBackupCodes && mode !== 'password'"
+          class="pt-2 pb-0"
+        >
           <p
             v-if="canUseBackupCodes && mode !== 'backup_code'"
             class="text-center small mb-2"

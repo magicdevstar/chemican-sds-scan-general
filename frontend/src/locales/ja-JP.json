@@ -870,7 +870,7 @@
   "views.pages.login.VerifyDialog.confirm": "確認",
   "views.pages.login.VerifyDialog.enterVerificationCodeToProceed": "認証コードを入力してください",
   "views.pages.login.VerifyForm.enterBackupCodeMessage": "二要素認証を完了するために、以前保存したリカバリーコードのいずれかを使用してください",
-  "views.pages.login.VerifyForm.enterPasswordToProceed": "パスワードを入力して続行してください",
+  "views.pages.login.VerifyForm.enterPasswordToProceed": "二要素認証を有効にするため、ケミカンのログインパスワードを入力してください",
   "views.pages.login.VerifyForm.enterPhoneOtpMessage": "続行するには、{phoneNumber} に送信された認証コードを入力してください",
   "views.pages.login.VerifyForm.enterTotpMessage": "続行するには、認証アプリ（Google Authenticatorなど）に表示された6桁のコードを入力してください",
   "views.pages.login.VerifyForm.onlyOnce": "各リカバリーコードは1回のみ使用できます",

@@ -79,7 +79,8 @@ const m = defineMessages({
   enterBackupCodeMessage:
     '二要素認証を完了するために、以前保存したリカバリーコードのいずれかを使用してください',
   onlyOnce: '各リカバリーコードは1回のみ使用できます',
-  enterPasswordToProceed: 'パスワードを入力して続行してください',
+  enterPasswordToProceed:
+    '二要素認証を有効にするため、ケミカンのログインパスワードを入力してください',
 });
 
 const props = defineProps({
