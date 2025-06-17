@@ -293,7 +293,6 @@ describe('Smoke Tests', () => {
     });
     cy.findByText('基本情報').click();
     cy.findByTextElementThatActsAsLabel('企業名').should('be.visible');
-    cy.pause();
 
     // Navigate to the whitelist IPs page
     cy.get('button[data-cy="user-menu-button"]').click();
