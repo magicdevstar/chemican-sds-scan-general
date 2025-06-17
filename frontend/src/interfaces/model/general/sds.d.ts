@@ -460,6 +460,7 @@ export interface SdsEditHistoryResponse {
     section: number;
     edit_entity: string;
     action: string;
+    raw_column_name: string;
     column_name: string;
     column_type: string;
     before_value: string;
@@ -494,6 +495,7 @@ export interface SdsEditHistoryDetail {
   section: number;
   edit_entity: string;
   action: string;
+  raw_column_name: string;
   column_name: string;
   column_type: string;
   before_value: string;

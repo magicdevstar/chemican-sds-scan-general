@@ -75,6 +75,7 @@ def get_edit_histories(
                         section=history_detail.section,
                         edit_entity=history_detail.edit_entity,
                         action=history_detail.action,
+                        raw_column_name=history_detail.column_name,
                         column_name=history_detail.column_name_from_locale(lang),
                         column_type=history_detail.column_type,
                         before_value=history_detail.before_value_from_locale(lang),

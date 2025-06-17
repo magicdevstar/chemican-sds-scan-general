@@ -2,10 +2,10 @@
 
 set -e
 
-SDS_SCAN_DB_HOST="general_database:5432"
-SDS_SCAN_DB_USER_NAME="postgres"
-SDS_SCAN_DB_PASSWORD="postgres"
-SDS_SCAN_DB_DATABASE="app_e2e_tests"
+SDS_SCAN_DB_HOST=${SDS_SCAN_DB_HOST:-"general_database:5432"}
+SDS_SCAN_DB_USER_NAME=${SDS_SCAN_DB_USER_NAME:-"postgres"}
+SDS_SCAN_DB_PASSWORD=${SDS_SCAN_DB_PASSWORD:-"postgres"}
+SDS_SCAN_DB_DATABASE=${SDS_SCAN_DB_DATABASE:-"app_e2e_tests"}
 
 # File to restore
 DUMP_FILE="seed.sql" # Change to backup.dump if using a custom format
