@@ -493,7 +493,7 @@
   "views.dashboard.bottomSheet.BulkDownloadDialog.pdfDownloadModalHeader": "Would you like to download the selected SDS?",
   "views.dashboard.bottomSheet.BulkDownloadDialog.pdfDownloadProcessModalBodyFText": "Click Execute and an email containing the file download URL will be sent to your email address.",
   "views.dashboard.bottomSheet.BulkDownloadDialog.pdfDownloadProcessModalBodyLText": "Number of downloads remaining.",
-  "views.dashboard.bottomSheet.BulkDownloadDialog.pdfDownloadProcessModalBodySText": "※The SDS bulk download function is limited to 10 times per month within one tenant.",
+  "views.dashboard.bottomSheet.BulkDownloadDialog.pdfDownloadProcessModalBodySText": "※The SDS bulk download function is limited to 10 times per month within one contract.",
   "views.dashboard.bottomSheet.BulkDownloadDialog.pdfDownloadProcessModalBodyTText": "※The maximum number of files that can be downloaded in one operation is 3,000.",
   "views.dashboard.bottomSheet.BulkDownloadDialog.pdfDownloadProcessStatus": "(This Month)",
   "views.dashboard.bottomSheet.BulkResumeDynamicListDialog.resumeUpdateContent": "Click 'Execute' to resume updates for the selected {count} checklist items",
