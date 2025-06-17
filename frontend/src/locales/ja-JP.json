@@ -222,6 +222,7 @@
   "lib.shared-messages.ishlNumberForm": "官報公示番号（安衛法番号）・安衛法番号 / ISHL Number・ISHA Number",
   "lib.shared-messages.itemsPerPageText": "行/ページ:",
   "lib.shared-messages.lastExecutionDate": "最終実行日時",
+  "lib.shared-messages.lastLoginAt": "最終ログイン日時",
   "lib.shared-messages.lastName": "姓",
   "lib.shared-messages.lastUpdatedDate": "最終更新日",
   "lib.shared-messages.latestOnly": "同一判定された商品のSDSは最新版のみ表示する",

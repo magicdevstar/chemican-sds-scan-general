@@ -33,6 +33,7 @@ export type UserResponse = {
   tfa_phone_number?: string | null;
   hashed_password: string;
   locale: string;
+  login_at: string | null;
 };
 
 export type UserShowResponse = Omit<UserResponse, 'hashed_password'>;

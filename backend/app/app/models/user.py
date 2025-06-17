@@ -27,6 +27,7 @@ class User(BaseModel):
     company_id = Column(String, ForeignKey("company.uuid"))
     role_id = Column(Integer, ForeignKey("m_role.id"), default=f"{RoleId.USER_VIEWER}")
     locale = Column(String, nullable=False, default="ja-JP")
+    login_at = Column(DateTime, default=None, nullable=True)
 
     role = relationship("MRole", back_populates="users", lazy="noload")
     company = relationship("Company", back_populates="users")
