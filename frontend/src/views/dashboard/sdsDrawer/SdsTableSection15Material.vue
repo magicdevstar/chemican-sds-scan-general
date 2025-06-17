@@ -43,6 +43,7 @@
                 { text: '', value: 'actions', width: '10%', sortable: false },
               ]"
               :items="section15MaterialRows"
+              :items-per-page="section15MaterialRows.length"
               item-key="id"
               class="elevation-1"
               hide-default-footer
