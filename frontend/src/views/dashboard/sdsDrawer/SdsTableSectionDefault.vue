@@ -345,7 +345,7 @@
           </td>
         </tr>
         <tr v-if="canExportCreateSimpleCountV3 > 0">
-          <td class="content-item-title col-4">CREATE SIMPLE v3.1</td>
+          <td class="content-item-title col-4">CREATE SIMPLE v3.1.1</td>
           <td>
             <span
               :class="{ disabled: !hasPermission(P.CREATE_SIMPLE_DOWNLOAD) }"
@@ -361,7 +361,7 @@
           </td>
         </tr>
         <tr v-else>
-          <td class="content-item-title col-4">CREATE SIMPLE v3.1</td>
+          <td class="content-item-title col-4">CREATE SIMPLE v3.1.1</td>
           <td>{{ $t(m.noFilesCanBeGenerated) }}</td>
         </tr>
         <tr v-if="canExportCreateSimpleCount > 0">
