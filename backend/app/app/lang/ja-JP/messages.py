@@ -76,6 +76,7 @@ https://chemican.com/ja/contact <br/>
   'already_registered_user': "{}行目: 既に登録されているユーザーです。",
   'user_to_update_not_found': "{}行目: 更新対象のユーザーが存在しません。",
   'invalid_role': "{}行目: 不正な権限です。",
+  'invalid_role_name': "{}行目: 存在しない権限名が含まれています。",
   'invalid_department_name': "{}行目: 存在しない部署名が含まれています。",
   'unchanged_user_skipped': "{}行目: 更新対象のユーザー情報が変更されていないためスキップされました。",
   'description': "説明",
@@ -89,6 +90,7 @@ https://chemican.com/ja/contact <br/>
   'position': "役職",
   'phone_number': "電話番号",
   'role': "権限",
+  'is_subscribe': "分析結果メール",
   'not_set_value': "{}が設定されていません。",
   'over_length': "{}の文字数が{}文字を超えています。",
   'over_cc_users': "CCに追加する受信者の数が{}件を超えています。",
@@ -96,6 +98,7 @@ https://chemican.com/ja/contact <br/>
   'invalid_parameter': "不正な{}です。",
   'invalid_properties': "{}行目: {}が不正です。",
   'error_message': "{}行目: {}",
+  'error_invalid_subcribe_status': "「配信する」又は「配信しない」のいずれかを指定してください。",
   'csv_upload_summary': "全{}件中\n新規: {}件\n更新: {}件\n未変更のためスキップ{}件",
   'csv_upload_result': "{} がユーザーCSVアップロードを実行しました。{}",
   'send_pdf_download_email': """
@@ -124,26 +127,28 @@ https://chemican.com/ja/contact <br/>
     =======================================<br>
     """,
   'registration_email': """
-{}様<br/>
+{last_name}様<br/>
 <br/>
 お世話になります。ケミカンです。<br/>
 ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。<br/>
 <br/>
-<a href='{}/#/signup/activation?token={}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br/>
-<br/>
-初期パスワード: {}<br/>
+<a href='{origin_url}/#/signup/activation?token={token}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br/>
 <br/>
 URLの有効期限は24時間です。<br/>
+初期パスワード: {password}<br/>
 <br/>
-ぜひご利用くださいませ。<br/>
+上記リンクがクリックできない方は以下のURLから登録の完了をお願い致します。<br>
+{origin_url}/#/signup/activation?token={token}<br>
 <br/>
+上記のアクティベーションリンクの有効期限が切れてしまった場合は、貴社のケミカン管理者の方にご連絡いただき、<a href='{activation_link}'>アクティベーションリンク</a>を再送付いただくようにご依頼いただけますと幸いです。<br/>
 <br/>
+ヘルプページ：<a href='{support_url}'>ログイン時エラーメッセージ一覧／対処法</a>もご参考にいただけますと幸いです。
 <br/>
 <br/>
 <br/>
 -----<br/>
 SDSのデータ化は簡単２ステップです。<br/>
-1. {}/#/login にログイン<br/>
+1. {origin_url}/#/login にログイン<br/>
 2. データ化したいSDSをアップロード（無料プランは上限10件）<br/>
 <br/>
 ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br/>
@@ -199,78 +204,45 @@ https://b-book.run/@chemican_aeall<br/>
   'recaptcha_failed_error': "無効またはreCAPTCHAに失敗しました。もう一度お試しください。",
   'hubspot_api_call_failed': "HubSpot APIの呼び出しに失敗しました\n処理: 資料請求(JA)\n企業名: {}\n問い合わせした人:{} {}",
   'services_materials_inquiry': "資料請求がありました\n企業名: {}\n氏名: {}\nEmail: {}\n部署名: {}\n役職: {}\n電話番号: {}\nHubspot URL: {}",
-  'chemican_materials_overview': "[ケミカン]概要資料の送付 - {}様",
+  'chemican_materials_overview': "【資料送付】3分でわかるケミカンSDS管理",
+  'product_code_already_exists': "製品コードに重複があります.",
   'chemican_overview_materials_email': """
 
- {}様<br>
- 
- <br>
- 
- お世話になります。ケミカンです。<br>
- 
- ケミカンに興味を持っていただき、大変ありがとうございます。<br>
- 
- 概要資料を送付いたしますので、ご査収ください。<br>
- 
- <br>
- 
- ケミカンは、無料アカウントを作成いただくと、10件までなら無料でSDSをデータ化できます。<br>
- 
- ぜひ無料アカウントを作成し、お試しくださいませ。<br>
- 
- <br>
- 
- 無料アカウントを作成する<br>
- 
- {}/#/signup<br>
- 
- <br>
- 
- <br>
- 
- <br>
- 
- <br>
- 
- <br>
- 
- -----<br>
- 
- ケミカンの詳しい使い方については、以下のリンクをご参照ください。<br>
- 
- https://support.chemican.com/hc/ja<br>
- 
- <br>
- 
- なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
- 
- そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
- 
- <br>
- 
- ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
- 
- 以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
- 
- <br>
- 
- https://b-book.run/@chemican_aeall<br>
- 
- <br>
- 
- どうぞよろしくお願いいたします。<br>
- 
- <br>
- 
- ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
- 
- 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
- 
- <br>
- 
- ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
- 
- <br>
+  {}様<br>
+  <br>
+  お世話になります。<br>
+  ケミカンです。<br>
+  <br>
+  この度は、ケミカンSDS管理の概要資料をダウンロードいただき誠にありがとうございます。<br>
+  <br>
+  以下より資料をダウンロードいただければと思います。<br>
+  {}<br>
+  <br>
+  またケミカンSDS管理は、無料トライアルを提供しております。<br>
+  以下よりご登録いただくと、SDS10件のデータ化をお試しいただけます。<br>
+  <br>
+  ▼無料トライアルを試す▼<br>
+  <a href="{}/ja/signup" target="_blank">{}/ja/signup</a><br>
+  <br>
+  -----<br>
+  <br>
+  ケミカンSDS管理の詳しい使い方については、以下のリンクをご参照ください。<br>
+  <a href="https://support.chemican.com/hc/ja" target="_blank">https://support.chemican.com/hc/ja</a><br>
+  <br>
+  なお本製品は、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
+  そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
+  <br>
+  ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
+  以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
+  <a href="https://b-book.run/@chemican_aeall" target="_blank">https://b-book.run/@chemican_aeall</a><br>
+  <br>
+  どうぞよろしくお願いいたします。<br>
+  <br>
+  ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+  送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+  <br>
+  ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+  <br>
  
  ===================================<br>
  
@@ -385,7 +357,7 @@ https://b-book.run/@chemican_aeall<br>
   'account_registration_incomplete': "[ケミカン]アカウントの登録完了をお願いします - {}様",
   'account_registration_activation_email': """
  
- {}様<br>
+ {last_name}様<br>
  
  <br>
  
@@ -393,24 +365,36 @@ https://b-book.run/@chemican_aeall<br>
  
  この度はケミカンにご登録いただきありがとうございます。<br>
  
- <a href='{}/#/signup/activation?token={}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br>
+ <a href='{origin_url}/#/signup/activation?token={token}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br>
  
  <br>
  
  URLの有効期限は24時間です。<br>
  
  <br>
+
+ <br>
  
+ 初期パスワード: {password}
+
+ <br>
+
+ <br>
+ URLの有効期限は24時間です。<br>
+ 上記リンクがクリックできない方は以下のURLから登録の完了をお願い致します。<br>
+ {origin_url}/#/signup/activation?token={token}<br>
+ <br>
+
+ <br>
+ 上記のアクティベーションリンクの有効期限が切れてしまった場合は、貴社のケミカン管理者の方にご連絡いただき、<a href='{activation_link}'>アクティベーションリンク</a>を再送付いただくようにご依頼いただけますと幸いです。
+ <br>
+ ヘルプページ：<a href='{support_url}'>ログイン時エラーメッセージ一覧／対処法</a>もご参考にいただけますと幸いです。
+ <br>
  ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
- 
  送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
- 
  <br>
- 
  ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
- 
  <br>
- 
  ===================================<br>
  
  株式会社ケミカン<br>
@@ -490,14 +474,18 @@ https://b-book.run/@chemican_aeall<br>
   'status_not_available_for_request': "リクエストできないステータスです",
   'account_registration_reminder': "[ケミカン]アカウントの登録完了をお願いします - {}様",
   'account_registration_reminder_email': """
- {}様<br>
+ {last_name}様<br>
  <br>
  お世話になります。<br>
  この度はケミカンにご登録いただきありがとうございます。<br>
- <a href='{}/#/signup/activation?token={}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br>
- <br>
- <br>
+ <a href='{origin_url}/#/signup/activation?token={token}'>こちらのリンク</a>をクリックして、登録の完了をお願いいたします。<br>
  URLの有効期限は24時間です。<br>
+ <br>
+ 初期パスワード: {password}<br>
+ <br>
+ 上記リンクがクリックできない方は以下のURLから登録の完了をお願い致します。<br>
+ {origin_url}/#/signup/activation?token={token}<br>
+ <br>
  <br>
  ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
  送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
@@ -511,7 +499,7 @@ https://b-book.run/@chemican_aeall<br>
  <br>
  会社ウェブサイト： https://chemican.com/corporate<br>
  ケミカンウェブサイト： https://chemican.com<br>
- お問い合わせ： https://support.chemican.com/hc/ja/requests/new<br>
+ お問い合わせ： https://chemican.com/contact<br>
  ===================================<br>
   """,
   'incorrect_token': "不正なトークンです",
@@ -549,10 +537,7 @@ https://b-book.run/@chemican_aeall<br>
  
  ログインパスワードは、お客様が設定されたパスワードまたは招待メールに記載されております。<br>
  
- ——<br>
- 
- <br>
- 
+ ——<br> 
  <br>
  
  <br>

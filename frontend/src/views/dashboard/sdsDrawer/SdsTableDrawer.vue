@@ -141,6 +141,7 @@
           <v-tabs fixed-tabs class="sds-tabs">
             <v-tab>{{ $t(m.sdsInfo) }}</v-tab>
             <v-tab>{{ $t(m.checkItems) }}</v-tab>
+            <v-tab>{{ $t(m.editHistory) }}</v-tab>
             <v-tab-item class="pa-3 scrollable-tab">
               <div>
                 <SdsTableSectionAccordionDefault>
@@ -338,6 +339,14 @@
                       :is-editing="isEditing && canEdit"
                       @update:section3="updateSection3"
                     />
+                    <SdsTableSection3Impurity
+                      v-if="products.length && false"
+                      :product-index.sync="productIndex"
+                      :products="products"
+                      :section3="products[productIndex].sds_section3"
+                      :is-editing="isEditing && canEdit"
+                      @update:section3="updateSection3"
+                    />
                   </template>
                 </SdsTableSectionAccordion>
                 <SdsTableSectionAccordion :is-show="canEdit">
@@ -457,9 +466,33 @@
                         v-if="products.length"
                         :product-index.sync="productIndex"
                         :products="products"
-                        :section15="currentSection15"
+                        :section15="section15WithoutMaterialList"
                         :is-editing="isEditing && canEdit"
-                        @update:section15="updateSection15"
+                        @update:section15="updateSection15WithoutMaterialList"
+                      />
+                    </div>
+                  </template>
+                </SdsTableSectionAccordion>
+                <SdsTableSectionAccordion :is-show="canEdit">
+                  <template #title>
+                    {{ $t(m.applicableLawsPerMaterial) }}
+                  </template>
+                  <template #content>
+                    <div elevation="0" class="mx-auto mb-5 ml-5">
+                      <SdsTableSection15Material
+                        v-if="products.length"
+                        :product-index.sync="productIndex"
+                        :products="products"
+                        :section15="section15WithMaterialList"
+                        :is-editing="isEditing && canEdit"
+                        :sds-id="activeSds.uuid"
+                        :section3-material-list="[
+                          ...(products[productIndex].sds_section3
+                            .material_list ?? []),
+                          ...(products[productIndex].sds_section3
+                            .impurity_list ?? []),
+                        ]"
+                        @update:section15="updateSection15WithMaterialList"
                       />
                     </div>
                   </template>
@@ -615,6 +648,8 @@
                                     supplier_confirmed_at: formatToDate(
                                       activeSds.supplier_confirmed_at
                                     ),
+                                    sds_expiration_years:
+                                      company.sds_expiration_years,
                                   }
                                 )
                               }}
@@ -768,6 +803,16 @@
                 </template>
               </SdsTableSectionAccordion>-->
             </v-tab-item>
+            <v-tab-item class="pa-3 scrollable-tab">
+              <div>
+                <SdsTableEditHistory
+                  :sds-edit-histories="editHistories.editHistories"
+                  :is-active-feature="
+                    isFeatureActive(COMPANY_FEATURES.MANAGE_SDS_EDIT_HISTORY)
+                  "
+                />
+              </div>
+            </v-tab-item>
           </v-tabs>
         </div>
         <div
@@ -793,17 +838,20 @@
 <script setup lang="ts">
 import { defineMessages } from '@/lib/i18n';
 import { nonNullable } from '@/utils/nonNullable';
+import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import { usePermissionComposable } from '@/composables/usePermission';
 import {
   PropType,
   computed,
   onBeforeMount,
   onMounted,
+  reactive,
   ref,
   watch,
   watchEffect,
 } from 'vue';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
+import { SdsEditHistoryResponse } from '@/interfaces/model/general/sds';
 import { FormItem } from '@/interfaces/lib/model';
 import { Department } from '@/interfaces/model/general/department';
 import {
@@ -824,6 +872,8 @@ import {
   SdsSection9,
   SdsSection9BoilingPoint,
   SdsSection9FlashPoint,
+  SdsEditHistory,
+  SdsEditHistoryDetail,
 } from '@/interfaces/model/general/sds';
 import { User } from '@/interfaces/vuex/user';
 import { getPdfDisplayOptions } from '@/lib/formItem';
@@ -838,12 +888,14 @@ import SdsTableSection0 from '@/views/dashboard/sdsDrawer/SdsTableSection0.vue';
 import SdsTableSection0DynamicList from '@/views/dashboard/sdsDrawer/SdsTableSection0DynamicList.vue';
 import SdsTableSection14 from '@/views/dashboard/sdsDrawer/SdsTableSection14.vue';
 import SdsTableSection15 from '@/views/dashboard/sdsDrawer/SdsTableSection15.vue';
+import SdsTableSection15Material from '@/views/dashboard/sdsDrawer/SdsTableSection15Material.vue';
 import SdsTableSection1Importer from '@/views/dashboard/sdsDrawer/SdsTableSection1Importer.vue';
 import SdsTableSection1Manufacturer from '@/views/dashboard/sdsDrawer/SdsTableSection1Manufacturer.vue';
 import SdsTableSection2Ghs from '@/views/dashboard/sdsDrawer/SdsTableSection2GHS.vue';
 import SdsTableSection2Label from '@/views/dashboard/sdsDrawer/SdsTableSection2Label.vue';
 import SdsTableSection3 from '@/views/dashboard/sdsDrawer/SdsTableSection3.vue';
 import SdsTableSection3Material from '@/views/dashboard/sdsDrawer/SdsTableSection3Material.vue';
+import SdsTableSection3Impurity from '@/views/dashboard/sdsDrawer/SdsTableSection3Impurity.vue';
 import SdsTableSection8 from '@/views/dashboard/sdsDrawer/SdsTableSection8.vue';
 import SdsTableSection8ACGIH from '@/views/dashboard/sdsDrawer/SdsTableSection8ACGIH.vue';
 import SdsTableSection8DNELDMEL from '@/views/dashboard/sdsDrawer/SdsTableSection8DNELDMEL.vue';
@@ -852,6 +904,7 @@ import SdsTableSection9 from '@/views/dashboard/sdsDrawer/SdsTableSection9.vue';
 import SdsTableSection9BoilingPoint from '@/views/dashboard/sdsDrawer/SdsTableSection9BoilingPoint.vue';
 import SdsTableSection9FlashPoint from '@/views/dashboard/sdsDrawer/SdsTableSection9FlashPoint.vue';
 import SdsTableSectionAccordion from '@/views/dashboard/sdsDrawer/SdsTableSectionAccordion.vue';
+import SdsTableEditHistory from '@/views/dashboard/sdsDrawer/SdsTableEditHistory.vue';
 import { TagResponse } from '@/interfaces/model/general/tag';
 import { Attachment } from '@/interfaces/model/general/attachment';
 import { i18n } from '@/plugins/vue-i18n';
@@ -859,17 +912,22 @@ import sharedMessages from '@/lib/shared-messages';
 import { ProductCode } from '@/interfaces/model/general/product_code';
 import { readUserLocale } from '@/store/main/getters';
 import { store } from '@/store/index';
+import { readCompany } from '@/store/main/getters';
 import { formatToDate } from '@/utils/datetime';
 
 const $t = i18n.t.bind(i18n);
 const locale = computed(() => readUserLocale(store));
 const pdfDisplayOptions = getPdfDisplayOptions();
+const company = reactive({ ...readCompany(store) });
+
+const { isFeatureActive, COMPANY_FEATURES } = useCompanyFeatureComposable();
 
 const m = defineMessages({
   loadingData: 'データを読み込んでいます',
   save: '保存',
   sdsInfo: 'SDS情報',
   checkItems: 'チェック項目',
+  editHistory: '履歴',
   basicInfo: '0. 基礎情報',
   chemicalAndCompanyInfoManufacturer: '1. 化学品及び会社情報(製造者)',
   chemicalAndCompanyInfoImporter: '1. 化学品及び会社情報(輸入者・販売者)',
@@ -883,7 +941,8 @@ const m = defineMessages({
   dnelDmel: 'DNEL・DMEL',
   physicalAndChemicalProperties: '9. 物理的及び化学的性質',
   transportationPrecautions: '14. 輸送上の注意',
-  applicableLaws: '15. 適用法令',
+  applicableLaws: '15. 適用法令(製品全体)',
+  applicableLawsPerMaterial: '15. 適用法令(含有成分)',
   latest: '最新',
   revisionDate: '改訂日',
   viewDetails: '詳細を見る',
@@ -1081,6 +1140,10 @@ const props = defineProps({
     required: false,
     default: () => [],
   },
+  sdsEditHistories: {
+    type: Array as PropType<Array<SdsEditHistoryResponse>>,
+    default: () => [],
+  },
 });
 
 const emits = defineEmits<{
@@ -1146,6 +1209,7 @@ const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
 const isValidSection2Ghs = ref<Array<boolean>>([]);
 const isValidSection2Label = ref<Array<boolean>>([]);
 const isValidSection3 = ref<Array<Array<boolean>>>([]);
+const isValidSection3Impurity = ref<Array<Array<boolean>>>([]);
 const isValidSection8 = ref<Array<boolean>>([]);
 const isValidSection8ACGIH = ref<Array<Array<boolean>>>([]);
 const isValidSection8JSOH = ref<Array<Array<boolean>>>([]);
@@ -1172,11 +1236,66 @@ const generateUrl = (uuid): string => {
   return url;
 };
 
+const editHistories = computed(() => {
+  const { companyUsers, products } = props;
+  const userMap = new Map(companyUsers.map((user) => [user.uuid, user]));
+  const productMap = new Map(products.map((product) => [product.id, product]));
+
+  const histories = props.sdsEditHistories;
+  histories.sort(
+    (a, b) => fromISO(b.edited_at).valueOf() - fromISO(a.edited_at).valueOf()
+  );
+  return {
+    editHistories: histories
+      .filter((history) => {
+        return (
+          userMap.has(history.user_id) &&
+          history.details.every((detail) => {
+            return (
+              !detail.sds_product_id || productMap.has(detail.sds_product_id)
+            );
+          })
+        );
+      })
+      .map((history): SdsEditHistory => {
+        const details = history.details.map((detail): SdsEditHistoryDetail => {
+          const sdsProduct = detail.sds_product_id
+            ? productMap.get(detail.sds_product_id)
+            : null;
+          return {
+            ...detail,
+            sds_product: !sdsProduct
+              ? null
+              : {
+                  id: sdsProduct.id,
+                  name: sdsProduct.name,
+                },
+          };
+        });
+        const user = userMap.get(history.user_id);
+        return {
+          uuid: history.uuid,
+          sds_id: history.sds_id,
+          edited_at: history.edited_at,
+          created_at: history.created_at,
+          updated_at: history.updated_at,
+          user: {
+            uuid: user?.uuid ?? '',
+            first_name: user?.first_name ?? '',
+            last_name: user?.last_name ?? '',
+            middle_name: user?.middle_name ?? '',
+          },
+          details,
+        };
+      }),
+  };
+});
+
 const checkProps = computed(() => {
   const {
     revision_status,
     sds_products,
-    revised_at,
+    revised_at: activeSdsRevisedAt,
     same_name_sds_info,
     supplier_confirmed_at,
   } = props.activeSds;
@@ -1201,7 +1320,7 @@ const checkProps = computed(() => {
     },
     revision_date: {
       title: $t(m.revisionDate),
-      value: formatToDate(revised_at),
+      value: formatToDate(activeSdsRevisedAt),
     },
     supplier_confirmed_at: {
       title: $t(sharedMessages.supplierConfirmedAt),
@@ -1228,7 +1347,7 @@ const checkProps = computed(() => {
           name,
           revised_at,
           url: generateUrl(uuid),
-          isLatest: index === 0 && revision_status !== 'REVISED',
+          isLatest: index === 0 && activeSdsRevisedAt < revised_at,
         })
       ),
     },
@@ -1242,6 +1361,17 @@ const checkProps = computed(() => {
       },
     ],
   };
+});
+
+const section15WithoutMaterialList = computed(() => {
+  return (currentSection15.value || []).filter(
+    (s15) => !Array.isArray(s15.material_list) || s15.material_list.length === 0
+  );
+});
+const section15WithMaterialList = computed(() => {
+  return (currentSection15.value || []).filter(
+    (s15) => Array.isArray(s15.material_list) && s15.material_list.length > 0
+  );
 });
 
 const copyText = async () => {
@@ -1414,10 +1544,45 @@ const updateUnNumber = (e: string) => {
   emits('update:unNumber', e);
 };
 
-const updateSection15 = (e: Array<SdsSection15>) => {
+const updateSection15WithoutMaterialList = (e: Array<SdsSection15>) => {
   const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section15_list = e;
+  const productToUpdate = { ...updatedData[productIndex.value] };
 
+  // Keep items that have a non-empty material_list
+  const withMaterials = (productToUpdate.sds_section15_list || []).filter(
+    (s15) => Array.isArray(s15.material_list) && s15.material_list.length > 0
+  );
+  // Combine with new items (those without materials)
+  productToUpdate.sds_section15_list = [...withMaterials, ...e];
+  updatedData[productIndex.value] = productToUpdate;
+  emits('update:products', updatedData);
+};
+
+const updateSection15WithMaterialList = (e: Array<SdsSection15>) => {
+  const updatedData = [...props.products];
+  const productToUpdate = { ...updatedData[productIndex.value] };
+
+  // Keep items that have NO material_list or an empty one
+  const withoutMaterials = (productToUpdate.sds_section15_list || []).filter(
+    (s15) => !Array.isArray(s15.material_list) || s15.material_list.length === 0
+  );
+  // Combine with new items (those with materials)
+
+  // Filter out SdsSection15 where all law_id, regulation1_id-5_id, and text are empty/falsy
+  const filteredE = e.filter((s15) => {
+    return !!(
+      (s15.material_list && s15.material_list.length > 0) ||
+      s15.law_id ||
+      s15.regulation1_id ||
+      s15.regulation2_id ||
+      s15.regulation3_id ||
+      s15.regulation4_id ||
+      s15.regulation5_id ||
+      (s15.text && s15.text.trim())
+    );
+  });
+  productToUpdate.sds_section15_list = [...withoutMaterials, ...filteredE];
+  updatedData[productIndex.value] = productToUpdate;
   emits('update:products', updatedData);
 };
 
@@ -1506,6 +1671,7 @@ watchEffect((): void => {
     isValidSection2Ghs.value.flat().every((value) => value == true) &&
     isValidSection2Label.value.flat().every((value) => value == true) &&
     isValidSection3.value.flat().every((value) => value == true) &&
+    isValidSection3Impurity.value.flat().every((value) => value == true) &&
     isValidSection8.value.every((value) => value == true) &&
     isValidSection8ACGIH.value.flat().every((value) => value == true) &&
     isValidSection8JSOH.value.flat().every((value) => value == true) &&
@@ -1611,6 +1777,11 @@ onBeforeMount(() => {
       return true;
     });
   });
+  isValidSection3Impurity.value = props.products.map((product) => {
+    return product.sds_section3.impurity_list.map(() => {
+      return true;
+    });
+  });
   isValidSection8ACGIH.value = props.products.map((product) => {
     return product.sds_section8_acgih_list.map(() => {
       return true;
@@ -1657,6 +1828,11 @@ watch(
       });
       isValidSection3.value = next.map((product) => {
         return product.sds_section3.material_list.map(() => {
+          return true;
+        });
+      });
+      isValidSection3Impurity.value = next.map((product) => {
+        return product.sds_section3.impurity_list.map(() => {
           return true;
         });
       });

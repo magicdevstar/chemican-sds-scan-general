@@ -17,10 +17,10 @@ def task_add_dynamic_list(company_id: str):
         obj_in_ishl = DynamicListCreate(
             company_id=company_id,
             name="安衛法：ラベル表示・SDS交付の義務化対象物質（リスクアセスメント対象物質）を含む可能性のあるSDS",
-            description="""リスト概要：　安衛法の表示通知対象物質（2026年（令和8年）4月1日追加予定分までを含む）を含む可能性のあるSDSのリスト
+            description="""リスト概要：　安衛法の表示通知対象物質（2027年（令和9年）4月1日追加予定分までを含む）を含む可能性のあるSDSのリスト
 
 該当法令：　労働安全衛生法（安衛法）
-対象規則：　ラベル表示・SDS交付義務対象物質（リスクアセスメント対象物質） 2026年（令和8年）4月1日追加予定分まで
+対象規則：　ラベル表示・SDS交付義務対象物質（リスクアセスメント対象物質） 2027年（令和9年）4月1日追加予定分まで
 抽出条件：　 以下の①②いずれかに該当するSDS
 ① SDS3章（組成及び成分情報）に、安衛法の「ラベル表示・SDS交付義務対象物質（リスクアセスメント対象物質」に指定されている物質のCAS番号を含むSDS
 ② SDS3章（組成及び成分情報）に、「ラベル表示・SDS交付義務対象物質（リスクアセスメント対象物質」に指定されている物質名と完全に同じ物質名が記載されているSDS
@@ -31,7 +31,10 @@ def task_add_dynamic_list(company_id: str):
 NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.chem-info.nite.go.jp/chem/chrip/chrip_search/sltLst ）""",
             created_by=CHECKLIST_ADMIN_USER_UUID,
             query="-",
-            is_query_ready=True
+            is_query_ready=True,
+            law_ids=[100020000],
+            regulation_ids=[200020004],
+            dbt_types=["cas", "material"],
             )
 
         obj_in_svhc = DynamicListCreate(
@@ -48,7 +51,10 @@ NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.
 出典：　ECHA（https://echa.europa.eu/home）""",
             created_by=CHECKLIST_ADMIN_USER_UUID,
             query="-",
-            is_query_ready=True
+            is_query_ready=True,
+            law_ids=[101000000],
+            regulation_ids=[201000000],
+            dbt_types=["cas", "material"],
         )
 
         obj_in_5years = DynamicListCreate(
@@ -62,7 +68,9 @@ NITE-CHRIP （NITE 化学物質総合情報提供システム）（ https://www.
 出典：　""",
             created_by=CHECKLIST_ADMIN_USER_UUID,
             query="-",
-            is_query_ready=True
+            is_query_ready=True,
+            dbt_types=["outdated"],
+
         )
 
         dynamic_list_ishl = crud.dynamic_list.create(db=db, obj_in=obj_in_ishl)

@@ -1,12 +1,13 @@
 import os
-from datetime import timedelta
-from datetime import datetime, timedelta
+import datetime
+from datetime import timedelta, timezone
 from typing import Any
 
 from app import crud, schemas
 from app.api import deps
 from app.constant.constant import (ACCESS_TOKEN_EXPIRE_MINUTES,
-                                   LIMITED_LOGIN_WEEKS, TFA_TOKEN_EXPIRE_MINUTES)
+                                   LIMITED_LOGIN_WEEKS, TFA_TOKEN_EXPIRE_MINUTES,
+                                   SUPPORT_LOGIN_ERROR_URL, ACTIVATION_LINK_SUPPORT_URL)
 from app.constant.enum import BlockType, UsedTokenType
 from app.core import security
 from app.core.config import settings
@@ -14,6 +15,7 @@ from app.core.security import (generate_jwt_token, get_password_hash,
                                verify_jwt_token)
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
+from app.schemas.user import UserLoginAtUpdate
 from fastapi import APIRouter, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -26,6 +28,8 @@ from sqlalchemy.orm import Session
 from app.utils.sanatizer import escape_html
 import firebase_admin
 from firebase_admin import auth, credentials
+from app.api.api_v1.endpoints.general.signup import generate_password_by_spec
+from app.schemas.user import UserUpdatePassword
 
 cred = credentials.Certificate(os.environ["FIREBASE_CREDENTIALS"])
 firebase_admin.initialize_app(cred)
@@ -93,6 +97,14 @@ def login_access_token(
         )
 
         db.commit()
+
+        # update login at
+        # it does not affect to login process
+        try:
+            crud.user.update_login_at(db, db_obj=user, obj_in=UserLoginAtUpdate(login_at=datetime.datetime.now(timezone.utc)))
+        except Exception as e:
+            print(e)
+            print(f"failed to update login_at; (user_uuid: {user.uuid})")
 
         return {
             "access_token": access_token,
@@ -320,6 +332,13 @@ def regenerate_activation_email(
                 content=Translator.t('messages.user_not_found'),
             )
 
+        # Generate new password
+        validated_password = generate_password_by_spec()
+
+        # Update user's password
+        user_in_update = UserUpdatePassword(password=validated_password)
+        user = crud.user.update_password(db, db_obj=user, obj_in=user_in_update)
+
         # 発行済のアクティベーション用トークンを削除してから再発行
         crud.used_user_token.delete_activation_token_by_user_id(db, user_id=user.uuid)
         activation_token = generate_jwt_token(
@@ -333,7 +352,14 @@ def regenerate_activation_email(
             toList=[body.email],
             subject=Translator.t('messages.account_registration_incomplete').format(user.last_name),
             mime_type="html",
-            content=Translator.t('messages.account_registration_activation_email').format(user.last_name, settings.ORIGIN_URL, activation_token)
+            content=Translator.t('messages.account_registration_activation_email').format(
+                last_name=user.last_name,
+                origin_url=settings.ORIGIN_URL,
+                token=activation_token,
+                password=validated_password,
+                activation_link=ACTIVATION_LINK_SUPPORT_URL,
+                support_url=SUPPORT_LOGIN_ERROR_URL
+            )
         )
 
         db.commit()
@@ -374,6 +400,13 @@ def activation_remind_email(
         count = 0
 
         for user in users:
+            # Generate new password
+            validated_password = generate_password_by_spec()
+
+            # Update user's password
+            user_in_update = UserUpdatePassword(password=validated_password)
+            user = crud.user.update_password(db, db_obj=user, obj_in=user_in_update)
+
             # 発行済みのアクティベーション用トークンを削除してから再発行
             crud.used_user_token.delete_activation_token_by_user_id(db, user_id=user.uuid)
             activation_token = generate_jwt_token(
@@ -385,9 +418,16 @@ def activation_remind_email(
             )
             send_email(
                 toList=[user.email],
-                subject=Translator.t('messages.account_registration_incomplete'),
+                subject=Translator.t('messages.account_registration_incomplete').format(user.last_name),
                 mime_type="html",
-                content=Translator.t('messages.account_registration_activation_email').format(user.last_name, settings.ORIGIN_URL, activation_token)
+                content=Translator.t('messages.account_registration_activation_email').format(
+                    last_name=user.last_name,
+                    origin_url=settings.ORIGIN_URL,
+                    token=activation_token,
+                    password=validated_password,
+                    activation_link=ACTIVATION_LINK_SUPPORT_URL,
+                    support_url=SUPPORT_LOGIN_ERROR_URL
+                )
             )
             count += 1
         db.commit()

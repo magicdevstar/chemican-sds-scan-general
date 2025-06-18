@@ -6,6 +6,7 @@ import { ActiveFeature } from '@/interfaces/vuex/company';
 import { SdsResponse } from './sds';
 import { SortState } from '@/composables/useSds';
 import { SdsesFilterParams } from '@/composables/useSdsFilter';
+import { SdsEditHistoryResponse } from '@/interfaces/model/general/sds';
 
 export interface CompanyShowResponse {
   uuid: string;
@@ -15,6 +16,7 @@ export interface CompanyShowResponse {
   active_features: ActiveFeature[];
   subscription_id: string;
   plan_id: number;
+  sds_expiration_years: number;
   attachment_limit_id: number;
   next_paid_at: Date | null;
   renewed_at: Date | null;
@@ -56,12 +58,17 @@ export interface CompanyUpdateResponse {
   customer_id: string;
   subscription_id: string;
   plan_id: number;
+  sds_expiration_years: number;
   next_paid_at: Date | null;
   renewed_at: Date | null;
   subscribed_at: Date | null;
   created_at: Date | null;
   updated_at: Date | null;
   deleted_at: Date | null;
+}
+
+export interface CompanySettingsUpdateRequestBody {
+  sds_expiration_years: number;
 }
 
 export interface CompanyDeleteResponse {
@@ -87,6 +94,7 @@ export interface CompanyUserCreateRequestBody {
   position: string;
   phone: string;
   email: string;
+  is_subscribe: boolean;
   role_id: number;
 }
 
@@ -355,6 +363,7 @@ export interface UpdateCompanySdsRequestBody {
       name: string;
       phone: string;
       address: string;
+      department: string;
       email: string;
       deleted_at: string | null;
     }>;
@@ -365,6 +374,7 @@ export interface UpdateCompanySdsRequestBody {
       name: string;
       phone: string;
       address: string;
+      department: string;
       email: string;
       deleted_at: string | null;
     }>;
@@ -404,6 +414,9 @@ export interface UpdateCompanySdsRequestBody {
       sds_id: string;
       sds_product_id: number;
       composition_id: number;
+      synonyms: string[];
+      aliases: string[];
+      chemical_properties: string[];
       deleted_at: string | null;
       material_list: Array<{
         id: number;
@@ -769,3 +782,5 @@ type UserSearchCriteria = {
 export type GetUserSearchCriteriaResponse = UserSearchCriteria[];
 export type PostUserSearchCriteriaResponse = UserSearchCriteria;
 export type PutUserSearchCriteriaResponse = UserSearchCriteria;
+
+export type GetEditHistoriesResponse = SdsEditHistoryResponse;

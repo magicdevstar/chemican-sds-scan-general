@@ -1219,6 +1219,9 @@ def test_delete_company_sdses(
                     sds_product_id=0,
                     deleted_at=None,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -1249,6 +1252,7 @@ def test_delete_company_sdses(
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -1259,6 +1263,7 @@ def test_delete_company_sdses(
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),
@@ -1533,6 +1538,9 @@ def test_update_company_sds(
                     sds_product_id=0,
                     deleted_at=None,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -1556,6 +1564,29 @@ def test_update_company_sds(
                             ],
                         )
                     ],
+                    impurity_list=[
+                        schemas.sds_section3.SdsSection3ImpurityMaterialCreate(
+                            id=0,
+                            sds_id=sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            is_stated=True,
+                            concentration_inequality_sign=9,
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3ImpurityCasCreate(
+                                    sds_id=sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
                 ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
@@ -1563,6 +1594,7 @@ def test_update_company_sds(
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -1573,6 +1605,7 @@ def test_update_company_sds(
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),
@@ -1802,6 +1835,7 @@ def test_update_company_sds(
                         "name": f"山下多商事株式会社0{i}",
                         "phone": f"01223000010{i}",
                         "address": f"東京都千代田区中央1-1-0{i}",
+                        "department": f"{i}",
                         "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
@@ -1815,6 +1849,7 @@ def test_update_company_sds(
                         "name": f"山下工業株式会社0{i}",
                         "phone": f"01201112220{i}",
                         "address": f"千葉県千葉市西区1-22-0{i}",
+                        "department": f"{i}",
                         "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
@@ -1861,6 +1896,9 @@ def test_update_company_sds(
                     "sds_id": product.sds_section3.sds_id,
                     "sds_product_id": product.sds_section3.sds_product_id,
                     "composition_id": 100,
+                    "synonyms": ["a", "b", "c"],
+                    "aliases": ["d", "e", "f"],
+                    "chemical_properties": ["g", "h", "i"],
                     "material_list": [
                         {
                             "id": material.id,
@@ -1888,6 +1926,34 @@ def test_update_company_sds(
                             ],
                         }
                         for i, material in enumerate(product.sds_section3.material_list)
+                    ],
+                    "impurity_list": [
+                        {
+                            "id": impurity.id,
+                            "sds_id": impurity.sds_id,
+                            "sds_section3_id": impurity.sds_section3_id,
+                            "material_name": f"生石灰0{i}",
+                            "concentration": f"0{i}%",
+                            "encs_number": f"190{i}",
+                            "ishl_number": f"190{i}",
+                            "is_stated": True,
+                            "concentration_inequality_sign": 9,
+                            "concentration_unit": "%",
+                            "concentration_min": 9.5,
+                            "concentration_max": 80.5,
+                            "deleted_at": None,
+                            "cas_list": [
+                                {
+                                    "id": cas.id,
+                                    "sds_id": cas.sds_id,
+                                    "sds_section3_impurity_material_id": cas.sds_section3_impurity_material_id,
+                                    "cas_number": f"12-00-0{j}",
+                                    "deleted_at": None,
+                                }
+                                for j, cas in enumerate(impurity.cas_list)
+                            ],
+                        }
+                        for i, impurity in enumerate(product.sds_section3.impurity_list)
                     ],
                 },
                 "sds_section8_acgih_list": [
@@ -2153,6 +2219,7 @@ def test_update_company_sds(
             assert importer.id == data["products"][i]["sds_section1_importers"][j]["id"]
             assert importer.name == f"山下多商事株式会社{i}{j}"
             assert importer.address == f"東京都千代田区中央1-1-{i}{j}"
+            assert importer.department == f"{i}"
             assert importer.phone == f"0122300001{i}{j}"
             assert importer.email == f"{i}@example.com"
 
@@ -2162,6 +2229,7 @@ def test_update_company_sds(
             assert manufacturer.id == data["products"][i]["sds_section1_manufacturers"][j]["id"]
             assert manufacturer.name == f"山下工業株式会社{i}{j}"
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
+            assert manufacturer.department == f"{i}"
             assert manufacturer.phone == f"0120111222{i}{j}"
             assert manufacturer.email == f"{i}@example.com"
 
@@ -2177,10 +2245,37 @@ def test_update_company_sds(
             else:
                 assert len(section2.sds_section2_hazard_list) == 0
 
+        assert product.sds_section3.synonyms[0] == "a"
+        assert product.sds_section3.synonyms[1] == "b"
+        assert product.sds_section3.synonyms[2] == "c"
+        assert product.sds_section3.aliases[0] == "d"
+        assert product.sds_section3.aliases[1] == "e"
+        assert product.sds_section3.aliases[2] == "f"
+        assert product.sds_section3.chemical_properties[0] == "g"
+        assert product.sds_section3.chemical_properties[1] == "h"
+        assert product.sds_section3.chemical_properties[2] == "i"
         assert len(product.sds_section3.material_list) == 1
         product.sds_section3.material_list.sort(key=lambda x: x.material_name)
         for j, section3 in enumerate(product.sds_section3.material_list):
             assert section3.id == data["products"][i]["sds_section3"]["material_list"][j]["id"]
+            assert section3.material_name == f"生石灰{i}{j}"  # noqa
+            assert section3.concentration == f"{i}{j}%"
+            assert section3.encs_number == f"19{i}{j}"
+            assert section3.ishl_number == f"19{i}{j}"
+            assert section3.concentration_inequality_sign == 9
+            assert section3.concentration_unit == "%"
+            assert section3.concentration_min == 9.5
+            assert section3.concentration_max == 80.5
+
+            assert len(section3.cas_list) == 1
+            section3.cas_list.sort(key=lambda x: x.cas_number)
+            for k, cas in enumerate(section3.cas_list):
+                assert cas.cas_number == f"12-{i}{j}-{j}{k}"
+        
+        assert len(product.sds_section3.impurity_list) == 1
+        product.sds_section3.impurity_list.sort(key=lambda x: x.material_name)
+        for j, section3 in enumerate(product.sds_section3.impurity_list):
+            assert section3.id == data["products"][i]["sds_section3"]["impurity_list"][j]["id"]
             assert section3.material_name == f"生石灰{i}{j}"  # noqa
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"
@@ -3084,7 +3179,9 @@ def get_sds_create_params(
     status_id: int,
     sds_name: str,
     product_name: Optional[str] = None,
-    manufacturer_name: Optional[str] = None
+    manufacturer_name: Optional[str] = None,
+    revision_group_uuid: Optional[str] = None,
+    revised_at: Optional[date] = date(2020, 4, 14)
 ) -> Dict[str, Any]:
     customer_company_sds_note = "Customer note placeholder"
     params: Dict[str, Any] = {
@@ -3098,10 +3195,11 @@ def get_sds_create_params(
         "created_by": user_uuid,
         "updated_by": user_uuid,
         "published_at": date(2015, 4, 14),
-        "revised_at": date(2020, 4, 14),
+        "revised_at": revised_at,
         "status_id": status_id,
         "note": customer_company_sds_note,
         "admin_note": "管理者用メモ",
+        "revision_group_uuid": revision_group_uuid,
         "sds_section8_list": [
             schemas.sds_section8.SdsSection8Create(
                 id=0,
@@ -3175,6 +3273,9 @@ def get_sds_create_params(
                     sds_product_id=0,
                     deleted_at=None,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -3208,6 +3309,7 @@ def get_sds_create_params(
                     sds_product_id=0,
                     name=manufacturer_name,
                     address="静岡県大和1-3-3",
+                    department="福岡支部",
                     phone="084-587-8201",
                     email="example@example.com",
                 ),
@@ -3340,26 +3442,29 @@ def test_get_company_sdses_latest_only(
     )
     user = user_info["user"]
 
-    sds_uuid = str(uuid.uuid4())
+    revision_group_uuid1 = str(uuid.uuid4())
+    revision_group_uuid2 = str(uuid.uuid4())
+    revision_group_uuid3 = str(uuid.uuid4())
+    revision_group_uuid4 = str(uuid.uuid4())
 
     sds_params = [
         # SDS with product and manufacturer (should be grouped)
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1", revision_group_uuid1),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1", revision_group_uuid1),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1", revision_group_uuid1),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS1", "product", "manufacturer1", revision_group_uuid1),
 
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer2"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer2"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer2"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer2", revision_group_uuid2, date(2025, 6, 11)),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS33", "product2", "manufacturer2", revision_group_uuid2),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS22", "product2", "manufacturer2", revision_group_uuid2),
 
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product1", "manufacturer2"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product1", "manufacturer2"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS3", "product1", "manufacturer2"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product1", "manufacturer2", revision_group_uuid3),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS3", "product1", "manufacturer2", revision_group_uuid3, date(2025, 6, 11)),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product1", "manufacturer2", revision_group_uuid3),
 
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer1"),
-        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS4", "product2", "manufacturer1"),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer1", revision_group_uuid4),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS2", "product2", "manufacturer1", revision_group_uuid4),
+        get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "SDS4", "product2", "manufacturer1", revision_group_uuid4, date(2025, 6, 11)),
 
         # SDS with empty product name and manufacturer (should not be grouped)
         get_sds_create_params(str(uuid.uuid4()), company.uuid, user.uuid, StatusId.FIRST_CHECK_DONE, "no product name, manufacturer", "", "manufacturer1"),
@@ -3398,54 +3503,129 @@ def test_get_company_sdses_latest_only(
 
     db.commit()
 
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/sdses/delete",  # noqa
-        json={"sds_uuid_list": [sds_uuid]},
-        headers=user_info["token_headers"],
+    sds_list = crud.sds.get_sdses(
+        db=db,
+        company_id=company.uuid,
+        is_latest_only=True,
+        limit=100
     )
+    for sds in sds_list:
+        print(sds.name, sds.id)
+    assert len(sds_list) == 22
 
-    assert r.status_code == 200
-    if 200 == status.HTTP_200_OK:
-        sds_list = crud.sds.get_sdses(
-            db=db,
-            company_id=company.uuid,
-            is_latest_only=True,
-            limit=100
-        )
-        assert len(sds_list) == 22
+    result_names = [
+        # should be grouped
+        "SDS1",
+        "SDS2",
+        "SDS3",
+        "SDS4",
 
-        result_names = [
-            # should be grouped
-            "SDS1",
-            "SDS2",
-            "SDS3",
-            "SDS4",
+        # should not be grouped
+        "no product name, manufacturer",
+        "no product name, manufacturer",
+        "no product name, manufacturer",
 
-            # should not be grouped
-            "no product name, manufacturer",
-            "no product name, manufacturer",
-            "no product name, manufacturer",
+        "no product name and no manufacturer name",
+        "no product name and no manufacturer name",
+        "no product name and no manufacturer name",
 
-            "no product name and no manufacturer name",
-            "no product name and no manufacturer name",
-            "no product name and no manufacturer name",
+        "no product",
+        "no product",
+        "no product",
 
-            "no product",
-            "no product",
-            "no product",
+        "product but no manufacturer",
+        "product but no manufacturer",
+        "product but no manufacturer",
 
-            "product but no manufacturer",
-            "product but no manufacturer",
-            "product but no manufacturer",
+        "no manufacturer name",
+        "no manufacturer name",
+        "no manufacturer name",
 
-            "no manufacturer name",
-            "no manufacturer name",
-            "no manufacturer name",
+        "empty product no manufacturer",
+        "empty product no manufacturer",
+        "empty product no manufacturer"
+    ]
 
-            "empty product no manufacturer",
-            "empty product no manufacturer",
-            "empty product no manufacturer"
-        ]
+    for index, sds in enumerate(sds_list):
+        assert sds.name == result_names[index]
 
-        for index, sds in enumerate(sds_list):
-            assert sds.name == result_names[index]
+
+def test_get_sdses_by_zen_han_kaku_text_filters(
+    client: TestClient,
+    teardown_before_test,
+    db: Session,
+    teardown,
+) -> None:
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
+    user_info = create_user_v2(
+        db=db,
+        client=client,
+        company_id=company.uuid,
+        role_id=RoleId.USER_ADMIN,
+    )
+    user = user_info["user"]
+
+    sds_params = [
+        # SDS with product and manufacturer (should be grouped)
+        get_sds_create_params(
+            str(uuid.uuid4()),
+            company.uuid,
+            user.uuid,
+            StatusId.FIRST_CHECK_DONE,
+            "ネーム",
+            "プロダクト",
+            "マニュファクチャ"
+        ),
+        get_sds_create_params(
+            str(uuid.uuid4()),
+            company.uuid,
+            user.uuid,
+            StatusId.FIRST_CHECK_DONE,
+            "ﾈｰﾑ",
+            "ﾌﾟﾛﾀﾞｸﾄ",
+            "ﾏﾆｭﾌｧｸﾁｬ"
+        ),
+        # should not be included
+        get_sds_create_params(
+            str(uuid.uuid4()),
+            company.uuid,
+            user.uuid,
+            StatusId.FIRST_CHECK_DONE,
+            "ｱ alphabet",
+            "ねむ",
+            "プロ"
+        ),
+
+    ]
+
+    for sds_param in sds_params:
+        sds_in = schemas.sds.SdsCreateWithOrWithoutProduct(**sds_param)
+        sds = crud.sds.create(db=db, obj_in=sds_in)  # noqa: F841
+
+    db.commit()
+
+    # keyword_list filter should return both zenkaku and hankaku
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["プロダクト"])
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["ﾌﾟﾛﾀﾞｸﾄ"])
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["ネーム"])
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["ﾈｰﾑ"])
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["ALPHABET"])
+    assert len(sds_list) == 1
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, keyword_list=["alphabet"])
+    assert len(sds_list) == 1
+
+    # product_name filter should return both zenkaku and hankaku
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, product_name="プロダクト")
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, product_name="ﾌﾟﾛﾀﾞｸﾄ")
+    assert len(sds_list) == 2
+
+    # manufacturer_name filter should return both zenkaku and hankaku
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, manufacturer_name="マニュファクチャ")
+    assert len(sds_list) == 2
+    sds_list = crud.sds.get_sdses(db=db, company_id=company.uuid, manufacturer_name="ﾏﾆｭﾌｧｸﾁｬ")
+    assert len(sds_list) == 2

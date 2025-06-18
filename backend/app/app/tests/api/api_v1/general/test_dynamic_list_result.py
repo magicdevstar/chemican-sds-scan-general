@@ -232,6 +232,9 @@ def test_export_dynamic_list_result(
                     sds_product_id=0,
                     deleted_at=None,
                     composition_id=0,
+                    synonyms=[],
+                    aliases=[],
+                    chemical_properties=[],
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -262,6 +265,7 @@ def test_export_dynamic_list_result(
                         sds_product_id=0,
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
+                        department="福岡支部",
                         phone="012-333-333",
                         email="example@example.com",
                     ),
@@ -272,6 +276,7 @@ def test_export_dynamic_list_result(
                         sds_product_id=0,
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
+                        department="福岡支部",
                         phone="084-587-8201",
                         email="example@example.com",
                     ),
@@ -449,8 +454,12 @@ def test_export_dynamic_list_result(
         name="テスト",
         description="テスト",
         created_by="テスト",
-        query="SELECT * FROM sds WHERE company_id = 'd0496d6f-c444-0b45-f051-1b27435723b6'",
+        query=None,
+        is_query_ready=True,
         company_id=company.uuid,
+        dbt_types=["cas", "material", "regulation"],
+        law_ids=[100000000],
+        regulation_ids=[200000000],
     )
     dynamic_list = crud.dynamic_list.create(db=db, obj_in=dynamic_list_in)  # noqa: F841
 

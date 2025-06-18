@@ -9,9 +9,15 @@
           <th class="text-left">{{ $t(sharedMessages.position) }}</th>
           <th class="text-left">{{ $t(sharedMessages.phoneNumber) }}</th>
           <th class="text-left">{{ $t(sharedMessages.role) }}</th>
+          <th class="text-left">
+            {{ $t(sharedMessages.analaysisResultEmail) }}
+          </th>
           <th class="text-left">{{ $t(sharedMessages.creationDate) }}</th>
           <th v-if="hasPermission(P.USER_READ_2FA_INFO)" class="text-left">
             {{ $t(sharedMessages.twoFactorAuthentication) }}
+          </th>
+          <th v-if="hasPermission(P.USER_READ_LOGIN_AT)" class="text-left">
+            {{ $t(sharedMessages.lastLoginAt) }}
           </th>
         </tr>
       </thead>
@@ -72,11 +78,15 @@
           <td>{{ user.position }}</td>
           <td>{{ user.phone }}</td>
           <td>{{ $t(RoleId.fromRoleId(user.role.id).messageId) }}</td>
+          <td>{{ formatDeliveryRequestStatus(user.is_subscribe) }}</td>
           <td>{{ formatToDate(user.created_at) }}</td>
           <td v-if="hasPermission(P.USER_READ_2FA_INFO)">
             <span v-if="user.tfa_phone_number" class="text-active d-flex"
               ><v-icon start>mdi-check</v-icon>{{ $t(m.set) }}</span
             ><span v-else class="text-inactive">{{ $t(m.notSet) }}</span>
+          </td>
+          <td v-if="hasPermission(P.USER_READ_LOGIN_AT)">
+            {{ formatUserLoginAt(user) }}
           </td>
 
           <!-- Action buttons overlay (absolutely positioned) -->
@@ -168,7 +178,7 @@ import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 import { User } from '@/interfaces/vuex/user';
 import { getJoinedDepartmentName } from '@/utils/string';
-import { formatToDate } from '@/utils/datetime';
+import { formatToDate, formatToDateTime } from '@/utils/datetime';
 import { RoleId } from '@/lib/enum';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { Department } from '@/interfaces/model/general/department';
@@ -178,6 +188,9 @@ import UserSendActivationDialog from '@/views/pages/companyUsers/UserSendActivat
 import UserPasswordResetDialog from '@/views/pages/companyUsers/UserPasswordResetDialog.vue';
 import { useUserComposable } from '@/composables/useUser';
 import sharedMessages from '@/lib/shared-messages';
+import { i18n } from '@/plugins/vue-i18n';
+
+const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
   activatedUser: 'アクティベート済みのユーザー',
@@ -268,12 +281,29 @@ const showUserUpdateDialog = (user: User) => {
   isUserUpdateDialogVisible.value = true;
   targetUser.value = { ...user };
 };
+
+const formatDeliveryRequestStatus = (
+  isAnlaysisEmailDeliveryRequested: boolean
+) => {
+  return isAnlaysisEmailDeliveryRequested
+    ? $t(sharedMessages.subscribe)
+    : $t(sharedMessages.unsubscribe);
+};
+
+const formatUserLoginAt = (user: User) => {
+  if (user.login_at == null) return '';
+
+  return formatToDateTime(user.login_at);
+};
 </script>
 
 <style scoped lang="scss">
 .hover-row {
   cursor: pointer;
   position: relative;
+  //ref: https://mtsknn.fi/blog/relative-tr-in-safari/#step-2-still-too-big
+  transform: translate(0);
+  clip-path: inset(0);
 }
 
 .hover-row.hovered {
@@ -299,7 +329,7 @@ const showUserUpdateDialog = (user: User) => {
   top: 0;
   left: 0;
   width: 100%;
-  height: 100%;
+  min-height: 48px;
   background-color: #d9f2ea;
   z-index: 1;
   display: flex;

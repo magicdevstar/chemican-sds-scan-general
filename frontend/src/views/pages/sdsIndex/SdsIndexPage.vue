@@ -6,6 +6,7 @@
       >
         <div class="d-flex flex-row align-start">
           <SdsSearchForm
+            ref="sdsSearchFormRef"
             :keyword-list.sync="keywordList"
             :disabled="isLoading"
             @change="handleChangeKeywords"
@@ -80,6 +81,7 @@
 
         <CompanySdsTable
           class="mt-2"
+          :suppress-pagination-fetch="suppressPaginationFetch"
           :sort-state="sortState"
           :toggle-sort="toggleSort"
           :toggle-selected-sds="toggleSelectedSds"
@@ -128,6 +130,7 @@
         :toggle-whole-selected-sdses="toggleWholeSelectedSdses"
         :is-disable-sds-bulk-csv-dialog="isDisableSdsBulkCsvDialog"
         :is-visible-csv-validation-dialog="isVisibleCSVValidationDialog"
+        :is-operation-visible="true"
         @delete="doDeleteCompanySdses"
         @update="updateSelectedSdses"
         @downloadCSV="doDownloadSelectedSdsesCSV"
@@ -199,8 +202,9 @@
       :file-tags="activeSds.tags"
       :attachments.sync="activeSds.attachments"
       :departments.sync="activeSds.departments"
-      :company-departments="companyDepartments"
+      :company-departments="visibleCompanyDepartmentsByOwnOrRole"
       :active-sds.sync="activeSds"
+      :sds-edit-histories="editHistories"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="
@@ -224,7 +228,14 @@
 <script lang="ts">
 import { readCompanyId, readUserProfile } from '@/store/main/getters';
 import { commitAddNotification } from '@/store/main/mutations';
-import { computed, defineComponent, onMounted, ref, watch } from 'vue';
+import {
+  computed,
+  defineComponent,
+  onMounted,
+  ref,
+  watch,
+  nextTick,
+} from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 import { DynamicList } from '@/interfaces/api/general/dynamicList';
 import { FormItem } from '@/interfaces/lib/model';
@@ -445,6 +456,7 @@ export default defineComponent({
       pdfBlob,
       wholeSds,
       pdfDownloadCount,
+      editHistories,
       fetchCompanySds,
       fetchCompanySdses,
       fetchSdsPdf,
@@ -456,10 +468,14 @@ export default defineComponent({
       uploadSelectedSdsesCSV,
       fetchDownloadPdfCount,
       downloadSelectedSdsesPDF,
+      fetchSdsEditHistories,
     } = useSdsComposable();
     const { users, getCompanyUsers } = useUserComposable();
-    const { getCompanyDepartments, companyDepartments } =
-      useDepartmentComposable();
+    const {
+      getCompanyDepartments,
+      companyDepartments,
+      visibleCompanyDepartmentsByOwnOrRole,
+    } = useDepartmentComposable();
     const { tags, getCompanyTag } = useTagComposable();
     const [
       selectedSdses,
@@ -616,13 +632,20 @@ export default defineComponent({
       showSdsDetail(sdses.value[index], index);
     };
 
-    const resetPagenation = (): void => {
+    const suppressPaginationFetch = ref<boolean>(false);
+
+    const resetPagination = (shouldSuppress = false): void => {
+      suppressPaginationFetch.value = shouldSuppress;
       page.value = 1;
+      nextTick(() => {
+        suppressPaginationFetch.value = false;
+      });
     };
 
     const showSdsDetail = async (item: Sds, index: number): Promise<void> => {
       await doFetchCompanySds(item.uuid);
       await doFetchPdf(item.uuid);
+      await doFetchSdsEditHistories(item.uuid);
 
       showSdsDetailView.value = true;
       activeSds.value = { ...sds.value };
@@ -685,6 +708,15 @@ export default defineComponent({
       await fetchCompanySds({
         sdsId: sdsId,
       });
+    };
+
+    const doFetchSdsEditHistories = async (sdsId: string): Promise<void> => {
+      if (isFeatureActive(COMPANY_FEATURES.MANAGE_SDS_EDIT_HISTORY)) {
+        await fetchSdsEditHistories({
+          companyId: readCompanyId(store),
+          sdsId: sdsId,
+        });
+      }
     };
 
     const doDeleteCompanySdses = async (): Promise<void> => {
@@ -882,7 +914,7 @@ export default defineComponent({
             .replace(/:/g, '');
 
           link.href = URL.createObjectURL(blob);
-          link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.0.4.zip`;
+          link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.1.1.zip`;
           link.click();
           URL.revokeObjectURL(link.href);
         }
@@ -1660,20 +1692,29 @@ export default defineComponent({
       }
     };
 
-    const resetStatuses = () => {
+    const resetStatuses = (shouldSuppress = false) => {
       resetSelectedSdses();
-      resetPagenation();
+      resetPagination(shouldSuppress);
     };
 
+    const sdsSearchFormRef = ref();
     const handleChangeKeywords = async () => {
-      resetStatuses();
+      resetStatuses(true);
+      isLoading.value = true;
       await fetchSdses();
+      isLoading.value = false;
+      nextTick(() => {
+        sdsSearchFormRef.value?.comboboxRef?.focus();
+      });
     };
 
+    let cancelFetchSdesesController: AbortController | null = null;
     const fetchSdses = async () => {
       const requestFilterParams = convertFilterParamsToRequest(
         currentFilterParams.value
       );
+      if (cancelFetchSdesesController) cancelFetchSdesesController?.abort();
+      cancelFetchSdesesController = new AbortController();
 
       await Promise.all([
         //TODO: useSdsのanyが取れたら外す
@@ -1685,6 +1726,7 @@ export default defineComponent({
             ...requestFilterParams,
             keyword_list: keywordList.value,
           },
+          signal: cancelFetchSdesesController.signal,
         }),
 
         (fetchCompanySdses as ActualUseSdsComposable['fetchCompanySdses'])({
@@ -1696,6 +1738,7 @@ export default defineComponent({
             sortState: sortState.value,
             keyword_list: keywordList.value,
           },
+          signal: cancelFetchSdesesController.signal,
         }),
         (
           fetchCompanySdsesCountWithCondition as ActualUseSdsComposable['fetchCompanySdsesCountWithCondition']
@@ -1705,9 +1748,17 @@ export default defineComponent({
             ...requestFilterParams,
             keyword_list: keywordList.value,
           },
+          signal: cancelFetchSdesesController.signal,
         }),
-        fetchDownloadPdfCount({ companyId: readCompanyId(store) }),
-      ]);
+        fetchDownloadPdfCount({
+          companyId: readCompanyId(store),
+          signal: cancelFetchSdesesController.signal,
+        }),
+      ]).catch((e) => {
+        if (e.name === 'CanceledError') {
+          console.log('Requests aborted');
+        }
+      });
     };
 
     const applyFilterParams = async (resetMyFilter = true) => {
@@ -1715,7 +1766,7 @@ export default defineComponent({
         activeMyFilter.value = undefined;
       }
       applyFormFilterParams();
-      resetStatuses();
+      resetStatuses(true);
       isSdsFilterOpen.value = false;
       isLoading.value = true;
       try {
@@ -1725,7 +1776,7 @@ export default defineComponent({
       }
     };
 
-    const resetFilters = (): void => {
+    const resetFilters = async (): void => {
       updateFormFilterParam('tagIds', []);
       updateFormFilterParam('statusGroupId', []);
       updateFormFilterParam('assigneeUsers', []);
@@ -1740,18 +1791,14 @@ export default defineComponent({
       updateFormFilterParam('createdAtStartDate', '');
       updateFormFilterParam('createdAtEndDate', '');
       updateFormFilterParam('isLatestOnly', false);
-      applyFilterParams();
+      await applyFilterParams();
     };
 
     const filterSdsesAndShowSdsDetail = async (uuid: string): Promise<void> => {
-      // preload sds detail to add the name to keywordList
-      await doFetchCompanySds(uuid);
-      keywordList.value.push(sds.value.name);
+      keywordList.value.push(uuid);
+      await resetFilters();
+
       currentIndex.value = sdses.value.findIndex((x) => x.uuid === uuid);
-
-      // fetch a filtered sdses list after sds.value.name is added to keywordList filter
-      await fetchSdses();
-
       // Open SDS detail modal when the associated SDS is found in sdses
       const item = sdses.value.find((x) => x.uuid === uuid);
       if (item) {
@@ -1817,6 +1864,7 @@ export default defineComponent({
       keywordList,
       pdfBlob,
       pdfName,
+      editHistories,
       limit,
       total,
       page,
@@ -1878,10 +1926,11 @@ export default defineComponent({
       doDeleteCompanySdses,
       doUpdateCompanySds,
       cancelEdit,
-      resetPagenation,
+      resetPagination,
       fetchSdses,
       doFetchCompanySds,
       doFetchPdf,
+      doFetchSdsEditHistories,
       exportCreateSimple,
       exportCreateSimpleV3,
       dialogShow,
@@ -1892,6 +1941,7 @@ export default defineComponent({
       assigneeUsers,
       tags,
       companyDepartments,
+      visibleCompanyDepartmentsByOwnOrRole,
       fetchDynamicLists,
       editDynamicListResult,
       addDynamicListResult,
@@ -1927,6 +1977,8 @@ export default defineComponent({
       handleApplyMyFilter,
       activeMyFilter,
       handleSetMyFilter,
+      suppressPaginationFetch,
+      sdsSearchFormRef,
     };
   },
 });

@@ -4,9 +4,24 @@ on:
   pull_request:
 
 jobs:
-  pytest:
+  detect_changes:
     runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
 
+  pytest:
+    needs: detect_changes
+    runs-on: ubuntu-latest-m
+    # Skip if backend not changed
+    if: (!failure()) && (needs.detect_changes.outputs.backend == 'true')
     services:
       postgres:
         image: postgres:13

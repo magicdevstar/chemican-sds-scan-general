@@ -7,7 +7,7 @@ from app.core.security import get_password_hash, verify_password
 from app.crud.base import CRUDBase
 from app.models import Department, DepartmentUser
 from app.models.user import User
-from app.schemas.user import UserCreate, UserUpdate, UserUpdatePassword
+from app.schemas.user import UserCreate, UserLoginAtUpdate, UserUpdate, UserUpdatePassword
 from app.models.m_role import MRole
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import and_
@@ -94,6 +94,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             role_id=obj_in.role_id,
             position=obj_in.position,
             phone=obj_in.phone,
+            is_subscribe=obj_in.is_subscribe,
             is_active=obj_in.is_active,
             locale=obj_in.locale,
         )
@@ -134,6 +135,17 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         db.flush()
 
         return user
+    
+    def update_login_at(
+        self, db: Session, *, db_obj: User, obj_in: UserLoginAtUpdate,
+    ) -> User:
+        user = db.query(User).filter(User.uuid == db_obj.uuid).first()
+
+        user.login_at = obj_in.login_at
+        db.add(user)
+        db.commit()
+
+        return user
 
     def bulk_create(self, db: Session, *, list_obj_in: List[UserCreate]):
         users = [User(
@@ -147,6 +159,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             deleted_at=obj_in.deleted_at,
             role_id=obj_in.role_id,
             position=obj_in.position,
+            is_subscribe=obj_in.is_subscribe,
             phone=obj_in.phone,
             is_active=obj_in.is_active,
             locale=obj_in.locale,
