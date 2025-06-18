@@ -160,7 +160,7 @@ async def get_client_ip(
                         continue
                 # どれもグローバルIPでなければ、最後のIPを採用（Zscaler SIPA対策）
                 if not client_ip and ip_list:
-                    client_ip = ip_list[-1]
+                    client_ip = request.client.host
             else:
                 client_ip = request.client.host
         # IPアドレスの形式であるかをチェックする
