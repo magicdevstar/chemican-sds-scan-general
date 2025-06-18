@@ -292,6 +292,7 @@ describe('Smoke Tests', () => {
       cy.findByRole('menuitem', { name: /企業ページ/ }).click();
     });
     cy.findByText('基本情報').click();
+    cy.wait(500); // Wait for tab transition
     cy.findByTextElementThatActsAsLabel('企業名').should('be.visible');
 
     // Navigate to the whitelist IPs page
