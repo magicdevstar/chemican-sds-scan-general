@@ -72,12 +72,12 @@ def test_deep_copy_deletes_existing_data(
 
     # Add source products
     source_product1 = SdsProduct(
-        id=1,
+        id=None,
         sds_id=source_sds_uuid,
         name="Source Product 1"
     )
     source_product2 = SdsProduct(
-        id=2,
+        id=None,
         sds_id=source_sds_uuid,
         name="Source Product 2"
     )
@@ -86,7 +86,7 @@ def test_deep_copy_deletes_existing_data(
 
     # Add target products (these should be deleted during copy)
     target_product1 = SdsProduct(
-        id=101,
+        id=None,
         sds_id=target_sds_uuid,
         name="Initial Target Product 1"
     )
