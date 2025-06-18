@@ -3,11 +3,14 @@ import { ref } from 'vue';
 import { Department } from '@/interfaces/model/general/department';
 import { User } from '@/interfaces/vuex/user';
 import { store } from '@/store/index';
-import { readCompanyId } from '@/store/main/getters';
+import {
+  readAssertedCompanyId,
+  readAssertedDepartments,
+  readAssertedUserProfile,
+} from '@/store/main/getters';
 import {
   dispatchGetCurrentUser,
   dispatchUpdateCurrentUser,
-  dispatchUpdateCurrentUser2Fa,
   dispatchCreateCompanyUser,
   dispatchDeleteCompanyUser,
   dispatchGetCompanyUsers,
@@ -15,7 +18,6 @@ import {
   dispatchUpdateCompanyUser,
   dispatchResetCompanyUserPassword,
 } from '@/store/main/actionsMain';
-import { readUserProfile } from '@/store/main/getters';
 
 export interface CompanyUserFormData {
   email: string;
@@ -31,14 +33,14 @@ export interface CompanyUserFormData {
 
 export const useUserComposable = () => {
   const isLoading = ref<boolean>(false);
-  const user: User = { ...readUserProfile(store) };
+  const user: User = { ...readAssertedUserProfile(store) };
   const users = ref<User[]>([]);
 
   const getCompanyUsers = async (): Promise<void> => {
     users.value.splice(0);
 
     const response = await dispatchGetCompanyUsers(store, {
-      companyId: readCompanyId(store),
+      companyId: readAssertedCompanyId(store),
     });
     if (response) {
       users.value.push(
@@ -60,6 +62,10 @@ export const useUserComposable = () => {
             is_subscribe: x.is_subscribe,
             tfa_phone_number: x.tfa_phone_number,
             locale: x.locale,
+            two_factor_enabled: x.two_factor_enabled,
+            sms_code_enabled: x.sms_code_enabled,
+            totp_enabled: x.totp_enabled,
+            backup_code_enabled: x.backup_code_enabled,
           };
         })
       );
@@ -87,14 +93,14 @@ export const useUserComposable = () => {
         is_subscribe: form.isSubscribe,
         role_id: form.roleId,
       },
-      companyId: readCompanyId(store),
+      companyId: readAssertedCompanyId(store),
     });
     await getCompanyUsers();
   };
 
   const deleteCompanyUser = async (email: string): Promise<void> => {
     await dispatchDeleteCompanyUser(store, {
-      companyId: readCompanyId(store),
+      companyId: readAssertedCompanyId(store),
       email: email,
     });
     await getCompanyUsers();
@@ -110,7 +116,7 @@ export const useUserComposable = () => {
         phone: user.phone,
         position: user.position,
         is_subscribe: user.is_subscribe,
-        departments: user.departments.map((x) => x.uuid),
+        departments: readAssertedDepartments(store).map((x) => x.uuid),
       });
       await dispatchGetCurrentUser(store);
     } catch (e) {
@@ -122,26 +128,9 @@ export const useUserComposable = () => {
 
   const resetCompanyUserPassword = async (userId: string): Promise<void> => {
     await dispatchResetCompanyUserPassword(store, {
-      companyId: readCompanyId(store),
+      companyId: readAssertedCompanyId(store),
       userId: userId,
     });
-  };
-
-  const updateCurrentUser2Fa = async (data: {
-    patch: {
-      tfa_phone_number: string;
-    };
-    noNotification?: boolean;
-  }) => {
-    isLoading.value = true;
-    await dispatchUpdateCurrentUser2Fa(store, {
-      noNotification: data.noNotification,
-      patch: {
-        tfa_phone_number: data.patch.tfa_phone_number,
-      },
-    });
-    await dispatchGetCurrentUser(store);
-    isLoading.value = false;
   };
 
   const updateUser = async (
@@ -151,7 +140,7 @@ export const useUserComposable = () => {
     isLoading.value = true;
     try {
       await dispatchUpdateCompanyUser(store, {
-        companyId: readCompanyId(store),
+        companyId: readAssertedCompanyId(store),
         userId: userId,
         firstName: form.firstName,
         lastName: form.lastName,
@@ -167,7 +156,7 @@ export const useUserComposable = () => {
     } finally {
       isLoading.value = false;
     }
-    if (userId === readUserProfile(store).uuid) {
+    if (userId === readAssertedUserProfile(store).uuid) {
       await dispatchGetCurrentUser(store);
     }
   };
@@ -181,7 +170,6 @@ export const useUserComposable = () => {
     resetCompanyUserPassword,
     createCompanyUser,
     updateCurrentUser,
-    updateCurrentUser2Fa,
     deleteCompanyUser,
     updateUser,
   };

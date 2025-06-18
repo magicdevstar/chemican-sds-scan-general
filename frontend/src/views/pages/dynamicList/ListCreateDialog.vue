@@ -251,7 +251,7 @@ import CreateByRequestsForm, {
 } from '@/views/pages/dynamicList/CreateByRequestsForm.vue';
 import { Company } from '@/interfaces/vuex/company';
 import { PlanId } from '@/lib/enum';
-import { readCompany } from '@/store/main/getters';
+import { readAssertedCompany } from '@/store/main/getters';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { store } from '@/store/index';
 import {
@@ -413,7 +413,7 @@ const updateByLawsAndRegulationsForm = (
 };
 
 const hasSubscription = computed((): boolean => {
-  return readCompany(store)['plan_id'] > PlanId.FREE.value;
+  return readAssertedCompany(store)['plan_id'] > PlanId.FREE.value;
 });
 
 const handleCreateByLawsAndRegulationsClick = () => {
@@ -480,7 +480,7 @@ const handleSubmitByLawsAndRegulations = async () => {
 const handleSubmitByRequests = async () => {
   isLoading.value = true;
   try {
-    const company = readCompany(store);
+    const company = readAssertedCompany(store);
     const payload = {
       companyName: company.name,
       description: form.value.byRequests.description,

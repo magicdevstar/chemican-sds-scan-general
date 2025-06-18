@@ -21,7 +21,6 @@ export const actionGetUserSearchCriteria = async (
 ) => {
   try {
     return await generalApi.getUserSearchCriteria(
-      context.state.token,
       payload.companyId,
       payload.userId
     );
@@ -41,10 +40,7 @@ export const actionCreateUserSearchCriteria = async (
   }
 ) => {
   try {
-    const response = await generalApi.postUserSearchCriteria(
-      context.state.token,
-      payload
-    );
+    const response = await generalApi.postUserSearchCriteria(payload);
     commitAddNotification(context, {
       messageKey: m.searchCriteriaCreated,
       color: 'success',
@@ -66,10 +62,7 @@ export const actionUpdateUserSearchCriteria = async (
   }
 ) => {
   try {
-    const response = await generalApi.putUserSearchCriteria(
-      context.state.token,
-      payload
-    );
+    const response = await generalApi.putUserSearchCriteria(payload);
     commitAddNotification(context, {
       messageKey: m.searchCriteriaUpdated,
       color: 'success',
@@ -90,10 +83,7 @@ export const actionDeleteUserSearchCriteria = async (
   }
 ) => {
   try {
-    const response = await generalApi.deleteUserSearchCriteria(
-      context.state.token,
-      payload
-    );
+    const response = await generalApi.deleteUserSearchCriteria(payload);
     commitAddNotification(context, {
       messageKey: m.searchCriteriaDeleted,
       color: 'success',

@@ -25,10 +25,7 @@ export const actionGetDynamicList = async (
   }
 ) => {
   try {
-    return await generalApi.getDynamicList(
-      context.state.token,
-      payload.dynamicListId
-    );
+    return await generalApi.getDynamicList(payload.dynamicListId);
   } catch (error) {
     const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
@@ -45,7 +42,6 @@ export const actionGetDynamicLists = async (
 ) => {
   try {
     return await generalApi.getDynamicLists(
-      context.state.token,
       payload.page,
       payload.limit,
       payload.showAll
@@ -72,14 +68,10 @@ export const actionGetDynamicListResults = async (
     sortState === null ? undefined : sortState;
 
   try {
-    return await generalApi.getDynamicListResults(
-      context.state.token,
-      dynamicListId,
-      {
-        ...body,
-        sortState: safeSortState,
-      }
-    );
+    return await generalApi.getDynamicListResults(dynamicListId, {
+      ...body,
+      sortState: safeSortState,
+    });
   } catch (error) {
     const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
@@ -93,10 +85,7 @@ export const actionGetExportDynamicListResults = async (
   }
 ) => {
   try {
-    return await generalApi.getExportDynamicListResults(
-      context.state.token,
-      payload.dynamicListId
-    );
+    return await generalApi.getExportDynamicListResults(payload.dynamicListId);
   } catch (error) {
     const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
@@ -117,10 +106,7 @@ export const actionRequestDynamicList = async (
       description: payload.description,
       law_regulation_text: payload.law_regulation_text,
     };
-    const response = await generalApi.requestDynamicList(
-      context.state.token,
-      data
-    );
+    const response = await generalApi.requestDynamicList(data);
     if (response) {
       commitAddNotification(context, {
         messageKey: m.requestDynamicListSuccess,
@@ -146,7 +132,7 @@ export const actionCreateDynamicList = async (
   }
 ) => {
   try {
-    const response = await generalApi.createDynamicList(context.state.token, {
+    const response = await generalApi.createDynamicList({
       law_regulation_ids: payload.lawRegulationIds,
       extraction_targets: payload.extractionTargets,
       title: payload.title,
@@ -178,7 +164,7 @@ export const actionResumeDynamicLists = async (
   }
 ) => {
   try {
-    const response = await generalApi.resumeDynamicLists(context.state.token, {
+    const response = await generalApi.resumeDynamicLists({
       dynamic_list_ids: payload.dynamicListIds,
     });
     if (response) {
@@ -204,7 +190,7 @@ export const actionSuspendDynamicLists = async (
   }
 ) => {
   try {
-    const response = await generalApi.suspendDynamicLists(context.state.token, {
+    const response = await generalApi.suspendDynamicLists({
       dynamic_list_ids: payload.dynamicListIds,
     });
     if (response) {

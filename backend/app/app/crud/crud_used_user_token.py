@@ -26,7 +26,6 @@ class CRUDUsedUserToken(CRUDBase[UsedUserToken, UsedUserTokenCreate, None]):
                 .filter(UsedUserToken.type.in_([UsedTokenType.PASSWORD_RESET.value, UsedTokenType.ACTIVATION.value]))
                 .first())
 
-
     def create(self, db: Session, *, obj_in: UsedUserTokenCreate) -> UsedUserToken:
         db_obj = UsedUserToken(
             id=obj_in.id,
@@ -46,13 +45,11 @@ class CRUDUsedUserToken(CRUDBase[UsedUserToken, UsedUserTokenCreate, None]):
          .delete(synchronize_session='fetch'))
         db.flush()
 
-
     def delete_by_user_id(self, db: Session, *, user_id: str):
         (db.query(UsedUserToken)
          .filter(UsedUserToken.user_id == user_id)
          .delete(synchronize_session='fetch'))
         db.flush()
-
 
     def delete_password_reset_token_by_user_id(self, db: Session, *, user_id: str):
         (db.query(UsedUserToken)
@@ -61,19 +58,10 @@ class CRUDUsedUserToken(CRUDBase[UsedUserToken, UsedUserTokenCreate, None]):
          .delete())
         db.flush()
 
-
     def delete_activation_token_by_user_id(self, db: Session, *, user_id: str):
         (db.query(UsedUserToken)
          .filter(UsedUserToken.user_id == user_id)
          .filter(UsedUserToken.type == UsedTokenType.ACTIVATION.value)
-         .delete())
-        db.flush()
-
-
-    def delete_tfa_token_by_user_id(self, db: Session, *, user_id: str):
-        (db.query(UsedUserToken)
-         .filter(UsedUserToken.user_id == user_id)
-         .filter(UsedUserToken.type == UsedTokenType.TFA_TOKEN.value)
          .delete())
         db.flush()
 

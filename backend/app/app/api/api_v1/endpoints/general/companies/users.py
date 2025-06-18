@@ -13,6 +13,7 @@ from app.constant.enum import RoleId, Permission, UsedTokenType, AnalaysisEmailR
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string, get_password_hash
+from app.core import auth
 from app.models.company import Company
 from app.models.user import User
 from app.schemas.user_search_criteria import (UserSearchCriteriaCreate,
@@ -48,7 +49,7 @@ cloud_logger = CloudLogger()
 
 @router.get(
     "",
-    response_model=List[schemas.user.UserResponse],
+    response_model=List[schemas.user.UserResponseWithTfaInfo],
 )
 def get_company_users(
     *,
@@ -65,6 +66,22 @@ def get_company_users(
         if not has_user_read_2fa_info_permission:
             for user in res:
                 del user.tfa_phone_number
+        else:
+            user_uuids = [user.uuid for user in res]
+            clerk_users = auth.get_clerk_users_by_uuid(user_uuids)
+            # Attach tfa info to user response
+            for user in res:
+                clerk_user = next(
+                    (clerk_user for clerk_user in clerk_users if clerk_user.external_id == user.uuid), None)
+                if clerk_user:
+                    # To determine if the user has sms codes enabled, we need to see if he has at least one `phone_number` that has `reserved_for_second_factor` set to `true`.
+                    sms_code_enabled = any(
+                        phone_number.reserved_for_second_factor for phone_number in clerk_user.phone_numbers
+                    )
+                    user.totp_enabled = clerk_user.totp_enabled
+                    user.sms_code_enabled = sms_code_enabled
+                    user.two_factor_enabled = clerk_user.two_factor_enabled
+                    user.backup_code_enabled = clerk_user.backup_code_enabled
 
         return res
 
@@ -198,6 +215,9 @@ def create_company_user(
             delta=datetime.timedelta(hours=24),
             company_id=user.company_id,
         )
+
+        auth.create_clerk_user(user_id, company_id, body.email,
+                               get_password_hash(password))
 
         send_email(
             toList=[body.email],
@@ -475,6 +495,10 @@ def delete_company_user(
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
             text=Translator.t('messages.user_deleted_info').format(company.name, user.last_name + user.middle_name + user.first_name, user.email)
+        )
+
+        auth.delete_clerk_user(
+            user_uuid=user.uuid
         )
 
         db.commit()
@@ -867,6 +891,13 @@ async def post_company_users_csv(
                 last_name=last_name,
                 password=password,
                 activation_token=activation_token,
+            )
+            background_tasks.add_task(
+                auth.create_clerk_user,
+                user_uuid=new_user["user"].uuid,
+                company_uuid=company_id,
+                email=email,
+                hashed_password=get_password_hash(password),
             )
 
             # 新規登録ユーザーをHubspotに登録

@@ -15,11 +15,7 @@ export const actionGetEditHistories = async (
   }
 ) => {
   try {
-    return await generalApi.getEditHistories(
-      context.state.token,
-      payload.companyId,
-      payload.sdsId
-    );
+    return await generalApi.getEditHistories(payload.companyId, payload.sdsId);
   } catch (error) {
     const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);

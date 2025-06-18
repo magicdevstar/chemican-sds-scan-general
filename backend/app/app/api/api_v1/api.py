@@ -13,8 +13,11 @@ from app.api.api_v1.endpoints.general import (
     test,
 )
 from app.core.config import settings
+from app.plugin.cloud_logger import CloudLogger
 from app.api.middleware.access_log import lifespan
 from fastapi import APIRouter
+
+cloud_logger = CloudLogger()
 
 api_router = APIRouter()
 api_router.lifespan_context = lifespan
@@ -40,5 +43,7 @@ api_router.include_router(
 )
 
 # テスト用API
-if settings.ENV == "e2e":
+if settings.ENV == "e2e" and settings.ORIGIN_URL == "http://localhost:8080" and settings.API_SERVER_HOST.host == "localhost":
+    cloud_logger.log(
+        "critical", "SECURITY WARNING: The app is running in e2e mode with unsafe mocking routes activated. This should NEVER happen in any production environment.")
     api_router.include_router(test.router, prefix="/test", tags=["test"])

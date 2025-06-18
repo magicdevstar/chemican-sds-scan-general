@@ -121,7 +121,9 @@ declare global {
 }
 
 const checkedTerm = ref(false);
-const isRecaptchaVerified = ref(false);
+const isRecaptchaVerified = ref(
+  process.env.VUE_APP_ENV === 'e2e' ? true : false
+);
 const siteKey = ref(process.env.VUE_APP_SITE_KEY);
 
 const {

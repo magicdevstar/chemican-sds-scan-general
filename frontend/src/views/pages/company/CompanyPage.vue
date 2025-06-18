@@ -56,8 +56,8 @@ import {
   dispatchUpdateCompany,
 } from '@/store/main/actionsMain';
 import { store } from '@/store/index';
-import { readCompany } from '@/store/main/getters';
 import CompanyProfileEditForm from '@/views/pages/company/CompanyProfileEditForm.vue';
+import { readAssertedCompany } from '@/store/main/getters';
 import BaseButtonSubmit from '@/views/base/BaseButtonSubmit.vue';
 import { usePermissionComposable } from '@/composables/usePermission';
 import sharedMessages from '@/lib/shared-messages';
@@ -75,7 +75,7 @@ const menu = [m.profile];
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
 
 const isValidForm = ref<boolean>(false);
-const company = reactive({ ...readCompany(store) });
+const company = reactive({ ...readAssertedCompany(store) });
 
 const updateCompany = async (): Promise<void> => {
   const form = {
