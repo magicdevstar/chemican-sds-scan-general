@@ -54,9 +54,6 @@ export CLOUD_TASKS_DYNAMIC_LIST_QUEUE=$(gcloud secrets versions access latest --
 export BOT_USER_UUID=$(gcloud secrets versions access latest --secret="TEST_BOT_USER_UUID")
 export CHECKLIST_ADMIN_USER_UUID=$(gcloud secrets versions access latest --secret="TEST_CHECKLIST_ADMIN_USER_UUID")
 
-if [ -z "$FIREBASE_CREDENTIALS" ]; then
-  export FIREBASE_CREDENTIALS="serviceAccount/firebase-dev.json"
-fi
 export ZENDESK_SUBDOMAIN=$(gcloud secrets versions access latest --secret="ZENDESK_SUBDOMAIN")
 export ZENDESK_API_TOKEN=$(gcloud secrets versions access latest --secret="TEST_ZENDESK_API_TOKEN")
 export ZENDESK_EMAIL=$(gcloud secrets versions access latest --secret="ZENDESK_EMAIL")
@@ -73,3 +70,6 @@ export ACCESS_LOG_PUBSUB_TOPIC_ID="test-accesslog-topic"
 export ACCESS_LOG_PUBSUB_TOPIC_ID=$(gcloud secrets versions access latest --secret="DEV_GENERAL_ACCESS_LOG_PUBSUB_TOPIC_ID")
 
 export DOCUMENT_REQUEST_URL=$(gcloud secrets versions access latest --secret="DOCUMENT_REQUEST_URL")
+
+export CLERK_SECRET_KEY=mocked
+export CLERK_JWKS_PUBLIC_KEY=mocked

@@ -27,10 +27,7 @@ export const actionGetCompanyDepartments = async (
   payload: { companyId: string }
 ) => {
   try {
-    const response = await generalApi.getCompanyDepartments(
-      context.state.token,
-      payload.companyId
-    );
+    const response = await generalApi.getCompanyDepartments(payload.companyId);
     if (response.data) {
       commitSetDepartments(context, [...response.data]);
     }
@@ -53,7 +50,6 @@ export const actionCreateCompanyDepartment = async (
 ) => {
   try {
     const response = await generalApi.createCompanyDepartment(
-      context.state.token,
       payload.companyId,
       payload.data
     );
@@ -83,7 +79,6 @@ export const actionUpdateCompanyDepartment = async (
 ) => {
   try {
     const response = await generalApi.updateCompanyDepartment(
-      context.state.token,
       payload.companyId,
       payload.departmentId,
       payload.data
@@ -113,7 +108,6 @@ export const actionDeleteCompanyDepartment = async (
 ) => {
   try {
     const response = await generalApi.deleteCompanyDepartment(
-      context.state.token,
       payload.companyId,
       payload.departmentId
     );

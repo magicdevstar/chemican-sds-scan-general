@@ -4,21 +4,19 @@ import { User } from '@/interfaces/vuex/user';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { State } from '../state';
 import { AppNotification, MainState } from './state';
+import { Locale } from '@/interfaces/api/general/language';
 
 export const mutations = {
-  setToken(state: MainState, payload: string) {
-    state.token = payload;
+  setInitialized(state: MainState, payload: boolean) {
+    state.initialized = payload;
   },
-  setLoggedIn(state: MainState, payload: boolean) {
-    state.isLoggedIn = payload;
-  },
-  setCompany(state: MainState, payload: Company) {
+  setCompany(state: MainState, payload: Company | null) {
     state.company = payload;
   },
-  setDepartments(state: MainState, payload: DepartmentsState) {
+  setDepartments(state: MainState, payload: DepartmentsState | null) {
     state.departments = payload;
   },
-  setCurrentUserProfile(state: MainState, payload: User) {
+  setCurrentUserProfile(state: MainState, payload: User | null) {
     state.userProfile = payload;
   },
   setDashboardMiniDrawer(state: MainState, payload: boolean) {
@@ -36,9 +34,9 @@ export const mutations = {
       (notification) => notification !== payload
     );
   },
-  setUserLocale(state: MainState, payload: string) {
+  setUserLocale(state: MainState, payload: Locale) {
     // Update the userProfile if it exists (for logged-in users)
-    if (state.isLoggedIn && state.userProfile) {
+    if (state.userProfile) {
       state.userProfile.locale = payload;
     } else {
       // update nonLoggedInUserLocale in the store to trigger the watcher in main.ts
@@ -56,8 +54,7 @@ export const commitSetDashboardMiniDrawer = commit(
 export const commitSetDashboardShowDrawer = commit(
   mutations.setDashboardShowDrawer
 );
-export const commitSetLoggedIn = commit(mutations.setLoggedIn);
-export const commitSetToken = commit(mutations.setToken);
+export const commitSetInitialized = commit(mutations.setInitialized);
 export const commitSetCompany = commit(mutations.setCompany);
 export const commitSetDepartments = commit(mutations.setDepartments);
 export const commitSetCurrentUser = commit(mutations.setCurrentUserProfile);

@@ -33,7 +33,10 @@ def test_get_company_user_success(
     mock_slack_notification,
     db: Session,
     teardown,
+    mocker,
 ) -> None:
+    mocker.patch('app.core.auth.get_clerk_users_by_uuid',
+                 return_value=[])
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/users",  # noqa
         headers=normal_user_token_headers,
@@ -79,9 +82,9 @@ def test_get_company_user_fail_request_from_other_company(
 @pytest.mark.parametrize(
     ["role_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_delete_company_user_success(
@@ -92,8 +95,12 @@ def test_delete_company_user_success(
     teardown,
     role_id,
     expected_status,
+    create_company,
+    create_user,
     mocker,
 ) -> None:
+    mocker.patch('app.core.auth.delete_clerk_user',
+                 return_value={'object': 'user', 'id': create_user.uuid, 'deleted': True})
     company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED)
     user1_info = create_user_v2(
         db=db,
@@ -127,17 +134,28 @@ def test_delete_company_user_success(
 @pytest.mark.parametrize(
     ["creator_role_id", "created_user_role_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, RoleId.USER_VIEWER, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, RoleId.USER_DOWNLOADABLE_VIEWER, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_VIEWER, RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, RoleId.USER_DOWNLOADABLE_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, RoleId.USER_ADMIN,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, RoleId.USER_EDITOR,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, RoleId.USER_VIEWER,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, RoleId.USER_DOWNLOADABLE_VIEWER,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_VIEWER, RoleId.USER_ADMIN,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, RoleId.USER_EDITOR,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, RoleId.USER_ADMIN,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, RoleId.USER_EDITOR,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, RoleId.USER_DOWNLOADABLE_VIEWER,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_create_company_user(
@@ -183,9 +201,13 @@ def test_create_company_user(
             id="000000",
         ),
     )
+    mocker.patch('app.core.auth.create_clerk_user',
+                 return_value={'status': 'success'})
 
-    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED, active_features=[CompanyFeatureId.MANAGE_USER_PERMISSION.value])
-    department = create_department_v2(db=db, company_id=company.uuid, name="開発部門")
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED, active_features=[
+                                CompanyFeatureId.MANAGE_USER_PERMISSION.value])
+    department = create_department_v2(
+        db=db, company_id=company.uuid, name="開発部門")
     user = create_user_v2(
         db=db,
         client=client,
@@ -234,15 +256,24 @@ def test_create_company_user(
 @pytest.mark.parametrize(
     ["first_name", "last_name", "middle_name", "email", "phone", "position"],
     [
-        pytest.param("", "last_name", "middle_name", "email@example.com", "+819012345678", "position", id="first_name is empty"),
-        pytest.param("first,name", "last_name", "middle_name", "email@example.com", "+819012345678", "position", id="first_name has comma"),
-        pytest.param("first_name", "", "middle_name", "email@example.com", "+819012345678", "position", id="last_name is empty"),
-        pytest.param("first_name", "last,name", "middle_name", "email@example.com", "+819012345678", "position", id="last_name has comma"),
-        pytest.param("first_name", "last_name", "middle,name", "email@example.com", "+819012345678", "position", id="middle_name has comma"),
-        pytest.param("first_name", "last_name", "middle_name", "", "+819012345678", "position", id="email is empty"),
-        pytest.param("first_name", "last_name", "middle_name", "email", "+819012345678", "position", id="email is invalid"),
-        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "aaa", "position", id="phone is invalid"),
-        pytest.param("first_name", "last_name", "middle_name", "email@example.com", "+819012345678", "~aaa", id="position is invalid"),
+        pytest.param("", "last_name", "middle_name", "email@example.com",
+                     "+819012345678", "position", id="first_name is empty"),
+        pytest.param("first,name", "last_name", "middle_name", "email@example.com",
+                     "+819012345678", "position", id="first_name has comma"),
+        pytest.param("first_name", "", "middle_name", "email@example.com",
+                     "+819012345678", "position", id="last_name is empty"),
+        pytest.param("first_name", "last,name", "middle_name", "email@example.com",
+                     "+819012345678", "position", id="last_name has comma"),
+        pytest.param("first_name", "last_name", "middle,name", "email@example.com",
+                     "+819012345678", "position", id="middle_name has comma"),
+        pytest.param("first_name", "last_name", "middle_name", "",
+                     "+819012345678", "position", id="email is empty"),
+        pytest.param("first_name", "last_name", "middle_name", "email",
+                     "+819012345678", "position", id="email is invalid"),
+        pytest.param("first_name", "last_name", "middle_name",
+                     "email@example.com", "aaa", "position", id="phone is invalid"),
+        pytest.param("first_name", "last_name", "middle_name", "email@example.com",
+                     "+819012345678", "~aaa", id="position is invalid"),
     ],
 )
 def test_create_company_user_validation_fail(
@@ -318,17 +349,28 @@ def test_create_company_user_fail_when_other_company_user_try(
 @pytest.mark.parametrize(
     ["updater_role_id", "updated_user_role_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, RoleId.USER_EDITOR, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, RoleId.USER_VIEWER, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_ADMIN, RoleId.USER_DOWNLOADABLE_VIEWER, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_VIEWER, RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, RoleId.USER_ADMIN, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, RoleId.USER_DOWNLOADABLE_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, RoleId.USER_ADMIN,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, RoleId.USER_EDITOR,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, RoleId.USER_VIEWER,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_ADMIN, RoleId.USER_DOWNLOADABLE_VIEWER,
+                     status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_VIEWER, RoleId.USER_ADMIN,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, RoleId.USER_EDITOR,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, RoleId.USER_ADMIN,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, RoleId.USER_EDITOR,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, RoleId.USER_VIEWER,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, RoleId.USER_DOWNLOADABLE_VIEWER,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_update_company_user(
@@ -343,8 +385,10 @@ def test_update_company_user(
     expected_status,
     mocker,
 ) -> None:
-    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED, active_features=[CompanyFeatureId.MANAGE_USER_PERMISSION.value])
-    department = create_department_v2(db=db, company_id=company.uuid, name="開発部")
+    company = create_company_v2(db=db, plan_id=PlanId.PAID_UNLIMITED, active_features=[
+                                CompanyFeatureId.MANAGE_USER_PERMISSION.value])
+    department = create_department_v2(
+        db=db, company_id=company.uuid, name="開発部")
     user1_info = create_user_v2(
         db=db,
         client=client,
@@ -394,13 +438,20 @@ def test_update_company_user(
 @pytest.mark.parametrize(
     ["first_name", "last_name", "middle_name", "phone", "position"],
     [
-        pytest.param("", "last_name", "middle_name", "+819012345678", "position", id="first_name is empty"),
-        pytest.param("first,name", "last_name", "middle_name", "+819012345678", "position", id="first_name has comma"),
-        pytest.param("first_name", "", "middle_name", "+819012345678", "position", id="last_name is empty"),
-        pytest.param("first_name", "last,name", "middle_name", "+819012345678", "position", id="last_name has comma"),
-        pytest.param("first_name", "last_name", "middle,name", "+819012345678", "position", id="middle_name has comma"),
-        pytest.param("first_name", "last_name", "middle_name", "aaa", "position", id="phone is invalid"),
-        pytest.param("first_name", "last_name", "middle_name", "+819012345678", "~aaa", id="position is invalid"),
+        pytest.param("", "last_name", "middle_name", "+819012345678",
+                     "position", id="first_name is empty"),
+        pytest.param("first,name", "last_name", "middle_name",
+                     "+819012345678", "position", id="first_name has comma"),
+        pytest.param("first_name", "", "middle_name",
+                     "+819012345678", "position", id="last_name is empty"),
+        pytest.param("first_name", "last,name", "middle_name",
+                     "+819012345678", "position", id="last_name has comma"),
+        pytest.param("first_name", "last_name", "middle,name",
+                     "+819012345678", "position", id="middle_name has comma"),
+        pytest.param("first_name", "last_name", "middle_name",
+                     "aaa", "position", id="phone is invalid"),
+        pytest.param("first_name", "last_name", "middle_name",
+                     "+819012345678", "~aaa", id="position is invalid"),
     ],
 )
 def test_update_company_user_validation_fail(
@@ -452,7 +503,8 @@ def test_update_user_failure_by_change_own_role(
     db: Session,
     teardown,
 ):
-    company = create_company_v2(db=db, active_features=[CompanyFeatureId.MANAGE_USER_PERMISSION.value])
+    company = create_company_v2(db=db, active_features=[
+                                CompanyFeatureId.MANAGE_USER_PERMISSION.value])
     user_admin = create_user_v2(
         db=db,
         client=client,
@@ -481,10 +533,11 @@ def test_update_user_failure_by_change_own_role(
 @pytest.mark.parametrize(
     ["role_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_DOWNLOADABLE_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_DOWNLOADABLE_VIEWER,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_get_company_user_csv(
@@ -512,10 +565,11 @@ def test_get_company_user_csv(
 @pytest.mark.parametrize(
     ["role_id", "expected_status"],
     [
-      pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
-      pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
-      pytest.param(RoleId.USER_DOWNLOADABLE_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_ADMIN, status.HTTP_200_OK, id="success"),
+        pytest.param(RoleId.USER_EDITOR, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_VIEWER, status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param(RoleId.USER_DOWNLOADABLE_VIEWER,
+                     status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_post_company_user_csv(
@@ -526,9 +580,13 @@ def test_post_company_user_csv(
     mock_slack_notification,
     mock_send_email,
     role_id,
-    expected_status
+    expected_status,
+    mocker
 ):
-    company = create_company_v2(db=db, active_features=[CompanyFeatureId.MANAGE_USER_PERMISSION.value])
+    mocker.patch('app.core.auth.create_clerk_user',
+                 return_value={'status': 'success'})
+    company = create_company_v2(db=db, active_features=[
+                                CompanyFeatureId.MANAGE_USER_PERMISSION.value])
     user_info = create_user_v2(
         db=db,
         client=client,
@@ -572,16 +630,25 @@ def test_post_company_user_csv(
 @pytest.mark.parametrize(
     ["active_features", "override_key", "override_value", "expected_status"],
     [
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "", "", status.HTTP_200_OK, id="success"),
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "departmentUuids", ["xxx"], status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "departmentUuids", [0], status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "dynamicListIds", ["xxx"], status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "dynamicListIds", [0], status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "tagIds", ["xxx"], status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "tagIds", [0], status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "assigneeUsers", ["xxx"], status.HTTP_400_BAD_REQUEST, id="fail"),
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "assigneeUsers", [0], status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param([], "", "", status.HTTP_403_FORBIDDEN, id="fail"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value],
+                     "", "", status.HTTP_200_OK, id="success"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "departmentUuids", [
+            "xxx"], status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "departmentUuids", [
+            0], status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "dynamicListIds", [
+            "xxx"], status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value],
+                     "dynamicListIds", [0], status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "tagIds", [
+            "xxx"], status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value],
+                     "tagIds", [0], status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "assigneeUsers", [
+            "xxx"], status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "assigneeUsers", [
+            0], status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+        pytest.param([], "", "", status.HTTP_403_FORBIDDEN, id="fail"),
     ],
 )
 def test_create_search_criteria(
@@ -599,14 +666,16 @@ def test_create_search_criteria(
         plan_id=PlanId.PAID_UNLIMITED,
         active_features=active_features,
     )
-    department = create_department_v2(db=db, company_id=company.uuid, name="開発部")
+    department = create_department_v2(
+        db=db, company_id=company.uuid, name="開発部")
     tag = create_tag_v2(db=db, company_id=company.uuid, name="test")
     user_info = create_user_v2(
         db=db,
         client=client,
         company_id=company.uuid,
     )
-    dynamic_list = create_dynamic_list_v2(db=db, company_id=company.uuid, created_by=user_info["user"].uuid)
+    dynamic_list = create_dynamic_list_v2(
+        db=db, company_id=company.uuid, created_by=user_info["user"].uuid)
     db.commit()
 
     data = {
@@ -662,10 +731,12 @@ def test_create_search_criteria(
 @pytest.mark.parametrize(
     ["name", "expected_status"],
     [
-      pytest.param("123456789012345678901234567890123456789012345678", status.HTTP_200_OK, id="success"),
-      pytest.param("1234567890123456789012345678901234567890123456789", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param("", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
-      pytest.param("same name", status.HTTP_400_BAD_REQUEST, id="fail"),
+        pytest.param("123456789012345678901234567890123456789012345678",
+                     status.HTTP_200_OK, id="success"),
+        pytest.param("1234567890123456789012345678901234567890123456789",
+                     status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+        pytest.param("", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail"),
+        pytest.param("same name", status.HTTP_400_BAD_REQUEST, id="fail"),
     ],
 )
 def test_create_search_criteria_name(
@@ -710,12 +781,18 @@ def test_create_search_criteria_name(
 @pytest.mark.parametrize(
     ["active_features", "name", "expected_status"],
     [
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "test", status.HTTP_200_OK, id="success"),
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "123456789012345678901234567890123456789012345678", status.HTTP_200_OK, id="success"),
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "1234567890123456789012345678901234567890123456789", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail_too_long"),
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "same name", status.HTTP_400_BAD_REQUEST, id="fail_name_exists"),
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail_empty"),
-      pytest.param([], "test", status.HTTP_403_FORBIDDEN, id="fail_no_active_feature"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value],
+                     "test", status.HTTP_200_OK, id="success"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value],
+                     "123456789012345678901234567890123456789012345678", status.HTTP_200_OK, id="success"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], "1234567890123456789012345678901234567890123456789",
+                     status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail_too_long"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value],
+                     "same name", status.HTTP_400_BAD_REQUEST, id="fail_name_exists"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value],
+                     "", status.HTTP_422_UNPROCESSABLE_ENTITY, id="fail_empty"),
+        pytest.param([], "test", status.HTTP_403_FORBIDDEN,
+                     id="fail_no_active_feature"),
     ],
 )
 def test_update_search_criteria_name(
@@ -769,8 +846,9 @@ def test_update_search_criteria_name(
 @pytest.mark.parametrize(
     ["active_features", "expected_status"],
     [
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], status.HTTP_200_OK, id="success"),
-      pytest.param([], status.HTTP_403_FORBIDDEN, "", id="fail"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value],
+                     status.HTTP_200_OK, id="success"),
+        pytest.param([], status.HTTP_403_FORBIDDEN, "", id="fail"),
     ],
 )
 def delete_user_search_criteria(
@@ -809,8 +887,9 @@ def delete_user_search_criteria(
 @pytest.mark.parametrize(
     ["active_features", "expected_status"],
     [
-      pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value], status.HTTP_200_OK, id="success"),
-      pytest.param([], status.HTTP_403_FORBIDDEN, "", id="fail"),
+        pytest.param([CompanyFeatureId.MANAGE_SEARCH_CRITERIA.value],
+                     status.HTTP_200_OK, id="success"),
+        pytest.param([], status.HTTP_403_FORBIDDEN, "", id="fail"),
     ],
 )
 def get_user_search_criteria(

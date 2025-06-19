@@ -5,37 +5,50 @@
         class="top-logo"
         :src="logoUrl"
         :alt="$t(sharedMessages.chemican)"
-        width="130"
-        height="38"
+        :width="locale ? 180 : 140"
       />
 
-      <v-btn class="back-button" text color="#FFFFFF" @click="goBack">
-        <v-icon left>mdi-less-than</v-icon>
+      <v-btn
+        v-if="!confirm"
+        class="back-button"
+        text
+        color="#FFFFFF"
+        @click="goBack"
+      >
+        <v-icon left>mdi-arrow-left</v-icon>
         {{ $t(sharedMessages.back) }}
       </v-btn>
 
       <div class="text-title display-2">
-        <span v-if="mode === 'totp'">{{ $t(m.checkAuthApp) }}</span>
-        <span v-else-if="mode === 'sms'">{{ $t(m.enterPhoneNumber) }}</span>
-        <span v-else-if="mode === 'email'">{{ $t(m.checkEmail) }}</span>
-        <span v-else-if="confirm">{{ $t(m.saveRecoveryCode) }}</span>
+        <span v-if="mode === 'totp' && !confirm">{{ $t(m.checkAuthApp) }}</span>
+        <span v-else-if="mode === 'totp' && confirm">{{
+          $t(m.saveRecoveryCode)
+        }}</span>
+        <span v-else-if="mode === 'phone_code' && !confirm">{{
+          $t(m.enterPhoneNumber)
+        }}</span>
       </div>
 
       <div class="description subtitle-1">
-        <span v-if="mode === 'sms'">
+        <span v-if="mode === 'phone_code'">
           {{ $t(m.receiveCodeText) }}
         </span>
         <span v-else-if="mode === 'email'">
           {{ $t(m.receiveCodeEmail) }}
         </span>
-        <span v-else-if="confirm">
-          {{ $t(m.receiveCodeText) }}
+        <span v-if="mode === 'totp' && !confirm">
+          {{ $t(m.totpDescription) }}
+          <ul class="app-list">
+            <li>{{ $t(m.googleAuthenticatorApp) }}</li>
+            <li>{{ $t(m.microsoftAuthenticatorApp) }}</li>
+          </ul>
         </span>
       </div>
     </div>
 
     <div class="auth-right">
-      <SmsAuth if="mode === 'sms'" @sendCode="moveToRecoveryCode()" />
+      <SmsAuth v-if="mode === 'phone_code'" @sendCode="moveToRecoveryCode()" />
+      <TotpAuth v-if="mode === 'totp'" @sendCode="moveToRecoveryCode()" />
     </div>
   </div>
 </template>
@@ -43,11 +56,14 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import SmsAuth from '@/views/components/views/twoFactorAuth/SmsAuth.vue';
+import TotpAuth from '@/views/components/views/twoFactorAuth/TotpAuth.vue';
 import router from '@/router';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { store } from '@/store/index';
 import { readUserLocale } from '@/store/main/getters';
+
+const locale = computed(() => readUserLocale(store));
 const logoUrl = computed(() => {
   return readUserLocale(store) === 'ja-JP'
     ? '/img/top/logo_white.min.svg'
@@ -55,16 +71,19 @@ const logoUrl = computed(() => {
 });
 
 const m = defineMessages({
-  checkAuthApp: '認識アプリを確認してください',
+  checkAuthApp: '認証アプリに表示されるコードを入力してください',
   enterPhoneNumber: '電話番号を入力してください',
-  checkEmail: 'メールアドレスを確認してください',
   saveRecoveryCode: 'リカバリーコードを保存してください',
   receiveCodeText: '確認コードが記載されたテキストメッセージを受け取ります',
   receiveCodeEmail: '確認コードが記載されたメールを受け取ります',
+  totpDescription:
+    '二要素認証のパスコードを確認するために、スマートフォンに認証アプリをインストールしてください。ケミカンでは、タイムベース・ワンタイムパスワード（TOTP）方式に対応した、以下のような認証アプリをご利用いただけます：',
+  googleAuthenticatorApp: 'Google Authenticator（iPhone / Android）',
+  microsoftAuthenticatorApp: 'Microsoft Authenticator（iPhone / Android）',
 });
 
 defineProps<{
-  mode: 'app' | 'sms' | 'email';
+  mode: 'totp' | 'phone_code' | 'email';
 }>();
 
 const confirm = ref(false);
@@ -81,7 +100,7 @@ const moveToRecoveryCode = () => {
 <style scoped lang="scss">
 .auth-setup {
   display: flex;
-  height: 100vh;
+  min-height: 100vh;
   font-family: Arial, sans-serif;
 }
 
@@ -128,5 +147,14 @@ const moveToRecoveryCode = () => {
   font-size: 18px;
   line-height: 26px;
   font-family: Roboto, sans-serif;
+}
+
+.app-list {
+  margin-top: 0.5rem;
+  padding-left: 20px;
+}
+
+.app-list li {
+  list-style-type: disc;
 }
 </style>

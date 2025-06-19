@@ -1,19 +1,5 @@
 describe('Language Setting Tests', () => {
   beforeEach(() => {
-    // Listen for uncaught exceptions and ignore "Company ID is not set" errors
-    // This is a workaround for a known issue in our frontend code
-    // In our frontend code, when a user logs out,
-    // There's a tiny moment in between where the user data is gone but the page hasn't changed yet.
-    // This causes the "Company ID is not set" error.
-    // This does not affect the normal user operations.
-    cy.on('uncaught:exception', (err) => {
-      // Return false to prevent the error from failing the test
-      if (err.message.includes('Company ID is not set')) {
-        return false;
-      }
-      // For other errors, let them fail the test
-      return true;
-    });
     // Reset the database before each test
     //cy.dropAndSeedDb();
     // Clear any mocks
@@ -33,12 +19,6 @@ describe('Language Setting Tests', () => {
       .prev()
       .click();
 
-    // Click on the recaptcha checkbox within its iframe
-    cy.frameLoaded('.recaptcha-wrapper iframe[src*="recaptcha"]');
-    cy.iframe('.recaptcha-wrapper iframe[src*="recaptcha"]')
-      .first()
-      .find('.recaptcha-checkbox-border')
-      .click();
     cy.findByRole('button', { name: /ケミカンを無料で使う/ })
       .should('be.visible')
       .and('not.be.disabled')
@@ -66,12 +46,6 @@ describe('Language Setting Tests', () => {
     );
     cy.findByTextContent(/Agree/).prev().click();
 
-    // Click on the recaptcha checkbox within its iframe
-    cy.frameLoaded('.recaptcha-wrapper iframe[src*="recaptcha"]');
-    cy.iframe('.recaptcha-wrapper iframe[src*="recaptcha"]')
-      .first()
-      .find('.recaptcha-checkbox-border')
-      .click();
     cy.findByRole('button', { name: /Use Chemican for Free/ })
       .should('be.visible')
       .and('not.be.disabled')
@@ -97,8 +71,12 @@ describe('Language Setting Tests', () => {
           score: 0.9,
         },
       },
+      'app.core.auth.create_clerk_user': {
+        status: 'success',
+      },
     });
 
+    // Mock the email sending endpoint
     cy.request('POST', 'http://localhost:8000/api/v1/test/mock-email', {
       path: 'app.api.api_v1.endpoints.general.signup.send_email',
     });
@@ -130,7 +108,7 @@ describe('Language Setting Tests', () => {
           /初期パスワード: (.*?)<br>/,
           /Initial password: (.*?)<br>/,
           /Your initial password is:\s*(.*?)(?:<br>|$)/,
-          /初期パスワード:\s*(.*?)(?:<br>|$)/
+          /初期パスワード:\s*(.*?)(?:<br>|$)/,
         ];
 
         let password = null;
@@ -138,7 +116,10 @@ describe('Language Setting Tests', () => {
           const match = unescaped.match(pattern);
           if (match) {
             password = match[1];
-            cy.log(`[DEBUG] Found password using pattern: ${pattern}:`, password);
+            cy.log(
+              `[DEBUG] Found password using pattern: ${pattern}:`,
+              password
+            );
             break;
           } else {
             cy.log(`[DEBUG] Pattern ${pattern} did not match`);
@@ -146,7 +127,10 @@ describe('Language Setting Tests', () => {
         }
 
         if (!password) {
-          cy.log('[ERROR] Failed to extract password. Email content:', unescaped);
+          cy.log(
+            '[ERROR] Failed to extract password. Email content:',
+            unescaped
+          );
           throw new Error('Could not find password in email text');
         }
 
@@ -161,29 +145,9 @@ describe('Language Setting Tests', () => {
     cy.log(
       `[STEP] Starting login process for ${email} with language ${language}`
     );
-    cy.visit('/#/login');
 
-    // Use appropriate selectors based on language
-    if (language === 'ja-JP') {
-      cy.log(`[INFO] Using Japanese selectors`);
-      // Japanese selectors
-      cy.findByTextElementThatActsAsLabel('メールアドレス').type(email);
-      cy.get('@currentPassword').then((currentPassword) => {
-        cy.log('[DEBUG] Using password for login:', currentPassword);
-        cy.findByTextElementThatActsAsLabel('パスワード').type(currentPassword);
-      });
-      cy.findByRole('button', { name: /ログイン/ }).click();
-    } else {
-      cy.log(`[INFO] Using English selectors`);
-      // English selectors (default for other languages)
-      cy.findByTextElementThatActsAsLabel('Email Address').type(email);
-      cy.get('@currentPassword').then((currentPassword) => {
-        cy.log('[DEBUG] Using password for login:', currentPassword);
-        cy.findByTextElementThatActsAsLabel('Password').type(currentPassword);
-      });
-      cy.findByRole('button', { name: /Login/ }).click();
-    }
-    cy.log(`[INFO] Login request submitted for ${email}`);
+    cy.login({ email, interceptOpts: { times: 1 } });
+    cy.reload();
   };
 
   // Helper function to verify the login process is complete
@@ -210,6 +174,12 @@ describe('Language Setting Tests', () => {
 
   // Helper function to perform logout action based on language
   const logoutUser = (language) => {
+    if (!process.env.E2E_USE_ACTUAL_CLERK_LOGIN) {
+      // Mock the logout request
+      cy.intercept('POST', 'https://*.clerk.accounts.dev/v1/client/sessions*', {
+        statusCode: 200,
+      });
+    }
     cy.log(`[STEP] Logging out user for language ${language}`);
     const uiText = getExpectedUITextForLanguage(language);
     cy.get('button').find('.mdi-cog-outline').click();
@@ -353,11 +323,13 @@ describe('Language Setting Tests', () => {
       cy.log(`[STEP 5] Logging out to test language persistence`);
       logoutUser(targetLanguage);
 
-      // Verify logout completed.After log out default language will be shown
+      // Verify logout completed. After log out default language will be shown
       verifyLogout(defaultLanguage);
 
       // STEP 6: Login again to verify language preference persisted
-      cy.log(`[STEP 6] Logging in again to verify language preference persisted`);
+      cy.log(
+        `[STEP 6] Logging in again to verify language preference persisted`
+      );
       loginUser(email, defaultLanguage);
 
       // Verify login completed
@@ -382,6 +354,10 @@ describe('Language Setting Tests', () => {
   };
 
   const setLanguageBeforeLoad = (language) => {
+    // WARNING: I've found this window:before:load hook to be rather flaky, especially
+    // when running with the dev tools open and doing refreshs via `cy.reload()`.
+    // It appears to be working fine in headless mode though. If possible, we might
+    // want to consider using a different approach to set the browser language.
     cy.on('window:before:load', (win) => {
       setBrowserLanguage(win, language);
     });

@@ -4,7 +4,10 @@ import { ref, Ref } from 'vue';
 import { Sds, SdsEditHistoryResponse } from '@/interfaces/model/general/sds';
 import { User } from '@/interfaces/vuex/user';
 import { NewSds } from '@/lib/constructor/model/general/sds';
-import { readCompany, readCompanyId } from '@/store/main/getters';
+import {
+  readAssertedCompany,
+  readAssertedCompanyId,
+} from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 
 import {
@@ -99,7 +102,7 @@ export const useSdsComposable = (): UseSdsComposable => {
     const res = await dispatchGetCompanySdsesCount(store, data);
     if (res) {
       commitSetCompany(store, {
-        ...readCompany(store),
+        ...readAssertedCompany(store),
         uploaded_file_number: res.data.total,
       });
     }
@@ -187,7 +190,7 @@ export const useSdsComposable = (): UseSdsComposable => {
   const fetchCompanySds = async (data: { sdsId: string }): Promise<void> => {
     const res = await dispatchGetCompanySds(store, {
       sdsId: data.sdsId,
-      companyId: readCompanyId(store),
+      companyId: readAssertedCompanyId(store),
     });
     if (res) {
       sds.value.tags = res.data.sds.tags;

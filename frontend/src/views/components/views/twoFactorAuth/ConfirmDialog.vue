@@ -14,15 +14,15 @@
       ></v-progress-linear>
 
       <v-card-title class="text-h5 lighten-2 title">
-        {{ titleText }}
+        {{ $t(titleKey) }}
       </v-card-title>
 
-      <v-card-text v-if="forActivation" class="py-5">
-        {{ $t(m.activationMessage) }}
-        <strong>{{ $t(m.reloginRequired) }}</strong>
-      </v-card-text>
-      <v-card-text v-else class="py-5">
-        {{ $t(m.deactivationWarning) }}
+      <v-card-text class="py-5">
+        <i18n :path="messageKey" tag="span">
+          <template #loginInfo>
+            <strong>{{ $t(m.reloginRequired) }}</strong>
+          </template>
+        </i18n>
       </v-card-text>
 
       <v-divider></v-divider>
@@ -61,20 +61,26 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { defineMessages } from '@/lib/i18n';
-import { i18n } from '@/plugins/vue-i18n';
+import { i18n as i18nModule } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
 
-const $t = i18n.t.bind(i18n);
+const $t = i18nModule.t.bind(i18nModule);
 
 const m = defineMessages({
-  activationMessage: '二要素認証を設定完了した後に、',
-  reloginRequired: 'ログアウトされ、再度ログインする必要があります',
-  deactivationWarning:
-    '二要素認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
   enable: '有効にする',
   disable: '無効にする',
+  reloginRequired: '再度ログインする必要があります',
+  dialogActivationMessage: '二要素認証を設定し、{loginInfo}',
+  dialogDeactivateTfa:
+    '二要素認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
+  dialogDeactivateSmsAuth:
+    'SMS認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
+  dialogDeactivateTotpAuth:
+    'アプリ認証を無効にすると、アカウントのセキュリティが低下します。本当に無効にしますか？',
+  disableSmsAuth: 'SMS認証を無効にする',
+  disableTotpAuth: 'アプリ認証を無効にする',
 });
 
 const props = defineProps({
@@ -86,11 +92,48 @@ const props = defineProps({
     type: Boolean,
     required: true,
   },
-  titleText: {
+  mode: {
     type: String,
     required: true,
   },
 });
+
+const titleKey = ref('');
+const messageKey = ref('');
+
+watch(
+  () => props.isOpen,
+  (isOpen) => {
+    if (!isOpen) return;
+
+    if (props.mode === 'phone_code') {
+      titleKey.value = props.forActivation
+        ? sharedMessages.enableSmsAuth
+        : m.disableSmsAuth;
+
+      if (props.forActivation) {
+        messageKey.value = m.dialogActivationMessage;
+      } else {
+        messageKey.value = props.forActivation
+          ? m.dialogDeactivateTfa
+          : m.dialogDeactivateSmsAuth;
+      }
+    } else if (props.mode === 'totp') {
+      titleKey.value = props.forActivation
+        ? sharedMessages.enableTotpAuth
+        : m.disableTotpAuth;
+
+      if (props.forActivation) {
+        messageKey.value = m.dialogActivationMessage;
+      } else {
+        messageKey.value = props.forActivation
+          ? m.dialogDeactivateTfa
+          : m.dialogDeactivateTotpAuth;
+      }
+    }
+  },
+  { immediate: true }
+);
 
 const emits = defineEmits(['closeDialog', 'openDialog']);
 
