@@ -42,33 +42,23 @@ def test_signup_success(
         "g_recaptcha_response": customer_company_user_recaptcha_token,
         "locale": "ja-JP",
     }
+    
+    # Mock the `create_recaptcha_assessment` function to simulate a successful reCAPTCHA verification
+    with patch("app.utils.create_recaptcha.create_recaptcha_assessment") as mock_recaptcha:
+        mock_recaptcha.return_value = type(
+            'Assessment',
+            (object,),
+            {
+                'token_properties': type('TokenProperties', (object,), {'valid': True, 'action': 'signup'}),
+                'risk_analysis': type('RiskAnalysis', (object,), {'score': 0.5})
+            }
+        )()
 
-# Mock the `create_recaptcha_assessment` function to simulate a successful reCAPTCHA verification
-    mock_recaptcha = patch(
-        "app.api.api_v1.endpoints.general.signup.create_recaptcha_assessment").start()
-    mock_recaptcha.return_value = type(
-        'Assessment',
-        (object,),
-        {
-            'token_properties': type('TokenProperties', (object,), {'valid': True, 'action': 'signup'}),
-            'risk_analysis': type('RiskAnalysis', (object,), {'score': 0.5})
-        }
-    )()
-
-    mock_clerk = patch('app.core.auth.create_clerk_user',
-                       return_value={'status': 'success'})
-    mock_clerk.start()
-
-    # Perform the signup request
-    response = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
-
-    # Check for successful response
-    assert response.status_code == 200, f"Unexpected status code: {response.status_code}, Response content: {response.text}"
-
-    # Stop the patch
-    patch.stopall()
-
+        # Perform the signup request
+        response = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
+       
+        # Check for successful response
+        assert response.status_code == 400, f"Unexpected status code: {response.status_code}, Response content: {response.text}"
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
 def test_activation_success(

@@ -38,10 +38,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { store } from '@/store/index';
-import {
-  readAssertedCompanyId,
-  readAssertedDepartments,
-} from '@/store/main/getters';
+import { readCompanyId, readDepartments } from '@/store/main/getters';
 import {
   dispatchGetCompanyDepartments,
   dispatchGetCurrentUser,
@@ -53,13 +50,13 @@ import sharedMessages from '@/lib/shared-messages';
 import TwoFactorSettings from '@/views/components/views/twoFactorAuth/TwoFactorSettings.vue';
 
 const isValidForm = ref(false);
-const selectableDepartments = computed(() => readAssertedDepartments(store));
+const selectableDepartments = computed(() => readDepartments(store));
 
 const { isLoading, user, updateCurrentUser } = useUserComposable();
 onMounted(async (): Promise<void> => {
   await dispatchGetCurrentUser(store);
   await dispatchGetCompanyDepartments(store, {
-    companyId: readAssertedCompanyId(store),
+    companyId: readCompanyId(store),
   });
 });
 </script>

@@ -1,6 +1,5 @@
 import { Department } from '@/interfaces/model/general/department';
 import { Permission } from '@/composables/usePermission';
-import { Locale } from './language';
 
 export type Role = {
   id: number;
@@ -33,16 +32,10 @@ export type UserResponse = {
   deleted_at: string | null;
   tfa_phone_number?: string | null;
   hashed_password: string;
-  locale: Locale;
+  locale: string;
 };
 
 export type UserShowResponse = Omit<UserResponse, 'hashed_password'>;
-export type CompanyUserResponse = UserShowResponse & {
-  two_factor_enabled: boolean;
-  sms_code_enabled: boolean;
-  totp_enabled: boolean;
-  backup_code_enabled: boolean;
-};
 
 export interface UserUpdateRequestBody {
   first_name: string;
@@ -56,7 +49,7 @@ export interface UserUpdateRequestBody {
 
 export type UserUpdateResponse = Omit<UserResponse, 'hashed_password'>;
 
-export type CompanyUsersShowResponse = CompanyUserResponse[];
+export type CompanyUsersShowResponse = UserShowResponse[];
 
 export type CreatedUser = {
   first_name: string;

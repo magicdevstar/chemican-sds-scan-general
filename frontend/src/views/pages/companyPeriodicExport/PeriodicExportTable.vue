@@ -150,9 +150,9 @@ import {
 import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
 import {
-  readAssertedCompanyId,
+  readCompanyId,
   readUserLocale,
-  readAssertedUserProfile,
+  readUserProfile,
 } from '@/store/main/getters';
 import { store } from '@/store/index';
 import PeriodicExportFormDialog, {
@@ -195,8 +195,8 @@ const deleteTarget = ref<GetCompanyPeriodicExportSetting>();
 const highlightRow = ref(0);
 const isOpenUpdateModal = ref(false);
 const isOpenDeleteModal = ref(false);
-const companyId = readAssertedCompanyId(store);
-const currentUser = readAssertedUserProfile(store);
+const companyId = readCompanyId(store);
+const currentUser = readUserProfile(store);
 const { exportOperations, fetchCompanyExportOperations } = useSdsesExport();
 
 const updateExportSetting = (form: ExportSettingForm) => {

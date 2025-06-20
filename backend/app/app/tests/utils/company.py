@@ -23,18 +23,18 @@ from app.schemas.tag import TagCreate
 from app.schemas.sds_product_code import SdsProductCodeCreate
 from app.schemas.sds_tag import SdsTagCreate
 from app.tests.utils.utils import random_email, random_lower_string
-from unittest.mock import patch
 
 
 def user_authentication_headers(
-    *, client: TestClient, email: str, password: str, db: Session,
+    *, client: TestClient, email: str, password: str
 ) -> Dict[str, str]:
+    data = {"username": email, "password": password}
 
-    # Get the user associated with the email
-    user = crud.user.get_by_email(db=db, email=email)
-
-    headers = {"Authorization": f"Bearer { user.uuid }"}
-
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/login/access-token", data=data)
+    response = r.json()
+    auth_token = response["access_token"]
+    headers = {"Authorization": f"Bearer {auth_token}"}
     return headers
 
 
@@ -82,7 +82,7 @@ def authentication_token_from_email(
         user_in_update = UserUpdate(password=password)
         user = crud.user.update(db, db_obj=user, obj_in=user_in_update)
 
-    return user_authentication_headers(client=client, email=email, password=password, db=db)
+    return user_authentication_headers(client=client, email=email, password=password)
 
 
 def create_company_v2(
@@ -163,7 +163,7 @@ def create_user_v2(
         raise ValueError(f"Failed to create user with uuid: {user_uuid}")
     copied_user = copy.deepcopy(user)
     token_headers = user_authentication_headers(
-        client=client, email=user.email, password=user_password, db=db)
+        client=client, email=user.email, password=user_password)
     return {"user": copied_user, "token_headers": token_headers}
 
 
@@ -299,7 +299,6 @@ def create_whitelist_ip_v2(
     whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
         db, company_id=company.uuid, ip_address=ip)
     return copy.deepcopy(whitelist_ip)
-
 
 def create_tag_v2(
     db: Session,

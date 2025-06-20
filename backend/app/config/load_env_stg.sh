@@ -60,6 +60,10 @@ export CLOUD_TASKS_DYNAMIC_LIST_QUEUE=$(gcloud secrets versions access latest --
 export BOT_USER_UUID=$(gcloud secrets versions access latest --secret="STG_BOT_USER_UUID")
 export CHECKLIST_ADMIN_USER_UUID=$(gcloud secrets versions access latest --secret="STG_CHECKLIST_ADMIN_USER_UUID")
 
+if [ -z "$FIREBASE_CREDENTIALS" ]; then
+  export FIREBASE_CREDENTIALS="serviceAccount/firebase-stg.json"
+fi
+
 export ZENDESK_SUBDOMAIN=$(gcloud secrets versions access latest --secret="ZENDESK_SUBDOMAIN")
 export ZENDESK_API_TOKEN=$(gcloud secrets versions access latest --secret="STG_ZENDESK_API_TOKEN")
 export ZENDESK_EMAIL=$(gcloud secrets versions access latest --secret="ZENDESK_EMAIL")

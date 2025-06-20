@@ -128,8 +128,8 @@ import {
   dispatchSuspendDynamicLists,
 } from '@/store/main/actionsMain';
 import {
-  readAssertedCompany,
-  readAssertedCompanyId,
+  readCompany,
+  readCompanyId,
   readUserLocale,
 } from '@/store/main/getters';
 import DynamicListTable from '@/views/pages/dynamicList/DynamicListTable.vue';
@@ -181,7 +181,7 @@ const limit = ref<number>(50);
 const isLoadingSdses = ref<boolean>(false);
 
 const dynamicLists = ref<Array<DynamicList>>([]);
-const company = ref<Company>({ ...readAssertedCompany(store) });
+const company = ref<Company>({ ...readCompany(store) });
 const uploadingToCompletedStatusIdList = ref<Array<number>>([
   ...StatusId.uploadingToCompletedValues(),
 ]);
@@ -196,7 +196,7 @@ const updateSelectedDynamicLists = (lists: DynamicList[]) => {
 
 const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
-    companyId: readAssertedCompanyId(store),
+    companyId: readCompanyId(store),
     data: {
       keyword_list: [],
       status_id_list: uploadingToCompletedStatusIdList.value,

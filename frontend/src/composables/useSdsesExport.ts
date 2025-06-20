@@ -7,7 +7,7 @@ import {
   dispatchExportSdses,
   dispatchGetCompanyExportOperations,
 } from '@/store/main/actionsMain';
-import { readAssertedCompanyId } from '@/store/main/getters';
+import { readCompanyId } from '@/store/main/getters';
 import { AxiosResponse } from 'axios';
 import { ref } from 'vue';
 
@@ -89,7 +89,7 @@ export const useSdsesExport = () => {
     const selectedSdsesUuid = selectedSdses.map((sds) => sds.uuid);
 
     return await dispatchExportSdses(store, {
-      companyId: readAssertedCompanyId(store),
+      companyId: readCompanyId(store),
       data: {
         ...params,
         export_type: exportSdsesType.value,

@@ -13,8 +13,7 @@ from app.constant.enum import PlanId, RoleId, UsedTokenType
 from app.constant.regex import (NOT_FREE_DOMAIN_EMAIL,
                                 PHONE_NUMBER_PATTERN, POSITION_PATTERN)
 from app.core.config import settings
-from app.core.security import generate_jwt_token, verify_jwt_token, get_password_hash
-from app.core import auth
+from app.core.security import generate_jwt_token, verify_jwt_token
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
@@ -200,9 +199,6 @@ async def create_company_with_user(
             obj_in_company=obj_in_company,
             obj_in_user=obj_in_user,
         )
-
-        auth.create_clerk_user(user_id, company_id, body.email,
-                               get_password_hash(validated_password))
 
         department_id = str(uuid.uuid4())
         obj_in_department = DepartmentCreate(

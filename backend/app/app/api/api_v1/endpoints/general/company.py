@@ -519,7 +519,6 @@ def delete_company(
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
     has_permission=Depends(deps.has_company_delete_permission),
-    background_tasks: BackgroundTasks,
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -569,12 +568,6 @@ def delete_company(
         crud.company_periodic_export_setting.delete_all_by_company_id(db=db, company_id=prev_company.uuid)
         next_company = crud.company.update(
             db, db_obj=prev_company, obj_in=obj_in_company,
-        )
-
-        # Delete users from Clerk
-        background_tasks.add_task(
-            auth.delete_clerk_users,
-            user_uuids=[user.uuid for user in next_company.users],
         )
 
         db.commit()

@@ -119,10 +119,7 @@ import { defineMessages } from '@/lib/i18n';
 import { isValidLength, noLineBreak, required } from '@/lib/rule';
 import store from '@/store';
 import { dispatchUpdateUserSearchCriteria } from '@/store/main/actionsMain';
-import {
-  readAssertedCompanyId,
-  readAssertedUserProfile,
-} from '@/store/main/getters';
+import { readCompanyId, readUserProfile } from '@/store/main/getters';
 import DeleteMyFilterDialog from '@/views/pages/sdsIndex/DeleteMyFilterDialog.vue';
 import { onBeforeUnmount, ref, watchEffect } from 'vue';
 import MyFilterIcon from '@/components/icons/MyFilterIcon.vue';
@@ -194,8 +191,8 @@ const handleSaveClick = async (uuid: string) => {
   try {
     isLoading.value = true;
     const response = await dispatchUpdateUserSearchCriteria(store, {
-      userId: readAssertedUserProfile(store).uuid,
-      companyId: readAssertedCompanyId(store),
+      userId: readUserProfile(store).uuid,
+      companyId: readCompanyId(store),
       searchCriteriaId: uuid,
       name: formName.value,
     });

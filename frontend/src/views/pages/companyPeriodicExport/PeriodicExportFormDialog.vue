@@ -321,7 +321,7 @@ import { defineMessages } from '@/lib/i18n';
 import { isValidLength, required } from '@/lib/rule';
 import sharedMessages from '@/lib/shared-messages';
 import { i18n } from '@/plugins/vue-i18n';
-import { readAssertedUserProfile } from '@/store/main/getters';
+import { readUserProfile } from '@/store/main/getters';
 import {
   GetCompanyPeriodicExportSettingDetail,
   GetSendableCompanyUser,
@@ -370,7 +370,7 @@ const m = defineMessages({
   maxLimitMessageWithItem: '{target}は{count}件以内にしてください',
 });
 const $t = i18n.t.bind(i18n);
-const userProfile = readAssertedUserProfile(store);
+const userProfile = readUserProfile(store);
 
 const frequencyOptions = [
   { label: $t(sharedMessages.everyDay).toString(), value: 'daily' },

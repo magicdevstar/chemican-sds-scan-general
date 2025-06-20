@@ -359,10 +359,7 @@ import {
   dispatchGetCompanySdsesCount,
   dispatchGetGcsSignedUrl,
 } from '@/store/main/actionsMain';
-import {
-  readAssertedCompany,
-  readAssertedCompanyId,
-} from '@/store/main/getters';
+import { readCompany, readCompanyId } from '@/store/main/getters';
 import {
   commitAddNotification,
   commitSetCompany,
@@ -743,7 +740,7 @@ const createFiles = async () => {
     });
 
     const res = await dispatchGetGcsSignedUrl(store, {
-      companyId: readAssertedCompanyId(store),
+      companyId: readCompanyId(store),
       sdsList: fileMetas.value,
     });
 
@@ -752,7 +749,7 @@ const createFiles = async () => {
         headers: {
           'x-goog-meta-sds_uuid': metadata.sds_uuid,
           'x-goog-meta-timestamp': metadata.timestamp,
-          'x-goog-meta-company_id': readAssertedCompanyId(store),
+          'x-goog-meta-company_id': readCompanyId(store),
         },
         method: 'PUT',
         body: file,
@@ -769,7 +766,7 @@ const createFiles = async () => {
     await Promise.all(gcsPromises);
 
     await dispatchCreateCompanySdses(store, {
-      companyId: readAssertedCompanyId(store),
+      companyId: readCompanyId(store),
       departmentIdList: selectedDepartments.value.map((d) => d.uuid),
       sdsList: fileMetas.value,
     });
@@ -789,14 +786,14 @@ const createFiles = async () => {
 
 const fetchCompanySdsesCount = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
-    companyId: readAssertedCompanyId(store),
+    companyId: readCompanyId(store),
     data: {
       keyword: '',
     },
   });
   if (res) {
     commitSetCompany(store, {
-      ...readAssertedCompany(store),
+      ...readCompany(store),
       uploaded_file_number: res.data.total,
     });
   }

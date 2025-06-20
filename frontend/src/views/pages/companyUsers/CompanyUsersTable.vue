@@ -78,7 +78,7 @@
           <td>{{ formatDeliveryRequestStatus(user.is_subscribe) }}</td>
           <td>{{ formatToDate(user.created_at) }}</td>
           <td v-if="hasPermission(P.USER_READ_2FA_INFO)">
-            <span v-if="user.two_factor_enabled" class="text-active d-flex"
+            <span v-if="user.tfa_phone_number" class="text-active d-flex"
               ><v-icon start>mdi-check</v-icon>{{ $t(m.set) }}</span
             ><span v-else class="text-inactive">{{ $t(m.notSet) }}</span>
           </td>
@@ -169,7 +169,7 @@ import { ref } from 'vue';
 import { defineMessages } from '@/lib/i18n';
 
 import { store } from '@/store/index';
-import { readAssertedUserProfile } from '@/store/main/getters';
+import { readUserProfile } from '@/store/main/getters';
 import { User } from '@/interfaces/vuex/user';
 import { getJoinedDepartmentName } from '@/utils/string';
 import { formatToDate } from '@/utils/datetime';
@@ -251,7 +251,7 @@ const onUserDeleted = async (email: string) => {
 };
 
 const isMyAccount = (email: string): boolean => {
-  const myEmail = readAssertedUserProfile(store)['email'];
+  const myEmail = readUserProfile(store)['email'];
   return myEmail == email;
 };
 

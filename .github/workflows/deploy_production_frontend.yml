@@ -109,9 +109,6 @@ jobs:
           VUE_APP_SITE_KEY=$(gcloud secrets versions access latest --secret='PROD_GENERAL_RECAPTCHA_KEY')
           echo "VUE_APP_SITE_KEY=${VUE_APP_SITE_KEY}" >> $GITHUB_ENV
 
-          CLERK_PUBLISHABLE_KEY=$(gcloud secrets versions access latest --secret='PROD_CLERK_PUBLISHABLE_KEY')
-          echo "VUE_APP_CLERK_PUBLISHABLE_KEY=${CLERK_PUBLISHABLE_KEY}" >> $GITHUB_ENV
-
       - name: Build frontend
         uses: ./.github/actions/build_frontend
         with:

@@ -41,10 +41,7 @@
 <script setup lang="ts">
 import store from '@/store';
 import { dispatchDeleteUserSearchCriteria } from '@/store/main/actionsMain';
-import {
-  readAssertedCompanyId,
-  readAssertedUserProfile,
-} from '@/store/main/getters';
+import { readCompanyId, readUserProfile } from '@/store/main/getters';
 import { ref, watch } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { defineMessages } from '@/lib/i18n';
@@ -87,8 +84,8 @@ const handleDeleteClick = async () => {
   isLoading.value = true;
   try {
     await dispatchDeleteUserSearchCriteria(store, {
-      userId: readAssertedUserProfile(store).uuid,
-      companyId: readAssertedCompanyId(store),
+      userId: readUserProfile(store).uuid,
+      companyId: readCompanyId(store),
       searchCriteriaId: props.searchCriteriaId,
     });
     isLoading.value = false;

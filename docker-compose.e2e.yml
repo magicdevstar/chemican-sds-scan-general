@@ -7,14 +7,14 @@ services:
     volumes: !reset
     env_file:
       - ./e2e/frontend.env
-      - ./e2e/.env
+    environment:
+      VUE_APP_ENV: production
 
   general_server:
     volumes:
       - ./artifacts:/app/artifacts
     env_file: !override
       - ./e2e/backend.env
-      - ./e2e/.env
     environment:
       SDS_SCAN_DB_DATABASE: app_e2e_tests
 

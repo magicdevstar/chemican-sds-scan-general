@@ -2,11 +2,9 @@ import copy
 import datetime
 import os
 from typing import Dict, Generator, List
-from types import SimpleNamespace
 import uuid
 
 import boto3
-import httpx
 import pytest
 import requests
 from app import crud, schemas
@@ -181,20 +179,6 @@ def db(mocker, worker_id) -> Generator:
     SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
     session = SessionLocal()
 
-    def mock_get_auth(request: httpx.Request):
-        bearer_token = request.headers.get("Authorization")
-        uuid = bearer_token.split(" ")[1]
-
-        request_state = SimpleNamespace(
-            is_signed_in=True,
-            payload={
-                "userId": uuid,
-            }
-        )
-        return request_state
-
-    mocker.patch("app.core.auth.get_auth", side_effect=mock_get_auth)
-
     mocker.patch(
         "app.api.deps.SessionLocal",
         return_value=session,
@@ -218,6 +202,7 @@ def superuser_token_headers(client: TestClient, worker_id, mocker) -> Dict[str, 
 
 @pytest.fixture(scope="function")
 def normal_user_token_headers(client: TestClient, db: Session, worker_id, mocker) -> Dict[str, str]:
+    user = crud.user.get_by_email(db=db, email=customer_company_user_email)
 
     return authentication_token_from_email(
         client=client, email=customer_company_user_email, db=db
@@ -3118,7 +3103,6 @@ def create_sds_same_company_different_uuid(db: Session, worker_id) -> Sds:
 
     return sds
 
-
 @pytest.fixture(scope="function")
 def create_sds_second_check_done2(db: Session, worker_id) -> Sds:
     sds_in = schemas.sds.SdsCreate(
@@ -4301,8 +4285,3 @@ def create_company_tags(db: Session, worker_id):
 
     db.commit()
     return tags
-
-@pytest.fixture(scope="function")
-def mock_update_clerk_user_password_hash(mocker):
-    mocker.patch("app.core.auth.update_clerk_user_password", return_value=None)
-    yield

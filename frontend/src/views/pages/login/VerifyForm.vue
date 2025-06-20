@@ -1,18 +1,11 @@
 <template>
-  <v-form :value="isValidForm" @input="updateIsValidForm">
-    <p v-if="mode === 'phone_code'" class="mb-4">
-      {{ $t(m.enterPhoneOtpMessage, { phoneNumber }) }}<br />
+  <v-form v-model="isValidForm" @blur="updateIsValidForm">
+    <p class="mb-4">
+      {{ $t(m.enterOtpMessage, { phoneNumber: hiddenPhoneNumber }) }}<br />
       ({{ $t(m.otpValidity) }})
     </p>
-    <p v-else-if="mode === 'totp'" class="mb-4">{{ $t(m.enterTotpMessage) }}</p>
-    <p v-else-if="mode === 'backup_code'" class="mb-4">
-      {{ $t(m.enterBackupCodeMessage) }}
-    </p>
-    <p v-else-if="mode === 'password'" class="mb-4">
-      {{ $t(m.enterPasswordToProceed) }}
-    </p>
+    <p class="mb-0">{{ $t(m.otpLabel) }}</p>
     <v-otp-input
-      v-if="mode === 'totp' || mode === 'phone_code'"
       ref="otpInput"
       length="6"
       inputmode="numeric"
@@ -22,69 +15,29 @@
       data-cy="totp-input"
       outlined
       autofocus
-      :value="verificationToken"
-      :disabled="disabled"
       :rules="[required, isValidOtp]"
-      @input="updateValue"
+      @input="updateTotpCode"
       @keypress="allowOnlyNumbers"
-    />
-    <v-text-field
-      v-else-if="mode === 'backup_code'"
-      ref="otpInput"
-      :rules="[required, isValidLength(8)]"
-      :disabled="disabled"
-      :label="$t(m.recoveryCodeLabel)"
-      :hint="$t(m.onlyOnce)"
-      :value="verificationToken"
-      persistent-hint
-      data-cy="backup-code-input"
-      outlined
-      autofocus
-      @input="updateValue"
-    />
-    <v-text-field
-      v-else-if="mode === 'password'"
-      ref="otpInput"
-      :rules="[required]"
-      :disabled="disabled"
-      :type="showPassword ? 'text' : 'password'"
-      :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
-      :value="verificationToken"
-      data-cy="password-input"
-      outlined
-      dense
-      autofocus
-      @input="updateValue"
-      @click:append="showPassword = !showPassword"
-      @keydown.enter="handleEnterKeyPress"
     />
   </v-form>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { required, isValidOtp, isValidLength } from '@/lib/rule';
+import { ref, onMounted, computed } from 'vue';
+import { required, isValidOtp } from '@/lib/rule';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 
 const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
-  enterPhoneOtpMessage:
-    '続行するには、{phoneNumber} に送信された認証コードを入力してください',
-  enterTotpMessage:
-    '続行するには、認証アプリ（Google Authenticatorなど）に表示された6桁のコードを入力してください',
-  otpValidity: '認証コードは10分間有効です',
-  recoveryCodeLabel: 'リカバリーコード',
-  enterBackupCodeMessage:
-    '二要素認証を完了するために、以前保存したリカバリーコードのいずれかを使用してください',
-  onlyOnce: '各リカバリーコードは1回のみ使用できます',
-  enterPasswordToProceed:
-    '二要素認証を有効にするため、ケミカンのログインパスワードを入力してください',
+  enterOtpMessage: '{phoneNumber} に送信された認証コードを入力してください',
+  otpValidity: '認証コードは15分間有効です',
+  otpLabel: '認証コード',
 });
 
 const props = defineProps({
-  verificationToken: {
+  totp: {
     type: String,
     required: true,
   },
@@ -92,42 +45,32 @@ const props = defineProps({
     type: String,
     required: true,
   },
-  disabled: {
-    type: Boolean,
-    default: false,
-  },
-  mode: {
-    type: String,
-    required: true,
-  },
-  isValidForm: {
-    type: Boolean,
-    default: false,
-  },
 });
 
 const emits = defineEmits<{
   (e: 'update:isValidForm', data: boolean): void;
-  (e: 'update:verificationToken', data: string): void;
+  (e: 'update:totp', data: string): void;
   (e: 'submit'): void;
 }>();
 
+const isValidForm = ref<boolean>(false);
 const otpInput = ref<HTMLInputElement | null>(null);
-const showPassword = ref(false);
+
+// Generate a partially hidden phone number for display
+const hiddenPhoneNumber = computed(() => {
+  const phoneNumber = props.phoneNumber;
+  const hidden = phoneNumber.slice(0, 3);
+  const visible = phoneNumber.slice(3);
+  return `${hidden}****${visible.slice(-4)}`;
+});
 
 const updateIsValidForm = (e: boolean) => {
   emits('update:isValidForm', e);
 };
 
-const handleEnterKeyPress = (e: KeyboardEvent) => {
-  e.preventDefault();
-  emits('submit');
-};
-
-const updateValue = (e: string) => {
-  const completeLength = props.mode === 'backup_code' ? 8 : 6;
-  emits('update:verificationToken', e);
-  if (props.mode !== 'password' && e && e.length === completeLength) {
+const updateTotpCode = (e: string) => {
+  emits('update:totp', e);
+  if (e && e.length === 6) {
     emits('submit');
   }
 };

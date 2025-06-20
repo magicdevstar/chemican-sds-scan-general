@@ -11,19 +11,19 @@ router = APIRouter()
 
 active_mocks = {}
 
-
 def to_object(data):
+    """
+    Recursively converts a dictionary (or nested dictionaries) into a SimpleNamespace
+    to allow dot-style access.
+    """
     if isinstance(data, dict):
-        if data.pop("__plain", False):
-            return data
         return SimpleNamespace(**{key: to_object(value) for key, value in data.items()})
     if isinstance(data, list):
         return [to_object(item) for item in data]
     return data
 
-
 @router.post("/set-mock", status_code=200)
-async def dynamic_mock(request: Request) -> Any:
+async def dynamic_mock(request: Request, plain: str = "false") -> Any:
     global active_mocks
     try:
         body = await request.json()
@@ -31,17 +31,18 @@ async def dynamic_mock(request: Request) -> Any:
             if path in active_mocks:
                 active_mocks[path].stop()
 
-            return_value = to_object(return_value)
+            # Recursively convert dicts to objects
+            if isinstance(return_value, dict) and not plain == "true":
+                return_value = to_object(return_value)
 
             mock = patch(path, return_value=return_value)
             mock.start()
             active_mocks[path] = mock
 
-        CloudLogger().log("info", "Mocks applied successfully", body)
+        CloudLogger().log("info", "Mocks applied successfully", body, f"Set as dict: {plain}")
         return JSONResponse(content={"message": "Mocks applied successfully", "mocked_paths": list(body.keys())})
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=f"Error while applying mocks: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error while applying mocks: {str(e)}")
 
 
 @router.post("/mock-email", status_code=200)
