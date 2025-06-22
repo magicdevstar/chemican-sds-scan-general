@@ -33,7 +33,6 @@ EMAILS_FROM_NAME=Chemican
 BOT_USER_UUID=mocked
 HUBSPOT_TOKEN=test
 HUBSPOT_COMPANY_ID=test
-FIREBASE_CREDENTIALS=serviceAccount/firebase-dev.json
 ZENDESK_SUBDOMAIN=test
 ZENDESK_API_TOKEN=mocked
 ZENDESK_EMAIL=e2e-zendesk@example.com
