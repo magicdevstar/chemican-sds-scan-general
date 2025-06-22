@@ -26,10 +26,7 @@ export const actionGetCompanyUsers = async (
   }
 ) => {
   try {
-    return await generalApi.getCompanyUsers(
-      context.state.token,
-      payload.companyId
-    );
+    return await generalApi.getCompanyUsers(payload.companyId);
   } catch (error) {
     const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
@@ -49,7 +46,6 @@ export const actionCreateCompanyUser = async (
 ) => {
   try {
     const response = await generalApi.createCompanyUser(
-      context.state.token,
       payload.companyId,
       payload.payload
     );
@@ -86,7 +82,6 @@ export const actionUpdateCompanyUser = async (
 ) => {
   try {
     const response = await generalApi.updateCompanyUser(
-      context.state.token,
       payload.companyId,
       payload.userId,
       {
@@ -125,7 +120,6 @@ export const actionResetCompanyUserPassword = async (
 ) => {
   try {
     const response = await generalApi.resetCompanyUserPassword(
-      context.state.token,
       payload.companyId,
       payload.userId
     );
@@ -154,7 +148,6 @@ export const actionDeleteCompanyUser = async (
 ) => {
   try {
     const response = await generalApi.deleteCompanyUser(
-      context.state.token,
       payload.companyId,
       payload.email
     );
@@ -181,10 +174,7 @@ export const actionGetCompanyUserCsv = async (
   }
 ) => {
   try {
-    return await generalApi.getCompanyUserCsv(
-      context.state.token,
-      payload.companyId
-    );
+    return await generalApi.getCompanyUserCsv(payload.companyId);
   } catch (error) {
     const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
@@ -206,7 +196,6 @@ export const actionPostCompanyUserCsv = async (
     const formData = new FormData();
     formData.append('file', payload.file);
     const response = await generalApi.postCompanyUserCsv(
-      context.state.token,
       payload.companyId,
       formData
     );

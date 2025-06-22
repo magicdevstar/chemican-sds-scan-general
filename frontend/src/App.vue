@@ -1,17 +1,18 @@
 <template>
   <div id="app" :key="locale">
     <v-app>
-      <v-main v-if="loggedIn === null">
+      <v-main v-if="!initialized">
         <v-container fill-height>
           <v-layout align-center justify-center>
             <v-flex>
-              <div class="text-xs-center">
-                <div class="headline my-5">{{ $t(m.loading) }}</div>
+              <div :class="{ 'fade-in': showLoading, spinner: true }">
                 <v-progress-circular
-                  size="100"
+                  size="30"
+                  width="3"
                   indeterminate
                   color="primary"
                 ></v-progress-circular>
+                <div class="mx-3">{{ $t(m.loading) }}</div>
               </div>
             </v-flex>
           </v-layout>
@@ -24,24 +25,46 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { onMounted, computed, ref } from 'vue';
 import { defineMessages } from '@/lib/i18n';
 import { store } from '@/store/index';
-import { dispatchUserLogOut } from '@/store/main/actionsMain';
-import { readIsLoggedIn, readUserLocale } from '@/store/main/getters';
+import { dispatchInit, dispatchLogOut } from '@/store/main/actionsMain';
+import { readUserLocale, readInitialized } from '@/store/main/getters';
 import BaseNotificationsManager from '@/views/base/BaseNotificationsManager.vue';
 
 const m = defineMessages({
   loading: '読み込み中...',
 });
 
+const initialized = computed(() => readInitialized(store));
+const showLoading = ref(false);
+
+onMounted(async function () {
+  dispatchInit(store);
+  // Delaying the rendering of the loading spinner to avoid flickering.
+  setTimeout(() => {
+    showLoading.value = true;
+  }, 500);
+});
+
 const locale = computed(() => readUserLocale(store));
 
-const loggedIn = () => {
-  return readIsLoggedIn(store);
-};
-
 const logout = async (): Promise<void> => {
-  await dispatchUserLogOut(store);
+  await dispatchLogOut(store);
 };
 </script>
+
+<style scoped lang="scss">
+.spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.fade-in {
+  opacity: 1;
+}
+</style>

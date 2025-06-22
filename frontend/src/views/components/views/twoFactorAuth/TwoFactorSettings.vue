@@ -11,7 +11,29 @@
 
     <v-col cols="12">
       <v-divider />
-      <v-tooltip bottom close-delay="1000" :disabled="mayUse2FA">
+      <v-switch
+        v-model="isTotpEnabled"
+        inset
+        readonly
+        @click="handleToggle('totp')"
+      >
+        <template #label>
+          <div>
+            <div class="sub-title">
+              {{ $t(sharedMessages.useTotp)
+              }}<span class="recommended-tag">{{ $t(m.recommended) }}</span>
+            </div>
+            <div v-if="!isTotpEnabled" class="text mt-2">
+              {{ $t(m.totpTwoFactorDescription) }}
+            </div>
+            <div v-else class="text mt-2">
+              {{ $t(m.authenticatorEnabledInfo) }}
+            </div>
+          </div>
+        </template>
+      </v-switch>
+      <v-divider />
+      <v-tooltip bottom close-delay="1000" :disabled="mayUseSmsTfa">
         <template #activator="tooltipActivator">
           <span
             v-bind="{ ...tooltipActivator.attrs }"
@@ -21,8 +43,8 @@
               v-model="isSmsAuthEnabled"
               inset
               readonly
-              :disabled="!mayUse2FA"
-              @click="mayUse2FA && handleToggle('sms')"
+              :disabled="!mayUseSmsTfa"
+              @click="mayUseSmsTfa && handleToggle('phone_code')"
             >
               <template #label>
                 <div>
@@ -33,7 +55,9 @@
                   <div v-else class="text mt-2">
                     {{ $t(m.registeredPhoneNumber) }}:
                     {{
-                      formatInternationalPhoneNumber(user.tfa_phone_number)
+                      formatInternationalPhoneNumber(
+                        mfaPhoneNumbers[0]?.phoneNumber
+                      )
                     }}（{{ $t(m.changePhoneInstruction) }}）
                   </div>
                 </div>
@@ -47,20 +71,29 @@
       </v-tooltip>
     </v-col>
     <ConfirmDialog
-      :is-open="isOpenDialog"
-      :title-text="title"
-      :for-activation="!isSmsAuthEnabled"
+      :is-open="isConfirmDialogOpen.isOpen"
+      :for-activation="isConfirmDialogOpen.forActivation"
+      :mode="isConfirmDialogOpen.mode"
       @closeDialog="resetToggle"
       @openDialog="handleConfirmation"
+    />
+    <VerifyDialog
+      :is-open="isTfaVerifyDialogOpen"
+      :tfa-phone-number="mfaPhoneNumbers[0]"
+      :available-tfa-methods="availableMethodsForTfa"
+      @verificationSuccess="handleTfaVerifySuccess"
+      @cancel="isTfaVerifyDialogOpen = false"
+      @modeChange="handleTfaVerifyModeChange"
     />
   </v-row>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import clerk from '@/lib/clerk';
 import ConfirmDialog from './ConfirmDialog.vue';
+import VerifyDialog from '@/views/pages/login/VerifyDialog.vue';
 import router from '@/router';
-import { useUserComposable } from '@/composables/useUser';
 import { useCompanyFeatureComposable } from '@/composables/useCompanyFeatures';
 import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
@@ -71,27 +104,41 @@ import sharedMessages from '@/lib/shared-messages';
 const $t = i18n.t.bind(i18n);
 
 const m = defineMessages({
-  setupTwoFactorAuth: '二要素認証を設定する（有償カスタマイズ必要）',
+  setupTwoFactorAuth: '二要素認証を設定する',
   securityEnhancement:
     'パスワードと認証コードの両方で確認を行うことで、セキュリティを強化します。',
   useSMS: 'SMSを使う',
+  totpTwoFactorDescription:
+    'Google AuthenticatorやMicrosoft Authenticatorなどの認証アプリを使って二要素認証を行います。',
   smsTwoFactorDescription: 'SMSで送信されるコードで二要素認証を行います。',
-  registeredPhoneNumber: '登録済みの2要素認証用電話番号',
+  registeredPhoneNumber: '登録済みの二要素認証用電話番号',
   changePhoneInstruction: '変更する場合は機能をオフにして再登録してください',
   smsAuth: 'SMS認証',
-  disableSmsAuth: 'SMS認証を無効にする',
+  recommended: '推奨',
+  tfaUpdated: '二要素認証の設定を更新しました',
+  authenticatorEnabledInfo:
+    '認証アプリ（Google Authenticatorなど）に表示されるコードで認証を行います',
 });
 
 const { COMPANY_FEATURES, isFeatureActive, generateInactiveMessage } =
   useCompanyFeatureComposable();
-const { user, updateCurrentUser2Fa } = useUserComposable();
-const isOpenDialog = ref(false);
-const isSmsAuthEnabled = ref(Boolean(user.tfa_phone_number));
-const title = ref('');
+const isConfirmDialogOpen = ref({});
+const isTfaVerifyDialogOpen = ref(false);
+const tfaVerifyConfirmResolver = ref<() => void | undefined>(undefined);
+const availableMethodsForTfa = ref<string[]>([]);
 const currentType = ref('');
-const mayUse2FA = computed(() =>
+const clerkUser = ref(clerk.user);
+const mayUseSmsTfa = computed(() =>
   isFeatureActive(COMPANY_FEATURES.MANAGE_SMS_AUTHENTICATION)
 );
+const mfaPhoneNumbers = computed(() =>
+  clerkUser.value.phoneNumbers
+    .filter((ph) => ph.verification.status === 'verified')
+    .filter((ph) => ph.reservedForSecondFactor)
+    .sort((ph) => (ph.reservedForSecondFactor ? -1 : 1))
+);
+const isSmsAuthEnabled = computed(() => mfaPhoneNumbers.value.length > 0);
+const isTotpEnabled = computed(() => clerkUser.value.totpEnabled);
 
 const formatInternationalPhoneNumber = (
   phoneNumber: string | undefined
@@ -105,40 +152,94 @@ const formatInternationalPhoneNumber = (
 };
 
 const resetToggle = (): void => {
-  isOpenDialog.value = false;
+  isConfirmDialogOpen.value = { ...isConfirmDialogOpen.value, isOpen: false };
 };
 
-const handleToggle = (type: 'app' | 'sms' | 'email') => {
+const handleToggle = (type: 'totp' | 'phone_code' | 'email') => {
   currentType.value = type;
-  if (type === 'sms') {
-    if (!isSmsAuthEnabled.value) {
-      title.value = $t(sharedMessages.enableSmsAuth);
-      isOpenDialog.value = true;
-    } else {
-      title.value = $t(m.disableSmsAuth);
-      isOpenDialog.value = true;
-    }
+
+  if (type === 'phone_code') {
+    isConfirmDialogOpen.value = {
+      isOpen: true,
+      forActivation: !isSmsAuthEnabled.value,
+      mode: 'phone_code',
+    };
+  } else if (type === 'totp') {
+    isConfirmDialogOpen.value = {
+      isOpen: true,
+      forActivation: !isTotpEnabled.value,
+      mode: 'totp',
+    };
   }
 };
 
 const moveToNext = async (): Promise<void> => {
+  isConfirmDialogOpen.value = { ...isConfirmDialogOpen.value, isOpen: false };
   router.push({ name: 'twoFactorSetup', params: { mode: currentType.value } });
-  isOpenDialog.value = false;
+};
+
+const reverifyAuth = async (): Promise<void> => {
+  // Prompt for reverification for TFA actions.
+  // Clerk will refuse TFA actions if the verification is older than 10 minutes.
+  // However there are other conditions that are impossible to check from the frontend
+  // before making a request, so we resort to always requiring re-verification.
+  await new Promise((resolve) => {
+    isTfaVerifyDialogOpen.value = true;
+    tfaVerifyConfirmResolver.value = resolve;
+  });
+};
+
+const handleTfaVerifySuccess = async (): Promise<void> => {
+  tfaVerifyConfirmResolver.value();
+  tfaVerifyConfirmResolver.value = undefined;
+  isTfaVerifyDialogOpen.value = false;
 };
 
 const handleConfirmation = async (): void => {
-  if (currentType.value === 'sms') {
+  isConfirmDialogOpen.value = { ...isConfirmDialogOpen.value, isOpen: false };
+  await reverifyAuth();
+  if (currentType.value === 'phone_code') {
     if (!isSmsAuthEnabled.value) {
       moveToNext();
     } else {
       try {
-        await updateCurrentUser2Fa({
-          patch: { tfa_phone_number: null },
-          noNotification: false,
+        const tfaPhoneNumber = clerk.user.phoneNumbers.find(
+          (a) => a.reservedForSecondFactor
+        );
+        if (!tfaPhoneNumber) {
+          throw new Error(
+            'User requested tfa phone number deletion but no phone number found in Clerk'
+          );
+        }
+        await tfaPhoneNumber.destroy();
+        commitAddNotification(store, {
+          messageKey: m.tfaUpdated,
+          color: 'success',
         });
-        isOpenDialog.value = false;
-        isSmsAuthEnabled.value = false;
+        // Reload user data
+        clerkUser.value = clerk.user;
       } catch (error) {
+        console.log(error);
+        commitAddNotification(store, {
+          content: $t(sharedMessages.genericError),
+          color: 'error',
+        });
+      }
+    }
+  } else if (currentType.value === 'totp') {
+    if (!isTotpEnabled.value) {
+      moveToNext();
+    } else {
+      try {
+        await clerk.user.disableTOTP();
+        commitAddNotification(store, {
+          messageKey: m.tfaUpdated,
+          color: 'success',
+        });
+        // Reload user data
+        clerkUser.value = clerk.user;
+      } catch (error) {
+        console.log(error);
         commitAddNotification(store, {
           content: $t(sharedMessages.genericError),
           color: 'error',
@@ -177,5 +278,13 @@ const handleConfirmation = async (): void => {
   font-size: 16px;
   font-weight: 400;
   padding: 2px;
+}
+.recommended-tag {
+  background-color: #d3f0e6;
+  font-size: 16px;
+  font-weight: 400;
+  padding: 2px 4px;
+  margin-left: 4px;
+  border-radius: 4px;
 }
 </style>

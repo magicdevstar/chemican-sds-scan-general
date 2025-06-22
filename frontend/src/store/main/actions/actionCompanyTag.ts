@@ -26,10 +26,7 @@ export const actionGetCompanyTags = async (
   }
 ) => {
   try {
-    return await generalApi.getCompanyTag(
-      context.state.token,
-      payload.companyId
-    );
+    return await generalApi.getCompanyTag(payload.companyId);
   } catch (error) {
     const axiosError = error as AxiosError<ApiErrorResponse>;
     await dispatchCheckApiError(context, axiosError);
@@ -49,7 +46,6 @@ export const actionDeleteCompanyTag = async (
 ) => {
   try {
     const response = await generalApi.deleteCompanyTag(
-      context.state.token,
       payload.id,
       payload.companyId
     );
@@ -79,7 +75,6 @@ export const actionUpdateCompanyTag = async (
 ) => {
   try {
     const response = await generalApi.updateCompanyTag(
-      context.state.token,
       payload.id,
       payload.companyId,
       payload.body
@@ -109,7 +104,6 @@ export const actionCreateCompanyTag = async (
 ) => {
   try {
     const response = await generalApi.createCompanyTag(
-      context.state.token,
       payload.companyId,
       payload.payload
     );

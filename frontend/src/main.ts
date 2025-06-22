@@ -9,6 +9,7 @@ import './component-hooks';
 import './utils/loadGtm';
 import './plugins/vee-validate';
 import './plugins/vuetify';
+import './plugins/clerk';
 import router from './router';
 import { readUserLocale } from './store/main/getters';
 

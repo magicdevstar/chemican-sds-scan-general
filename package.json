@@ -13,7 +13,7 @@
     "cicd:setup:backend": "cd backend/app && poetry install",
     "cicd:setup:frontend": "cd frontend && npm install && if [ ! -f dist/dll/vendor.dll.js ]; then npm run build:dll; else echo 'skip dll build'; fi && npm run build:dev",
     "cicd:setup:database": "cd sds_scan_database && poetry install && poetry run alembic upgrade head && poetry run python app/db/init.py test@example.com Test1!Test1! && cd ../ && npm run e2e db:dump && ls -l e2e/seed.sql",
-    "cicd:setup:e2e": "cd e2e && npm install && npm run setup:init",
+    "cicd:setup:e2e": "cd e2e && npm install",
     "cicd:setup": "run-p cicd:setup:*"
   },
   "devDependencies": {

@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 
 import { store } from '@/store/index';
-import { readCompanyId } from '@/store/main/getters';
+import { readAssertedCompanyId } from '@/store/main/getters';
 import {
   dispatchUpdateCompanyTag,
   dispatchCreateCompanyTag,
@@ -25,7 +25,7 @@ export const useTagComposable = () => {
     tags.value.splice(0);
 
     const response = await dispatchGetCompanyTags(store, {
-      companyId: readCompanyId(store),
+      companyId: readAssertedCompanyId(store),
     });
     if (response) {
       tags.value.push(
@@ -47,14 +47,14 @@ export const useTagComposable = () => {
         name: form.name,
         color: form.color,
       },
-      companyId: readCompanyId(store),
+      companyId: readAssertedCompanyId(store),
     });
   };
 
   const deleteCompanyTag = async (id: number): Promise<void> => {
     await dispatchDeleteCompanyTag(store, {
       id: id,
-      companyId: readCompanyId(store),
+      companyId: readAssertedCompanyId(store),
     });
   };
 
@@ -65,7 +65,7 @@ export const useTagComposable = () => {
   ): Promise<void> => {
     await dispatchUpdateCompanyTag(store, {
       id: id,
-      companyId: readCompanyId(store),
+      companyId: readAssertedCompanyId(store),
       body: {
         name: name,
         color: color,

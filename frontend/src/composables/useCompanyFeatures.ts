@@ -1,6 +1,6 @@
 import { computed } from 'vue';
 import { store } from '@/store/index';
-import { readCompany } from '@/store/main/getters';
+import { readAssertedCompany } from '@/store/main/getters';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 
@@ -43,7 +43,7 @@ const EXCLUDE_CHECKLISTS = [
 
 export const useCompanyFeatureComposable = () => {
   const companyActiveFeatures = computed(() => {
-    return readCompany(store).active_features?.map((f) => f.id);
+    return readAssertedCompany(store)?.active_features?.map((f) => f.id);
   });
 
   const isFeatureActive = (required: CompanyFeature) => {

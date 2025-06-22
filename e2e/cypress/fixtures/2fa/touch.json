@@ -1,0 +1,229 @@
+{
+    "response": {
+        "object": "session",
+        "id": "sess_2vnZoQ2FEZdiNmnDgWjRHNvwARh",
+        "status": "active",
+        "expire_at": 1745387772205,
+        "abandon_at": 1747374972205,
+        "last_active_at": 1744782987995,
+        "last_active_organization_id": null,
+        "actor": null,
+        "user": {
+            "id": "user_2uIMJyob7TEbpxppacYPJJkJpzx",
+            "object": "user",
+            "username": null,
+            "first_name": null,
+            "last_name": null,
+            "image_url": "https://img.clerk.com/eyJ0eXBlIjoiZGVmYXVsdCIsImlpZCI6Imluc18ydTloaTYwTllUaURvWTVMRTVtVnVKYXoxbHciLCJyaWQiOiJ1c2VyXzJ1SU1KeW9iN1RFYnB4cHBhY1lQSkprSnB6eCJ9",
+            "has_image": false,
+            "primary_email_address_id": "idn_2uIMJz12KaTIh0WyPLvW2PvHsEd",
+            "primary_phone_number_id": null,
+            "primary_web3_wallet_id": null,
+            "password_enabled": true,
+            "two_factor_enabled": true,
+            "totp_enabled": true,
+            "backup_code_enabled": true,
+            "email_addresses": [
+                {
+                    "id": "idn_2uIMJz12KaTIh0WyPLvW2PvHsEd",
+                    "object": "email_address",
+                    "email_address": "{{email}}",
+                    "reserved": false,
+                    "verification": {
+                        "status": "verified",
+                        "strategy": "admin",
+                        "attempts": null,
+                        "expire_at": null
+                    },
+                    "linked_to": [],
+                    "matches_sso_connection": false,
+                    "created_at": 1741931566756,
+                    "updated_at": 1741931566756
+                }
+            ],
+            "phone_numbers": [
+                {
+                    "id": "idn_2vgAAdDMgz75NAbwzKCPNxSfNm2",
+                    "object": "phone_number",
+                    "phone_number": "+15555550100",
+                    "reserved_for_second_factor": true,
+                    "default_second_factor": true,
+                    "reserved": false,
+                    "verification": {
+                        "status": "verified",
+                        "strategy": "admin",
+                        "attempts": null,
+                        "expire_at": null
+                    },
+                    "linked_to": [],
+                    "backup_codes": null,
+                    "created_at": 1744556200924,
+                    "updated_at": 1744781252891
+                }
+            ],
+            "web3_wallets": [],
+            "passkeys": [],
+            "external_accounts": [],
+            "saml_accounts": [],
+            "enterprise_accounts": [],
+            "public_metadata": {
+                "company_id": "{{companyId}}"
+            },
+            "unsafe_metadata": {},
+            "external_id": "{{userId}}",
+            "last_sign_in_at": 1744782972206,
+            "banned": false,
+            "locked": false,
+            "lockout_expires_in_seconds": null,
+            "verification_attempts_remaining": 100,
+            "created_at": 1741931566753,
+            "updated_at": 1744782972221,
+            "delete_self_enabled": true,
+            "create_organization_enabled": true,
+            "last_active_at": 1744728372531,
+            "mfa_enabled_at": 1743138505213,
+            "mfa_disabled_at": 1744770118962,
+            "legal_accepted_at": null,
+            "profile_image_url": "https://www.gravatar.com/avatar?d=mp",
+            "organization_memberships": []
+        },
+        "public_user_data": {
+            "first_name": null,
+            "last_name": null,
+            "image_url": "https://img.clerk.com/eyJ0eXBlIjoiZGVmYXVsdCIsImlpZCI6Imluc18ydTloaTYwTllUaURvWTVMRTVtVnVKYXoxbHciLCJyaWQiOiJ1c2VyXzJ1SU1KeW9iN1RFYnB4cHBhY1lQSkprSnB6eCJ9",
+            "has_image": false,
+            "identifier": "{{email}}",
+            "profile_image_url": "https://www.gravatar.com/avatar?d=mp"
+        },
+        "factor_verification_age": [
+            3,
+            0
+        ],
+        "created_at": 1744782972206,
+        "updated_at": 1744782987995,
+        "last_active_token": {
+            "object": "token",
+            "jwt": "eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18ydTloaTYwTllUaURvWTVMRTVtVnVKYXoxbHciLCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwOi8vbG9jYWxob3N0OjgwODAiLCJleHAiOjE3NDQ3ODMwNDgsImZ2YSI6WzMsMF0sImlhdCI6MTc0NDc4Mjk4OCwiaXNzIjoiaHR0cHM6Ly9zbWFydC1sZW11ci0xNC5jbGVyay5hY2NvdW50cy5kZXYiLCJuYmYiOjE3NDQ3ODI5NzgsInNpZCI6InNlc3NfMnZuWm9RMkZFWmRpTm1uRGdXalJITnZ3QVJoIiwic3ViIjoidXNlcl8ydUlNSnlvYjdURWJweHBwYWNZUEpKa0pwengifQ.u2wkJ3K4iRh_5uJhRMqNMzqXgXBMJdKYi3MflEkD7kvgx-kcOgzfkwgHK-DQAVea19CKOGZAXZCO6yw9Eg_2_BMcekwdPQ6PCQNW4TYKEIm1PViVbeoDpmbOrB1FGXaa0ZQo6t9V_upVT2OS9XWktpA8wm4-cnI2QhZiwSGYBMcBSx0wONSaVN7hi9DELJhW_M1lIObw-A_03iGfnIVFf2SpIgxMEQVG9D1liDElWRqebyd-7vWx8f1qLNchaJSq2_UkDPdyejyKWkO7GvxHaOWD6UXx2YS-3blaHPijaFLvAblkHyZ5M3PpX2ukjkcUhTI4vonrKYfvT9QVhnIj2Q"
+        }
+    },
+    "client": {
+        "object": "client",
+        "id": "client_2unQbTzz43ErOl6sG2xNwipPIr3",
+        "sessions": [
+            {
+                "object": "session",
+                "id": "sess_2vnZoQ2FEZdiNmnDgWjRHNvwARh",
+                "status": "active",
+                "expire_at": 1745387772205,
+                "abandon_at": 1747374972205,
+                "last_active_at": 1744782987995,
+                "last_active_organization_id": null,
+                "actor": null,
+                "user": {
+                    "id": "user_2uIMJyob7TEbpxppacYPJJkJpzx",
+                    "object": "user",
+                    "username": null,
+                    "first_name": null,
+                    "last_name": null,
+                    "image_url": "https://img.clerk.com/eyJ0eXBlIjoiZGVmYXVsdCIsImlpZCI6Imluc18ydTloaTYwTllUaURvWTVMRTVtVnVKYXoxbHciLCJyaWQiOiJ1c2VyXzJ1SU1KeW9iN1RFYnB4cHBhY1lQSkprSnB6eCJ9",
+                    "has_image": false,
+                    "primary_email_address_id": "idn_2uIMJz12KaTIh0WyPLvW2PvHsEd",
+                    "primary_phone_number_id": null,
+                    "primary_web3_wallet_id": null,
+                    "password_enabled": true,
+                    "two_factor_enabled": true,
+                    "totp_enabled": true,
+                    "backup_code_enabled": true,
+                    "email_addresses": [
+                        {
+                            "id": "idn_2uIMJz12KaTIh0WyPLvW2PvHsEd",
+                            "object": "email_address",
+                            "email_address": "{{email}}",
+                            "reserved": false,
+                            "verification": {
+                                "status": "verified",
+                                "strategy": "admin",
+                                "attempts": null,
+                                "expire_at": null
+                            },
+                            "linked_to": [],
+                            "matches_sso_connection": false,
+                            "created_at": 1741931566756,
+                            "updated_at": 1741931566756
+                        }
+                    ],
+                    "phone_numbers": [
+                        {
+                            "id": "idn_2vgAAdDMgz75NAbwzKCPNxSfNm2",
+                            "object": "phone_number",
+                            "phone_number": "+15555550100",
+                            "reserved_for_second_factor": true,
+                            "default_second_factor": true,
+                            "reserved": false,
+                            "verification": {
+                                "status": "verified",
+                                "strategy": "admin",
+                                "attempts": null,
+                                "expire_at": null
+                            },
+                            "linked_to": [],
+                            "backup_codes": null,
+                            "created_at": 1744556200924,
+                            "updated_at": 1744781252891
+                        }
+                    ],
+                    "web3_wallets": [],
+                    "passkeys": [],
+                    "external_accounts": [],
+                    "saml_accounts": [],
+                    "enterprise_accounts": [],
+                    "public_metadata": {
+                        "company_id": "{{companyId}}"
+                    },
+                    "unsafe_metadata": {},
+                    "external_id": "{{userId}}",
+                    "last_sign_in_at": 1744782972206,
+                    "banned": false,
+                    "locked": false,
+                    "lockout_expires_in_seconds": null,
+                    "verification_attempts_remaining": 100,
+                    "created_at": 1741931566753,
+                    "updated_at": 1744782972221,
+                    "delete_self_enabled": true,
+                    "create_organization_enabled": true,
+                    "last_active_at": 1744728372531,
+                    "mfa_enabled_at": 1743138505213,
+                    "mfa_disabled_at": 1744770118962,
+                    "legal_accepted_at": null,
+                    "profile_image_url": "https://www.gravatar.com/avatar?d=mp",
+                    "organization_memberships": []
+                },
+                "public_user_data": {
+                    "first_name": null,
+                    "last_name": null,
+                    "image_url": "https://img.clerk.com/eyJ0eXBlIjoiZGVmYXVsdCIsImlpZCI6Imluc18ydTloaTYwTllUaURvWTVMRTVtVnVKYXoxbHciLCJyaWQiOiJ1c2VyXzJ1SU1KeW9iN1RFYnB4cHBhY1lQSkprSnB6eCJ9",
+                    "has_image": false,
+                    "identifier": "{{email}}",
+                    "profile_image_url": "https://www.gravatar.com/avatar?d=mp"
+                },
+                "factor_verification_age": [
+                    3,
+                    0
+                ],
+                "created_at": 1744782972206,
+                "updated_at": 1744782987995,
+                "last_active_token": {
+                    "object": "token",
+                    "jwt": "eyJhbGciOiJSUzI1NiIsImNhdCI6ImNsX0I3ZDRQRDExMUFBQSIsImtpZCI6Imluc18ydTloaTYwTllUaURvWTVMRTVtVnVKYXoxbHciLCJ0eXAiOiJKV1QifQ.eyJhenAiOiJodHRwOi8vbG9jYWxob3N0OjgwODAiLCJleHAiOjE3NDQ3ODMwNDgsImZ2YSI6WzMsMF0sImlhdCI6MTc0NDc4Mjk4OCwiaXNzIjoiaHR0cHM6Ly9zbWFydC1sZW11ci0xNC5jbGVyay5hY2NvdW50cy5kZXYiLCJuYmYiOjE3NDQ3ODI5NzgsInNpZCI6InNlc3NfMnZuWm9RMkZFWmRpTm1uRGdXalJITnZ3QVJoIiwic3ViIjoidXNlcl8ydUlNSnlvYjdURWJweHBwYWNZUEpKa0pwengifQ.u2wkJ3K4iRh_5uJhRMqNMzqXgXBMJdKYi3MflEkD7kvgx-kcOgzfkwgHK-DQAVea19CKOGZAXZCO6yw9Eg_2_BMcekwdPQ6PCQNW4TYKEIm1PViVbeoDpmbOrB1FGXaa0ZQo6t9V_upVT2OS9XWktpA8wm4-cnI2QhZiwSGYBMcBSx0wONSaVN7hi9DELJhW_M1lIObw-A_03iGfnIVFf2SpIgxMEQVG9D1liDElWRqebyd-7vWx8f1qLNchaJSq2_UkDPdyejyKWkO7GvxHaOWD6UXx2YS-3blaHPijaFLvAblkHyZ5M3PpX2ukjkcUhTI4vonrKYfvT9QVhnIj2Q"
+                }
+            }
+        ],
+        "sign_in": null,
+        "sign_up": null,
+        "last_active_session_id": "sess_2vnZoQ2FEZdiNmnDgWjRHNvwARh",
+        "cookie_expires_at": null,
+        "captcha_bypass": false,
+        "created_at": 1742881929910,
+        "updated_at": 1744782972227
+    }
+}

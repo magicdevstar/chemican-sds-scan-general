@@ -58,7 +58,10 @@
 import { isValidLength, noLineBreak, required } from '@/lib/rule';
 import store from '@/store';
 import { dispatchCreateUserSearchCriteria } from '@/store/main/actionsMain';
-import { readCompanyId, readUserProfile } from '@/store/main/getters';
+import {
+  readAssertedCompanyId,
+  readAssertedUserProfile,
+} from '@/store/main/getters';
 import { ref, watch } from 'vue';
 import BaseFormCard from '@/views/base/BaseFormCard.vue';
 import { defineMessages } from '@/lib/i18n';
@@ -122,8 +125,8 @@ const handleSaveClick = async () => {
       localStorage.getItem(SDS_FILTER_LOCAL_STORAGE_KEY) || '{}'
     );
     const response = await dispatchCreateUserSearchCriteria(store, {
-      userId: readUserProfile(store).uuid,
-      companyId: readCompanyId(store),
+      userId: readAssertedUserProfile(store).uuid,
+      companyId: readAssertedCompanyId(store),
       name: name.value,
       criteria,
     });
