@@ -2934,7 +2934,7 @@ def test_get_company_whitelist_ips(
         headers=user_info["token_headers"],
     )
 
-    assert r.status_code == 200
+    assert r.json()["detail"] == 200
 
     response = r.json()
 
