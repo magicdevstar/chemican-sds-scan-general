@@ -1,13 +1,13 @@
 import os
-from datetime import timedelta
-from datetime import datetime, timedelta
+import datetime
+from datetime import timedelta, timezone
 from typing import Any
 
 from app import crud, schemas
 from app.api import deps
 from app.constant.constant import (ACCESS_TOKEN_EXPIRE_MINUTES,
                                    LIMITED_LOGIN_WEEKS, TFA_TOKEN_EXPIRE_MINUTES,
-                                   SUPPORT_LOGIN_ERROR_URL)
+                                   SUPPORT_LOGIN_ERROR_URL, ACTIVATION_LINK_SUPPORT_URL)
 from app.constant.enum import BlockType, UsedTokenType
 from app.core import security
 from app.core.config import settings
@@ -15,6 +15,7 @@ from app.core.security import (generate_jwt_token, get_password_hash,
                                verify_jwt_token)
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
+from app.schemas.user import UserLoginAtUpdate
 from fastapi import APIRouter, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -96,6 +97,14 @@ def login_access_token(
         )
 
         db.commit()
+
+        # update login at
+        # it does not affect to login process
+        try:
+            crud.user.update_login_at(db, db_obj=user, obj_in=UserLoginAtUpdate(login_at=datetime.datetime.now(timezone.utc)))
+        except Exception as e:
+            print(e)
+            print(f"failed to update login_at; (user_uuid: {user.uuid})")
 
         return {
             "access_token": access_token,
@@ -348,6 +357,7 @@ def regenerate_activation_email(
                 origin_url=settings.ORIGIN_URL,
                 token=activation_token,
                 password=validated_password,
+                activation_link=ACTIVATION_LINK_SUPPORT_URL,
                 support_url=SUPPORT_LOGIN_ERROR_URL
             )
         )
@@ -415,6 +425,7 @@ def activation_remind_email(
                     origin_url=settings.ORIGIN_URL,
                     token=activation_token,
                     password=validated_password,
+                    activation_link=ACTIVATION_LINK_SUPPORT_URL,
                     support_url=SUPPORT_LOGIN_ERROR_URL
                 )
             )

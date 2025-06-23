@@ -10,6 +10,7 @@ from sqlalchemy.sql.functions import current_user
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import RoleId, Permission, UsedTokenType, AnalaysisEmailRequestStatus
+from app.utils.permission import verify_permission
 from app.constant.regex import PHONE_NUMBER_PATTERN, POSITION_PATTERN
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string, get_password_hash
@@ -40,7 +41,7 @@ from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from app.utils.translator import Translator
 from fastapi.encoders import jsonable_encoder
-from app.constant.constant import SUPPORT_LOGIN_ERROR_URL
+from app.constant.constant import SUPPORT_LOGIN_ERROR_URL, ACTIVATION_LINK_SUPPORT_URL
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -48,7 +49,7 @@ cloud_logger = CloudLogger()
 
 @router.get(
     "",
-    response_model=List[schemas.user.UserResponse],
+    response_model=List[schemas.user.UserWithLoginAtResponse],
 )
 def get_company_users(
     *,
@@ -60,11 +61,18 @@ def get_company_users(
 ) -> Any:
     try:
         permissions = [p.id for p in current_user.role.permissions]
-        has_user_read_2fa_info_permission = Permission.USER_READ_2FA_INFO.value in permissions or Permission.ALL_PRIVILEGES.value in permissions
         res = crud.company.get_company_users(db=db, company_id=company_id)
+
+        has_user_read_2fa_info_permission = verify_permission([Permission.USER_READ_2FA_INFO], permissions)
+        has_user_read_login_at = verify_permission([Permission.USER_READ_LOGIN_AT], permissions)
+
         if not has_user_read_2fa_info_permission:
             for user in res:
                 del user.tfa_phone_number
+
+        if not has_user_read_login_at:
+            for user in res:
+                del user.login_at
 
         return res
 
@@ -614,19 +622,20 @@ def bulk_hubspot_registration(company_id: str, company_name: str, plan_id: int, 
 
 
 def send_activation_mail_bulk(
-    company_id: str,
-    company_name: str,
-    email: str,
-    last_name: str,
-    password: str,
-    activation_token: str,
+    company_id: str = "",
+    company_name: str = "",
+    email: str = "",
+    invitee_last_name: str = "",
+    inviter_last_name: str = "",
+    password: str = "",
+    activation_token: str = "",
 ):
     try:
         to_list = [email]
         activation_link = f"{settings.ORIGIN_URL}/activate/{activation_token}"
-        subject = Translator.t('messages.user_invitation_message').format(last_name)
+        subject = Translator.t('messages.user_invitation_message').format(inviter_last_name)
         mime_type = "html"
-        content=generate_create_user_mail_body(last_name, escape_html_for_outlook(password), activation_token)
+        content=generate_create_user_mail_body(invitee_last_name, escape_html_for_outlook(password), activation_token)
 
         send_email(
             toList=to_list,
@@ -864,7 +873,8 @@ async def post_company_users_csv(
                 company_id=company_id,
                 company_name=company_name,
                 email=email,
-                last_name=last_name,
+                inviter_last_name=current_user.last_name,
+                invitee_last_name=last_name,
                 password=password,
                 activation_token=activation_token,
             )
@@ -917,6 +927,7 @@ def generate_create_user_mail_body(
         origin_url=settings.ORIGIN_URL,
         token=activation_token,
         password=password,
+        activation_link=ACTIVATION_LINK_SUPPORT_URL,
         support_url=SUPPORT_LOGIN_ERROR_URL
     ))
 

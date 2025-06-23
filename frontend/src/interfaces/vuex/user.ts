@@ -18,4 +18,5 @@ export interface User {
   created_at: string | null;
   tfa_phone_number?: string | null;
   locale: string | null;
+  login_at: string | null;
 }

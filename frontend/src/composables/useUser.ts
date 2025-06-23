@@ -60,6 +60,7 @@ export const useUserComposable = () => {
             is_subscribe: x.is_subscribe,
             tfa_phone_number: x.tfa_phone_number,
             locale: x.locale,
+            login_at: x.login_at,
           };
         })
       );
