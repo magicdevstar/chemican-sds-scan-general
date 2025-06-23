@@ -82,7 +82,7 @@ jobs:
       with:
         credentials_json: '${{ secrets.GCP_SERVICE_ACCOUNT_FOR_GITHUB }}'
 
-        # Retrieve DEV_SERVICE_ACCOUNT_FIREBASE from Google Cloud Secret Manager and save it as serviceAccount/firebase-dev.json
+    # Retrieve DEV_SERVICE_ACCOUNT_FIREBASE from Google Cloud Secret Manager and save it as serviceAccount/firebase-dev.json
     - name: 'Get DEV_SERVICE_ACCOUNT_FIREBASE from Google Cloud Secret Manager'
       run: |
         mkdir -p $GITHUB_WORKSPACE/serviceAccount
@@ -127,6 +127,7 @@ jobs:
         ./test.ci.sh
       env:
         CI_PARALLEL: "4"
+        PYTHONDONTWRITEBYTECODE: "1"
         SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
         SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
         SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
