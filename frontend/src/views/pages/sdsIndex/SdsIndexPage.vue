@@ -6,6 +6,7 @@
       >
         <div class="d-flex flex-row align-start">
           <SdsSearchForm
+            ref="sdsSearchFormRef"
             :keyword-list.sync="keywordList"
             :disabled="isLoading"
             @change="handleChangeKeywords"
@@ -916,7 +917,7 @@ export default defineComponent({
             .replace(/:/g, '');
 
           link.href = URL.createObjectURL(blob);
-          link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.1.zip`;
+          link.download = `${fileName}_${timestampString}_CREATE SIMPLE v3.1.1.zip`;
           link.click();
           URL.revokeObjectURL(link.href);
         }
@@ -1699,9 +1700,15 @@ export default defineComponent({
       resetPagination(shouldSuppress);
     };
 
+    const sdsSearchFormRef = ref();
     const handleChangeKeywords = async () => {
       resetStatuses(true);
+      isLoading.value = true;
       await fetchSdses();
+      isLoading.value = false;
+      nextTick(() => {
+        sdsSearchFormRef.value?.comboboxRef?.focus();
+      });
     };
 
     let cancelFetchSdesesController: AbortController | null = null;
@@ -1974,6 +1981,7 @@ export default defineComponent({
       activeMyFilter,
       handleSetMyFilter,
       suppressPaginationFetch,
+      sdsSearchFormRef,
     };
   },
 });

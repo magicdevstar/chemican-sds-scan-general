@@ -582,6 +582,8 @@ export const actionsMain = {
     context: MainContext,
     payload: AxiosError<ApiErrorResponse>
   ) {
+    if (payload.name === 'CanceledError') return;
+
     const errorStatus = payload.response?.status || payload.status;
     const errorDetail = payload.response?.data as { detail?: string };
 
