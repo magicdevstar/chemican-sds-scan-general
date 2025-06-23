@@ -2926,9 +2926,9 @@ def test_get_company_whitelist_ips(
         company_id=company.uuid,
         role_id=RoleId.USER_ADMIN,
     )
-    whitelist_ip = create_whitelist_ip_v2(db=db, company=company, ip_address="203.0.113.1")
+    whitelist_ip = create_whitelist_ip_v2(db=db, company=company, ip_address="127.0.0.1")
     db.commit()
-    user_info["token_headers"]["X-Forwarded-For"] = "203.0.113.1"
+    user_info["token_headers"]["fastly-client-ip"] = "127.0.0.1"
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{company.uuid}/whitelist_ips",
         headers=user_info["token_headers"],
