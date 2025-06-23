@@ -9,7 +9,7 @@ from app.plugin.cloud_logger import CloudLogger
 clerk = Clerk(bearer_auth=settings.CLERK_SECRET_KEY)
 
 auth_request_options = AuthenticateRequestOptions(
-    authorized_parties=[settings.ORIGIN_URL],
+    authorized_parties=[settings.BACKEND_CORS_ORIGINS],
     jwt_key=settings.CLERK_JWKS_PUBLIC_KEY,
 )
 cloud_logger = CloudLogger()
