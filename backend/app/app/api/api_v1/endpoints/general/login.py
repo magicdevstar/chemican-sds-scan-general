@@ -191,6 +191,10 @@ def regenerate_activation_email(
         user = crud.user.update_password(
             db, db_obj=user, obj_in=user_in_update)
 
+        # Update the clerk user password
+        hashed_password = get_password_hash(validated_password)
+        core_auth.update_clerk_user_password(user.uuid, hashed_password)
+
         # 発行済のアクティベーション用トークンを削除してから再発行
         crud.used_user_token.delete_activation_token_by_user_id(
             db, user_id=user.uuid)

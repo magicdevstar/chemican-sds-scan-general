@@ -130,6 +130,7 @@ def test_regenerate_activation_email(
     create_user,
     status,
     email,
+    mock_update_clerk_user_password_hash,
     mock_send_email,
     teardown,
 ) -> None:

@@ -4301,3 +4301,8 @@ def create_company_tags(db: Session, worker_id):
 
     db.commit()
     return tags
+
+@pytest.fixture(scope="function")
+def mock_update_clerk_user_password_hash(mocker):
+    mocker.patch("app.core.auth.update_clerk_user_password", return_value=None)
+    yield
