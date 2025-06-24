@@ -81,7 +81,7 @@ import { useDepartmentComposable } from '@/composables/useDepartment';
 import { usePermissionComposable } from '@/composables/usePermission';
 import { computed, onMounted, reactive, ref } from 'vue';
 import store from '@/store';
-import { readAssertedDepartments } from '@/store/main/getters';
+import { readDepartments } from '@/store/main/getters';
 import sharedMessages from '@/lib/shared-messages';
 
 const { hasPermission, PERMISSIONS: P } = usePermissionComposable();
@@ -92,7 +92,7 @@ const newDepartmentForm = reactive({
 });
 const isValidForm = ref(false);
 const showCreateDialog = ref(false);
-const departments = computed(() => readAssertedDepartments(store));
+const departments = computed(() => readDepartments(store));
 
 const resetForm = () => {
   newDepartmentForm.name = '';

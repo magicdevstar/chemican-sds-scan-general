@@ -77,13 +77,13 @@ const submit = async (): Promise<void> => {
 
   isLoading.value = true;
   try {
-    const passwordResetToken = await validateToken();
-    if (!passwordResetToken) {
+    const token = await validateToken();
+    if (!token) {
       return;
     }
 
     await dispatchResetPassword(store, {
-      passwordResetToken,
+      token,
       password: password.value,
     });
   } catch (e) {

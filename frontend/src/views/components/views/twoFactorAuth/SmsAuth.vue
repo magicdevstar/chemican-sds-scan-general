@@ -57,7 +57,7 @@
         color="primary"
         :loading="sendingCode"
         :disabled="!phoneNumber"
-        @click="handlePhoneNumberSubmit"
+        @click="validateAndSendCode"
       >
         {{ $t(m.sendCode) }}
       </v-btn>
@@ -84,7 +84,7 @@
           color="primary"
           :disabled="otp.length < 6 || resendingCode"
           :loading="verificationPending"
-          @click="verifyCode"
+          @click="verifyPhoneNumber"
         >
           <span>{{ $t(sharedMessages.enableSmsAuth) }}</span>
         </v-btn>
@@ -93,7 +93,7 @@
           variant="text"
           :loading="resendingCode"
           :disabled="waitForCooldown"
-          @click="resendCode()"
+          @click="resendCode(fullPhoneNumber)"
         >
           <span v-if="waitForCooldown">
             {{ $t(sharedMessages.resendCode) }} {{ cooldownTimeLeft
@@ -122,9 +122,10 @@
     <v-row v-if="errorAlert">
       <v-alert type="error" class="error-alert">{{ errorAlert }}</v-alert>
     </v-row>
+    <div id="recaptcha-container"><div id="recaptcha-element"></div></div>
     <LogoutConfirmDialog
       :is-open="isOpenDialog"
-      :title-text="$t(sharedMessages.tfaCompleted)"
+      :title-text="$t(m.logoutTitle)"
       @openDialog="handleLogoutConfirmation"
     />
   </v-col>
@@ -132,13 +133,15 @@
 
 <script setup lang="ts">
 import { ref, onBeforeUnmount } from 'vue';
-import clerk, { getMessageKeyByClerkError } from '@/lib/clerk';
+import LogoutConfirmDialog from './LogoutConfirmDialog.vue';
+import { useUserComposable } from '@/composables/useUser';
+import { RecaptchaVerifier, signInWithPhoneNumber } from '@firebase/auth';
+import { auth } from '@/lib/firebase';
 import { dispatchLogOut } from '@/store/main/actionsMain';
 import { store } from '@/store/index';
 import { defineMessages } from '@/lib/i18n';
 import { i18n } from '@/plugins/vue-i18n';
 import sharedMessages from '@/lib/shared-messages';
-import LogoutConfirmDialog from './LogoutConfirmDialog.vue';
 
 const $t = i18n.t.bind(i18n);
 
@@ -153,6 +156,13 @@ const m = defineMessages({
     'お客様のアカウントに関連付けられている電話番号に送信した認証コードを入力してください。(認証コードは15分間有効です)',
   changePhoneNumber: '電話番号を変更',
   codeResentSuccess: 'コードが再送信されました',
+  logoutTitle: 'ログアウト中です',
+  smsEnabledMessage: '2要素認証が有効化されました。再度ログインしてください。',
+  invalidCode: '無効なコードです。もう一度お試しください',
+  expiredCode:
+    'コードの有効期限が切れました（コードは15分間有効です）。もう一度お試しください',
+  genericError: 'エラーが発生しました。もう一度お試しください',
+  tooManyRequests: 'リクエストが多すぎます。しばらくしてから再試行してください',
   resendCooldownMessage: '再送信は30秒後に可能です',
   seconds: '秒',
 });
@@ -183,10 +193,32 @@ const resendingCode = ref(false);
 const isOpenDialog = ref(false);
 const errorAlert = ref('');
 const otpInput = ref(null);
-const phoneObj = ref(null);
 
 let resendCooldown = false; // Variable to manage cooldown state
 const RESEND_DELAY = 30000; // 30 seconds cooldown (adjust as needed)
+
+const { updateCurrentUser2Fa } = useUserComposable();
+
+const handlePhoneVerificationErrors = (error) => {
+  if (error.code === 'auth/invalid-phone-number') {
+    errorAlert.value = $t(m.invalidPhoneNumber);
+  } else if (error.code === 'auth/too-many-requests') {
+    errorAlert.value = $t(m.tooManyRequests);
+  } else {
+    errorAlert.value = $t(m.genericError);
+  }
+  sendingCode.value = false;
+};
+
+const setupRecaptcha = () => {
+  window.recaptchaVerifier?.clear();
+  // Fully reset the container to allow consecutive reCAPTCHA requests if needed.
+  document.getElementById('recaptcha-container').innerHTML =
+    '<div id="recaptcha-element"></div>';
+  window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-element', {
+    size: 'invisible',
+  });
+};
 
 // List of countries with their respective codes
 const countryCodes = ref([
@@ -217,28 +249,25 @@ const countryCodes = ref([
   { name: 'Thailand', code: 'TH', dial_code: '+66' },
 ]);
 
-const startPhoneVerification = async (phoneNumber) => {
+const startPhoneVerification = (phoneNumber) => {
   errorAlert.value = '';
   sendingCode.value = true;
+  setupRecaptcha();
+  const appVerifier = window.recaptchaVerifier;
 
-  try {
-    const res = await clerk.user.createPhoneNumber({ phoneNumber });
-    phoneObj.value = clerk.user.phoneNumbers.find((a) => a.id === res.id);
-    phoneObj.value.prepareVerification();
-    codeSent.value = true;
-    sendingCode.value = false;
-    setTimeout(() => {
-      otpInput?.value?.focus();
-    });
-  } catch (error) {
-    console.log(error);
-    errorAlert.value = getMessageKeyByClerkError(error);
-  } finally {
-    sendingCode.value = false;
-  }
+  signInWithPhoneNumber(auth, phoneNumber, appVerifier)
+    .then((confirmationResult) => {
+      window.confirmationResult = confirmationResult;
+      codeSent.value = true;
+      sendingCode.value = false;
+      setTimeout(() => {
+        otpInput?.value?.focus();
+      });
+    })
+    .catch(handlePhoneVerificationErrors);
 };
 
-// Function to validate the phone number
+// Function to handle sending the code with validation
 const validatePhoneNumber = () => {
   const phoneRegex = /^[0-9]{9,15}$/;
   if (!phoneRegex.test(phoneNumber.value)) {
@@ -250,7 +279,7 @@ const validatePhoneNumber = () => {
 };
 
 // Function to handle sending the code with validation
-const handlePhoneNumberSubmit = () => {
+const validateAndSendCode = () => {
   if (validatePhoneNumber()) {
     otp.value = '';
     fullPhoneNumber.value = `${selectedCountry.value.dial_code}${phoneNumber.value}`;
@@ -258,35 +287,46 @@ const handlePhoneNumberSubmit = () => {
   }
 };
 
-const verifyCode = async () => {
+const verifyPhoneNumber = () => {
   errorAlert.value = '';
   verificationPending.value = true;
-
-  try {
-    const phoneVerifyAttempt = await phoneObj.value.attemptVerification({
-      code: otp.value,
-    });
-
-    if (phoneVerifyAttempt.verification.status === 'verified') {
-      // Set the phone number as reserved for second factor
-      phoneObj.value.setReservedForSecondFactor({ reserved: true });
+  window.confirmationResult
+    .confirm(otp.value)
+    .then(async (otpConfirmResult) => {
+      const solvedPhoneNumber = otpConfirmResult?.user?.phoneNumber;
+      await updateCurrentUser2Fa({
+        noNotification: true,
+        patch: {
+          tfa_phone_number: solvedPhoneNumber,
+        },
+      });
       // Open the dialog to confirm the logout
       isOpenDialog.value = true;
-    } else {
-      throw new Error('Could not verify phone number');
-    }
-  } catch (error) {
-    errorAlert.value = getMessageKeyByClerkError(error);
-  } finally {
-    verificationPending.value = false;
-  }
+    })
+    .catch((error) => {
+      if (error.code === 'auth/invalid-verification-code') {
+        errorAlert.value = $t(m.invalidCode);
+      } else if (error.code === 'auth/code-expired') {
+        errorAlert.value = $t(m.expiredCode);
+      } else if (error?.response?.data?.detail) {
+        errorAlert.value = error.response.data.detail;
+      } else {
+        errorAlert.value = $t(m.genericError);
+      }
+    })
+    .finally(() => {
+      verificationPending.value = false;
+    });
 };
 
 const handleLogoutConfirmation = (): void => {
-  dispatchLogOut(store, { tfaCompleted: true });
+  dispatchLogOut(store, {
+    messageKey: m.smsEnabledMessage,
+    messageType: 'success',
+  });
 };
 
-const resendCode = async () => {
+const resendCode = (phoneNumber) => {
   if (resendCooldown) {
     alert($t(m.resendCooldownMessage));
     return;
@@ -295,15 +335,19 @@ const resendCode = async () => {
   errorAlert.value = '';
   resendingCode.value = true;
   otp.value = '';
-  try {
-    await phoneObj.value.prepareVerification();
-    codeResent.value = true;
-    startResendCooldown();
-  } catch (error) {
-    errorAlert.value = getMessageKeyByClerkError(error);
-  } finally {
-    resendingCode.value = false;
-  }
+  setupRecaptcha();
+  const appVerifier = window.recaptchaVerifier;
+
+  signInWithPhoneNumber(auth, phoneNumber, appVerifier)
+    .then((result) => {
+      codeResent.value = true;
+      window.confirmationResult = result; // Save new confirmation result
+      startResendCooldown();
+    })
+    .catch(handlePhoneVerificationErrors)
+    .finally(() => {
+      resendingCode.value = false;
+    });
 };
 
 const submitIfComplete = () => {
@@ -311,16 +355,16 @@ const submitIfComplete = () => {
     otp.value = otp.value.replace(/[^0-9]/g, '');
   }
   if (otp.value.length === 6) {
-    verifyCode();
+    verifyPhoneNumber();
   }
 };
 
 const handleKeydownOtp = (event: KeyboardEvent) => {
-  const allowedKeys = ['Backspace', 'Delete'];
-  const isDigit = /^\d$/.test(event.key);
-  const isProcessKey = event.key === 'Process' || event.key === 'Unidentified';
-
-  if ((!isDigit && !allowedKeys.includes(event.key)) || isProcessKey) {
+  const charCode = event.charCode ? event.charCode : event.keyCode;
+  if (charCode < 48 || charCode > 57) {
+    event.preventDefault();
+  }
+  if (event.key === 'Process' || event.key === 'Unidentified') {
     event.preventDefault();
   }
 };
@@ -331,7 +375,7 @@ const handleKeypressPhone = (event: KeyboardEvent) => {
     event.preventDefault();
   }
   if (charCode === 13) {
-    handlePhoneNumberSubmit();
+    validateAndSendCode();
   }
 };
 
@@ -354,12 +398,19 @@ onBeforeUnmount(() => {
   if (cooldownInterval.value !== null) {
     clearInterval(cooldownInterval.value);
   }
+  if (window.recaptchaVerifier) {
+    window.recaptchaVerifier.clear();
+    window.recaptchaVerifier = null;
+    if (document.getElementById('recaptcha-container')) {
+      document.getElementById('recaptcha-container').innerHTML = '';
+    }
+  }
 });
 </script>
 
 <style scoped lang="scss">
 .phone-auth-board {
-  margin: 20vh auto 40px auto;
+  margin-top: 14vh;
   display: flex;
   flex-direction: column;
   flex-direction: column;

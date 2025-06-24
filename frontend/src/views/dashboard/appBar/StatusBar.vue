@@ -43,9 +43,9 @@ import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { store } from '@/store/index';
 import {
-  readAssertedCompany,
-  readAssertedCompanyId,
-  readAssertedUserProfile,
+  readCompany,
+  readCompanyId,
+  readUserProfile,
 } from '@/store/main/getters';
 
 const m = defineMessages({
@@ -66,15 +66,15 @@ const secondCheckDoneToCompletedStatusIdList = ref<Array<number>>([
 ]);
 
 const role = computed(
-  () => RoleId.fromRoleId(readAssertedUserProfile(store).role.id).messageId
+  () => RoleId.fromRoleId(readUserProfile(store).role.id).messageId
 );
 const plan = computed((): PlanId => {
-  return PlanId.fromPlanId(readAssertedCompany(store).plan_id);
+  return PlanId.fromPlanId(readCompany(store).plan_id);
 });
 
 const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
-    companyId: readAssertedCompanyId(store),
+    companyId: readCompanyId(store),
     data: {
       keyword_list: keywordList.value,
       status_id_list: uploadingToCompletedStatusIdList.value,
@@ -87,7 +87,7 @@ const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
 
 const fetchCompanySdsesCountWithDone = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
-    companyId: readAssertedCompanyId(store),
+    companyId: readCompanyId(store),
     data: {
       keyword_list: keywordList.value,
       status_id_list: secondCheckDoneToCompletedStatusIdList.value,

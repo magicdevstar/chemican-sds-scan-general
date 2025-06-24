@@ -34,7 +34,7 @@
 import sharedMessages from '@/lib/shared-messages';
 import { defineMessages } from '@/lib/i18n';
 import { dispatchDeleteCompanyWhitelistIp } from '@/store/main/actionsMain';
-import { readAssertedCompanyId } from '@/store/main/getters';
+import { readCompanyId } from '@/store/main/getters';
 import store from '@/store';
 
 const props = defineProps<{
@@ -55,7 +55,7 @@ const deleteCompanyWhitelistIp = async () => {
 
   try {
     await dispatchDeleteCompanyWhitelistIp(store, {
-      companyId: readAssertedCompanyId(store),
+      companyId: readCompanyId(store),
       ipAddress,
     });
   } finally {

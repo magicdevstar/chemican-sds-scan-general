@@ -1009,10 +1009,7 @@ import { removeLastPdfExtension } from '@/lib/formatter';
 import { formatToDate } from '@/utils/datetime';
 import router from '@/router';
 import { store } from '@/store/index';
-import {
-  readAssertedCompanyId,
-  readAssertedDepartments,
-} from '@/store/main/getters';
+import { readCompanyId, readDepartments } from '@/store/main/getters';
 import {
   dispatchCancelCreateSimpleExportRequest,
   dispatchCreateReanalysisSds,
@@ -1123,7 +1120,7 @@ export default defineComponent({
     });
     const dynamicLists = ref<Array<DynamicList>>([]);
     const activeSds = ref<Sds>();
-    const departments = computed(() => readAssertedDepartments(store));
+    const departments = computed(() => readDepartments(store));
     const {
       sds,
       sdses,
@@ -1357,7 +1354,7 @@ export default defineComponent({
 
     const doFetchPdf = async (sdsId: string): Promise<void> => {
       fetchSdsPdf({
-        companyId: readAssertedCompanyId(store),
+        companyId: readCompanyId(store),
         sdsId: sdsId,
       });
     };
@@ -1365,7 +1362,7 @@ export default defineComponent({
     const doFetchCompanySds = async (sdsId: string): Promise<void> => {
       await fetchCompanySds({
         sdsId: sdsId,
-        companyId: readAssertedCompanyId(store),
+        companyId: readCompanyId(store),
       });
     };
 
@@ -1373,7 +1370,7 @@ export default defineComponent({
       isLoadingSdses.value = true;
 
       await fetchCompanySdses({
-        companyId: readAssertedCompanyId(store),
+        companyId: readCompanyId(store),
         data: {
           limit: limit.value,
           page: page.value - 1,
@@ -1401,7 +1398,7 @@ export default defineComponent({
       isLoadingSdses.value = true;
 
       await fetchCompanySdsesCountWithCondition({
-        companyId: readAssertedCompanyId(store),
+        companyId: readCompanyId(store),
         data: {
           keyword_list: keywordList.value,
           status_id_list: statusIdList.value,
@@ -1415,7 +1412,7 @@ export default defineComponent({
       isLoadingSdses.value = true;
 
       await fetchCompanySdsesCount({
-        companyId: readAssertedCompanyId(store),
+        companyId: readCompanyId(store),
         data: {
           keyword_list: keywordList.value,
         },
@@ -1431,7 +1428,7 @@ export default defineComponent({
       departments: Department[]
     ): Promise<void> => {
       await updateCompanySds(
-        readAssertedCompanyId(store),
+        readCompanyId(store),
         sdsId,
         data,
         departments,
@@ -1513,7 +1510,7 @@ export default defineComponent({
 
     const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
       const res = await dispatchGetCompanySdsesCount(store, {
-        companyId: readAssertedCompanyId(store),
+        companyId: readCompanyId(store),
         data: {
           keyword_list: keywordList.value,
           status_id_list: uploadingToCompletedStatusIdList.value,

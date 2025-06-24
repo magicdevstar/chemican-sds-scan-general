@@ -28,6 +28,7 @@ import {
   CompanyTagUpdateRequestBody,
   UpdateCompanySdsesRequestBody,
   UpdateCompanyUserRequestBody,
+  UpdateMe2FaRequestBody,
   UpdateReconfirmationSdsRequestBody,
   GetCompanySdsesRequestQuery,
   ExportCompanySdsesRequest,
@@ -68,7 +69,7 @@ import {
   UserUpdateRequestBody,
   UserUpdateResponse,
 } from '@/interfaces/api/general/user';
-import axios, { CancelTokenSource, InternalAxiosRequestConfig } from 'axios';
+import axios, { CancelTokenSource } from 'axios';
 import store from '@/store';
 import { readUserLocale } from '@/store/main/getters';
 import {
@@ -76,216 +77,298 @@ import {
   UserLanguageResponse,
 } from '@/interfaces/api/general/language';
 import { SdsesFilterParams } from '@/composables/useSdsFilter';
-import clerk from '../clerk';
 
 let cancelTokenSource: CancelTokenSource | null = null;
 
-const injectLocale = async (config: InternalAxiosRequestConfig) => {
-  config.headers.set('locale', readUserLocale(store));
-  return config;
-};
+function authHeaders(token: string) {
+  return {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+}
 
-const api = axios.create({
-  baseURL: `${apiUrl}/api/v1`,
-});
-const publicApi = axios.create({
-  baseURL: `${apiUrl}/api/v1`,
-});
-
-api.interceptors.request.use(injectLocale, (error) => Promise.reject(error));
-api.interceptors.request.use(async (config) => {
-  const token = await clerk.session?.getToken({ template: 'with_external_id' });
-  const isLoggedIn = clerk.session?.status === 'active';
-  if (!token || !isLoggedIn) {
-    // Refresh the page to reinitialize auth
-    // and redirect the user to the login page.
-    sessionStorage.setItem(
-      'loginState',
-      JSON.stringify({ tokenInvalidated: true })
-    );
-    window.location.reload();
+axios.interceptors.request.use(
+  async (config) => {
+    const locale = readUserLocale(store);
+    config.headers['locale'] = locale;
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
   }
-  config.headers.set('Authorization', `Bearer ${token}`);
-  return config;
-});
-publicApi.interceptors.request.use(injectLocale, (error) =>
-  Promise.reject(error)
 );
 
 export const generalApi = {
   async inquiry(data: InquiryRequestBody) {
-    return publicApi.post('/info/inquiry', data);
+    return axios.post(`${apiUrl}/api/v1/info/inquiry`, data);
   },
   async inquiryEn(data: InquiryRequestBody) {
-    return publicApi.post('/info/en/inquiry', data);
+    return axios.post(`${apiUrl}/api/v1/info/en/inquiry`, data);
   },
   async quotation(data: QuotationRequestBody) {
-    return publicApi.post('/info/quotation', data);
+    return axios.post(`${apiUrl}/api/v1/info/quotation`, data);
   },
   async signUp(data: SignUpRequestBody) {
-    return publicApi.post('/signup', data);
+    return axios.post(`${apiUrl}/api/v1/signup`, data);
   },
-  async getCompany(companyId: string) {
-    return api.get<CompanyShowResponse>(`/companies/${companyId}`);
+  async logInGetToken(username: string, password: string) {
+    const params = new URLSearchParams();
+    params.append('username', username);
+    params.append('password', password);
+
+    return axios.post(`${apiUrl}/api/v1/login/access-token`, params);
+  },
+  async logout(token: string) {
+    return axios.post(`${apiUrl}/api/v1/logout`, null, authHeaders(token));
+  },
+  async getCompany(token: string, companyId: string) {
+    return axios.get<CompanyShowResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}`,
+      authHeaders(token)
+    );
+  },
+  async login2FaVerify(idToken: string, tfaToken: string) {
+    return axios.post(`${apiUrl}/api/v1/login/2fa-verify`, {
+      id_token: idToken,
+      tfa_token: tfaToken,
+    });
   },
   async updateCompany(
+    token: string,
     params: CompanyUpdateRequestParams,
     payload: CompanyUpdateRequestBody
   ) {
-    return api.put(`/companies/${params.companyId}`, payload);
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${params.companyId}`,
+      payload,
+      authHeaders(token)
+    );
   },
   async updateCompanySettings(
+    token: string,
     params: CompanyUpdateRequestParams,
     payload: CompanySettingsUpdateRequestBody
   ) {
-    return api.put(`/companies/${params.companyId}/settings`, payload);
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${params.companyId}/settings`,
+      payload,
+      authHeaders(token)
+    );
   },
-  async deleteCompany(companyId: string) {
-    return api.delete(`/companies/${companyId}`);
+  async deleteCompany(token: string, companyId: string) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${companyId}`,
+      authHeaders(token)
+    );
   },
-  async getCompanyDepartments(companyId: string) {
-    return api.get<DepartmentShowResponse>(
-      `/companies/${companyId}/departments`
+  async getCompanyDepartments(token: string, companyId: string) {
+    return axios.get<DepartmentShowResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/departments`,
+      authHeaders(token)
     );
   },
   async createCompanyDepartment(
+    token: string,
     companyId: string,
     data: CompanyDepartmentCreateRequestBody
   ) {
-    return api.post<CompanyDepartmentCreateResponse>(
-      `/companies/${companyId}/departments`,
-      data
+    return axios.post<CompanyDepartmentCreateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/departments`,
+      data,
+      authHeaders(token)
     );
   },
   async updateCompanyDepartment(
+    token: string,
     companyId: string,
     departmentId: string,
     data: CompanyDepartmentUpdateRequestBody
   ) {
-    return api.put<CompanyDepartmentUpdateResponse>(
-      `/companies/${companyId}/departments/${departmentId}`,
-      data
+    return axios.put<CompanyDepartmentUpdateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/departments/${departmentId}`,
+      data,
+      authHeaders(token)
     );
   },
-  async deleteCompanyDepartment(companyId: string, departmentId: string) {
-    return api.delete(`/companies/${companyId}/departments/${departmentId}`);
+  async deleteCompanyDepartment(
+    token: string,
+    companyId: string,
+    departmentId: string
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${companyId}/departments/${departmentId}`,
+      authHeaders(token)
+    );
   },
 
   async updateCompanyUser(
+    token: string,
     companyId: string,
     userId: string,
     data: UpdateCompanyUserRequestBody
   ) {
-    return api.put(`/companies/${companyId}/users/${userId}`, data);
-  },
-
-  async resetCompanyUserPassword(companyId: string, userId: string) {
-    return api.post(
-      `/companies/${companyId}/users/${userId}/reset-password`,
-      null
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${companyId}/users/${userId}`,
+      data,
+      authHeaders(token)
     );
   },
 
-  async getMe() {
-    return api.get<UserShowResponse>('/users/me');
+  async resetCompanyUserPassword(
+    token: string,
+    companyId: string,
+    userId: string
+  ) {
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/users/${userId}/reset-password`,
+      null,
+      authHeaders(token)
+    );
   },
-  async updateMe(data: UserUpdateRequestBody) {
-    return api.put<UserUpdateResponse>('/users/me', data);
+
+  async getMe(token: string) {
+    return axios.get<UserShowResponse>(
+      `${apiUrl}/api/v1/users/me`,
+      authHeaders(token)
+    );
+  },
+  async updateMe(token: string, data: UserUpdateRequestBody) {
+    return axios.put<UserUpdateResponse>(
+      `${apiUrl}/api/v1/users/me`,
+      data,
+      authHeaders(token)
+    );
+  },
+  async updateMe2Fa(token: string, data: UpdateMe2FaRequestBody) {
+    return axios.put(`${apiUrl}/api/v1/users/me`, data, authHeaders(token));
   },
   async passwordRecovery(email: string) {
-    return publicApi.post(`/password-recovery/${email}`);
+    return axios.post(`${apiUrl}/api/v1/password-recovery/${email}`);
   },
-  async resetPassword(passwordResetToken: string, password: string) {
-    return publicApi.post('/reset-password/', {
+  async resetPassword(password: string, token: string) {
+    return axios.post(`${apiUrl}/api/v1/reset-password/`, {
       new_password: password,
-      token: passwordResetToken,
+      token,
     });
   },
   async verifyToken(token: string): Promise<void> {
-    return publicApi.post('/verify-token', {
+    return axios.post(`${apiUrl}/api/v1/verify-token`, {
       token,
     });
   },
   async regenerateActivationMail(data: { email: string }) {
-    return publicApi.post('/activation/regeneration', data);
+    return axios.post(`${apiUrl}/api/v1/activation/regeneration`, data);
   },
   async activateUser(data: { token: string }) {
-    return publicApi.put('/signup/activation', data);
+    return axios.put(`${apiUrl}/api/v1/signup/activation`, data);
   },
-  async getCompanyUsers(companyId: string) {
-    return api.get<CompanyUsersShowResponse>(`/companies/${companyId}/users`);
+  async getCompanyUsers(token: string, companyId: string) {
+    return axios.get<CompanyUsersShowResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/users`,
+      authHeaders(token)
+    );
   },
-  async getCompanyUserCsv(companyId: string) {
-    return api.get(`/companies/${companyId}/users/csv/download`);
+  async getCompanyUserCsv(token: string, companyId: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/users/csv/download`,
+      authHeaders(token)
+    );
   },
-  async postCompanyUserCsv(companyId: string, data: FormData) {
-    return api.post(`/companies/${companyId}/users/csv/upload`, data);
+  async postCompanyUserCsv(token: string, companyId: string, data: FormData) {
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/users/csv/upload`,
+      data,
+      authHeaders(token)
+    );
   },
 
   async createCompanyUser(
+    token: string,
     companyId: string,
     data: CompanyUserCreateRequestBody
   ) {
-    return api.post<CompanyUserCreateResponse>(
-      `/companies/${companyId}/users`,
-      data
+    return axios.post<CompanyUserCreateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/users`,
+      data,
+      authHeaders(token)
     );
   },
 
-  async deleteCompanyUser(companyId: string, email: string) {
-    return api.delete(`/companies/${companyId}/users/${email}`);
-  },
-  async getCompanyUploadUsers(companyId: string) {
-    return api.get<Array<UserShowResponse>>(`/companies/${companyId}/users`);
-  },
-  async getCompanySds(companyId: string, sdsId: string) {
-    return api.get<CompanySdsShowResponse>(
-      `/companies/${companyId}/sdses/${sdsId}`
+  async deleteCompanyUser(token: string, companyId: string, email: string) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${companyId}/users/${email}`,
+      authHeaders(token)
     );
   },
-  async getUserSearchCriteria(companyId: string, userId: string) {
-    return api.get<GetUserSearchCriteriaResponse>(
-      `/companies/${companyId}/users/${userId}/search-criteria`
+  async getCompanySds(token: string, companyId: string, sdsId: string) {
+    return axios.get<CompanySdsShowResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}`,
+      authHeaders(token)
     );
   },
-  async postUserSearchCriteria(data: {
-    userId: string;
-    companyId: string;
-    name: string;
-    criteria: SdsesFilterParams;
-  }) {
-    return api.post<PostUserSearchCriteriaResponse>(
-      `/companies/${data.companyId}/users/${data.userId}/search-criteria`,
+
+  async getUserSearchCriteria(
+    token: string,
+    companyId: string,
+    userId: string
+  ) {
+    return axios.get<GetUserSearchCriteriaResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/users/${userId}/search-criteria`,
+      authHeaders(token)
+    );
+  },
+  async postUserSearchCriteria(
+    token: string,
+    data: {
+      userId: string;
+      companyId: string;
+      name: string;
+      criteria: SdsesFilterParams;
+    }
+  ) {
+    return axios.post<PostUserSearchCriteriaResponse>(
+      `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria`,
       {
         name: data.name,
         criteria: data.criteria,
-      }
+      },
+      authHeaders(token)
     );
   },
-  async putUserSearchCriteria(data: {
-    companyId: string;
-    userId: string;
-    searchCriteriaId: string;
-    name: string;
-  }) {
-    return api.put<PutUserSearchCriteriaResponse>(
-      `/companies/${data.companyId}/users/${data.userId}/search-criteria/${data.searchCriteriaId}`,
+  async putUserSearchCriteria(
+    token: string,
+    data: {
+      companyId: string;
+      userId: string;
+      searchCriteriaId: string;
+      name: string;
+    }
+  ) {
+    return axios.put<PutUserSearchCriteriaResponse>(
+      `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria/${data.searchCriteriaId}`,
       {
         name: data.name,
-      }
+      },
+      authHeaders(token)
     );
   },
-  async deleteUserSearchCriteria(data: {
-    companyId: string;
-    userId: string;
-    searchCriteriaId: string;
-  }) {
-    return api.delete(
-      `/companies/${data.companyId}/users/${data.userId}/search-criteria/${data.searchCriteriaId}`
+  async deleteUserSearchCriteria(
+    token: string,
+    data: {
+      companyId: string;
+      userId: string;
+      searchCriteriaId: string;
+    }
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${data.companyId}/users/${data.userId}/search-criteria/${data.searchCriteriaId}`,
+      authHeaders(token)
     );
   },
 
   async getCompanySdses(
+    token: string,
     companyId: string,
     data: GetCompanySdsesRequestQuery,
     signal?: AbortSignal
@@ -306,216 +389,318 @@ export const generalApi = {
       }
     );
 
-    return api.get<CompanySdsIndexResponse>(
-      `/companies/${companyId}/sdses?${query}`,
-      { signal }
+    return axios.get<CompanySdsIndexResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses?${query}`,
+      {
+        ...authHeaders(token),
+        signal,
+      }
     );
   },
 
   async getCompanySdsesCount(
+    token: string,
     companyId: string,
     data: GetCompanySdsesCountRequestQuery,
     signal?: AbortSignal
   ) {
     const query = qs.stringify(data, { indices: false });
 
-    return api.get<CompanySdsCountResponse>(
-      `/companies/${companyId}/sdses/count?${query}`,
-      { signal }
+    return axios.get<CompanySdsCountResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/count?${query}`,
+      {
+        ...authHeaders(token),
+        signal,
+      }
     );
   },
-  async getCompanySdsPdf(companyId: string, sdsUuid: string) {
-    return api.get<CompanySdsDataResponse>(
-      `/companies/${companyId}/sds/${sdsUuid}/pdf`
+  async getCompanySdsPdf(token: string, companyId: string, sdsUuid: string) {
+    return axios.get<CompanySdsDataResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/sds/${sdsUuid}/pdf`,
+      authHeaders(token)
     );
   },
 
   async getCompanySdsAttachmentPdf(
+    token: string,
     companyId: string,
     sdsUuid: string,
     attachmentUuid: string
   ) {
-    return api.get<CompanySdsDataResponse>(
-      `/companies/${companyId}/sdses/${sdsUuid}/attachments/${attachmentUuid}`
+    return axios.get<CompanySdsDataResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsUuid}/attachments/${attachmentUuid}`,
+      authHeaders(token)
     );
   },
 
-  async getCompanyExportOperations(companyId: string) {
-    return api.get<GetCompanyExportOperationsResponse>(
-      `/companies/${companyId}/sdses/export/operations`
+  async getCompanyExportOperations(token: string, companyId: string) {
+    return axios.get<GetCompanyExportOperationsResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/export/operations`,
+      authHeaders(token)
     );
   },
 
-  async exportCompanySdses(companyId: string, data: ExportCompanySdsesRequest) {
-    return api.post<string>(`/companies/${companyId}/sdses/export`, data);
+  async exportCompanySdses(
+    token: string,
+    companyId: string,
+    data: ExportCompanySdsesRequest
+  ) {
+    return axios.post<string>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/export`,
+      data,
+      authHeaders(token)
+    );
   },
 
   async getGcsSignedUrl(
+    token: string,
     companyId: string,
     sdsList: Array<CreateCompanySdsRequestUnit>
   ) {
-    return api.post<Array<CreateCompanySdsRequestUnit>>(
-      `/companies/${companyId}/get_signed_url`,
-      sdsList
+    return axios.post<Array<CreateCompanySdsRequestUnit>>(
+      `${apiUrl}/api/v1/companies/${companyId}/get_signed_url`,
+      sdsList,
+      authHeaders(token)
     );
   },
 
   async getAttachmentGcsSignedUrl(
+    token: string,
     companyId: string,
     sdsId: string,
     attachments: Array<CreateAttachmentRequestUnit>
   ) {
-    return api.post<Array<CreateAttachmentRequestUnit>>(
-      `/companies/${companyId}/sdses/${sdsId}/attachments/get_signed_url`,
-      attachments
+    return axios.post<Array<CreateAttachmentRequestUnit>>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}/attachments/get_signed_url`,
+      attachments,
+      authHeaders(token)
     );
   },
 
-  async createSdses(companyId: string, data: CreateCompanySdsRequestBody) {
-    return api.post(`/companies/${companyId}/sdses`, data);
+  async createSdses(
+    token: string,
+    companyId: string,
+    data: CreateCompanySdsRequestBody
+  ) {
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses`,
+      data,
+      authHeaders(token)
+    );
   },
 
   async updateCompanySdses(
+    token: string,
     companyId: string,
     data: UpdateCompanySdsesRequestBody
   ) {
-    return api.put(`/companies/${companyId}/sdses`, data);
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses`,
+      data,
+      authHeaders(token)
+    );
   },
 
   async deleteCompanySdses(
+    token: string,
     companyId: string,
     data: DeleteCompanySdsesRequestBody
   ) {
-    return api.put(`/companies/${companyId}/sdses/delete`, data);
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/delete`,
+      data,
+      authHeaders(token)
+    );
   },
 
-  async downloadPdfCount(companyId: string, signal?: AbortSignal) {
-    return api.get(`/companies/${companyId}/sdses/download/pdf_count`, {
-      signal,
-    });
+  async downloadPdfCount(
+    token: string,
+    companyId: string,
+    signal?: AbortSignal
+  ) {
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/download/pdf_count`,
+      {
+        ...authHeaders(token),
+        signal,
+      }
+    );
   },
 
   async downloadCompanySdsesPDF(
+    token: string,
     companyId: string,
     data: DownloadCompanySdsesPDFRequestQuery
   ) {
     const query = qs.stringify(data, { indices: false });
     // TODO: クエリーパラメータでは文字数限界が来そうなので、POSTに変更したい
-    return api.get(`/companies/${companyId}/sdses/download/pdf?${query}`);
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/download/pdf?${query}`,
+      authHeaders(token)
+    );
   },
 
   async downloadCompanySdsesCSV(
+    token: string,
     companyId: string,
     data: DownloadCompanySdsesCSVRequestQuery
   ) {
     const query = qs.stringify(data, { indices: false });
-    return api.get<Blob>(`/companies/${companyId}/sdses/download/csv?${query}`);
+    return axios.get<Blob>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/download/csv?${query}`,
+      authHeaders(token)
+    );
   },
 
   async uploadCompanySdsesCSV(
+    token: string,
     companyId: string,
     data: UploadCompanySdsesCSVRequestBody
   ) {
-    return api.patch<UploadCompanySdsesCSVResponse>(
-      `/companies/${companyId}/sdses/batch_patch`,
-      data
+    return axios.patch<UploadCompanySdsesCSVResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/batch_patch`,
+      data,
+      {
+        ...authHeaders(token),
+      }
     );
   },
 
   async updateCompanySds(
+    token: string,
     companyId: string,
     sdsId: string,
     formData: UpdateCompanySdsRequestBody
   ) {
-    return api.put(`/companies/${companyId}/sdses/${sdsId}`, formData);
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}`,
+      formData,
+      authHeaders(token)
+    );
   },
 
   async updateReconfirmationSds(
+    token: string,
     companyId: string,
     sdsId: string,
     formData: UpdateReconfirmationSdsRequestBody
   ) {
-    return api.put(
-      `/companies/${companyId}/sdses/${sdsId}/reconfirmation_sds`,
-      formData
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}/reconfirmation_sds`,
+      formData,
+      authHeaders(token)
     );
   },
 
-  async getCompanyWhitelistIp(companyId: string) {
-    return api.get<unknown, CompanyWhiteListIpGetResponse>(
-      `/companies/${companyId}/whitelist_ips`
+  async getCompanyWhitelistIp(token: string, companyId: string) {
+    return axios.get<unknown, CompanyWhiteListIpGetResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/whitelist_ips`,
+      authHeaders(token)
     );
   },
 
   async createCompanyWhitelistIp(
+    token: string,
     companyId: string,
     data: CompanyWhitelistIpCreateRequestBody
   ) {
-    return api.post<CompanyWhitelistIpCreateResponse>(
-      `/companies/${companyId}/whitelist_ips`,
-      data
+    return axios.post<CompanyWhitelistIpCreateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/whitelist_ips`,
+      data,
+      authHeaders(token)
     );
   },
 
-  async deleteCompanyWhitelistIp(companyId: string, ipAddress: string) {
-    return api.delete(`/companies/${companyId}/whitelist_ips/${ipAddress}`);
-  },
-
-  async getSendableCompanyUsers(companyId: string) {
-    return api.get<GetSendableCompanyUser[]>(
-      `/companies/${companyId}/periodic_export/sendable-users`
+  async deleteCompanyWhitelistIp(
+    token: string,
+    companyId: string,
+    ipAddress: string
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${companyId}/whitelist_ips/${ipAddress}`,
+      authHeaders(token)
     );
   },
 
-  async getCompanyPeriodicExportSettings(companyId: string) {
-    return api.get<GetCompanyPeriodicExportSetting[]>(
-      `/companies/${companyId}/periodic_export/settings`
+  async getSendableCompanyUsers(token: string, companyId: string) {
+    return axios.get<GetSendableCompanyUser[]>(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/sendable-users`,
+      authHeaders(token)
+    );
+  },
+
+  async getCompanyPeriodicExportSettings(token: string, companyId: string) {
+    return axios.get<GetCompanyPeriodicExportSetting[]>(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings`,
+      authHeaders(token)
     );
   },
 
   async getCompanyPeriodicExportSettingDetail(
+    token: string,
     companyId: string,
     settingId: number
   ) {
-    return api.get<GetCompanyPeriodicExportSettingDetail>(
-      `/companies/${companyId}/periodic_export/settings/${settingId}`
+    return axios.get<GetCompanyPeriodicExportSettingDetail>(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings/${settingId}`,
+      authHeaders(token)
     );
   },
 
   async createCompanyPeriodicExportSetting(
+    token: string,
     companyId: string,
     body: CreateCompanyPeriodicExportSettingRequest
   ) {
-    return api.post(`/companies/${companyId}/periodic_export/settings`, body);
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings`,
+      body,
+      authHeaders(token)
+    );
   },
 
   async updateCompanyPeriodicExportSetting(
+    token: string,
     companyId: string,
     settingId: number,
     body: UpdateCompanyPeriodicExportSettingRequest
   ) {
-    return api.patch(
-      `/companies/${companyId}/periodic_export/settings/${settingId}`,
-      body
+    return axios.patch(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings/${settingId}`,
+      body,
+      authHeaders(token)
     );
   },
 
   async deleteCompanyPeriodicExportSetting(
+    token: string,
     companyId: string,
     settingId: number
   ) {
-    return api.delete(
-      `/companies/${companyId}/periodic_export/settings/${settingId}`
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${companyId}/periodic_export/settings/${settingId}`,
+      authHeaders(token)
     );
   },
 
-  async getClientIp() {
-    return api.get('/utils/get-client-ip');
+  async getClientIp(token: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/utils/get-client-ip`,
+      authHeaders(token)
+    );
   },
-  async getDynamicList(dynamicListId: number) {
-    return api.get<GetDynamicList>(`/dynamic_lists/${dynamicListId}`);
+  async getDynamicList(token: string, dynamicListId: number) {
+    return axios.get<GetDynamicList>(
+      `${apiUrl}/api/v1/dynamic_lists/${dynamicListId}`,
+      authHeaders(token)
+    );
   },
-  async getDynamicLists(page: number, limit: number, showAll: boolean) {
+  async getDynamicLists(
+    token: string,
+    page: number,
+    limit: number,
+    showAll: boolean
+  ) {
     const queryParams: { page: number; limit: number; show_all: boolean } = {
       page: page,
       limit: limit,
@@ -524,9 +709,13 @@ export const generalApi = {
 
     const query = qs.stringify(queryParams, { indices: false });
 
-    return api.get<GetDynamicLists>(`/dynamic_lists?${query}`);
+    return axios.get<GetDynamicLists>(
+      `${apiUrl}/api/v1/dynamic_lists?${query}`,
+      authHeaders(token)
+    );
   },
   async getDynamicListResults(
+    token: string,
     dynamicListId: number,
     data: GetDynamicListResultsRequestBody
   ) {
@@ -541,34 +730,67 @@ export const generalApi = {
       },
       { indices: false }
     );
-    return api.get(`/dynamic_list_results/${dynamicListId}?${query}`);
+    return axios.get(
+      `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}?${query}`,
+      authHeaders(token)
+    );
   },
-  async getExportDynamicListResults(dynamicListId: number) {
-    return api.get(`/dynamic_list_results/${dynamicListId}/export`, {
-      responseType: 'blob',
-    });
+  async getExportDynamicListResults(token: string, dynamicListId: number) {
+    return axios.get(
+      `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}/export`,
+      {
+        ...authHeaders(token),
+        responseType: 'blob',
+      }
+    );
   },
-  async createDynamicList(data: CreateDynamicListRequestBody) {
-    return api.post('/dynamic_lists', data);
+  async createDynamicList(token: string, data: CreateDynamicListRequestBody) {
+    return axios.post(
+      `${apiUrl}/api/v1/dynamic_lists`,
+      data,
+      authHeaders(token)
+    );
   },
-  async requestDynamicList(data: RequestDynamicListRequestBody) {
-    return api.post('/dynamic_lists/request', data);
+  async requestDynamicList(token: string, data: RequestDynamicListRequestBody) {
+    return axios.post(
+      `${apiUrl}/api/v1/dynamic_lists/request`,
+      data,
+      authHeaders(token)
+    );
   },
-  async resumeDynamicLists(data: { dynamic_list_ids: number[] }) {
-    return api.put('/dynamic_lists/resume', data);
+  async resumeDynamicLists(
+    token: string,
+    data: { dynamic_list_ids: number[] }
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/dynamic_lists/resume`,
+      data,
+      authHeaders(token)
+    );
   },
-  async suspendDynamicLists(data: { dynamic_list_ids: number[] }) {
-    return api.put('/dynamic_lists/suspend', data);
+  async suspendDynamicLists(
+    token: string,
+    data: { dynamic_list_ids: number[] }
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/dynamic_lists/suspend`,
+      data,
+      authHeaders(token)
+    );
   },
 
-  async getExportCreateSimple(sdsId: string) {
+  async getExportCreateSimple(token: string, sdsId: string) {
     cancelTokenSource = axios.CancelToken.source();
 
     try {
-      const response = await api.get<ArrayBuffer>(`/create_simple/${sdsId}`, {
-        responseType: 'arraybuffer',
-        cancelToken: cancelTokenSource.token,
-      });
+      const response = await axios.get<ArrayBuffer>(
+        `${apiUrl}/api/v1/create_simple/${sdsId}`,
+        {
+          ...authHeaders(token),
+          responseType: 'arraybuffer',
+          cancelToken: cancelTokenSource.token,
+        }
+      );
 
       return response;
     } catch (error) {
@@ -579,13 +801,14 @@ export const generalApi = {
     }
   },
 
-  async getExportCreateSimpleV3(sdsId: string) {
+  async getExportCreateSimpleV3(token: string, sdsId: string) {
     cancelTokenSource = axios.CancelToken.source();
 
     try {
-      const response = await api.get<ArrayBuffer>(
-        `/create_simple/v3/${sdsId}`,
+      const response = await axios.get<ArrayBuffer>(
+        `${apiUrl}/api/v1/create_simple/v3/${sdsId}`,
         {
+          ...authHeaders(token),
           responseType: 'arraybuffer',
           cancelToken: cancelTokenSource.token,
         }
@@ -612,68 +835,114 @@ export const generalApi = {
     }
   },
 
-  async createReanalysisSds(data: { sdsId: string; comment: string }) {
+  async createReanalysisSds(
+    token: string,
+    data: { sdsId: string; comment: string }
+  ) {
     const sdsId = data.sdsId;
     const comment = data.comment;
-    return api.post(`/sdses/${sdsId}/reanalysis`, { comment });
+    return axios.post(
+      `${apiUrl}/api/v1/sdses/${sdsId}/reanalysis`,
+      { comment },
+      authHeaders(token)
+    );
   },
 
   async putDynamicListResult(
+    token: string,
     sdsId: string,
     dynamicListId: number,
     dynamicListResult: DynamicListResultRequestBody
   ) {
-    return api.put(
-      `/dynamic_list_results/${dynamicListId}/${sdsId}`,
-      dynamicListResult
+    return axios.put(
+      `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}/${sdsId}`,
+      dynamicListResult,
+      authHeaders(token)
     );
   },
 
-  async postDynamicListResult(sdsId: string, dynamicListId: number) {
-    return api.post(`/dynamic_list_results/${dynamicListId}/${sdsId}`, {});
-  },
-
-  async deleteDynamicListResult(sdsId: string, dynamicListId: number) {
-    return api.delete(`/dynamic_list_results/${dynamicListId}/${sdsId}`);
-  },
-
-  async createCompanyTag(companyId: string, data: CompanyTagCreateRequestBody) {
-    return api.post<CompanyTagCreateResponse>(
-      `/companies/${companyId}/tags`,
-      data
+  async postDynamicListResult(
+    token: string,
+    sdsId: string,
+    dynamicListId: number
+  ) {
+    return axios.post(
+      `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}/${sdsId}`,
+      {},
+      authHeaders(token)
     );
   },
 
-  async getCompanyTag(companyId: string) {
-    return api.get(`/companies/${companyId}/tags`);
+  async deleteDynamicListResult(
+    token: string,
+    sdsId: string,
+    dynamicListId: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}/${sdsId}`,
+      authHeaders(token)
+    );
   },
 
-  async deleteCompanyTag(id: number, companyId: string) {
-    return api.delete(`/companies/${companyId}/tags/${id}`);
+  async createCompanyTag(
+    token: string,
+    companyId: string,
+    data: CompanyTagCreateRequestBody
+  ) {
+    return axios.post<CompanyTagCreateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/tags`,
+      data,
+      authHeaders(token)
+    );
+    console.log(data, token, companyId);
+  },
+
+  async getCompanyTag(token: string, companyId: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/tags`,
+      authHeaders(token)
+    );
+  },
+
+  async deleteCompanyTag(token: string, id: number, companyId: string) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${companyId}/tags/${id}`,
+      authHeaders(token)
+    );
   },
 
   async updateCompanyTag(
+    token: string,
     id: number,
     companyId: string,
     data: CompanyTagUpdateRequestBody
   ) {
-    return api.put<CompanyTagUpdateRequestBody>(
-      `/companies/${companyId}/tags/${id}`,
-      data
+    return axios.put<CompanyTagUpdateRequestBody>(
+      `${apiUrl}/api/v1/companies/${companyId}/tags/${id}`,
+      data,
+      authHeaders(token)
     );
   },
 
-  async getUserLanguage() {
-    return api.get<UserLanguageResponse>('/users/me/language');
+  async getUserLanguage(token: string) {
+    return axios.get<UserLanguageResponse>(
+      `${apiUrl}/api/v1/users/me/language`,
+      authHeaders(token)
+    );
   },
 
-  async updateUserLanguage(data: UserLanguageUpdate) {
-    return api.put<UserLanguageResponse>('/users/me/language', data);
+  async updateUserLanguage(token: string, data: UserLanguageUpdate) {
+    return axios.put<UserLanguageResponse>(
+      `${apiUrl}/api/v1/users/me/language`,
+      data,
+      authHeaders(token)
+    );
   },
 
-  async getEditHistories(companyId: string, sdsId: string) {
-    return api.get<Array<GetEditHistoriesResponse>>(
-      `/companies/${companyId}/sdses/${sdsId}/edit_histories`
+  async getEditHistories(token: string, companyId: string, sdsId: string) {
+    return axios.get<Array<GetEditHistoriesResponse>>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}/edit_histories`,
+      authHeaders(token)
     );
   },
 };

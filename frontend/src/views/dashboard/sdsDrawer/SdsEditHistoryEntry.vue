@@ -183,6 +183,7 @@ const m = defineMessages({
   sdsSection14: '14.輸送上の注意',
   sdsSection15: '15.適用法令',
   booleanOn: '有効',
+  booleanOff: '無効',
   booleanNotApplicable: '該当しない',
 });
 
@@ -270,9 +271,7 @@ const generateEditHistoryDetailText = (detail: SdsEditHistoryDetail) => {
         return value[detail.after_value as keyof typeof value];
       }
     }
-    return detail.after_value === 'true'
-      ? $t(m.booleanOn)
-      : $t(sharedMessages.disabled);
+    return detail.after_value === 'true' ? $t(m.booleanOn) : $t(m.booleanOff);
   }
   if (detail.value_prefix && detail.value_prefix !== detail.after_value) {
     return `${detail.value_prefix} - ${detail.after_value}`;

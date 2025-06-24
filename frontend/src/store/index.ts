@@ -4,18 +4,11 @@ import createPersistedState from 'vuex-persistedstate';
 
 import { mainModule } from './main';
 import { State } from './state';
-import { mainStateKeys } from './main/state';
 
 Vue.use(Vuex);
 
 const storeOptions: StoreOptions<State> = {
-  plugins: [
-    createPersistedState({
-      // Keep this updated with the MainState interface
-      // to avoid persisting outdated keys.
-      paths: mainStateKeys.map((key) => `main.${key}`),
-    }),
-  ],
+  plugins: [createPersistedState()],
   modules: {
     main: mainModule,
   },

@@ -73,9 +73,9 @@ import {
   dispatchCreateCompanyWhitelistIp,
   dispatchGetClientIp,
 } from '@/store/main/actionsMain';
+import { readCompanyId } from '@/store/main/getters';
 import { AxiosError } from 'axios';
 import { commitAddNotification } from '@/store/main/mutations';
-import { readAssertedCompanyId } from '@/store/main/getters';
 
 type FormData = {
   ipAddress: string;
@@ -125,7 +125,7 @@ const postAddWhitelistIpAddress = async (): Promise<void> => {
         ip_address: data.ipAddress,
         name: data.name,
       },
-      companyId: readAssertedCompanyId(store),
+      companyId: readCompanyId(store),
     });
   } catch (error) {
     console.error(error);

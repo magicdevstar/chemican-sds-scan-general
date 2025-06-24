@@ -136,10 +136,7 @@ import {
   dispatchUpdateReconfirmationSds,
 } from '@/store/main/actionsMain';
 import { useSdsFilter } from '@/composables/useSdsFilter';
-import {
-  readAssertedCompany,
-  readAssertedCompanyId,
-} from '@/store/main/getters';
+import { readCompany, readCompanyId } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import SdsSearchForm from '@/views/dashboard/SdsSearchForm.vue';
 import SdsBottomSheet from '@/views/dashboard/bottomSheet/SdsBottomSheet.vue';
@@ -339,7 +336,7 @@ export default defineComponent({
 
     const fetchPdfData = async (fileUuid: string): Promise<void> => {
       const res = await dispatchGetCompanySdsPdf(store, {
-        companyId: readAssertedCompanyId(store),
+        companyId: readCompanyId(store),
         fileUuid: fileUuid,
       });
       if (res) {
@@ -389,7 +386,7 @@ export default defineComponent({
     const fetchCompanySds = async (sdsId: string): Promise<void> => {
       const res = await dispatchGetCompanySds(store, {
         sdsId: sdsId,
-        companyId: readAssertedCompanyId(store),
+        companyId: readCompanyId(store),
       });
 
       if (res) {
@@ -753,7 +750,7 @@ export default defineComponent({
       reconfirmationSds.value.splice(0);
 
       const res = await dispatchGetCompanySdses(store, {
-        companyId: readAssertedCompanyId(store),
+        companyId: readCompanyId(store),
         data: {
           limit: limit.value,
           page: page.value - 1,
@@ -799,7 +796,7 @@ export default defineComponent({
       isLoadingSdses.value = true;
 
       const res = await dispatchGetCompanySdsesCount(store, {
-        companyId: readAssertedCompanyId(store),
+        companyId: readCompanyId(store),
         data: {
           keyword_list: keywordList.value,
           status_id_list: [
@@ -817,14 +814,14 @@ export default defineComponent({
 
     const fetchCompanySdsesCount = async (): Promise<void> => {
       const res = await dispatchGetCompanySdsesCount(store, {
-        companyId: readAssertedCompanyId(store),
+        companyId: readCompanyId(store),
         data: {
           keyword_list: keywordList.value,
         },
       });
       if (res) {
         commitSetCompany(store, {
-          ...readAssertedCompany(store),
+          ...readCompany(store),
           uploaded_file_number: res.data.total,
         });
       }
@@ -838,7 +835,7 @@ export default defineComponent({
     ): Promise<void> => {
       if (StatusId.updatableValues().includes(data.status_id)) {
         await updateCompanySds(
-          readAssertedCompanyId(store),
+          readCompanyId(store),
           data.uuid,
           data,
           departments,
@@ -847,7 +844,7 @@ export default defineComponent({
         );
       } else {
         await dispatchUpdateReconfirmationSds(store, {
-          companyId: readAssertedCompanyId(store),
+          companyId: readCompanyId(store),
           sdsId: data.uuid,
           form: {
             department_id_list: departments.map((v) => v.uuid),
@@ -868,7 +865,7 @@ export default defineComponent({
 
     const deleteCompanySds = async (uuidList: Array<string>): Promise<void> => {
       const res = await dispatchDeleteCompanySdses(store, {
-        companyId: readAssertedCompanyId(store),
+        companyId: readCompanyId(store),
         data: {
           sds_uuid_list: uuidList,
         },

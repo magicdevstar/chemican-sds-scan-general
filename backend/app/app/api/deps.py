@@ -3,11 +3,9 @@ from typing import Generator, Optional
 
 from app import crud, models, schemas
 from app.constant.enum import BlockType, CompanyFeatureId, RoleId, Permission, UsedTokenType
-from app.core import auth as core_auth
 from app.core import security
 from app.core.config import settings
 from app.db.session import SessionLocal
-from clerk_backend_api.jwks_helpers import TokenVerificationError
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt
@@ -31,29 +29,41 @@ def get_db() -> Generator:
 
 
 def get_current_user(
-    request: Request,
     db: Session = Depends(get_db), token: str = Depends(reusable_oauth2)
 ) -> models.User:
     try:
-        auth = core_auth.get_auth(request)
-
-    except TokenVerificationError as e:
+        payload = jwt.decode(
+            token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
+        )
+        token_data = schemas.TokenPayload(**payload)
+    except jwt.ExpiredSignatureError as e:
         print(e)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=Translator.t('messages.login_expired'),
         )
+    except (jwt.JWTError, ValidationError) as e:
+        print(e)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=Translator.t('messages.invalid_token'),
+        )
 
-    if not auth.is_signed_in:
+    user = crud.user.get_by_uuid(db, uuid=token_data.sub)
+    if not user:
+        raise HTTPException(status_code=404, detail=Translator.t('messages.user_not_found'))
+
+    token = crud.used_user_token.get_by_id_and_user_id_and_type(
+        db,
+        id=token_data.jti,
+        user_id=user.uuid,
+        type=UsedTokenType.ACCESS_TOKEN.value
+    )
+    if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=Translator.t('messages.login_expired'),
         )
-
-    user = crud.user.get_by_uuid(db, uuid=auth.payload["userId"])
-    if not user:
-        raise HTTPException(status_code=404, detail=Translator.t(
-            'messages.user_not_found'))
 
     # TODO: 強制ログアウトは used_user_token で管理するため削除する
     if user.blocked is not None:

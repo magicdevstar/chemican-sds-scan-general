@@ -25,6 +25,8 @@ import {
 import { UserUpdateRequestBody } from '@/interfaces/api/general/user';
 import { ApiErrorResponse } from '@/interfaces/api/general/errorResponses';
 import { generalApi } from '@/lib/api/general';
+import { initialCompanyState } from '@/lib/constructor/vuex/company';
+import { NewUser } from '@/lib/constructor/vuex/user';
 import router from '@/router';
 import {
   actionCreateCompanyTag,
@@ -71,7 +73,8 @@ import {
   actionGetUserSearchCriteria,
   actionUpdateUserSearchCriteria,
 } from '@/store/main/actions/actionUserSearchCriteria';
-import { AxiosError } from 'axios';
+import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
+import axios, { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { ActionContext } from 'vuex';
 import { State } from '../state';
@@ -79,17 +82,16 @@ import {
   commitAddNotification,
   commitRemoveNotification,
   commitSetCompany,
+  commitSetLoggedIn,
+  commitSetToken,
   commitSetUserLocale,
   commitSetCurrentUser,
   commitSetDepartments,
-  commitSetInitialized,
 } from './mutations';
 import { AppNotification, MainState } from './state';
 import { defineMessages } from '@/lib/i18n';
 import sharedMessages from '@/lib/shared-messages';
 import { Locale } from '@/interfaces/api/general/language';
-import clerk, { getMessageKeyByClerkError, isClerkReady } from '@/lib/clerk';
-import { readCompany, readDepartments, readUserProfile } from './getters';
 
 const m = defineMessages({
   documentSent:
@@ -97,9 +99,13 @@ const m = defineMessages({
   inquiryAcknowledgement:
     'お問い合わせいただきありがとうございます。2〜3営業日以内にご返信いたします。',
   estimateAcknowledgement: 'お見積頂きありがとうございます。',
+  loginSuccess: 'ログインに成功しました。引き続きケミカンをご利用ください。',
   companyInfoUpdated: '企業情報の更新が完了しました',
   companySdsExpirationYearsUpdated: '要改訂になる条件の更新が完了しました',
   userInfoUpdated: 'ユーザー情報を更新しました。',
+  tfaUpdated: '2段階認証の設定を更新しました。',
+  logoutSuccess: 'ログアウトしました',
+  logoutFailed: '正常にログアウトできませんでした。',
   tokenExpired: 'トークンの有効期限が切れました再度ログインしてください。',
   noPermission: '権限がありません。{details}',
   resourceNotFound: 'リソースが見つかりませんでした。{details}',
@@ -111,6 +117,7 @@ const m = defineMessages({
   checkingEmail: '入力されたメールアドレスをチェックしています。',
   passwordRecoveryEmailSent:
     '入力されたメールアドレスにパスワード再発行のメールを送信しました。',
+  invalidEmail: 'メールアドレスが正しくありません。',
   passwordResetComplete: 'パスワードのリセット処理が完了しました',
   passwordResetFailed:
     'パスワードリセット処理に失敗しました。有効期限（15分）が切れているか、リンクが無効です。下記リンクより再度リセットをお試しください。\nhttps://sdsocr.com/#/password-recovery',
@@ -146,73 +153,6 @@ const m = defineMessages({
 export type MainContext = ActionContext<MainState, State>;
 
 export const actionsMain = {
-  // Init logic that will check whether the user is logged in or not and
-  // set the initial state of the application.
-  async actionInit(context: MainContext) {
-    await isClerkReady;
-    if (clerk.session && clerk.session.status === 'active') {
-      let user = readUserProfile(context);
-
-      // Fetch the user if it wasn't in the persisted state.
-      if (!user) {
-        try {
-          await dispatchGetCurrentUser(context);
-          user = readUserProfile(context);
-        } catch (error) {
-          const axiosError = error as AxiosError<ApiErrorResponse>;
-          await dispatchCheckApiError(context, axiosError);
-          if (axiosError?.response?.status === 400) {
-            if (
-              // TODO: We should really work with error codes instead...
-              axiosError?.response?.data?.detail === 'Inactive user.' ||
-              axiosError?.response?.data?.detail === '非アクティブユーザー'
-            ) {
-              // typesafe-vuex has an issue with optional parameters
-              // so we need to ignore the type error here.
-              // @ts-ignore
-              await dispatchLogOut(context, { inactiveUser: true });
-            }
-          }
-          throw axiosError;
-        }
-      }
-
-      // Fetch the company and departments if they weren't in the persisted state.
-      const company = readCompany(context);
-      const departments = readDepartments(context);
-      const toFetch: Array<Promise<void>> = [];
-      if (user) {
-        if (!company || company.uuid !== user.company_id) {
-          toFetch.push(
-            dispatchGetCompany(context, { companyId: user.company_id })
-          );
-        }
-        if (!departments) {
-          toFetch.push(
-            dispatchGetCompanyDepartments(context, {
-              companyId: user.company_id,
-            })
-          );
-        }
-      }
-      await Promise.all(toFetch);
-    } else {
-      // When logged out, check if there is persisted user data and remove it, just in case.
-      const user = readUserProfile(context);
-      const company = readCompany(context);
-      const departments = readDepartments(context);
-      if (user) {
-        commitSetCurrentUser(context, null);
-      }
-      if (company) {
-        commitSetCompany(context, null);
-      }
-      if (departments) {
-        commitSetDepartments(context, null);
-      }
-    }
-    commitSetInitialized(context, true);
-  },
   async actionPostInquiry(
     context: MainContext,
     payload: {
@@ -279,103 +219,99 @@ export const actionsMain = {
     context: MainContext,
     payload: { username: string; password: string }
   ) {
-    if (clerk.session && clerk.session.status === 'active') {
-      // A login request being made while the user is logged in
-      // typically hints to a logic issue, as the login form should
-      // not be available when the user is already logged in.
-      // So, we will just ignore the request.
-      return;
-    }
-    if (clerk.loaded && clerk.client) {
-      try {
-        const signIn = await clerk.client.signIn.create({
-          identifier: payload.username,
-          password: payload.password,
-        });
-        if (signIn.status === 'complete') {
-          await clerk.setActive({ session: signIn.createdSessionId });
-          if (!clerk.session) {
-            throw new Error('Clerk session not found');
-          }
-
-          // Refresh the page to reinitialize cleanly.
-          window.location.reload();
-        } else if (signIn.status === 'needs_second_factor') {
-          const tfaStrategy = signIn.supportedSecondFactors?.filter(
-            (f) => f.strategy !== 'backup_code'
-          )[0]?.strategy;
-          if (!tfaStrategy) {
-            throw new Error('Clerk 2FA strategy not found');
-          }
-
-          const phoneNumberFactor = signIn?.supportedSecondFactors?.find(
-            (sf) => sf.strategy === 'phone_code'
-          );
-          const phoneNumberId = phoneNumberFactor?.phoneNumberId;
-
-          if (phoneNumberFactor && !phoneNumberId) {
-            throw new Error('Clerk phone number not found');
-          }
-
-          // Instead of launching the 2FA preparation on the view level
-          // we will do it here to avoid SMS spamming via page refreshs.
-          if (tfaStrategy === 'phone_code' && phoneNumberId) {
-            await signIn.prepareSecondFactor({
-              strategy: 'phone_code',
-              phoneNumberId,
-            });
-          }
-
-          await router.push({
-            name: 'loginVerify',
-            params: { mode: tfaStrategy },
+    try {
+      const response = await generalApi.logInGetToken(
+        payload.username,
+        payload.password
+      );
+      // Check if 2FA is required.
+      if (!response.data.access_token) {
+        if (!response.data.tfa_phone_number) {
+          // Currently only SMS is supported, so the phone number must be present.
+          await dispatchRouteLogOut(context, {
+            messageKey: sharedMessages.genericError,
+            messageType: 'error',
           });
           return;
-        } else {
-          throw new Error('Clerk login failed');
         }
-      } catch (error) {
-        console.log(error);
-        return {
-          error: true,
-          messageText: getMessageKeyByClerkError(error as Error),
-        };
+        await dispatchRoute2FaVerify(context, {
+          tfaToken: response.data.tfa_token,
+          tfaPhoneNumber: response.data.tfa_phone_number,
+          mode: 'sms',
+        });
+
+        return;
       }
+      const token = response.data.access_token;
+      if (token) {
+        saveLocalToken(token);
+        commitSetToken(context, token);
+        commitSetLoggedIn(context, true);
+        await dispatchGetCurrentUser(context);
+        await dispatchGetCompany(context, {
+          companyId: context.state.userProfile?.company_id ?? '',
+        });
+        await dispatchRouteLoggedIn(context);
+        commitAddNotification(context, {
+          messageKey: m.loginSuccess,
+          color: 'success',
+        });
+      } else {
+        await dispatchRemoveLogIn(context);
+        await dispatchRouteLogOut(context, undefined);
+      }
+    } catch (err) {
+      const axiosError = err as AxiosError<ApiErrorResponse>;
+      await dispatchRemoveLogIn(context);
+      await dispatchRouteLogOut(context, {
+        messageText: axiosError?.response?.data?.detail,
+        messageType: 'error',
+      });
     }
   },
-  async actionLogOut(
+  async actionVerify2Fa(
     context: MainContext,
-    payload?:
-      | {
-          tfaCompleted?: boolean;
-          inactiveUser?: boolean;
-          logout?: boolean;
-        }
-      | undefined
+    payload: { idToken: string; tfaToken: string }
   ) {
-    if (clerk.session && clerk.session.status === 'active') {
-      await clerk.signOut();
-
-      // Clear persisted state, but keep the local state until the page is refreshed.
-      localStorage.removeItem('vuex');
-
-      // Refresh the page to reinitialize cleanly.
-      // Set login state to show the success message on the login page.
-      sessionStorage.setItem(
-        'loginState',
-        JSON.stringify(payload || { logout: true })
+    try {
+      const response = await generalApi.login2FaVerify(
+        payload.idToken,
+        payload.tfaToken
       );
-      window.location.reload();
+      if (response.data) {
+        saveLocalToken(response.data.access_token);
+        commitSetToken(context, response.data.access_token);
+        commitSetLoggedIn(context, true);
+        await dispatchGetCurrentUser(context);
+        await dispatchGetCompany(context, {
+          companyId: context.state.userProfile?.company_id ?? '',
+        });
+        await dispatchRouteLoggedIn(context);
+        commitAddNotification(context, {
+          messageKey: m.loginSuccess,
+          color: 'success',
+        });
+      } else {
+        await dispatchLogOut(context);
+      }
+    } catch (err) {
+      const axiosError = err as AxiosError<ApiErrorResponse>;
+      await dispatchRemoveLogIn(context);
+      await dispatchRouteLogOut(context, {
+        messageText: axiosError?.response?.data?.detail,
+        messageType: 'error',
+      });
     }
   },
   async actionGetCompany(context: MainContext, payload: { companyId: string }) {
     try {
-      const response = await generalApi.getCompany(payload.companyId);
+      const response = await generalApi.getCompany(
+        context.state.token,
+        payload.companyId
+      );
       if (response.data) {
         commitSetCompany(context, {
-          uploaded_file_number: context.state.company
-            ? context.state.company.uploaded_file_number
-            : 0,
+          uploaded_file_number: context.state.company.uploaded_file_number,
           name: response.data.name,
           uuid: response.data.uuid,
           phone: response.data.phone,
@@ -409,6 +345,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.updateCompany(
+        context.state.token,
         payload.params,
         payload.payload
       );
@@ -437,6 +374,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.updateCompanySettings(
+        context.state.token,
         payload.params,
         payload.payload
       );
@@ -461,7 +399,10 @@ export const actionsMain = {
     payload: { companyId: string }
   ) {
     try {
-      const response = await generalApi.deleteCompany(payload.companyId);
+      const response = await generalApi.deleteCompany(
+        context.state.token,
+        payload.companyId
+      );
       if (response.data) {
         await dispatchLogOut(context);
       }
@@ -499,7 +440,7 @@ export const actionsMain = {
 
   async actionGetCurrentUser(context: MainContext) {
     try {
-      const response = await generalApi.getMe();
+      const response = await generalApi.getMe(context.state.token);
       if (response.data) {
         commitSetCurrentUser(context, {
           uuid: response.data.uuid,
@@ -541,7 +482,7 @@ export const actionsMain = {
       commitAddNotification(context, loadingNotification);
       const response = (
         await Promise.all([
-          generalApi.updateMe(payload),
+          generalApi.updateMe(context.state.token, payload),
           new Promise((resolve) => setTimeout(resolve, 500)),
         ])
       )[0];
@@ -578,6 +519,133 @@ export const actionsMain = {
     }
   },
 
+  async actionUpdateCurrentUser2Fa(
+    context: MainContext,
+    payload: {
+      noNotification?: boolean;
+      patch: {
+        tfa_phone_number: string;
+      };
+    }
+  ) {
+    try {
+      const response = await generalApi.updateMe2Fa(
+        context.state.token,
+        payload.patch
+      );
+      if (response.data && !payload.noNotification) {
+        commitAddNotification(context, {
+          messageKey: m.tfaUpdated,
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      const axiosError = error as AxiosError<ApiErrorResponse>;
+      if (!payload.noNotification) {
+        await dispatchCheckApiError(context, axiosError);
+      }
+      throw axiosError;
+    }
+  },
+  async actionCheckLoggedIn(context: MainContext) {
+    if (!context.state.isLoggedIn) {
+      let token = context.state.token;
+      if (!token) {
+        const localToken = getLocalToken();
+        if (localToken) {
+          commitSetToken(context, localToken);
+          token = localToken;
+        }
+      }
+      if (token) {
+        try {
+          const response = await generalApi.getMe(token);
+          commitSetLoggedIn(context, true);
+          commitSetCurrentUser(context, {
+            uuid: response.data.uuid,
+            first_name: response.data.first_name,
+            last_name: response.data.last_name,
+            middle_name: response.data.middle_name,
+            email: response.data.email,
+            phone: response.data.phone,
+            departments: response.data.departments,
+            position: response.data.position,
+            company_id: response.data.company_id,
+            is_active: response.data.is_active,
+            is_subscribe: response.data.is_subscribe,
+            role_id: response.data.role_id,
+            role: response.data.role,
+            created_at: response.data.created_at,
+            tfa_phone_number: response.data.tfa_phone_number,
+            locale: response.data.locale,
+          });
+          await dispatchGetCompany(context, {
+            companyId: context.state.userProfile?.company_id ?? '',
+          });
+        } catch (error) {
+          await dispatchRemoveLogIn(context);
+        }
+      } else {
+        await dispatchRemoveLogIn(context);
+      }
+    }
+  },
+  async actionRemoveLogIn(context: MainContext) {
+    removeLocalToken();
+    commitSetToken(context, '');
+    commitSetLoggedIn(context, false);
+    commitSetCurrentUser(context, { ...NewUser });
+    commitSetCompany(context, { ...initialCompanyState });
+    commitSetDepartments(context, []);
+  },
+  async actionLogOut(
+    context: MainContext,
+    params: {
+      messageKey: string;
+      messageType: string;
+    } = {
+      messageKey: m.logoutSuccess,
+      messageType: 'success',
+    }
+  ) {
+    try {
+      if (!context.state.token) {
+        return;
+      }
+      await generalApi.logout(context.state.token);
+    } catch (e) {
+      if (axios.isAxiosError(e)) {
+        const errorStatus = e.response?.status || e.status;
+        if (errorStatus && errorStatus >= 500) {
+          commitAddNotification(context, {
+            messageKey: m.logoutFailed,
+            color: 'error',
+          });
+        }
+      }
+    }
+    await dispatchRemoveLogIn(context);
+    await dispatchRouteLogOut(context, params);
+  },
+  async actionUserLogOut(context: MainContext) {
+    await dispatchLogOut(context);
+  },
+  actionRouteLogOut(
+    _: MainContext,
+    payload:
+      | { messageKey?: string; messageText?: string; messageType: string }
+      | undefined
+  ) {
+    router.push({
+      name: 'login',
+      params: payload,
+      // Add query to force reload of the page when a message is present.
+      query:
+        payload?.messageKey || payload?.messageText
+          ? { r: Date.now().toString() }
+          : undefined,
+    });
+  },
   async actionCheckApiError(
     context: MainContext,
     payload: AxiosError<ApiErrorResponse>
@@ -705,6 +773,12 @@ export const actionsMain = {
       }
     }
   },
+  actionRoute2FaVerify(
+    _: MainContext,
+    payload: { tfaToken: string; tfaPhoneNumber: string; mode: string }
+  ) {
+    router.push({ name: 'loginVerify', params: payload });
+  },
   async removeNotification(
     context: MainContext,
     payload: { notification: AppNotification; timeout: number }
@@ -737,14 +811,14 @@ export const actionsMain = {
       const axiosError = error as AxiosError<ApiErrorResponse>;
       commitAddNotification(context, {
         color: 'error',
-        messageKey: sharedMessages.invalidEmail,
+        messageKey: m.invalidEmail,
       });
       throw axiosError;
     }
   },
   async resetPassword(
     context: MainContext,
-    payload: { password: string; passwordResetToken: string }
+    payload: { password: string; token: string }
   ) {
     const loadingNotification = {
       messageKey: m.resettingPassword,
@@ -753,7 +827,7 @@ export const actionsMain = {
     try {
       commitAddNotification(context, loadingNotification);
       await Promise.all([
-        generalApi.resetPassword(payload.passwordResetToken, payload.password),
+        generalApi.resetPassword(payload.password, payload.token),
         new Promise((resolve) => setTimeout(resolve, 500)),
       ]);
       commitRemoveNotification(context, loadingNotification);
@@ -825,6 +899,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getSendableCompanyUsers(
+        context.state.token,
         payload.companyId
       );
       return response;
@@ -842,6 +917,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanyPeriodicExportSettings(
+        context.state.token,
         payload.companyId
       );
       return response;
@@ -860,6 +936,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanyPeriodicExportSettingDetail(
+        context.state.token,
         payload.companyId,
         payload.settingId
       );
@@ -879,6 +956,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.createCompanyPeriodicExportSetting(
+        context.state.token,
         payload.companyId,
         payload.body
       );
@@ -899,6 +977,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.updateCompanyPeriodicExportSetting(
+        context.state.token,
         payload.companyId,
         payload.settingId,
         payload.body
@@ -919,6 +998,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.deleteCompanyPeriodicExportSetting(
+        context.state.token,
         payload.companyId,
         payload.settingId
       );
@@ -938,6 +1018,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanySds(
+        context.state.token,
         payload.companyId,
         payload.sdsId
       );
@@ -962,6 +1043,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanySdses(
+        context.state.token,
         payload.companyId,
         payload.data,
         payload.signal
@@ -986,6 +1068,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanyExportOperations(
+        context.state.token,
         payload.companyId
       );
 
@@ -1006,6 +1089,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.exportCompanySdses(
+        context.state.token,
         payload.companyId,
         payload.data
       );
@@ -1062,6 +1146,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanySdsesCount(
+        context.state.token,
         payload.companyId,
         payload.data,
         payload.signal
@@ -1087,6 +1172,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanySdsPdf(
+        context.state.token,
         payload.companyId,
         payload.fileUuid
       );
@@ -1112,6 +1198,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getCompanySdsAttachmentPdf(
+        context.state.token,
         payload.companyId,
         payload.sdsUuid,
         payload.attachmentUuid
@@ -1136,6 +1223,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getGcsSignedUrl(
+        context.state.token,
         payload.companyId,
         payload.sdsList
       );
@@ -1160,6 +1248,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.getAttachmentGcsSignedUrl(
+        context.state.token,
         payload.companyId,
         payload.sdsId,
         payload.attachments
@@ -1185,10 +1274,14 @@ export const actionsMain = {
   ) {
     try {
       const { companyId, departmentIdList, sdsList } = payload;
-      const response = await generalApi.createSdses(companyId, {
-        department_id_list: departmentIdList,
-        sds_list: sdsList,
-      });
+      const response = await generalApi.createSdses(
+        context.state.token,
+        companyId,
+        {
+          department_id_list: departmentIdList,
+          sds_list: sdsList,
+        }
+      );
 
       return response;
     } catch (error) {
@@ -1214,7 +1307,11 @@ export const actionsMain = {
   ) {
     try {
       const { companyId, data } = payload;
-      const response = await generalApi.updateCompanySdses(companyId, data);
+      const response = await generalApi.updateCompanySdses(
+        context.state.token,
+        companyId,
+        data
+      );
 
       return response;
     } catch (error) {
@@ -1236,7 +1333,11 @@ export const actionsMain = {
   ) {
     try {
       const { companyId, data } = payload;
-      const response = await generalApi.deleteCompanySdses(companyId, data);
+      const response = await generalApi.deleteCompanySdses(
+        context.state.token,
+        companyId,
+        data
+      );
       commitAddNotification(context, {
         messageKey: m.fileDeleted,
         color: 'success',
@@ -1290,7 +1391,11 @@ export const actionsMain = {
   ) {
     try {
       const { companyId, signal } = payload;
-      const response = await generalApi.downloadPdfCount(companyId, signal);
+      const response = await generalApi.downloadPdfCount(
+        context.state.token,
+        companyId,
+        signal
+      );
       return response;
     } catch (error) {
       const axiosError = error as AxiosError<ApiErrorResponse>;
@@ -1312,6 +1417,7 @@ export const actionsMain = {
     try {
       const { companyId, data } = payload;
       const response = await generalApi.downloadCompanySdsesPDF(
+        context.state.token,
         companyId,
         data
       );
@@ -1341,6 +1447,7 @@ export const actionsMain = {
     try {
       const { companyId, data } = payload;
       const response = await generalApi.downloadCompanySdsesCSV(
+        context.state.token,
         companyId,
         data
       );
@@ -1365,7 +1472,11 @@ export const actionsMain = {
   ) {
     try {
       const { companyId, data } = payload;
-      const response = await generalApi.uploadCompanySdsesCSV(companyId, data);
+      const response = await generalApi.uploadCompanySdsesCSV(
+        context.state.token,
+        companyId,
+        data
+      );
 
       return response;
     } catch (error) {
@@ -1388,6 +1499,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.updateCompanySds(
+        context.state.token,
         payload.companyId,
         payload.fileId,
         payload.form
@@ -1438,6 +1550,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.updateReconfirmationSds(
+        context.state.token,
         payload.companyId,
         payload.sdsId,
         payload.form
@@ -1469,7 +1582,10 @@ export const actionsMain = {
     }
   ) {
     try {
-      const response = await generalApi.getExportCreateSimple(payload.sdsId);
+      const response = await generalApi.getExportCreateSimple(
+        context.state.token,
+        payload.sdsId
+      );
       return response;
     } catch (error) {
       const axiosError = error as AxiosError<ApiErrorResponse>;
@@ -1488,7 +1604,10 @@ export const actionsMain = {
     }
   ) {
     try {
-      const response = await generalApi.getExportCreateSimpleV3(payload.sdsId);
+      const response = await generalApi.getExportCreateSimpleV3(
+        context.state.token,
+        payload.sdsId
+      );
       return response;
     } catch (error) {
       const axiosError = error as AxiosError<ApiErrorResponse>;
@@ -1528,7 +1647,10 @@ export const actionsMain = {
     }
   ) {
     try {
-      const response = await generalApi.createReanalysisSds(payload);
+      const response = await generalApi.createReanalysisSds(
+        context.state.token,
+        payload
+      );
 
       commitAddNotification(context, {
         messageKey: m.redataRequested,
@@ -1552,6 +1674,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.putDynamicListResult(
+        context.state.token,
         payload.sdsId,
         payload.dynamicListId,
         payload.dynamicListResult
@@ -1585,6 +1708,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.postDynamicListResult(
+        context.state.token,
         payload.sdsId,
         payload.dynamicListId
       );
@@ -1617,6 +1741,7 @@ export const actionsMain = {
   ) {
     try {
       const response = await generalApi.deleteDynamicListResult(
+        context.state.token,
         payload.sdsId,
         payload.dynamicListId
       );
@@ -1641,11 +1766,12 @@ export const actionsMain = {
   },
 
   async actionSetUserLocale(context: MainContext, locale: Locale) {
-    const user = context.state.userProfile;
-    if (user) {
+    // Get token for authentication
+    const token = getLocalToken();
+    if (token) {
       try {
         // Update language in database
-        await generalApi.updateUserLanguage({
+        await generalApi.updateUserLanguage(token, {
           locale: locale,
         });
       } catch (error) {
@@ -1673,11 +1799,11 @@ export const actionsMain = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
 
-export const dispatchInit = dispatch(actionsMain.actionInit);
 export const dispatchPostInquiry = dispatch(actionsMain.actionPostInquiry);
 export const dispatchPostInquiryEn = dispatch(actionsMain.actionPostInquiryEn);
 export const dispatchPostQuotation = dispatch(actionsMain.actionPostQuoation);
 export const dispatchCheckApiError = dispatch(actionsMain.actionCheckApiError);
+export const dispatchCheckLoggedIn = dispatch(actionsMain.actionCheckLoggedIn);
 export const dispatchGetCompany = dispatch(actionsMain.actionGetCompany);
 export const dispatchGetCompanyDepartments = dispatch(
   actionsMain.actionGetCompanyDepartments
@@ -1708,12 +1834,22 @@ export const dispatchRegenerateActivationMail = dispatch(
 export const dispatchResetCompanyUserPassword = dispatch(
   actionsMain.actionResetCompanyUserPassword
 );
+export const dispatchUserLogOut = dispatch(actionsMain.actionUserLogOut);
+export const dispatchRemoveLogIn = dispatch(actionsMain.actionRemoveLogIn);
 export const dispatchRouteLoggedIn = dispatch(actionsMain.actionRouteLoggedIn);
+export const dispatchRouteLogOut = dispatch(actionsMain.actionRouteLogOut);
+export const dispatchVerify2Fa = dispatch(actionsMain.actionVerify2Fa);
+export const dispatchRoute2FaVerify = dispatch(
+  actionsMain.actionRoute2FaVerify
+);
 export const dispatchUpdateCurrentUser = dispatch(
   actionsMain.actionUpdateCurrentUser
 );
 export const dispatchUpdateCompanyUser = dispatch(
   actionsMain.actionUpdateCompanyUser
+);
+export const dispatchUpdateCurrentUser2Fa = dispatch(
+  actionsMain.actionUpdateCurrentUser2Fa
 );
 export const dispatchRemoveNotification = dispatch(
   actionsMain.removeNotification

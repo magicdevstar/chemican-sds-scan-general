@@ -1,0 +1,6 @@
+{
+  "kind": "identitytoolkit#GetRecaptchaParamResponse",
+  "recaptchaStoken": "6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe",
+  "recaptchaSiteKey": "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI",
+  "producerProjectNumber": "551503664846"
+}

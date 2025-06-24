@@ -887,13 +887,13 @@ import sharedMessages from '@/lib/shared-messages';
 import { ProductCode } from '@/interfaces/model/general/product_code';
 import { readUserLocale } from '@/store/main/getters';
 import { store } from '@/store/index';
-import { readAssertedCompany } from '@/store/main/getters';
+import { readCompany } from '@/store/main/getters';
 import { formatToDate } from '@/utils/datetime';
 
 const $t = i18n.t.bind(i18n);
 const locale = computed(() => readUserLocale(store));
 const pdfDisplayOptions = getPdfDisplayOptions();
-const company = reactive({ ...readAssertedCompany(store) });
+const company = reactive({ ...readCompany(store) });
 
 const { isFeatureActive, COMPANY_FEATURES } = useCompanyFeatureComposable();
 
