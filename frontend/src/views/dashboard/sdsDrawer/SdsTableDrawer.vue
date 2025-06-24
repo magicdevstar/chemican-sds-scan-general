@@ -473,7 +473,7 @@
                     </div>
                   </template>
                 </SdsTableSectionAccordion>
-                <SdsTableSectionAccordion :is-show="canEdit">
+                <SdsTableSectionAccordion v-if="false" :is-show="canEdit">
                   <template #title>
                     {{ $t(m.applicableLawsPerMaterial) }}
                   </template>
@@ -941,7 +941,7 @@ const m = defineMessages({
   dnelDmel: 'DNEL・DMEL',
   physicalAndChemicalProperties: '9. 物理的及び化学的性質',
   transportationPrecautions: '14. 輸送上の注意',
-  applicableLaws: '15. 適用法令(製品全体)',
+  applicableLaws: '15. 適用法令',
   applicableLawsPerMaterial: '15. 適用法令(含有成分)',
   latest: '最新',
   revisionDate: '改訂日',
