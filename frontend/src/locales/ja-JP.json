@@ -559,7 +559,7 @@
   "views.dashboard.sdsDrawer.SdsEditHistoryEntry.sdsSection9BoilingPoint": "9.物理的及び化学的性質(沸点)",
   "views.dashboard.sdsDrawer.SdsEditHistoryEntry.sdsSection9FlashPoint": "9.物理的及び化学的性質(引火点)",
   "views.dashboard.sdsDrawer.SdsTableDrawer.acgihOel": "ACGIH・ACGIH OEL",
-  "views.dashboard.sdsDrawer.SdsTableDrawer.applicableLaws": "15. 適用法令(製品全体)",
+  "views.dashboard.sdsDrawer.SdsTableDrawer.applicableLaws": "15. 適用法令",
   "views.dashboard.sdsDrawer.SdsTableDrawer.applicableLawsPerMaterial": "15. 適用法令(含有成分)",
   "views.dashboard.sdsDrawer.SdsTableDrawer.basicInfo": "0. 基礎情報",
   "views.dashboard.sdsDrawer.SdsTableDrawer.checkItems": "チェック項目",
