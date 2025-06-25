@@ -143,7 +143,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
 
         user.login_at = obj_in.login_at
         db.add(user)
-        db.commit()
+        db.flush()
 
         return user
 

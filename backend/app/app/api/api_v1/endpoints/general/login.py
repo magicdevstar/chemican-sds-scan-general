@@ -96,15 +96,9 @@ def login_access_token(
             delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
         )
 
-        db.commit()
+        crud.user.update_login_at(db, db_obj=user, obj_in=UserLoginAtUpdate(login_at=datetime.datetime.now(timezone.utc)))
 
-        # update login at
-        # it does not affect to login process
-        try:
-            crud.user.update_login_at(db, db_obj=user, obj_in=UserLoginAtUpdate(login_at=datetime.datetime.now(timezone.utc)))
-        except Exception as e:
-            print(e)
-            print(f"failed to update login_at; (user_uuid: {user.uuid})")
+        db.commit()
 
         return {
             "access_token": access_token,
