@@ -76,6 +76,9 @@ class UserResponse(UserBase):
     updated_at: datetime
     deleted_at: Optional[datetime] = None
 
+class UserWithLoginAtResponse(UserResponse):
+    login_at: Optional[datetime] = None
+
 
 class UserSimpleResponse(BaseSchema):
     uuid: str
@@ -162,3 +165,6 @@ class UserLanguageUpdate(BaseSchema):
     @field_validator("locale")
     def validate_language_code(cls, value):
         return is_valid_language_code(value)
+    
+class UserLoginAtUpdate(BaseSchema):
+    login_at: datetime

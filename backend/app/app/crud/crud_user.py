@@ -7,7 +7,7 @@ from app.core.security import get_password_hash, verify_password
 from app.crud.base import CRUDBase
 from app.models import Department, DepartmentUser
 from app.models.user import User
-from app.schemas.user import UserCreate, UserUpdate, UserUpdatePassword
+from app.schemas.user import UserCreate, UserLoginAtUpdate, UserUpdate, UserUpdatePassword
 from app.models.m_role import MRole
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import and_
@@ -133,6 +133,17 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
 
         user.hashed_password = get_password_hash(obj_in.password)
         db.flush()
+
+        return user
+    
+    def update_login_at(
+        self, db: Session, *, db_obj: User, obj_in: UserLoginAtUpdate,
+    ) -> User:
+        user = db.query(User).filter(User.uuid == db_obj.uuid).first()
+
+        user.login_at = obj_in.login_at
+        db.add(user)
+        db.commit()
 
         return user
 

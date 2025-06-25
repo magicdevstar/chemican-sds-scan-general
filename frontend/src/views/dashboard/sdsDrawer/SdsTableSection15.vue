@@ -16,13 +16,13 @@
                   sortable: false,
                 },
                 {
-                  text: $t(m.regulations),
+                  text: $t(sharedMessages.regulations),
                   value: 'regulations',
                   width: '30%',
                   sortable: false,
                 },
                 {
-                  text: $t(m.flag),
+                  text: $t(sharedMessages.flag),
                   value: 'flag',
                   width: '10%',
                   sortable: false,
@@ -129,7 +129,7 @@
               openAddSection15Modal();
             "
           >
-            <v-icon>mdi-plus</v-icon>{{ $t(m.addLaw) }}
+            <v-icon>mdi-plus</v-icon>{{ $t(sharedMessages.addLaw) }}
           </v-btn>
         </v-expansion-panel-content>
       </v-expansion-panel>
@@ -145,7 +145,7 @@
         <v-card-title class="text-h5 lighten-2">
           {{
             $t(sharedMessages.subjectDeleteConfirmation, {
-              subject: $t(m.chapter15Data),
+              subject: $t(sharedMessages.chapter15Data),
             })
           }}
         </v-card-title>
@@ -178,7 +178,7 @@
     >
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ $t(m.rescueConfirmation) }}
+          {{ $t(sharedMessages.rescueConfirmation) }}
         </v-card-title>
         <v-divider></v-divider>
         <v-card-text>
@@ -254,7 +254,7 @@
     <v-dialog v-if="isEditing && modalAddSection15" v-model="modalAddSection15">
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          {{ $t(m.addPrompt) }}
+          {{ $t(sharedMessages.addPrompt) }}
         </v-card-title>
         <v-divider></v-divider>
         <template v-if="isEditing">
@@ -315,7 +315,6 @@ import { NewSdsSection15 } from '@/lib/constructor/model/general/sds';
 import { LawId, RegulationId } from '@/lib/enum';
 import SdsSection15Form from '@/views/dashboard/sdsDrawer/forms/SdsSection15Form.vue';
 import { VForm } from 'vuetify/lib/components';
-import { defineMessages } from '@/lib/i18n';
 import { readUserLocale } from '@/store/main/getters';
 import { store } from '@/store/index';
 import { i18n } from '@/plugins/vue-i18n';
@@ -324,15 +323,6 @@ import sharedMessages from '@/lib/shared-messages';
 const $t = i18n.t.bind(i18n);
 const locale = computed(() => readUserLocale(store));
 const textProperty = locale.value === 'ja-JP' ? 'textJp' : 'textEn';
-
-const m = defineMessages({
-  regulations: '細則',
-  flag: 'フラグ (該当/非該当)',
-  addLaw: '該当する法令を追加',
-  addPrompt: '法令の入力を行なってください',
-  rescueConfirmation: '第15章のデータの削除フラグを外しますか',
-  chapter15Data: '第15章のデータ',
-});
 
 const props = defineProps({
   isEditing: {
