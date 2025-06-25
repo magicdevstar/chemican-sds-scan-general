@@ -459,6 +459,7 @@ export const actionsMain = {
           created_at: response.data.created_at,
           tfa_phone_number: response.data.tfa_phone_number,
           locale: response.data.locale,
+          login_at: response.data.login_at,
         });
       }
     } catch (error) {
@@ -503,6 +504,7 @@ export const actionsMain = {
         created_at: response.data.created_at,
         tfa_phone_number: response.data.tfa_phone_number,
         locale: response.data.locale,
+        login_at: response.data.login_at,
       });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
@@ -578,6 +580,7 @@ export const actionsMain = {
             created_at: response.data.created_at,
             tfa_phone_number: response.data.tfa_phone_number,
             locale: response.data.locale,
+            login_at: response.data.login_at,
           });
           await dispatchGetCompany(context, {
             companyId: context.state.userProfile?.company_id ?? '',

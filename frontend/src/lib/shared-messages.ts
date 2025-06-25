@@ -3,6 +3,14 @@ import { defineMessages } from '@/lib/i18n';
 // Keep these sorted alphabetically.
 
 export default defineMessages({
+  type: 'タイプ',
+  regulationCount: '規則{count}',
+  addLaw: '該当する法令を追加',
+  addPrompt: '法令の入力を行なってください',
+  chapter15Data: '第15章のデータ',
+  flag: 'フラグ (該当/非該当)',
+  regulations: '細則',
+  rescueConfirmation: '第15章のデータの削除フラグを外しますか',
   clickDeleteFlag:
     '「削除する」をクリックすると、選択されたデータに削除フラグを付与します。',
   encsNumber: '化審法番号',
@@ -270,6 +278,7 @@ export default defineMessages({
   time: '時間',
   totalItems: '全{total}件',
   twoFactorAuthentication: '二要素認証',
+  lastLoginAt: '最終ログイン日時',
   unit: '単位',
   unlimited: '上限なし',
   unNumber: 'UN番号',

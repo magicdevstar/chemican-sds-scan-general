@@ -7,7 +7,7 @@
             :readonly="!isEditing"
             :value="applicable"
             :items="getSection15TypeList()"
-            :label="$t(m.type)"
+            :label="$t(sharedMessages.type)"
             outlined
             class="sds-input"
             data-cy="sds__section15--new-applicable"
@@ -33,7 +33,7 @@
             :items="selectedLawRegulation1List"
             :value="regulation1Id"
             name="regulation1"
-            :label="$t(m.regulation, { count: 1 })"
+            :label="$t(sharedMessages.regulationCount, { count: 1 })"
             :hint="$t(sharedMessages.selectionHint)"
             outlined
             clearable
@@ -49,7 +49,7 @@
             :items="selectedLawRegulation2List"
             :value="regulation2Id"
             name="regulation2"
-            :label="$t(m.regulation, { count: 2 })"
+            :label="$t(sharedMessages.regulationCount, { count: 2 })"
             :hint="$t(sharedMessages.selectionHint)"
             outlined
             clearable
@@ -65,7 +65,7 @@
             :items="selectedLawRegulation3List"
             :value="regulation3Id"
             name="regulation3"
-            :label="$t(m.regulation, { count: 3 })"
+            :label="$t(sharedMessages.regulationCount, { count: 3 })"
             :hint="$t(sharedMessages.selectionHint)"
             outlined
             clearable
@@ -81,7 +81,7 @@
             :items="selectedLawRegulation4List"
             :value="regulation4Id"
             name="regulation4"
-            :label="$t(m.regulation, { count: 4 })"
+            :label="$t(sharedMessages.regulationCount, { count: 4 })"
             :hint="$t(sharedMessages.selectionHint)"
             outlined
             clearable
@@ -100,7 +100,6 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { defineMessages } from '@/lib/i18n';
 
 import {
   getSection15TypeList,
@@ -114,11 +113,6 @@ import { required } from '@/lib/rule';
 import { RegulationId } from '@/lib/enum';
 import { VForm } from 'vuetify/lib/components';
 import sharedMessages from '@/lib/shared-messages';
-
-const m = defineMessages({
-  type: 'タイプ',
-  regulation: '規則{count}',
-});
 
 const props = defineProps({
   isValid: {
