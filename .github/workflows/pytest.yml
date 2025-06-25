@@ -55,22 +55,21 @@ jobs:
         git submodule sync --recursive
         git submodule update --init --force --recursive
 
+    # Setup python and cache
+    - name: Install poetry
+      run: pipx install poetry
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
         python-version: '3.9.x'
-
-    - name: Install Poetry
-      run: |
-        curl -sSL https://install.python-poetry.org | python3 -
-
-    - name: Configure Poetry
-      run: |
-        echo "$HOME/.local/bin" >> $GITHUB_PATH
+        cache: 'poetry'
+        cache-dependency-path: |
+          backend/app/poetry.lock
+          sds_scan_database/poetry.lock
 
     - name: Install dependencies(sds_scan_general_server)
+      working-directory: backend/app
       run: |
-        cd backend/app
         poetry install
 
     - name: Install dependencies(sds_scan_database)
@@ -83,15 +82,12 @@ jobs:
       with:
         credentials_json: '${{ secrets.GCP_SERVICE_ACCOUNT_FOR_GITHUB }}'
 
-        # Retrieve DEV_SERVICE_ACCOUNT_FIREBASE from Google Cloud Secret Manager and save it as serviceAccount/firebase-dev.json
+    # Retrieve DEV_SERVICE_ACCOUNT_FIREBASE from Google Cloud Secret Manager and save it as serviceAccount/firebase-dev.json
     - name: 'Get DEV_SERVICE_ACCOUNT_FIREBASE from Google Cloud Secret Manager'
       run: |
         mkdir -p $GITHUB_WORKSPACE/serviceAccount
         echo $(gcloud secrets versions access latest --secret='DEV_SERVICE_ACCOUNT_FIREBASE') > $GITHUB_WORKSPACE/serviceAccount/firebase-dev.json
         echo "FIREBASE_CREDENTIALS=$GITHUB_WORKSPACE/serviceAccount/firebase-dev.json" >> $GITHUB_ENV
-
-    - name: 'Set up Cloud SDK'
-      uses: 'google-github-actions/setup-gcloud@v2'
 
     - name: Setup databases
       run: |
@@ -119,6 +115,7 @@ jobs:
         SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
         SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
 
+
     - name: Run pytest
       run: |
         # GCP Service Accountの認証
@@ -127,8 +124,10 @@ jobs:
         # 環境変数の読み込みとテスト実行
         cd backend/app/scripts
         # pytest実行
-        ./test.sh
+        ./test.ci.sh
       env:
+        CI_PARALLEL: "4"
+        PYTHONDONTWRITEBYTECODE: "1"
         SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
         SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
         SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
