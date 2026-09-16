@@ -85,7 +85,7 @@ jobs:
             frontend/package-lock.json
             e2e/package-lock.json
             package-lock.json
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         id: node_modules_cache
         with:
           # NOTE! e2e/node_moduelsをキャッシュすると cypressが動かないので除隊
@@ -110,7 +110,7 @@ jobs:
         run: mkdir -p frontend/dist/dll
       - name: Restore frontend build dll Cache
         id: cache_dll
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             frontend/dist/dll
@@ -159,7 +159,7 @@ jobs:
 
       - name: cache dll always
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           key: ${{ steps.cache_dll.outputs.cache-primary-key }}
           path: |
